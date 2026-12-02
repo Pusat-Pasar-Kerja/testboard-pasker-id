@@ -1,4 +1,6 @@
 import {
+  PUBLIC_EVIDENCE_TYPES,
+  type PublicReportFileDto,
   isOneOf,
   MEMBER_ROLES,
   normalizePublicFields,
@@ -28,7 +30,9 @@ import { uatFeatures, uatPublicFields, uatTotals, type UatRow } from '../uat/ser
 import { BUG_SELECT, defectFileRefs, listTables, type BugRow } from '../workshop/service.js'
 import { PUBLIC_BUGS_WHERE, readBugReporting } from './bug-reporting.js'
 import { nextBugCode } from './defects-write.js'
-import { serveFile } from './files.js'
+import { serveFile, uploadEvidence } from './files.js'
+import { assertAttachable, linkFiles } from '../files/attach.js'
+import { allowPublicUpload, claimFor, claimMatches } from '../files/public-claims.js'
 
 /**
  * Public pages (ADR 0016, 0019). Nothing is visible unless an Admin switched it on: a UAT
@@ -413,6 +417,58 @@ export function publicRoutes(pool: Pool, files: FileService) {
   }
 
   /**
+   * Photos and documents for the public report form, sent before the report (at least one,
+   * owner's choice). Each comes back with a proof the report must show; at most 30 an hour
+   * per device. Nothing is shown publicly until an Admin has reviewed the report.
+   */
+  routes.post('/projects/:projectCode/report-files', async (c) => {
+    const project = await publicProject(pool, c.req.param('projectCode') ?? '')
+    const settings = await readBugReporting(pool, String(project.id))
+    if (!settings.is_public || !settings.accept_reports) {
+      throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    }
+    const ip = clientIp(c) ?? 'unknown'
+    if (!allowPublicUpload(ip, 1)) {
+      throw new AppError(429, 'RATE_LIMITED', 'Too many files from this device. Try again later.')
+    }
+    const result = await uploadEvidence(
+      c,
+      pool,
+      files,
+      String(project.id),
+      null,
+      PUBLIC_EVIDENCE_TYPES,
+    )
+    allowPublicUpload(ip, Math.max(0, result.files.length - 1))
+    const received: PublicReportFileDto[] = result.files.map((file) => ({
+      file_id: file.id,
+      claim: claimFor(String(project.id), file.id),
+      original_filename: file.original_filename,
+      processing_status: file.processing_status,
+      scan_status: file.scan_status,
+    }))
+    return c.json({ files: received, rejected: result.rejected }, 202)
+  })
+
+  /** Whether a file sent from the form is ready; only with its proof. */
+  routes.get('/projects/:projectCode/report-files/:fileId/status', async (c) => {
+    const project = await publicProject(pool, c.req.param('projectCode') ?? '')
+    const fileId = idParam(c, 'fileId')
+    if (!claimMatches(String(project.id), fileId, c.req.query('claim') ?? '')) {
+      throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    }
+    const row = await selectOne<{ processing_status: string; scan_status: string }>(
+      pool,
+      `SELECT processing_status, scan_status FROM file_objects
+        WHERE id = ? AND project_id = ? AND uploaded_by IS NULL AND deleted_at IS NULL`,
+      [fileId, project.id],
+    )
+    if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    c.header('Cache-Control', 'no-store')
+    return c.json({ processing_status: row.processing_status, scan_status: row.scan_status })
+  })
+
+  /**
    * The public report form (after go-live). Accepted only while an Admin has switched it on;
    * a filled trap field means a robot and is dropped quietly; at most a few reports per
    * device. A report never shows publicly until an Admin has reviewed it.
@@ -425,6 +481,12 @@ export function publicRoutes(pool: Pool, files: FileService) {
     }
     const input = await parseBody(c, publicBugReportSchema)
     if (input.website) return c.json({ received: true }, 201)
+    // Only files this form received, each with its proof (see report-files).
+    if (input.files.some((f) => !claimMatches(String(project.id), f.file_id, f.claim))) {
+      throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+        { field: 'files', message: 'File not found in this project' },
+      ])
+    }
     if (!allowReport(clientIp(c) ?? 'unknown')) {
       throw new AppError(429, 'RATE_LIMITED', 'Too many reports from this device. Try again later.')
     }
@@ -460,6 +522,9 @@ export function publicRoutes(pool: Pool, files: FileService) {
         ],
       )
       const id = String(result.insertId)
+      const evidence = input.files.map((f) => ({ file_id: f.file_id }))
+      await assertAttachable(conn, String(project.id), evidence)
+      await linkFiles(conn, 'defect', id, evidence)
       await execute(
         conn,
         `INSERT INTO defect_status_history (defect_id, from_status, to_status, changed_by)
@@ -471,7 +536,12 @@ export function publicRoutes(pool: Pool, files: FileService) {
         entityType: 'defect',
         entityId: id,
         action: 'CREATE',
-        newValues: { bug_code: bugCode, title: input.title, source_kind: 'PUBLIC' },
+        newValues: {
+          bug_code: bugCode,
+          title: input.title,
+          source_kind: 'PUBLIC',
+          evidence_file_ids: evidence.map((e) => e.file_id),
+        },
       })
     })
     return c.json({ received: true }, 201)

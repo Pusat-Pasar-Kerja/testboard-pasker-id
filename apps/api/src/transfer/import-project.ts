@@ -5,9 +5,9 @@ import {
   defaultDefectPriority,
   defaultDefectSeverity,
   defaultDefectStatus,
-  defectCreateSchema,
+  defectRecordSchema,
   emailSchema,
-  executionCreateSchema,
+  executionRecordSchema,
   normalizePriority,
   normalizeResultStatus,
   normalizeTestType,
@@ -537,7 +537,7 @@ export async function planResults(
       device_name: blankToNull(values.device),
       operating_system: blankToNull(values.os),
     }
-    const parsed = executionCreateSchema.safeParse(input)
+    const parsed = executionRecordSchema.safeParse(input)
     if (!parsed.success) {
       plan.rows.push({
         ...base,
@@ -655,7 +655,7 @@ export async function applyResult(
         ctx.c,
         ctx.project,
         runCaseId,
-        executionCreateSchema.parse({
+        executionRecordSchema.parse({
           ...payload.input,
           ...(refs.length ? { evidence: refs } : {}),
         }),
@@ -839,7 +839,7 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
     }
     if (values.phase && !create.cycle_id)
       messages.push(msg('warning', 'PHASE_NOT_FOUND', values.phase))
-    const parsed = defectCreateSchema.safeParse(create)
+    const parsed = defectRecordSchema.safeParse(create)
     if (!parsed.success) {
       plan.rows.push({
         ...base,
@@ -885,7 +885,7 @@ export async function applyBug(ctx: ImportContext, row: PlannedRow<BugPayload>) 
     }
     let id = payload.existingId
     if (payload.create) {
-      const body = defectCreateSchema.parse({
+      const body = defectRecordSchema.parse({
         ...payload.create,
         ...(moduleId ? { module_id: moduleId } : {}),
         ...(refs.length ? { evidence: refs } : {}),

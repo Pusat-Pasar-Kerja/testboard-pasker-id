@@ -22,6 +22,23 @@ export const EVIDENCE_RULES: Record<
   LOG: { extensions: ['txt', 'log', 'csv', 'json', 'har'], maxBytes: 20 * MIB },
 }
 
+/**
+ * Owner's choice (2 Dec 2026): every problem report and every "Tidak Sesuai" result carries at
+ * least one photo or file; the public and table participants may send photos and documents.
+ */
+export const EVIDENCE_REQUIRED = 'EVIDENCE_REQUIRED'
+export const PUBLIC_EVIDENCE_TYPES = [
+  'SCREENSHOT',
+  'DOCUMENT',
+] as const satisfies readonly EvidenceType[]
+/** Files one public report may carry. */
+export const PUBLIC_REPORT_FILES = 5
+
+/** `accept` attribute for photos and documents (public form, table screens). */
+export const PUBLIC_EVIDENCE_ACCEPT = PUBLIC_EVIDENCE_TYPES.flatMap((type) =>
+  EVIDENCE_RULES[type].extensions.map((ext) => `.${ext}`),
+).join(',')
+
 export const UPLOAD_LIMITS = {
   filesPerRequest: 10,
   requestBytes: 300 * MIB,

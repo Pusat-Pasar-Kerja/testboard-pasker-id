@@ -157,6 +157,7 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
   )
   const [note, setNote] = useState('')
   const [submission] = useState(clientId)
+  const [photoError, setPhotoError] = useState(false)
   const uploads = usePhotoUploads()
   const report = useMutation({
     mutationFn: () =>
@@ -219,17 +220,33 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
           className="mt-2 block w-full rounded-2xl border-2 border-line-strong bg-surface p-3 text-lg"
         />
       </label>
-      <PhotoPicker uploads={uploads} />
+      <PhotoPicker uploads={uploads} required />
       <FormAlert message={report.isError ? apiErrorText(t, report.error) : null} />
+      {uploads.busy && (
+        <p className="flex items-center gap-2 text-ink-muted" role="status">
+          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+          {t('easy.photo.waiting')}
+        </p>
+      )}
       <button
         type="button"
         disabled={note.trim().length < 3 || report.isPending || uploads.busy}
-        onClick={() => report.mutate()}
+        onClick={() => {
+          // A new problem always carries a photo or file (owner's choice, 2 Dec 2026).
+          const noPhoto = uploads.readyCount === 0
+          setPhotoError(noPhoto)
+          if (!noPhoto) report.mutate()
+        }}
         className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white disabled:opacity-50"
       >
         {report.isPending && <LoaderCircle aria-hidden="true" className="size-6 animate-spin" />}
         {t('easy.failed.send')}
       </button>
+      {photoError && uploads.readyCount === 0 && (
+        <p role="alert" className="text-lg font-semibold text-danger">
+          {t('evidence.required')}
+        </p>
+      )}
     </section>
   )
 }

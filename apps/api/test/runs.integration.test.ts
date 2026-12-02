@@ -196,6 +196,7 @@ describe('executions (TB-EXEC-001..004, TB-RUN-002)', () => {
     const first = await tester.post(url, {
       result_status: 'FAILED',
       actual_result: 'Tombol tidak merespons',
+      evidence: [await lead.proof(project.code)],
       browser_name: 'Chrome',
       tester_id: '1',
       step_results: [

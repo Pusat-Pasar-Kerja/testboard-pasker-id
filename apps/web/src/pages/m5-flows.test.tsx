@@ -38,20 +38,25 @@ describe('evidence while testing (TB-FILE-001)', () => {
     const result = screen.getByRole('group', { name: 'Hasil Uji' })
     await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
     expect(
-      screen.getByText('Hasil Tidak Sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
+      screen.getByText(
+        'Hasil Tidak Sesuai wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.',
+      ),
+    ).toBeInTheDocument()
+    // Saving without a file is refused in plain words.
+    await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Halaman tetap diam')
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
+    expect(
+      await screen.findByText('Lampirkan minimal satu foto atau berkas sebagai bukti.'),
     ).toBeInTheDocument()
 
     await user.upload(screen.getByLabelText('Pilih File'), png('login-gagal.png'))
     expect(await screen.findByText(/tanpa mengurangi ketajaman/)).toBeInTheDocument()
-    expect(
-      screen.queryByText('Hasil Tidak Sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
-    ).toBeNull()
+    expect(screen.queryByText('Lampirkan minimal satu foto atau berkas sebagai bukti.')).toBeNull()
     await user.type(
       screen.getByLabelText('Keterangan untuk login-gagal.png'),
       'Tombol tidak merespons',
     )
     await user.selectOptions(screen.getByLabelText('Langkah untuk login-gagal.png'), 'Langkah 2')
-    await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Halaman tetap diam')
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
 
     expect(await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')).toBeInTheDocument()

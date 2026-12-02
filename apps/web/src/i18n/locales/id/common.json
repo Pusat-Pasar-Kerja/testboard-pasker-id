@@ -1219,7 +1219,8 @@
       "assigneeNotMember": "Orang yang ditugaskan harus anggota aktif proyek ini.",
       "notInProject": "Pilihan ini tidak ada di proyek ini.",
       "notTableFeature": "Fitur ini bukan bagian dari meja Anda.",
-      "unknownAccount": "Akun tidak dikenal."
+      "unknownAccount": "Akun tidak dikenal.",
+      "evidenceRequired": "Lampirkan minimal satu foto atau berkas sebagai bukti."
     }
   },
   "form": {
@@ -1300,9 +1301,11 @@
     "detach": "Lepas {{name}}",
     "detached": "File dilepas.",
     "empty": "Belum ada lampiran.",
-    "failedWarning": "Hasil Tidak Sesuai sebaiknya disertai tangkapan layar sebagai bukti.",
+    "failedWarning": "Hasil Tidak Sesuai wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.",
     "addMore": "Tambah Bukti",
-    "stepBadge": "Langkah {{n}}"
+    "stepBadge": "Langkah {{n}}",
+    "required": "Lampirkan minimal satu foto atau berkas sebagai bukti.",
+    "requiredHint": "Wajib, minimal satu tangkapan layar atau berkas sebagai bukti."
   },
   "importField": {
     "case_code": "Kode Skenario Uji",
@@ -1646,7 +1649,7 @@
       },
       "photo": {
         "title": "Ceritakan bila Ada Masalah",
-        "body": "Tulis apa yang terjadi dan foto layarnya. Bila sudah dilaporkan meja lain, cukup tekan \"Sama\"."
+        "body": "Tulis apa yang terjadi dan lampirkan foto layarnya, wajib minimal satu. Bila sudah dilaporkan meja lain, tekan \"Sama\" dan tetap sertakan fotonya."
       }
     },
     "featureState": {
@@ -1811,18 +1814,20 @@
       "reportOther": "Laporkan Masalah Lain"
     },
     "photo": {
-      "title": "Foto Layar (bila Ada)",
-      "hint": "Foto layar komputer atau HP yang menunjukkan masalahnya. Boleh lebih dari satu.",
+      "title": "Foto atau Berkas (bila Ada)",
+      "hint": "Foto layar komputer atau HP yang menunjukkan masalahnya, atau dokumen (PDF, Word, Excel). Boleh lebih dari satu.",
       "camera": "Ambil Foto",
-      "gallery": "Pilih Gambar",
+      "gallery": "Pilih Gambar atau Berkas",
       "state": {
         "uploading": "Mengirim...",
         "checking": "Memeriksa...",
         "ready": "Siap",
         "failed": "Gagal, Hapus Lalu Coba Lagi"
       },
-      "remove": "Hapus Foto {{name}}",
-      "waiting": "Menunggu foto selesai diperiksa..."
+      "remove": "Hapus {{name}}",
+      "waiting": "Menunggu berkas selesai diperiksa...",
+      "titleRequired": "Foto atau Berkas Bukti",
+      "hintRequired": "Wajib, minimal satu: foto layar yang menunjukkan masalahnya, atau dokumen (PDF, Word, Excel)."
     },
     "case": {
       "actor": "Anda Berperan sebagai: {{actor}}",
@@ -2383,7 +2388,7 @@
         },
         {
           "title": "Ceritakan bila Ada Masalah",
-          "body": "Tulis apa yang terjadi dan foto layarnya. Bila masalah yang sama sudah dilaporkan meja lain, cukup tekan \"Saya Juga Mengalami\"."
+          "body": "Tulis apa yang terjadi dan lampirkan foto layarnya, wajib minimal satu. Bila masalah yang sama sudah dilaporkan meja lain, cukup tekan \"Saya Juga Mengalami\"."
         }
       ],
       "buttons": "Tiga Tombol Jawaban",
@@ -2422,7 +2427,7 @@
         },
         {
           "title": "Catat Hasilnya",
-          "body": "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba. Untuk Tidak Sesuai, tulis apa yang terjadi dan lampirkan foto layar."
+          "body": "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba. Untuk Tidak Sesuai, tulis apa yang terjadi dan lampirkan minimal satu foto layar atau berkas (wajib)."
         },
         {
           "title": "Laporkan Masalah",
@@ -2858,7 +2863,7 @@
         "steps": [
           "Ikuti langkahnya di aplikasi yang diuji.",
           "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba.",
-          "Untuk Tidak Sesuai, tulis apa yang terjadi, lampirkan foto layar, lalu laporkan masalahnya."
+          "Untuk Tidak Sesuai, tulis apa yang terjadi, lampirkan minimal satu foto layar atau berkas (wajib), lalu laporkan masalahnya."
         ]
       },
       "bugs": {
@@ -2866,6 +2871,7 @@
         "what": "Semua masalah proyek: dari UAT dan, setelah go-live, dari masyarakat. Admin meninjau laporan publik dan mengatur tampilan publiknya dengan saklar ON/OFF sendiri.",
         "steps": [
           "Buka satu masalah untuk melihat rincian, foto, dan riwayatnya.",
+          "Setiap masalah baru wajib disertai minimal satu foto layar atau berkas sebagai bukti.",
           "Tab Laporan Publik: tinjau laporan masyarakat sebelum tampil.",
           "Tab Tampilan Publik: nyalakan saklar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya."
         ]

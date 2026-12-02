@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMockDb, tableNumberOf } from '../mocks/seed'
+import { publicReportFiles, tableProof } from '../test/files'
 import { createMockDataSource } from './mock-data-source'
 
 /** The Drive-like structure of ADR 0019 in the demo data: same rules as the API. */
@@ -480,19 +481,16 @@ describe('UAT', () => {
     ).rejects.toMatchObject({ status: 422, details: [{ message: 'EMAIL_REQUIRED' }] })
     const sri = (await source.getWorkshopSession()).table.members.find((m) => m.name === 'Bu Sri')!
     await source.setTableMemberContact(sri.id, { email: 'sri@contoh.invalid', consent: true })
-    const saved = await source.saveWorkshopResult(scenario.run_case_id, {
-      result_status: 'FAILED',
+    const answer = {
+      result_status: 'FAILED' as const,
       note: 'Muncul pesan error merah',
       tester_name: 'Bu Sri',
       client_id: 'hp-1',
-    })
+      evidence: [await tableProof(source)],
+    }
+    const saved = await source.saveWorkshopResult(scenario.run_case_id, answer)
     // The offline outbox sends again: saved once.
-    const retry = await source.saveWorkshopResult(scenario.run_case_id, {
-      result_status: 'FAILED',
-      note: 'Muncul pesan error merah',
-      tester_name: 'Bu Sri',
-      client_id: 'hp-1',
-    })
+    const retry = await source.saveWorkshopResult(scenario.run_case_id, answer)
     expect(retry).toEqual(saved)
     await source.logout()
 
@@ -644,6 +642,7 @@ describe('public pages', () => {
       reporter_name: 'Warga',
       contact: 'warga@contoh.invalid',
       consent: true as const,
+      files: [] as { file_id: string; claim: string }[],
     }
     await expect(source.sendPublicBugReport(MAIN, report)).rejects.toMatchObject({ status: 404 })
     const settings = await source.updateBugReporting(MAIN, {
@@ -659,6 +658,15 @@ describe('public pages', () => {
       accept_reports: true,
     })
     expect(await source.getBugReporting(MAIN)).toEqual(settings)
+    // A report always goes with a photo or file, sent from the form first with its proof.
+    await expect(source.sendPublicBugReport(MAIN, report)).rejects.toMatchObject({ status: 422 })
+    report.files = await publicReportFiles(source, MAIN)
+    await expect(
+      source.sendPublicBugReport(MAIN, {
+        ...report,
+        files: [{ file_id: report.files[0]!.file_id, claim: 'x'.repeat(43) }],
+      }),
+    ).rejects.toMatchObject({ status: 422 })
     await expect(
       source.sendPublicBugReport(MAIN, { ...report, title: 'abc' }),
     ).rejects.toMatchObject({ status: 422 })
@@ -678,6 +686,7 @@ describe('public pages', () => {
       module: { module_code: 'LOKER' },
       scenario: null,
     })
+    expect(db.defects.find((d) => d.id === waiting[0]!.id)?.files).toHaveLength(1)
     // A robot filling the hidden field gets the same answer, and nothing is kept.
     await source.sendPublicBugReport(MAIN, { ...report, website: 'http://spam.invalid' })
     expect(await source.listPublicReports(MAIN)).toHaveLength(1)
@@ -697,6 +706,7 @@ describe('public pages', () => {
       title: 'Coba coba saja',
       description: 'Hanya mencoba formulir.',
       consent: true,
+      files: report.files,
     })
     const [test] = await source.listPublicReports(MAIN)
     await source.deletePublicReport(MAIN, test!.id)
@@ -712,11 +722,13 @@ describe('public pages', () => {
       public_intro: null,
       accept_reports: true,
     })
+    const files = await publicReportFiles(source, MAIN)
     for (let i = 1; i <= 5; i += 1) {
       await source.sendPublicBugReport(MAIN, {
         title: `Laporan nomor ${i}`,
         description: 'Isi laporan yang cukup panjang.',
         consent: true,
+        files,
       })
     }
     await expect(
@@ -724,6 +736,7 @@ describe('public pages', () => {
         title: 'Laporan keenam',
         description: 'Isi laporan yang cukup panjang.',
         consent: true,
+        files,
       }),
     ).rejects.toMatchObject({ status: 429, code: 'RATE_LIMITED' })
   })

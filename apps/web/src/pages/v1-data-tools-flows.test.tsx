@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createMockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
+import { teamProof } from '../test/files'
 
 function setup() {
   const db = createMockDb()
@@ -58,7 +59,11 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     const cycle = db.cycles.find((cy) => cy.projectId === project.id)!
     const bug = await dataSource.createDefect(
       'DEMO-KARIR',
-      { title: 'Bug di siklus pertama', cycle_id: cycle.id },
+      {
+        title: 'Bug di siklus pertama',
+        cycle_id: cycle.id,
+        evidence: [await teamProof(dataSource, 'DEMO-KARIR')],
+      },
       'key-1',
     )
     expect(bug.cycle).toMatchObject({ id: cycle.id, cycle_code: cycle.cycle_code })

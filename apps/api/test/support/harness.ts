@@ -11,6 +11,7 @@ import { execute, insertedId } from '../../src/db/tx.js'
 import { createFileService } from '../../src/files/pipeline.js'
 import type { Scanner } from '../../src/files/scanner.js'
 import { TEST_DATABASE } from './global-setup.js'
+import { uiPng } from './fixtures.js'
 
 /** Shared integration-test harness: real app + real (local, throwaway) database. */
 const envFile = new URL('../../.env', import.meta.url)
@@ -146,6 +147,27 @@ export class Client {
   }
 
   /** Multipart upload of evidence files (field name "files"). */
+  /**
+   * One finished, clean picture of the project, to attach as evidence: every problem report
+   * and every "Tidak Sesuai" result needs one (owner's choice, 2 Dec 2026).
+   */
+  async proof(projectCode: string): Promise<{ file_id: string }> {
+    const res = await this.upload(`/projects/${projectCode}/files`, [
+      { name: 'bukti.png', data: await uiPng() },
+    ])
+    if (res.status !== 202) throw new Error(`proof upload failed: ${res.status}`)
+    await this.harness.files.idle()
+    return { file_id: String(res.json.files[0].id) }
+  }
+
+  /** The same for a table card (Mode Mudah): sent through the table's own upload. */
+  async tableProof(): Promise<{ file_id: string }> {
+    const res = await this.upload('/workshop/files', [{ name: 'bukti.png', data: await uiPng() }])
+    if (res.status !== 202) throw new Error(`table proof upload failed: ${res.status}`)
+    await this.harness.files.idle()
+    return { file_id: String(res.json.files[0].id) }
+  }
+
   async upload(path: string, files: { name: string; data: Buffer | string }[]) {
     const form = new FormData()
     for (const file of files) form.append('files', new Blob([file.data]), file.name)

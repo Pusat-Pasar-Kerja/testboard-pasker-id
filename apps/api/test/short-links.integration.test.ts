@@ -193,6 +193,7 @@ describe('deleting a UAT', () => {
       const saved = await lead.post(`${P()}/run-cases/${uat.runCaseOf(caseId)}/executions`, {
         result_status: status,
         actual_result: status === 'FAILED' ? 'Tombol diam saja' : undefined,
+        evidence: status === 'FAILED' ? [await lead.proof(project.code)] : undefined,
       })
       expect(saved.status).toBe(201)
     }

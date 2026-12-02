@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createMockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
+import { pickPhoto, teamProof } from '../test/files'
 
 /**
  * Results without a UAT and "Dilaporkan oleh" (ADR 0021), in the demo data: a scenario shows
@@ -115,7 +116,11 @@ describe('results on the scenario page', () => {
     await dataSource.createExecution(
       project.project_code,
       target.run_case_id,
-      { result_status: 'FAILED', actual_result: 'Tombol simpan diam saja' },
+      {
+        result_status: 'FAILED',
+        actual_result: 'Tombol simpan diam saja',
+        evidence: [await teamProof(dataSource, project.project_code)],
+      },
       'hasil-1',
     )
     const list = await dataSource.listTestCases(project.project_code, { page_size: 100 })
@@ -223,6 +228,12 @@ describe('privacy', () => {
     ).toBeInTheDocument()
     const before = db.defects.length
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
+    // A photo or document is required too.
+    await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
+    expect(
+      await screen.findByText('Lampirkan minimal satu foto atau berkas sebagai bukti.'),
+    ).toBeInTheDocument()
+    await pickPhoto(user)
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     expect(db.defects.length).toBe(before + 1)

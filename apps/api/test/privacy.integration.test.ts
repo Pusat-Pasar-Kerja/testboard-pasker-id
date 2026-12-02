@@ -51,6 +51,7 @@ beforeAll(async () => {
     title: 'Tombol diam',
     severity_code: 'MEDIUM',
     priority_code: 'MEDIUM',
+    evidence: [await lead.proof(project.code)],
   })
   await execute(
     h.pool,

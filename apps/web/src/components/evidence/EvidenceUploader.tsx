@@ -169,14 +169,27 @@ export function EvidenceUploader({
   steps,
   disabled = false,
   label,
+  required = false,
+  hint,
+  error,
 }: {
   uploads: EvidenceUploads
   steps?: TestCaseStepDto[]
   disabled?: boolean
   label?: string
+  /** Marks the label like a required field (a problem, a "Tidak Sesuai" result). */
+  required?: boolean
+  hint?: string
+  /** Shown while no file is ready, after the person tried to save without one. */
+  error?: string | null
 }) {
   const { t } = useTranslation()
   const inputId = useId()
+  const showError = Boolean(error) && uploads.readyCount === 0
+  const describedBy =
+    [hint ? `${inputId}-hint` : '', showError ? `${inputId}-error` : '']
+      .filter(Boolean)
+      .join(' ') || undefined
   const [dragging, setDragging] = useState(false)
   const { add } = uploads
 
@@ -210,7 +223,26 @@ export function EvidenceUploader({
 
   return (
     <div className="space-y-2">
-      {label && <p className="text-sm font-medium">{label}</p>}
+      {(label || hint) && (
+        <div>
+          {label && (
+            <p className="text-sm font-medium">
+              {label}
+              {required && (
+                <span className="text-danger" aria-hidden="true">
+                  {' '}
+                  *
+                </span>
+              )}
+            </p>
+          )}
+          {hint && (
+            <p id={`${inputId}-hint`} className="mt-0.5 text-xs text-ink-muted">
+              {hint}
+            </p>
+          )}
+        </div>
+      )}
       <div
         onDragOver={(event) => {
           event.preventDefault()
@@ -219,7 +251,11 @@ export function EvidenceUploader({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors duration-200 ease-soft ${
-          dragging ? 'border-brand-500 bg-brand-50' : 'border-line-strong bg-canvas'
+          dragging
+            ? 'border-brand-500 bg-brand-50'
+            : showError
+              ? 'border-danger bg-canvas'
+              : 'border-line-strong bg-canvas'
         } ${disabled ? 'opacity-60' : ''}`}
       >
         <UploadCloud aria-hidden="true" className="size-7 text-brand-600" />
@@ -238,6 +274,9 @@ export function EvidenceUploader({
           multiple
           accept={EVIDENCE_ACCEPT}
           disabled={disabled}
+          aria-required={required || undefined}
+          aria-invalid={showError || undefined}
+          aria-describedby={describedBy}
           className="sr-only"
           onChange={(event) => {
             const chosen = Array.from(event.target.files ?? [])
@@ -247,6 +286,16 @@ export function EvidenceUploader({
         />
         <p className="text-xs text-ink-muted">{t('evidence.rules')}</p>
       </div>
+      {showError && (
+        <p
+          id={`${inputId}-error`}
+          role="alert"
+          className="flex items-center gap-1 text-xs font-medium text-danger"
+        >
+          <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+          {error}
+        </p>
+      )}
       {uploads.items.length > 0 && (
         <ul className="space-y-2" aria-live="polite">
           {uploads.items.map((item) => (

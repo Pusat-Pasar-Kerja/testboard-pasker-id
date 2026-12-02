@@ -117,6 +117,7 @@ import type {
   UatMinutesDto,
   UatMinutesInput,
   UatShareDto,
+  PublicReportFilesDto,
   UatDeleted,
   GroupCardLink,
   ShortLinkTargetDto,
@@ -588,6 +589,13 @@ export interface DataSource {
   ): string
   /** The public report form (after go-live); an Admin reviews every report first. */
   sendPublicBugReport(projectCode: string, input: PublicBugReportInput): Promise<{ received: true }>
+  /** A photo or document for the public report form, with its proof (at least one is needed). */
+  uploadPublicReportFile(projectCode: string, file: File): Promise<PublicReportFilesDto>
+  getPublicReportFileStatus(
+    projectCode: string,
+    fileId: string,
+    claim: string,
+  ): Promise<Pick<FileDto, 'processing_status' | 'scan_status'>>
 
   /** Table card (meja): sign in with the 6-digit code, then Mode Mudah only. */
   joinWorkshop(code: string): Promise<WorkshopSessionDto>
@@ -978,6 +986,15 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     publicFileUrl: (code, fileId, kind, preview) =>
       client.url(
         `/public/projects/${seg(code)}/files/${seg(fileId)}/${kind}${toQueryString(bugPreviewQuery(preview))}`,
+      ),
+    uploadPublicReportFile: (code, file) => {
+      const form = new FormData()
+      form.append('files', file, file.name)
+      return client.upload(`/public/projects/${seg(code)}/report-files`, form)
+    },
+    getPublicReportFileStatus: (code, id, claim) =>
+      client.get(
+        `/public/projects/${seg(code)}/report-files/${seg(id)}/status${toQueryString({ claim })}`,
       ),
     sendPublicBugReport: (code, input) =>
       client.post(`/public/projects/${seg(code)}/reports`, input),

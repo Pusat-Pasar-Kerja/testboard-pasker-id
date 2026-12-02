@@ -2,7 +2,7 @@
 
 Platform web multi-project untuk mendokumentasikan test case, merencanakan siklus UAT, menjalankan pengujian, menyimpan bukti uji, melacak bug, dan menyusun laporan. UI dua bahasa: **Indonesia** dan **English**.
 
-> Status: **versi 1**, live di Pusat Pasar Kerja. Proyek tersusun seperti folder (Fase › Fitur › Skenario), UAT untuk acara uji bersama dengan kelompok bernomor meja dan kartu QR, Mode Mudah untuk peserta, Bug Reporting dengan laporan masyarakat, Unduh / Impor (Excel atau ZIP beserta foto) di setiap halaman data, tautan pendek (…/testboard/K7QM) dengan QR untuk semua yang dibagikan, Berita Acara dan Daftar hadir untuk acara UAT, menu Aksesibilitas lengkap (termasuk membacakan halaman), halaman publik, dan laporan untuk pimpinan. Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md), spesifikasi awal di [`docs/blueprint/`](docs/blueprint/README.md), dan cara berkontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
+> Status: **versi 1**, live di Pusat Pasar Kerja. Proyek tersusun seperti folder (Fase › Fitur › Skenario), UAT untuk acara uji bersama dengan kelompok bernomor meja dan kartu QR, Mode Mudah untuk peserta, Bug Reporting dengan laporan masyarakat, foto atau berkas bukti yang wajib untuk setiap masalah dan hasil Tidak Sesuai, Unduh / Impor (Excel atau ZIP beserta foto) di setiap halaman data, tautan pendek (…/testboard/K7QM) dengan QR untuk semua yang dibagikan, Berita Acara dan Daftar hadir untuk acara UAT, menu Aksesibilitas lengkap (termasuk membacakan halaman), halaman publik, dan laporan untuk pimpinan. Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md), spesifikasi awal di [`docs/blueprint/`](docs/blueprint/README.md), dan cara berkontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Arsitektur
 

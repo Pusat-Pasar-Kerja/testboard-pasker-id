@@ -1,7 +1,11 @@
-import { publicBugReportSchema } from '@testboard/shared'
+import {
+  PUBLIC_REPORT_FILES,
+  publicBugReportSchema,
+  type PublicBugReportInput,
+} from '@testboard/shared'
 import { useMutation } from '@tanstack/react-query'
 import { CircleCheckBig, Send } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { apiErrorText } from '../../lib/api-errors'
@@ -9,6 +13,8 @@ import { ApiClientError } from '../../services/api-client'
 import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
 import { CheckboxField, FormAlert, TextArea, TextField } from '../ui/Form'
+import { PhotoPicker } from '../workshop/PhotoPicker'
+import { usePhotoUploads, type PhotoTransport } from '../workshop/use-photo-uploads'
 
 const EMPTY = {
   title: '',
@@ -23,54 +29,80 @@ const EMPTY = {
  * "Laporkan masalah" for the public (after go-live, ADR 0019). Name and contact are
  * optional and never shown publicly; an Admin reviews every report before it appears. The
  * reporter agrees to the privacy policy before sending; the hidden "website" field catches
- * robots.
+ * robots. At least one photo or document goes with every report (owner's choice, 2 Dec 2026);
+ * the files are sent first and each comes back with a proof that ties it to this form.
  */
 export function PublicReportForm({ projectCode }: { projectCode: string }) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const [form, setForm] = useState(EMPTY)
   const [consent, setConsent] = useState(false)
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof EMPTY | 'consent', string>>>({})
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof typeof EMPTY | 'consent' | 'files', string>>
+  >({})
   const [alert, setAlert] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   const set = (key: keyof typeof EMPTY) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }))
     setErrors((e) => ({ ...e, [key]: undefined }))
   }
+  const transport = useMemo<PhotoTransport>(
+    () => ({
+      upload: async (file) => {
+        const result = await ds.uploadPublicReportFile(projectCode, file)
+        const uploaded = result.files[0]
+        if (uploaded) {
+          return {
+            id: uploaded.file_id,
+            processing_status: uploaded.processing_status,
+            claim: uploaded.claim,
+          }
+        }
+        return { rejected: result.rejected[0]?.failure_reason ?? 'PROCESSING_ERROR' }
+      },
+      status: (id, claim) => ds.getPublicReportFileStatus(projectCode, id, claim ?? ''),
+    }),
+    [ds, projectCode],
+  )
+  const uploads = usePhotoUploads(transport, PUBLIC_REPORT_FILES)
   const send = useMutation({
-    mutationFn: () =>
-      ds.sendPublicBugReport(projectCode, {
-        title: form.title.trim(),
-        description: form.description.trim(),
-        feature: form.feature.trim() || null,
-        reporter_name: form.reporter_name.trim() || null,
-        contact: form.contact.trim() || null,
-        consent: true,
-        website: form.website,
-      }),
+    mutationFn: (input: PublicBugReportInput) => ds.sendPublicBugReport(projectCode, input),
     onSuccess: () => {
       setForm(EMPTY)
       setConsent(false)
+      uploads.clear()
       setSent(true)
     },
-    onError: (error) =>
+    onError: (error) => {
+      // The files' proofs no longer hold (the server restarted): send the files again.
+      if (error instanceof ApiClientError && error.status === 422 && error.fieldErrors().files) {
+        uploads.clear()
+        setErrors((e) => ({ ...e, files: t('evidence.required') }))
+      }
       setAlert(
         error instanceof ApiClientError && error.status === 429
           ? t('public.report.tooMany')
           : apiErrorText(t, error),
-      ),
+      )
+    },
   })
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setAlert(null)
-    const parsed = publicBugReportSchema.safeParse({
+    if (uploads.busy) {
+      setAlert(t('evidence.waitUploads'))
+      return
+    }
+    const input = {
       title: form.title.trim(),
       description: form.description.trim(),
       feature: form.feature.trim() || null,
       reporter_name: form.reporter_name.trim() || null,
       contact: form.contact.trim() || null,
       consent,
-    })
+      files: uploads.claimed(),
+    }
+    const parsed = publicBugReportSchema.safeParse(input)
     if (!parsed.success) {
       const next: typeof errors = {}
       for (const issue of parsed.error.issues) {
@@ -82,13 +114,15 @@ export function PublicReportForm({ projectCode }: { projectCode: string }) {
               ? t('public.report.descriptionHint')
               : key === 'consent'
                 ? t('public.report.consentRequired')
-                : t('form.invalid')
+                : key === 'files'
+                  ? t('evidence.required')
+                  : t('form.invalid')
       }
       setErrors(next)
       setAlert(t('form.invalid'))
       return
     }
-    send.mutate()
+    send.mutate({ ...input, consent: true, website: form.website })
   }
 
   if (sent) {
@@ -135,6 +169,7 @@ export function PublicReportForm({ projectCode }: { projectCode: string }) {
         onChange={(e) => set('feature')(e.target.value)}
         error={errors.feature}
       />
+      <PhotoPicker uploads={uploads} required compact error={errors.files} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField
           label={t('public.report.name')}

@@ -79,6 +79,7 @@ describe('recording a result without a UAT', () => {
     const onBehalf = await lead.post(`${P()}/run-cases/${target.run_case_id}/executions`, {
       result_status: 'FAILED',
       actual_result: 'Tombol simpan diam saja',
+      evidence: [await lead.proof(project.code)],
       reporter_name: 'Pak Joko',
       reporter_email: 'Joko@Contoh.invalid',
     })

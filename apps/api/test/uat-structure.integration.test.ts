@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { uiPng } from './support/fixtures.js'
 import { addMember, Client, createHarness, createProject, createUser } from './support/harness.js'
 
 /**
@@ -380,10 +381,24 @@ describe('Bug Reporting (public switch and public report form)', () => {
     contact: 'warga@contoh.invalid',
     consent: true,
   }
-  const send = (client: Client, body: unknown, ip = '198.51.100.7') =>
-    client.request('POST', `/public/projects/${project.code}/reports`, body, {
-      'X-Forwarded-For': ip,
-    })
+  /** A photo sent from the public form first, with the proof the report must show. */
+  const publicProof = async (client: Client) => {
+    const res = await client.upload(`/public/projects/${project.code}/report-files`, [
+      { name: 'bukti.png', data: await uiPng() },
+    ])
+    // A closed form takes no files either; the report itself then says why.
+    if (res.status !== 202) return []
+    await h.files.idle()
+    const [file] = res.json.files as { file_id: string; claim: string }[]
+    return [{ file_id: file!.file_id, claim: file!.claim }]
+  }
+  const send = async (client: Client, body: Record<string, unknown>, ip = '198.51.100.7') =>
+    client.request(
+      'POST',
+      `/public/projects/${project.code}/reports`,
+      'files' in body ? body : { ...body, files: await publicProof(client) },
+      { 'X-Forwarded-For': ip },
+    )
 
   it('is closed by default, and only Admins change it', async () => {
     expect((await lead.get(`${P()}/bug-reporting`)).json).toEqual({

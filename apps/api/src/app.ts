@@ -61,7 +61,7 @@ function publicSettings(all: SiteSettings): PublicSiteSettings {
 }
 
 const UPLOAD_PATH =
-  /(\/projects\/[^/]+\/(files|imports|transfer\/import\/[a-z]+\/preview|uats\/\d+\/share\/image)|\/workshop\/files|\/admin\/transfer\/import\/accounts\/preview)\/?$/
+  /(\/projects\/[^/]+\/(files|imports|transfer\/import\/[a-z]+\/preview|uats\/\d+\/share\/image)|\/workshop\/files|\/public\/projects\/[^/]+\/report-files|\/admin\/transfer\/import\/accounts\/preview)\/?$/
 
 /** What a workshop table card may reach: Mode Mudah, the public pages and its own session. */
 const TABLE_ALLOWED =

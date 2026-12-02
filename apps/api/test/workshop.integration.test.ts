@@ -201,10 +201,22 @@ describe('table cards and easy answers', () => {
     })
     expect(noNote.status).toBe(422)
 
+    // Without a photo or file a "Tidak Sesuai" answer is not taken (owner's choice).
+    const noPhoto = await meja1.client.post(`/workshop/cases/${runCaseOf('LOKER', 1)}/result`, {
+      result_status: 'FAILED',
+      note: 'Tombol simpan tidak merespon setelah formulir diisi',
+      tester_name: 'Pak Budi',
+    })
+    expect(noPhoto.status).toBe(422)
+    expect(noPhoto.json.error.details[0]).toMatchObject({
+      field: 'evidence',
+      message: 'EVIDENCE_REQUIRED',
+    })
     const failed = await meja1.client.post(`/workshop/cases/${runCaseOf('LOKER', 1)}/result`, {
       result_status: 'FAILED',
       note: 'Tombol simpan tidak merespon setelah formulir diisi',
       tester_name: 'Pak Budi',
+      evidence: [await meja1.client.tableProof()],
     })
     expect(failed.status).toBe(201)
     expect(failed.json.defect).toMatchObject({ created: true })
@@ -241,6 +253,7 @@ describe('table cards and easy answers', () => {
       result_status: 'FAILED',
       same_as_defect_id: bugId,
       tester_name: 'Bu Ani',
+      evidence: [await meja2.client.tableProof()],
     })
     expect(same.status).toBe(201)
     expect(same.json.defect).toMatchObject({ id: bugId, created: false })
@@ -294,6 +307,7 @@ describe('table cards and easy answers', () => {
       module_id: modules.GIG,
       note: 'Tombol simpan tidak merespon di halaman gig',
       tester_name: 'Pak Dedi',
+      evidence: [await meja3.client.tableProof()],
     })
     expect(dup.status).toBe(201)
     const marked = await lead.post(`${W()}/inbox/${dup.json.id}`, { duplicate_of_id: bugId })

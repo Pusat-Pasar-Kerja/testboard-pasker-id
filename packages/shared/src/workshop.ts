@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { IdString } from './api.js'
 import type { DefectSeverity, DefectStatus, ExecutionStatus, RunStatus } from './enums.js'
 import { DEFECT_PRIORITIES, DEFECT_SEVERITIES } from './enums.js'
-import { evidenceRefSchema } from './files.js'
+import { EVIDENCE_REQUIRED, evidenceRefSchema } from './files.js'
 import { emailSchema, passwordSchema } from './schemas.js'
 import { wordTokens } from './similarity.js'
 
@@ -231,6 +231,10 @@ export const workshopResultSchema = z
     path: ['note'],
     message: 'Describe what happened',
   })
+  .refine((v) => v.result_status !== 'FAILED' || Boolean(v.evidence?.length), {
+    path: ['evidence'],
+    message: EVIDENCE_REQUIRED,
+  })
 export type WorkshopResultInput = z.input<typeof workshopResultSchema>
 
 export const workshopBugSchema = z.object({
@@ -238,7 +242,7 @@ export const workshopBugSchema = z.object({
   note: z.string().trim().min(3).max(5000),
   title: optionalText(200),
   tester_name: testerName,
-  evidence: z.array(evidenceRefSchema).max(10).optional(),
+  evidence: z.array(evidenceRefSchema).min(1, EVIDENCE_REQUIRED).max(10),
   client_id: z.string().max(64).optional(),
 })
 export type WorkshopBugInput = z.input<typeof workshopBugSchema>

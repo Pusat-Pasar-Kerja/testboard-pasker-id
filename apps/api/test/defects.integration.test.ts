@@ -36,12 +36,17 @@ async function attempt(result: 'FAILED' | 'PASSED' = 'FAILED') {
   const execution = await tester.post(`${P()}/run-cases/${runCaseId}/executions`, {
     result_status: result,
     actual_result: result === 'FAILED' ? 'Tombol tidak merespons' : null,
+    evidence: result === 'FAILED' ? [await lead.proof(project.code)] : undefined,
   })
   return { runCaseId: runCaseId as string, executionId: execution.json.id as string }
 }
 
-const createBug = (client: Client, body: Record<string, unknown> = {}) =>
-  client.post(`${P()}/defects`, { title: 'Tombol simpan tidak merespons', ...body })
+const createBug = async (client: Client, body: Record<string, unknown> = {}) =>
+  client.post(`${P()}/defects`, {
+    title: 'Tombol simpan tidak merespons',
+    evidence: [await lead.proof(project.code)],
+    ...body,
+  })
 
 beforeAll(async () => {
   project = await createProject(h.pool)
@@ -110,7 +115,10 @@ describe('creating bugs', () => {
   })
 
   it('returns the first bug again for a repeated Idempotency-Key', async () => {
-    const body = { title: 'Klik ganda membuat dua bug?' }
+    const body = {
+      title: 'Klik ganda membuat dua bug?',
+      evidence: [await lead.proof(project.code)],
+    }
     const headers = { 'Idempotency-Key': 'bug-create-key-0001' }
     const a = await tester.request('POST', `${P()}/defects`, body, headers)
     const b = await tester.request('POST', `${P()}/defects`, body, headers)
@@ -147,6 +155,7 @@ describe('status workflow', () => {
     const retest = await tester.post(`${P()}/run-cases/${runCaseId}/executions`, {
       result_status: 'FAILED',
       actual_result: 'Masih tidak merespons',
+      evidence: [await lead.proof(project.code)],
     })
     expect(retest.json.attempt_number).toBe(2)
     expect((await tester.get(url)).json.status_code).toBe('READY_FOR_RETEST')

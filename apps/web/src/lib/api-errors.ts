@@ -35,7 +35,9 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   'This import can no longer be changed.': 'importLocked',
   'An applied import is kept as history.': 'importLocked',
   'This file is not available.': 'fileUnavailable',
+  EVIDENCE_REQUIRED: 'evidenceRequired',
   'The uploaded file is no longer available.': 'fileUnavailable',
+  'File not found in this project': 'fileUnavailable',
   'The test run is not open.': 'runNotActive',
   'Tests can only be recorded while the run is ACTIVE.': 'runNotActive',
   'Restore the archived test case before editing it.': 'caseArchived',
@@ -118,6 +120,7 @@ type ServerTextKey =
   | 'notInProject'
   | 'notTableFeature'
   | 'unknownAccount'
+  | 'evidenceRequired'
 
 /** Plain-words text for one server message or detail code, or null when unknown. */
 export function serverText(t: TFunction, message: string | undefined): string | null {

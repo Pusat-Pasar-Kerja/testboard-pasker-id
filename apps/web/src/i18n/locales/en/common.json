@@ -1219,7 +1219,8 @@
       "assigneeNotMember": "The assignee must be an active member of this project.",
       "notInProject": "This choice does not exist in this project.",
       "notTableFeature": "This feature is not part of your table.",
-      "unknownAccount": "Unknown account."
+      "unknownAccount": "Unknown account.",
+      "evidenceRequired": "Attach at least one photo or file as evidence."
     }
   },
   "form": {
@@ -1300,9 +1301,11 @@
     "detach": "Detach {{name}}",
     "detached": "File detached.",
     "empty": "No attachments yet.",
-    "failedWarning": "A \"Not as Expected\" result should come with a screenshot as evidence.",
+    "failedWarning": "A \"Not as Expected\" result needs at least one screenshot or file as evidence.",
     "addMore": "Add Evidence",
-    "stepBadge": "Step {{n}}"
+    "stepBadge": "Step {{n}}",
+    "required": "Attach at least one photo or file as evidence.",
+    "requiredHint": "Required, at least one screenshot or file as evidence."
   },
   "importField": {
     "case_code": "Test Scenario Code",
@@ -1646,7 +1649,7 @@
       },
       "photo": {
         "title": "Tell Us About Problems",
-        "body": "Write what happened and take a photo. If another table already reported it, just press \"Same\"."
+        "body": "Write what happened and attach a photo of the screen; at least one is required. If another table already reported it, press \"Same\" and still add the photo."
       }
     },
     "featureState": {
@@ -1811,18 +1814,20 @@
       "reportOther": "Report Another Problem"
     },
     "photo": {
-      "title": "Photo of the Screen (If Any)",
-      "hint": "Take a photo of the computer or phone screen showing the problem. More than one is fine.",
+      "title": "Photo or File (If Any)",
+      "hint": "A photo of the computer or phone screen showing the problem, or a document (PDF, Word, Excel). More than one is fine.",
       "camera": "Take a Photo",
-      "gallery": "Choose a Picture",
+      "gallery": "Choose a Picture or File",
       "state": {
         "uploading": "Sending...",
         "checking": "Checking...",
         "ready": "Ready",
         "failed": "Failed, Remove and Try Again"
       },
-      "remove": "Remove Photo {{name}}",
-      "waiting": "Waiting for the photos to be checked..."
+      "remove": "Remove {{name}}",
+      "waiting": "Waiting for the files to be checked...",
+      "titleRequired": "Photo or File as Evidence",
+      "hintRequired": "Required, at least one: a photo of the screen showing the problem, or a document (PDF, Word, Excel)."
     },
     "case": {
       "actor": "You Act as: {{actor}}",
@@ -2383,7 +2388,7 @@
         },
         {
           "title": "Tell Us About Problems",
-          "body": "Write what happened and take a photo of the screen. If another table already reported it, just press \"I have it too\"."
+          "body": "Write what happened and attach a photo of the screen; at least one is required. If another table already reported the same problem, just press \"I Saw This Too\"."
         }
       ],
       "buttons": "Three Answer Buttons",
@@ -2422,7 +2427,7 @@
         },
         {
           "title": "Record the Result",
-          "body": "Choose Passed, Failed or Could Not Try. For Failed, write what happened and attach a screenshot."
+          "body": "Choose Passed, Failed or Could Not Try. For Failed, write what happened and attach at least one screenshot or file (required)."
         },
         {
           "title": "Report a Problem",
@@ -2855,7 +2860,7 @@
         "steps": [
           "Follow its steps in the service under test.",
           "Choose As Expected, Not as Expected, or Could Not Try.",
-          "For Not as Expected, describe what happened, attach a screenshot, then report the problem."
+          "For Not as Expected, describe what happened, attach at least one screenshot or file (required), then report the problem."
         ]
       },
       "bugs": {
@@ -2863,6 +2868,7 @@
         "what": "Every problem of the project: from UAT and, after go-live, from the public. Admins review public reports and set up the public view with its own ON/OFF switch.",
         "steps": [
           "Open a problem to see its details, photos and history.",
+          "Every new problem needs at least one screenshot or file as evidence.",
           "Public reports tab: review reports from the public before they show.",
           "Public View tab: switch it on, choose what may be seen, then share its short link and QR code."
         ]

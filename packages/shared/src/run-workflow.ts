@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { evidenceRefSchema, UPLOAD_LIMITS } from './files.js'
+import { EVIDENCE_REQUIRED, evidenceRefSchema, UPLOAD_LIMITS } from './files.js'
 import { codeSchema, emailSchema } from './schemas.js'
 import { CYCLE_STATUSES, RUN_STATUSES, type ExecutionStatus, type RunStatus } from './enums.js'
 
@@ -98,44 +98,58 @@ export const runCasesAssignSchema = z.object({
   assigned_to: idString.nullable(),
 })
 
-export const executionCreateSchema = z
-  .object({
-    result_status: z.enum(RECORDABLE_RESULTS),
-    actual_result: optionalText(65_000),
-    notes: optionalText(65_000),
-    execution_kind: z.enum(['RETEST', 'RERUN']).optional(),
-    browser_name: optionalText(100),
-    device_name: optionalText(100),
-    operating_system: optionalText(100),
-    /** "Dilaporkan oleh"; the API fills in the signed-in account when these are left out. */
-    reporter_name: optionalText(200),
-    reporter_email: emailSchema.nullable().optional(),
-    step_results: z
-      .array(
-        z.object({
-          step_number: z.number().int().min(1).max(500),
-          result_status: z.enum(STEP_RESULTS),
-          actual_result: optionalText(10_000),
-        }),
-      )
-      .max(500)
-      .optional(),
-    /** Evidence uploaded before saving (doc 06); must be READY + CLEAN in this project. */
-    evidence: z.array(evidenceRefSchema).max(UPLOAD_LIMITS.attachPerRequest).optional(),
-  })
-  .superRefine((value, ctx) => {
-    // doc 02: FAILED needs the actual result; BLOCKED and SKIPPED need a reason.
-    if (value.result_status === 'FAILED' && !value.actual_result) {
-      ctx.addIssue({ code: 'custom', path: ['actual_result'], message: 'Required for FAILED' })
-    }
-    if ((value.result_status === 'BLOCKED' || value.result_status === 'SKIPPED') && !value.notes) {
-      ctx.addIssue({ code: 'custom', path: ['notes'], message: 'A reason is required' })
-    }
-    const numbers = (value.step_results ?? []).map((s) => s.step_number)
-    if (new Set(numbers).size !== numbers.length) {
-      ctx.addIssue({ code: 'custom', path: ['step_results'], message: 'Duplicate step number' })
-    }
-  })
+const executionFields = z.object({
+  result_status: z.enum(RECORDABLE_RESULTS),
+  actual_result: optionalText(65_000),
+  notes: optionalText(65_000),
+  execution_kind: z.enum(['RETEST', 'RERUN']).optional(),
+  browser_name: optionalText(100),
+  device_name: optionalText(100),
+  operating_system: optionalText(100),
+  /** "Dilaporkan oleh"; the API fills in the signed-in account when these are left out. */
+  reporter_name: optionalText(200),
+  reporter_email: emailSchema.nullable().optional(),
+  step_results: z
+    .array(
+      z.object({
+        step_number: z.number().int().min(1).max(500),
+        result_status: z.enum(STEP_RESULTS),
+        actual_result: optionalText(10_000),
+      }),
+    )
+    .max(500)
+    .optional(),
+  /** Evidence uploaded before saving (doc 06); must be READY + CLEAN in this project. */
+  evidence: z.array(evidenceRefSchema).max(UPLOAD_LIMITS.attachPerRequest).optional(),
+})
+
+function executionChecks(value: z.infer<typeof executionFields>, ctx: z.RefinementCtx) {
+  // doc 02: FAILED needs the actual result; BLOCKED and SKIPPED need a reason.
+  if (value.result_status === 'FAILED' && !value.actual_result) {
+    ctx.addIssue({ code: 'custom', path: ['actual_result'], message: 'Required for FAILED' })
+  }
+  if ((value.result_status === 'BLOCKED' || value.result_status === 'SKIPPED') && !value.notes) {
+    ctx.addIssue({ code: 'custom', path: ['notes'], message: 'A reason is required' })
+  }
+  const numbers = (value.step_results ?? []).map((s) => s.step_number)
+  if (new Set(numbers).size !== numbers.length) {
+    ctx.addIssue({ code: 'custom', path: ['step_results'], message: 'Duplicate step number' })
+  }
+}
+
+/** A result as any recording needs it, also results imported from older sheets. */
+export const executionRecordSchema = executionFields.superRefine(executionChecks)
+
+/**
+ * A result typed in the app: a "Tidak Sesuai" result also needs a photo or file (owner's
+ * choice, 2 Dec 2026). Imports of old results use executionRecordSchema.
+ */
+export const executionCreateSchema = executionFields.superRefine((value, ctx) => {
+  executionChecks(value, ctx)
+  if (value.result_status === 'FAILED' && !value.evidence?.length) {
+    ctx.addIssue({ code: 'custom', path: ['evidence'], message: EVIDENCE_REQUIRED })
+  }
+})
 
 export type ExecutionCreateInput = z.infer<typeof executionCreateSchema>
 

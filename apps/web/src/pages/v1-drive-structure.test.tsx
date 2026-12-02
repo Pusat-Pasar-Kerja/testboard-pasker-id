@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createMockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
+import { publicReportFiles } from '../test/files'
 import { renderRoute } from '../test/render'
 
 /**
@@ -127,6 +128,7 @@ describe('Bug Reporting', () => {
       description: 'Butuh lebih dari 30 detik untuk tampil.',
       reporter_name: 'Warga',
       consent: true,
+      files: await publicReportFiles(dataSource, 'DEMO-KARIR'),
     })
     const report = db.defects.at(-1)!
     renderRoute('/projects/DEMO-KARIR/bugs?tab=laporan', { dataSource })

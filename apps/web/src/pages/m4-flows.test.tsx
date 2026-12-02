@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createMockDb, type MockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
+import { attachScreenshot } from '../test/files'
 import { renderRoute } from '../test/render'
 
 const P = '/projects/DEMO-KARIR'
@@ -29,9 +30,15 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
     expect(await screen.findByText('Periksa kembali isian yang ditandai.')).toBeInTheDocument()
+    // A problem always carries a screenshot or file.
+    expect(
+      screen.getByText('Lampirkan minimal satu foto atau berkas sebagai bukti.'),
+    ).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/^Judul/), 'Foto profil gagal diunggah di Safari')
     await user.selectOptions(screen.getByLabelText(/^Sumber/), 'Laporan Pengguna')
+    await attachScreenshot(user)
+    expect(screen.queryByText('Lampirkan minimal satu foto atau berkas sebagai bukti.')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     expect(await screen.findByText(`Masalah BUG-DKR-${next} dibuat.`)).toBeInTheDocument()
@@ -60,6 +67,7 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
     const result = screen.getByRole('group', { name: 'Hasil Uji' })
     await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
     await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Halaman putih setelah klik Kirim')
+    await attachScreenshot(user)
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')
 
@@ -79,6 +87,8 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
     await waitFor(() => expect(router.state.location.pathname).toContain(`/cases/${rc?.id}`))
     const created = db.defects.at(-1)
     expect(created?.executionIds).toHaveLength(1)
+    // The attempt's screenshot goes with the problem, without being uploaded again.
+    expect(created?.files).toHaveLength(1)
     expect(
       await screen.findByText('Halaman putih setelah klik Kirim', { selector: 'span' }),
     ).toBeInTheDocument()

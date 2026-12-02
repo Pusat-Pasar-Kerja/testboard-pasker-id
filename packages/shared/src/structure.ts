@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { IdString } from './api.js'
-import type { CycleStatus, RunStatus } from './enums.js'
+import type { CycleStatus, FileProcessingStatus, FileScanStatus, RunStatus } from './enums.js'
+import { EVIDENCE_REQUIRED, PUBLIC_REPORT_FILES, type FileFailureReason } from './files.js'
 import { emailSchema } from './schemas.js'
 import {
   PUBLIC_FIELDS,
@@ -292,8 +293,31 @@ export const publicBugReportSchema = z.object({
   /** The privacy policy tick (/privasi); the form is not sent without it. */
   consent: z.literal(true),
   website: z.string().max(200).optional(),
+  /**
+   * Photos or documents sent from the form first (at least one, owner's choice): each with
+   * the proof the server gave when it received it, so nobody attaches someone else's file.
+   */
+  files: z
+    .array(z.object({ file_id: idString, claim: z.string().trim().min(16).max(128) }))
+    .min(1, EVIDENCE_REQUIRED)
+    .max(PUBLIC_REPORT_FILES),
 })
 export type PublicBugReportInput = z.input<typeof publicBugReportSchema>
+
+/** What the public form's upload answers: the files taken, and the ones refused. */
+export interface PublicReportFilesDto {
+  files: PublicReportFileDto[]
+  rejected: { original_filename: string; failure_reason: FileFailureReason }[]
+}
+
+/** A file received from the public form, with its proof for the report. */
+export interface PublicReportFileDto {
+  file_id: string
+  claim: string
+  original_filename: string
+  processing_status: FileProcessingStatus
+  scan_status: FileScanStatus
+}
 
 export interface PublicBugReportingDto {
   project: { code: string; name: string }

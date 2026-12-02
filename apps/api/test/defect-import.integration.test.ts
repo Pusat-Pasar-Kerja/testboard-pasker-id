@@ -201,6 +201,7 @@ beforeAll(async () => {
     await lead.post(`${P()}/run-cases/${runCaseId}/executions`, {
       result_status: 'FAILED',
       actual_result: 'Tombol kirim tidak merespons',
+      evidence: [await lead.proof(project.code)],
     })
   ).json.id
 })

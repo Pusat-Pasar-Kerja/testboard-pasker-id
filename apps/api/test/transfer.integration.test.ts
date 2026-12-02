@@ -319,6 +319,7 @@ describe('problems', () => {
       title: 'Tombol simpan diam',
       severity_code: 'MEDIUM',
       priority_code: 'MEDIUM',
+      evidence: [await lead.proof(project.code)],
     })
     expect(bug.status).toBe(201)
     const res = await lead.raw(`${P()}/transfer/export/bugs`)

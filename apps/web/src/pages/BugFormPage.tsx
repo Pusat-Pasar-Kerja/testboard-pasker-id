@@ -153,7 +153,7 @@ function BugFormBody({
   const cycles = useCycles(code)
   const members = useMembers(code)
   const [form, setForm] = useState<BugForm>(initial)
-  const [errors, setErrors] = useState<Partial<Record<keyof BugForm, string>>>({})
+  const [errors, setErrors] = useState<Partial<Record<keyof BugForm | 'evidence', string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const idempotencyKey = useRef(newIdempotencyKey())
   const allowLeave = useRef(false)
@@ -281,15 +281,17 @@ function BugFormBody({
     }
     const result = (existing ? defectUpdateSchema : defectCreateSchema).safeParse(input)
     if (!result.success) {
-      const next: Partial<Record<keyof BugForm, string>> = {}
+      const next: typeof errors = {}
       for (const issue of result.error.issues) {
-        const key = String(issue.path[0] ?? '') as keyof BugForm
+        const key = String(issue.path[0] ?? '') as keyof typeof errors
         next[key] =
-          issue.code === 'too_small' && 'minimum' in issue && Number(issue.minimum) > 1
-            ? t('form.tooShort', { min: Number(issue.minimum) })
-            : issue.code === 'too_small' || issue.code === 'invalid_type'
-              ? t('form.required')
-              : issue.message
+          key === 'evidence'
+            ? t('evidence.required')
+            : issue.code === 'too_small' && 'minimum' in issue && Number(issue.minimum) > 1
+              ? t('form.tooShort', { min: Number(issue.minimum) })
+              : issue.code === 'too_small' || issue.code === 'invalid_type'
+                ? t('form.required')
+                : issue.message
       }
       setErrors(next)
       setFormError(t('form.invalid'))
@@ -385,7 +387,10 @@ function BugFormBody({
             </Section>
 
             {!existing && (
-              <Section title={t('pages.execution.evidenceHeading')}>
+              <Section
+                title={t('pages.execution.evidenceHeading')}
+                description={t('evidence.requiredHint')}
+              >
                 <div className="space-y-4">
                   {link && link.files.length > 0 && (
                     <fieldset className="space-y-2">
@@ -423,6 +428,7 @@ function BugFormBody({
                   <EvidenceUploader
                     uploads={uploads}
                     label={link && link.files.length > 0 ? t('pages.bugForm.newFiles') : undefined}
+                    error={reuse.size === 0 ? errors.evidence : null}
                   />
                 </div>
               </Section>

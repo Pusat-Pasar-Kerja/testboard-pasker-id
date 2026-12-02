@@ -43,7 +43,13 @@ beforeAll(async () => {
 })
 
 const bug = async (client: Client, body: Record<string, unknown> = {}) =>
-  (await client.post(`${P()}/defects`, { title: 'Tombol simpan tidak merespons', ...body })).json
+  (
+    await client.post(`${P()}/defects`, {
+      title: 'Tombol simpan tidak merespons',
+      evidence: [await lead.proof(project.code)],
+      ...body,
+    })
+  ).json
 
 describe('bug phase (cycle)', () => {
   it('stores, filters and validates the cycle of a bug', async () => {
@@ -65,7 +71,11 @@ describe('bug phase (cycle)', () => {
         [other.id],
       ),
     )
-    const refused = await lead.post(`${P()}/defects`, { title: 'Bug lain', cycle_id: foreign })
+    const refused = await lead.post(`${P()}/defects`, {
+      title: 'Bug lain',
+      cycle_id: foreign,
+      evidence: [await lead.proof(project.code)],
+    })
     expect(refused.status).toBe(422)
     expect(refused.json.error.details[0].field).toBe('cycle_id')
 

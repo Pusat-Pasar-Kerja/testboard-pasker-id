@@ -5,6 +5,7 @@ import { createMockDb } from '../mocks/seed'
 import { ApiClientError } from '../services/api-client'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
+import { pickPhoto, tableProof } from '../test/files'
 
 /**
  * Mode Workshop (ADR 0016) inside a UAT (ADR 0019) in the demo data: public UAT, public Bug
@@ -87,11 +88,13 @@ describe('public front page, public UAT and public Bug Reporting', () => {
       'Setelah menekan Lamar, tidak terjadi apa-apa.',
     )
     await user.type(screen.getByLabelText(/Nama Anda/), 'Warga')
+    await pickPhoto(user)
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     const report = db.defects.at(-1)!
     expect(report).toMatchObject({ title: 'Tombol lamar tidak merespons', source_kind: 'PUBLIC' })
+    expect(report.files).toHaveLength(1)
     expect(report.reviewedAt ?? null).toBeNull()
     const waiting = await dataSource.listPublicReports(project.project_code)
     expect(waiting.map((r) => r.title)).toContain('Tombol lamar tidak merespons')
@@ -147,10 +150,16 @@ describe('table card and Mode Mudah', () => {
     await user.click(await screen.findByRole('button', { name: 'Tidak Sesuai' }))
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText(/Ceritakan dulu apa yang terjadi/)).toBeInTheDocument()
+    // A photo or file goes with every "Tidak Sesuai" answer.
+    expect(
+      screen.getByText('Lampirkan minimal satu foto atau berkas sebagai bukti.'),
+    ).toBeInTheDocument()
     await user.type(
       screen.getByLabelText(/Apa yang terjadi/),
       'Tombol simpan tidak merespon setelah formulir diisi',
     )
+    await pickPhoto(user)
+    expect(screen.queryByText('Lampirkan minimal satu foto atau berkas sebagai bukti.')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText(/Masalah dicatat dengan kode BUG-/)).toBeInTheDocument()
     const bug = db.defects.at(-1)!
@@ -158,6 +167,7 @@ describe('table card and Mode Mudah', () => {
       actual_behavior: 'Tombol simpan tidak merespon setelah formulir diisi',
       legacyReporterName: 'Bu Sri',
     })
+    expect(db.executions.at(-1)?.files).toHaveLength(1)
   })
 
   it('keeps a table card out of the staff pages', async () => {
@@ -182,6 +192,7 @@ describe('table card and Mode Mudah', () => {
     await dataSource.saveWorkshopResult(runCase.run_case_id, {
       result_status: 'FAILED',
       note: 'Halaman kosong setelah login',
+      evidence: [await tableProof(dataSource)],
     })
     await dataSource.logout()
     await dataSource.joinWorkshop('135791')
@@ -285,6 +296,7 @@ describe('facilitator side', () => {
     const saved = await dataSource.saveWorkshopResult(scenario.run_case_id, {
       result_status: 'FAILED',
       note: 'Muncul pesan error merah',
+      evidence: [await tableProof(dataSource)],
     })
     await dataSource.logout()
     renderRoute(`/projects/DEMO-KARIR/uat/${uat.id}?tab=masuk`, { dataSource })

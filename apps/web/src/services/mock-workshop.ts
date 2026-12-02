@@ -1,4 +1,6 @@
 import {
+  evidenceTypeFor,
+  PUBLIC_EVIDENCE_TYPES,
   BUG_PUBLIC_FIELDS,
   bugReportingSettingsSchema,
   canTransitionDefect,
@@ -67,6 +69,8 @@ import type { DataSource, PublicPreview, UploadOptions, UploadResult } from './d
 type WorkshopMethods = Pick<
   DataSource,
   | 'listPublicUats'
+  | 'uploadPublicReportFile'
+  | 'getPublicReportFileStatus'
   | 'getPublicUat'
   | 'findPublicUatOfCycle'
   | 'listPublicBugReporting'
@@ -978,6 +982,40 @@ export function createMockWorkshop(deps: WorkshopDeps) {
 
     publicFileUrl: (_code, fileId) => deps.fileUrl(fileId),
 
+    /** Demo of the public form's files: the proof is simply tied to the file's number. */
+    uploadPublicReportFile: async (code, file) => {
+      const project = publicProject(code)
+      const settings = bugReportingOf(project.id)
+      if (!settings.is_public || !settings.accept_reports) notFound()
+      const type = evidenceTypeFor(file.name)
+      if (!type || !(PUBLIC_EVIDENCE_TYPES as readonly string[]).includes(type)) {
+        return {
+          files: [],
+          rejected: [{ original_filename: file.name, failure_reason: 'TYPE_NOT_ALLOWED' }],
+        }
+      }
+      const result = await deps.storeUpload(project.id, file, {}, '')
+      return {
+        files: result.files.map((f) => ({
+          file_id: f.id,
+          claim: `mock-claim-${f.id}`,
+          original_filename: f.original_filename,
+          processing_status: f.processing_status,
+          scan_status: f.scan_status,
+        })),
+        rejected: result.rejected,
+      }
+    },
+    getPublicReportFileStatus: (code, fileId, claim) =>
+      delay(() => {
+        const project = publicProject(code)
+        if (claim !== `mock-claim-${fileId}`) notFound()
+        const f =
+          db.files.find((x) => x.id === fileId && x.projectId === project.id && !x.deleted) ??
+          notFound()
+        return { processing_status: f.processing_status, scan_status: f.scan_status }
+      }),
+
     sendPublicBugReport: (code, input) =>
       delay(() => {
         const project = publicProject(code)
@@ -988,6 +1026,13 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         const data = parsed.data
         // The trap field people never see: a robot gets the same friendly answer, nothing kept.
         if (data.website) return { received: true as const }
+        if (data.files.some((f) => f.claim !== `mock-claim-${f.file_id}`)) {
+          problem(422, 'VALIDATION_ERROR', 'files', 'File not found in this project')
+        }
+        const files = assertFiles(
+          project.id,
+          data.files.map((f) => ({ file_id: f.file_id })),
+        )
         if (!allowReport()) {
           refuse(429, 'RATE_LIMITED', 'Too many reports from this device. Try again later.')
         }
@@ -1028,6 +1073,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           executionIds: [],
           history: [{ from: null, to: 'OPEN', by: '', comment: null, at }],
           comments: [],
+          files,
         })
         return { received: true as const }
       }),

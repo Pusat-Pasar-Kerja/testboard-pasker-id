@@ -77,6 +77,7 @@ beforeAll(async () => {
   const failed = await execute(a.runCase(login.id), {
     result_status: 'FAILED',
     actual_result: '=HYPERLINK("http://evil.example","klik")',
+    evidence: [await lead.proof(project.code)],
   })
   failedExecution = failed.json.id
   await execute(a.runCase(login.id), { result_status: 'PASSED' })
@@ -92,9 +93,14 @@ beforeAll(async () => {
     title: 'Login gagal sekali',
     severity_code: 'HIGH',
     execution_ids: [failedExecution],
+    evidence: [await lead.proof(project.code)],
   })
   expect(bug.status).toBe(201)
-  await tester.post(`${P()}/defects`, { title: 'Ejaan label', severity_code: 'LOW' })
+  await tester.post(`${P()}/defects`, {
+    title: 'Ejaan label',
+    severity_code: 'LOW',
+    evidence: [await lead.proof(project.code)],
+  })
 })
 
 describe('report overview', () => {

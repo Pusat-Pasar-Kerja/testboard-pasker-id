@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createMockDb, type MockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
+import { attachScreenshot } from '../test/files'
 import { renderRoute } from '../test/render'
 
 const P = '/projects/DEMO-KARIR'
@@ -110,7 +111,7 @@ describe('UAT planning (TB-RUN-001..003, ADR 0019)', () => {
 })
 
 describe('execution workspace (TB-EXEC-001..004)', () => {
-  it('requires a result and an actual result for FAILED, then appends attempt #1', async () => {
+  it('requires a result, an actual result and evidence for FAILED, then appends attempt #1', async () => {
     const user = userEvent.setup()
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db, 'RUN-S2-20261109')
@@ -124,8 +125,12 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Wajib diisi')).toBeInTheDocument()
+    expect(
+      screen.getByText('Lampirkan minimal satu foto atau berkas sebagai bukti.'),
+    ).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Tombol kirim tidak merespons')
+    await attachScreenshot(user)
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')).toBeInTheDocument()
 

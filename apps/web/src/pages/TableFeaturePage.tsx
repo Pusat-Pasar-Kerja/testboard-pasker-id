@@ -178,6 +178,7 @@ function FailedForm({
   const [note, setNote] = useState('')
   const [sameAs, setSameAs] = useState<WorkshopBugDto | null>(null)
   const [noteError, setNoteError] = useState(false)
+  const [photoError, setPhotoError] = useState(false)
   const uploads = usePhotoUploads()
   const query = useDebounced(note.trim(), 600)
   const suggestions = useWorkshopBugs(
@@ -217,7 +218,7 @@ function FailedForm({
           className={`mt-2 block w-full rounded-2xl border-2 bg-surface p-3 text-lg ${noteError ? 'border-danger' : 'border-line-strong'}`}
         />
       </label>
-      <PhotoPicker uploads={uploads} />
+      <PhotoPicker uploads={uploads} required />
 
       {candidates.length > 0 && (
         <div>
@@ -257,10 +258,11 @@ function FailedForm({
         type="button"
         disabled={sending || uploads.busy}
         onClick={() => {
-          if (!sameAs && note.trim().length < 3) {
-            setNoteError(true)
-            return
-          }
+          const noNote = !sameAs && note.trim().length < 3
+          const noPhoto = uploads.readyCount === 0
+          setNoteError(noNote)
+          setPhotoError(noPhoto)
+          if (noNote || noPhoto) return
           onSend({ note: note.trim(), sameAs, evidence: uploads.evidence() })
         }}
         className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white shadow-sm hover:bg-danger/90 disabled:opacity-50"
@@ -271,6 +273,11 @@ function FailedForm({
       {noteError && (
         <p role="alert" className="text-lg font-semibold text-danger">
           {t('easy.failed.noteRequired')}
+        </p>
+      )}
+      {photoError && uploads.readyCount === 0 && (
+        <p role="alert" className="text-lg font-semibold text-danger">
+          {t('evidence.required')}
         </p>
       )}
     </div>

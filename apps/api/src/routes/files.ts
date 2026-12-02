@@ -1,4 +1,5 @@
 import {
+  type EvidenceType,
   EVIDENCE_RULES,
   EVIDENCE_TYPES,
   evidenceTypeFor,
@@ -333,6 +334,7 @@ export async function uploadEvidence(
   files: FileService,
   projectId: string,
   userId: string | null,
+  allowed: readonly EvidenceType[] = EVIDENCE_TYPES,
 ): Promise<{
   files: FileDto[]
   rejected: { original_filename: string; failure_reason: FileFailureReason }[]
@@ -344,7 +346,8 @@ export async function uploadEvidence(
 
   for (const item of incoming) {
     const type = evidenceTypeFor(item.filename)
-    if (!type) {
+    if (!type || !allowed.includes(type)) {
+      await files.storage.removeTemp(item.tempPath)
       rejected.push({ original_filename: item.filename, failure_reason: 'TYPE_NOT_ALLOWED' })
       continue
     }

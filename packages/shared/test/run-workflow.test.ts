@@ -21,9 +21,14 @@ describe('execution schema (doc 02)', () => {
     return result.success ? null : result.error.issues.map((i) => i.path.join('.'))
   }
 
-  it('requires the actual result for FAILED and a reason for BLOCKED/SKIPPED', () => {
-    expect(fieldOf({ result_status: 'FAILED' })).toEqual(['actual_result'])
-    expect(fieldOf({ result_status: 'FAILED', actual_result: '   ' })).toEqual(['actual_result'])
+  it('requires the actual result and evidence for FAILED and a reason for BLOCKED/SKIPPED', () => {
+    const proof = [{ file_id: '7' }]
+    expect(fieldOf({ result_status: 'FAILED', evidence: proof })).toEqual(['actual_result'])
+    expect(fieldOf({ result_status: 'FAILED', actual_result: '   ', evidence: proof })).toEqual([
+      'actual_result',
+    ])
+    // Owner's choice (2 Dec 2026): a "Tidak Sesuai" result always has a photo or file.
+    expect(fieldOf({ result_status: 'FAILED', actual_result: 'Tombol diam' })).toEqual(['evidence'])
     expect(fieldOf({ result_status: 'BLOCKED' })).toEqual(['notes'])
     expect(fieldOf({ result_status: 'SKIPPED', notes: 'Ditunda' })).toBeNull()
     expect(fieldOf({ result_status: 'PASSED' })).toBeNull()

@@ -7,7 +7,7 @@ import {
   type DefectStatus,
   type MemberRole,
 } from './enums.js'
-import { evidenceRefSchema, UPLOAD_LIMITS } from './files.js'
+import { EVIDENCE_REQUIRED, evidenceRefSchema, UPLOAD_LIMITS } from './files.js'
 import { codeSchema } from './schemas.js'
 
 /**
@@ -127,7 +127,8 @@ const defectFields = {
   fixed_in_version: optionalText(100),
 }
 
-export const defectCreateSchema = z.object({
+/** A problem as any recording needs it, also problems imported from older sheets. */
+export const defectRecordSchema = z.object({
   /** Empty = generated per project, e.g. BUG-KAR-0001. */
   bug_code: codeSchema(100).optional(),
   ...defectFields,
@@ -136,8 +137,18 @@ export const defectCreateSchema = z.object({
   source_kind: z.enum(DEFECT_SOURCE_KINDS).default('UAT'),
   /** Test attempts this bug was found in (TB-BUG-001). Empty = standalone (TB-BUG-002). */
   execution_ids: z.array(idString).max(20).optional(),
-  /** Evidence to attach right away, e.g. the screenshots of the failed attempt (doc 07). */
+  /**
+   * Evidence to attach right away, e.g. the screenshots of the failed attempt (doc 07). A new
+   * problem needs at least one photo or file (owner's choice, 2 Dec 2026).
+   */
   evidence: z.array(evidenceRefSchema).max(UPLOAD_LIMITS.attachPerRequest).optional(),
+})
+
+/** A problem reported in the app: it always carries a photo or file (owner's choice). */
+export const defectCreateSchema = defectRecordSchema.superRefine((value, ctx) => {
+  if (!value.evidence?.length) {
+    ctx.addIssue({ code: 'custom', path: ['evidence'], message: EVIDENCE_REQUIRED })
+  }
 })
 
 export const defectUpdateSchema = z

@@ -67,7 +67,10 @@ import { NotFoundPage } from './NotFoundPage'
 
 type StepState = Record<number, { status: StepResult; actual: string }>
 type FieldErrors = Partial<
-  Record<'result_status' | 'actual_result' | 'notes' | 'reporter_name' | 'reporter_email', string>
+  Record<
+    'result_status' | 'actual_result' | 'notes' | 'reporter_name' | 'reporter_email' | 'evidence',
+    string
+  >
 >
 
 function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning'; children: ReactNode }) {
@@ -507,6 +510,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
         notes: fields.notes ? t('form.required') : undefined,
         reporter_name: fields.reporter_name ? t('reporter.nameRequired') : undefined,
         reporter_email: fields.reporter_email ? t('reporter.invalidEmail') : undefined,
+        evidence: fields.evidence ? t('evidence.required') : undefined,
       })
       if (fields.reporter_name || fields.reporter_email) setReporterOpen(true)
       setFormError(
@@ -568,6 +572,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
         if (key === 'actual_result') next.actual_result = t('form.required')
         if (key === 'notes') next.notes = t('form.required')
         if (key === 'reporter_email') next.reporter_email = t('reporter.invalidEmail')
+        if (key === 'evidence') next.evidence = t('evidence.required')
       }
       setErrors(next)
       setFormError(t('form.invalid'))
@@ -837,17 +842,15 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
               />
             </div>
           </details>
+          {/* A "Tidak Sesuai" result always carries a photo or file (owner's choice). */}
           <EvidenceUploader
             uploads={uploads}
             steps={snap.steps}
             label={t('pages.execution.evidenceHeading')}
+            required={result === 'FAILED'}
+            hint={result === 'FAILED' ? t('evidence.failedWarning') : undefined}
+            error={result === 'FAILED' ? errors.evidence : null}
           />
-          {result === 'FAILED' && uploads.readyCount === 0 && (
-            <p className="flex items-start gap-2 text-xs font-medium text-warning">
-              <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-              {t('evidence.failedWarning')}
-            </p>
-          )}
           <p className="text-xs text-ink-muted">
             {t('pages.execution.attemptNext', { n: (last?.attempt_number ?? 0) + 1 })}
           </p>

@@ -1,6 +1,7 @@
 import { isOpenDefect, suggestMapping, totalOf } from '@testboard/shared'
 import { describe, expect, it } from 'vitest'
 import { createMockDb } from '../mocks/seed'
+import { teamProof } from '../test/files'
 import { ApiClientError } from './api-client'
 import { createMockDataSource, paginate } from './mock-data-source'
 
@@ -208,18 +209,22 @@ describe('runs and executions (Milestone 3, same rules as the API)', () => {
       source.createExecution(MAIN, rc.id, { result_status: 'FAILED' }, 'k-0'),
     ).rejects.toMatchObject({ status: 422 })
 
-    const first = await source.createExecution(
-      MAIN,
-      rc.id,
-      { result_status: 'FAILED', actual_result: 'Tombol tidak merespons' },
-      'k-1',
-    )
-    const replay = await source.createExecution(
-      MAIN,
-      rc.id,
-      { result_status: 'FAILED', actual_result: 'Tombol tidak merespons' },
-      'k-1',
-    )
+    // A "Tidak Sesuai" result always carries a photo or file.
+    await expect(
+      source.createExecution(
+        MAIN,
+        rc.id,
+        { result_status: 'FAILED', actual_result: 'Tombol tidak merespons' },
+        'k-00',
+      ),
+    ).rejects.toMatchObject({ status: 422, details: [{ field: 'evidence' }] })
+    const failed = {
+      result_status: 'FAILED' as const,
+      actual_result: 'Tombol tidak merespons',
+      evidence: [await teamProof(source, MAIN)],
+    }
+    const first = await source.createExecution(MAIN, rc.id, failed, 'k-1')
+    const replay = await source.createExecution(MAIN, rc.id, failed, 'k-1')
     expect(replay.id).toBe(first.id)
     const retest = await source.createExecution(MAIN, rc.id, { result_status: 'PASSED' }, 'k-2')
     expect([first.attempt_number, retest.attempt_number]).toEqual([1, 2])
@@ -313,10 +318,15 @@ describe('bug workflow (Milestone 4, same rules as the API)', () => {
   it('numbers new bugs after the existing ones and records the OPEN entry (TB-BUG-002)', async () => {
     const { db, source, main } = setup()
     const before = db.defects.filter((d) => d.projectId === main?.id).length
-    const bug = await source.createDefect(MAIN, { title: 'Laporan pengguna baru' }, 'key-1')
+    // A problem always carries a photo or file.
+    await expect(
+      source.createDefect(MAIN, { title: 'Laporan pengguna baru' }, 'key-0'),
+    ).rejects.toMatchObject({ status: 422, details: [{ field: 'evidence' }] })
+    const input = { title: 'Laporan pengguna baru', evidence: [await teamProof(source, MAIN)] }
+    const bug = await source.createDefect(MAIN, input, 'key-1')
     expect(bug.bug_code).toBe(`BUG-DKR-${String(before + 1).padStart(4, '0')}`)
     expect(bug.history).toEqual([expect.objectContaining({ from_status: null, to_status: 'OPEN' })])
-    const again = await source.createDefect(MAIN, { title: 'Laporan pengguna baru' }, 'key-1')
+    const again = await source.createDefect(MAIN, input, 'key-1')
     expect(again.id).toBe(bug.id)
   })
 
@@ -325,7 +335,11 @@ describe('bug workflow (Milestone 4, same rules as the API)', () => {
     const failed = db.executions.find((e) => e.result_status === 'FAILED')
     const bug = await source.createDefect(
       MAIN,
-      { title: 'Gagal simpan', execution_ids: [failed?.id ?? ''] },
+      {
+        title: 'Gagal simpan',
+        execution_ids: [failed?.id ?? ''],
+        evidence: [await teamProof(source, MAIN)],
+      },
       'key-2',
     )
     expect(bug.linked_executions[0]?.execution_id).toBe(failed?.id)
@@ -369,7 +383,11 @@ describe('bug workflow (Milestone 4, same rules as the API)', () => {
     await expect(
       source.updateDefect(MAIN, others?.id ?? '', { title: 'Bukan pelapor' }),
     ).rejects.toMatchObject({ status: 403 })
-    const mine = await source.createDefect(MAIN, { title: 'Bug milik penguji' }, 'key-3')
+    const mine = await source.createDefect(
+      MAIN,
+      { title: 'Bug milik penguji', evidence: [await teamProof(source, MAIN)] },
+      'key-3',
+    )
     const edited = await source.updateDefect(MAIN, mine.id, { title: 'Judul lebih jelas' })
     expect(edited.title).toBe('Judul lebih jelas')
     await expect(source.updateDefect(MAIN, mine.id, { assigned_to: '5' })).rejects.toMatchObject({

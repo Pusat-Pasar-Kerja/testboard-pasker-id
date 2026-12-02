@@ -1,4 +1,5 @@
 import {
+  PUBLIC_EVIDENCE_TYPES,
   countResult,
   defectCreateSchema,
   emptyCounts,
@@ -658,7 +659,14 @@ export function workshopRoutes(
   routes.post('/files', async (c) => {
     const ctx = await tableContext(pool, c)
     return c.json(
-      await uploadEvidence(c, pool, files, ctx.project.id, String(ctx.table.user_id)),
+      await uploadEvidence(
+        c,
+        pool,
+        files,
+        ctx.project.id,
+        String(ctx.table.user_id),
+        PUBLIC_EVIDENCE_TYPES,
+      ),
       202,
     )
   })

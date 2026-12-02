@@ -2,6 +2,26 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.8.0] - 2026-12-02
+
+Foto atau berkas bukti wajib untuk setiap masalah dan setiap hasil Tidak Sesuai, termasuk dari formulir publik. Tanpa migration.
+
+### Ditambahkan
+
+- **Foto atau berkas di formulir publik "Laporkan Masalah"** (ADR 0027): foto (JPG/PNG/WebP) atau dokumen (PDF/Word/Excel), sampai 5 berkas per laporan. Di HP ada tombol **Ambil Foto** yang langsung membuka kamera. Berkas diperiksa seperti berkas tim, dan laporan hanya bisa melampirkan berkas yang dikirim dari formulir itu sendiri. Admin melihat fotonya di tab Laporan Publik.
+- Mode Mudah juga menerima dokumen (PDF/Word/Excel) selain foto.
+
+### Diubah
+
+- **Bukti wajib, minimal satu foto atau berkas** (pilihan Pemilik):
+  - setiap masalah baru, dari formulir tim, Mode Mudah, maupun formulir publik;
+  - setiap hasil **Tidak Sesuai**, dari formulir tim maupun Mode Mudah (juga saat memilih "Sama seperti Ini").
+  - Hasil lain, "Saya Juga Mengalami", data lama, dan impor dari Excel tidak berubah.
+- Isian bukti ditandai wajib; bila dikirim tanpa bukti, pesan "Lampirkan minimal satu foto atau berkas sebagai bukti." muncul di dekatnya.
+- Berkas yang ditolak menyebut alasannya (mis. "Jenis file tidak diizinkan"), dan dokumen tampil dengan namanya.
+- Di HP, tombol Ambil Foto dan Pilih Gambar atau Berkas selebar layar; di komputer hanya tombol pilih berkas yang tampil.
+- Panduan dan Bantuan menyebut bahwa bukti wajib.
+
 ## [1.7.0] - 2026-12-02
 
 Tautan pendek untuk semua yang dibagikan, dan UAT bisa dihapus. Ada satu migration (`0020`) yang hanya menambah tabel.
