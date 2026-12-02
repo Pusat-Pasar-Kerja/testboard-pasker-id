@@ -7,7 +7,7 @@ const P = '/projects/DEMO-KARIR'
 // The page to come back to is kept per tab; start every test without one.
 afterEach(() => sessionStorage.clear())
 
-describe('one header and one footer on every page (owner, 2026-11-24)', () => {
+describe('one header and one footer on every page', () => {
   it('keeps the top bar to one row of icons, with the language inside Aksesibilitas', async () => {
     renderRoute(`${P}/dashboard`)
     await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })

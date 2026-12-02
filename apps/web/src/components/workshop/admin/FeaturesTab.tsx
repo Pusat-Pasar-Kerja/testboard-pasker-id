@@ -128,7 +128,7 @@ function UatFeaturesEditor({ code, board }: { code: string; board: WorkshopBoard
 /**
  * The features of a UAT: which ones it tests, who works on each one (groups and people,
  * ADR 0020), and which are open, finished, or hidden from the public. Every state change is
- * confirmed first (audit 2026-11-24).
+ * confirmed first.
  */
 export function FeaturesTab({
   code,

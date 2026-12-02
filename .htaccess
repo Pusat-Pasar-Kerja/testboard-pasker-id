@@ -1,4 +1,4 @@
-# TestBoard PASKER ID - Apache rules for a checkout INSIDE the public web root
+# TestBoard Pasker ID - Apache rules for a checkout INSIDE the public web root
 # (/opt/lampp/htdocs/paskerid/public/testboard -> https://<domain>/testboard/).
 #
 # Whitelist (ADR 0010): only two things are reachable from the internet:

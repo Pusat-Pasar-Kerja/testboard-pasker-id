@@ -1,4 +1,4 @@
-# MASTER SPECIFICATION - TESTBOARD PASKER ID
+# MASTER SPECIFICATION - TestBoard Pasker ID
 
 > Generated from README and docs 01-18. For modular consumption, see separate files.
 
@@ -8,7 +8,7 @@
 
 <!-- SOURCE: README.md -->
 
-# TestBoard PASKER ID - Blueprint Pengembangan v1.0
+# TestBoard Pasker ID - Blueprint Pengembangan v1.0
 
 **Tanggal penyusunan:** 19 November 2026  
 **Status:** Spesifikasi & referensi pengembangan; **BUKAN** source code aplikasi siap pakai  
@@ -23,7 +23,7 @@
 3. Baca `docs/03_UI_UX_DESIGN_SYSTEM.md` dan `docs/04_SITEMAP_AND_SCREEN_SPECS.md` untuk implementasi layar.
 4. Baca `docs/05_DATABASE_AND_DATA_DICTIONARY.md` dan `database/schema_baseline_reference.sql`. **Jangan jalankan SQL baseline lagi di VPS yang telah berisi skema.**
 5. Baca `docs/06_API_CONTRACT.md`, `docs/07_EVIDENCE_UPLOAD_PROCESSING.md`, `docs/08_IMPORT_LEGACY_AND_AI.md`.
-6. Ikuti `docs/11_LOCAL_DEVELOPMENT.md`, lalu `prompts/AI_BUILD_PROMPTS.md` bila menggunakan AI coding agent.
+6. Ikuti `docs/11_LOCAL_DEVELOPMENT.md`.
 7. Pastikan semua acceptance criteria di `docs/13_UAT_ACCEPTANCE_CRITERIA.md` terpenuhi sebelum dipakai tim.
 
 ## Daftar dokumen
@@ -58,7 +58,6 @@
 | `config/*.env.example` | Template environment lokal tanpa rahasia |
 | `config/docker-compose.dev.yml` | Opsional: MySQL lokal untuk pengembangan |
 | `ops/update.sh.example` | Contoh alur deployment, **tidak otomatis aman untuk produksi** |
-| `AGENTS.md` dan `prompts/AI_BUILD_PROMPTS.md` | Instruksi untuk AI coding agent |
 
 ## Arsitektur yang disepakati
 
@@ -106,7 +105,7 @@ flowchart TD
 
 ## Identitas produk
 
-- Nama: **TestBoard PASKER ID**; nama UI ringkas: **TestBoard**.
+- Nama: **TestBoard Pasker ID**; nama UI ringkas: **TestBoard**.
 - Deskripsi: platform berbasis web untuk mendokumentasikan test case, merencanakan siklus UAT, melakukan pengujian, menyimpan bukti, melacak defect, dan menyusun laporan.
 - Inspirasi pola navigasi: issue/project workspace sekelas Jira; **bukan replika Jira** atau integrasi Jira.
 - Target: tim QA/UAT, Business Analyst, pengembang, pengelola produk, pimpinan/pemantau, dan admin aplikasi.
@@ -464,7 +463,7 @@ Nama produk: **TestBoard**; supporting brand: **PASKER ID**. Gaya: produk SaaS e
 
 ## S01 - Login
 
-Fields email, password, remember-me (sesuai kebijakan), language switch; forgot password P1. Validasi server dan error generic. Beri identitas 'TestBoard PASKER ID'. Tidak ada daftar publik; pendaftaran user melalui admin/invite.
+Fields email, password, remember-me (sesuai kebijakan), language switch; forgot password P1. Validasi server dan error generic. Beri identitas 'TestBoard Pasker ID'. Tidak ada daftar publik; pendaftaran user melalui admin/invite.
 
 ## S02 - Project dashboard
 
@@ -1217,7 +1216,7 @@ React + `i18next` + `react-i18next`, file JSON berisi key yang sama pada `locale
 
 ```json
 {
-  "app.title":"TestBoard PASKER ID",
+  "app.title":"TestBoard Pasker ID",
   "navigation.dashboard":"Dasbor",
   "navigation.testCases":"Test Case",
   "navigation.testRuns":"Pelaksanaan UAT",
@@ -1235,7 +1234,7 @@ React + `i18next` + `react-i18next`, file JSON berisi key yang sama pada `locale
 
 ```json
 {
-  "app.title":"TestBoard PASKER ID",
+  "app.title":"TestBoard Pasker ID",
   "navigation.dashboard":"Dashboard",
   "navigation.testCases":"Test Cases",
   "navigation.testRuns":"Test Runs",
@@ -1270,7 +1269,7 @@ Rujukan: https://react.i18next.com/getting-started
 
 ## Setup awal
 
-Install: Git, Node.js LTS yang masih didukung, VS Code/Cursor/Codex atau editor pilihan, DBeaver, MySQL 8.x lokal atau Docker Desktop. Pastikan `git --version`, `node --version`, `npm --version` sukses.
+Install: Git, Node.js LTS yang masih didukung, VS Code atau editor pilihan, DBeaver, MySQL 8.x lokal atau Docker Desktop. Pastikan `git --version`, `node --version`, `npm --version` sukses.
 
 ### Clone repo sendiri ketika sudah tersedia
 
@@ -1279,7 +1278,7 @@ git clone https://github.com/Pusat-Pasar-Kerja/testboard-pasker-id.git
 cd testboard-pasker-id
 ```
 
-Ganti URL dengan URL repo nyata. Untuk private repository gunakan autentikasi SSH/PAT aman; **tidak perlu menyambungkan GitHub ke ChatGPT**.
+Ganti URL dengan URL repo nyata. Untuk private repository gunakan autentikasi SSH/PAT aman.
 
 ## Struktur kerja yang disarankan
 
@@ -1353,7 +1352,7 @@ DB_PASSWORD=ISI_PASSWORD_DEV_LOKAL
 Copy `config/web.env.example` menjadi `apps/web/.env.local`, misalnya:
 
 ```dotenv
-VITE_APP_NAME=TestBoard PASKER ID
+VITE_APP_NAME=TestBoard Pasker ID
 VITE_API_BASE_URL=http://127.0.0.1:8787/api/v1
 VITE_DEMO_MODE=false
 ```
@@ -1363,7 +1362,7 @@ VITE_DEMO_MODE=false
 ## Urutan implementasi di komputer lokal
 
 1. Paste blueprint ini dalam repo di folder `docs/blueprint/` atau sertakan readme dan `AGENTS.md`.
-2. Mintalah AI coding agent menginisialisasi monorepo frontend/backend; belum terhubung ke production.
+2. Inisialisasi monorepo frontend/backend; belum terhubung ke production.
 3. Implement demo UI dengan mocked API dulu dan UI bilingual.
 4. Implement API + MySQL lokal, CRUD case/run/bug.
 5. Implement auth + RBAC + migration sessions, sesuai persetujuan skema baru.
@@ -1635,9 +1634,9 @@ Referensi Playwright: https://playwright.dev/docs/intro
 - P1: Notifications; optional email; saved filters; bulk actions; step attachment annotations; interactive report export PDF; system audit viewer; user invitation/password reset.
 - P2: direct AI test generation; external Jira/GitHub issue sync; richer charts; SSO; public API/token; performance and trend advanced.
 
-## Prinsip kerja dengan AI coding agent
+## Prinsip kerja pengembangan
 
-- Kerjakan satu milestone, commit + test; jangan generate seluruh app sekaligus tanpa validasi DB.
+- Kerjakan satu milestone, commit + test; jangan membangun seluruh aplikasi sekaligus tanpa validasi DB.
 - Database **existing** harus diperlakukan sebagai baseline; migration baru versioned & reviewed.
 - Tidak ada mock credential/real MySQL password dalam Git.
 - Pembaruan VPS menggunakan script update yang sudah disetujui dan dikerjakan terpisah dari development lokal.
@@ -1840,7 +1839,7 @@ Wireframe di bawah **bukan desain final**; gunakan sebagai referensi alur, densi
 
 ```text
 +--------------------------------------------------------------------------------------------------+
-| TestBoard PASKER ID                 [Project: KARIRHUB v]  [Search...]  [ID/EN] [Profile]          |
+| TestBoard Pasker ID                 [Project: KARIRHUB v]  [Search...]  [ID/EN] [Profile]          |
 +----------------------+---------------------------------------------------------------------------+
 | Dashboard            |  Dashboard / KARIRHUB                                                    |
 | Test Cases           |  [Cycle] [Run] [Module] [Build] [Date]  [Export Report]                    |

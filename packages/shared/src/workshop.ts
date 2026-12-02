@@ -106,7 +106,7 @@ export const memberNamesSchema = z
   .transform((names) => [...new Set(names)])
 
 /**
- * One person at a table (owner, 2026-11-24): a name, and optionally the e-mail an Admin
+ * One person at a table: a name, and optionally the e-mail an Admin
  * entered. An e-mail makes the person a User account (Penguji in the project) that they
  * activate later; participants at the table never type e-mails.
  */
@@ -539,7 +539,7 @@ export function newAccessCode(random: () => number = Math.random): string {
   return String(100000 + Math.floor(random() * 900000))
 }
 
-// ---- "Tugas saya" (a User's own work, owner 2026-11-24) -----------------------------------
+// ---- "Tugas saya" (a User's own work) -----------------------------------
 
 export interface MyTableTask {
   table: { id: IdString; name: string; table_number: number | null }

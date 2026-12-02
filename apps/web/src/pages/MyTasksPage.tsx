@@ -93,7 +93,7 @@ function TableCard({ task }: { task: MyTableTask }) {
 }
 
 /**
- * "Tugas saya" (owner, 2026-11-24): everything assigned to the signed-in person - the
+ * "Tugas saya": everything assigned to the signed-in person - the
  * tables they sit at, the scenarios given to them, and the problems they reported.
  */
 export function MyTasksPage() {

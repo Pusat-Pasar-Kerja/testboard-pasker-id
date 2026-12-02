@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDate, formatDateTime, formatNumber, toLocale } from '../../lib/format'
 
 /**
- * Plain-words activity log (audit 2026-11-24: the log showed database column names and raw
+ * Plain-words activity log (the log showed database column names and raw
  * JSON). Field names become labels, codes become the same words as the rest of the site,
  * ids become names (AuditLogEntry.refs), lists of ids become counts.
  */

@@ -6,7 +6,7 @@ Wireframe di bawah **bukan desain final**; gunakan sebagai referensi alur, densi
 
 ```text
 +--------------------------------------------------------------------------------------------------+
-| TestBoard PASKER ID                 [Project: KARIRHUB v]  [Search...]  [ID/EN] [Profile]          |
+| TestBoard Pasker ID                 [Project: KARIRHUB v]  [Search...]  [ID/EN] [Profile]          |
 +----------------------+---------------------------------------------------------------------------+
 | Dashboard            |  Dashboard / KARIRHUB                                                    |
 | Test Cases           |  [Cycle] [Run] [Module] [Build] [Date]  [Export Report]                    |

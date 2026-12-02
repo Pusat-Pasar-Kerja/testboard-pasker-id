@@ -13,7 +13,7 @@ import type { AppEnv } from '../types.js'
 import { MEMBER_MODULES } from '../uat/service.js'
 
 /**
- * "Tugas saya" (owner, 2026-11-24): what a signed-in person has to do, across the projects
+ * "Tugas saya": what a signed-in person has to do, across the projects
  * they belong to - the groups (meja) they sit in, the UATs they take part in (ADR 0019) with
  * the scenarios of their group's features, and the problems they reported. Only their own
  * rows; never someone else's work.

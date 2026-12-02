@@ -9,7 +9,7 @@ import { useWorkshopBoard } from '../hooks/workshop-queries'
 import { formatNumber, toLocale } from '../lib/format'
 import { triedPercent } from '../lib/workshop'
 
-/** Projector palette: Kemnaker navy with the site's sky-to-teal accent (audit 2026-11-24). */
+/** Projector palette: Kemnaker navy with the site's sky-to-teal accent. */
 const SCREEN = {
   track: '#1d4a78',
   passed: '#3ecf8e',

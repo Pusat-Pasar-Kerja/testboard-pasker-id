@@ -25,7 +25,7 @@ async function openLog() {
   return { user, log }
 }
 
-describe('activity log in plain words (audit 2026-11-24)', () => {
+describe('activity log in plain words', () => {
   it('names items by code, shows status changes in words, never column names or ids', async () => {
     const { db, dataSource } = setup()
     renderRoute(`${P}/reports`, { dataSource })

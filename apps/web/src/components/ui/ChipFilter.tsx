@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 /**
  * One filter as a row of buttons ("Semua · Siap · Draf"): every choice is visible and one
- * tap away, easier than a drop-down for older testers (owner, 2026-11-24). The pressed
+ * tap away, easier than a drop-down for older testers. The pressed
  * button is the active filter; "Semua" clears it.
  */
 export function ChipFilter({

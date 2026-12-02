@@ -70,7 +70,7 @@ export const MEMBER_ROLES = ['ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER', 'VIEWER'
 export type MemberRole = (typeof MEMBER_ROLES)[number]
 
 /**
- * Only three kinds of people (owner, 2026-11-24, second round; ADR 0019): Super Admin and
+ * Only three kinds of people (ADR 0019): Super Admin and
  * Admin manage (SYSTEM_ROLES); everyone else is a Pengguna (TESTER) who takes part in the
  * UATs they were added to. ADMIN/QA_LEAD rows are legacy (migration 0013) and DEVELOPER/
  * VIEWER rows became TESTER (migration 0015); none of them is offered any more.

@@ -175,7 +175,7 @@ describe('website settings (ADR 0011)', () => {
     const initial = await superAdmin.get('/admin/settings')
     expect(initial.status).toBe(200)
     expect(initial.json.values).toMatchObject({
-      'site.name': 'TestBoard PASKER ID',
+      'site.name': 'TestBoard Pasker ID',
       'site.announcement': '',
       'auth.session_hours': 12,
       'retention.unused_file_days': 90,
@@ -202,7 +202,7 @@ describe('website settings (ADR 0011)', () => {
     const publicSettings = await anonymous.get('/settings/public')
     expect(publicSettings.status).toBe(200)
     expect(publicSettings.json).toEqual({
-      'site.name': 'TestBoard PASKER ID',
+      'site.name': 'TestBoard Pasker ID',
       'site.announcement': 'UAT Fase 2 dimulai Senin.',
       'site.default_locale': 'id',
       'site.support_contact': 'Hubungi Tim SIPK',

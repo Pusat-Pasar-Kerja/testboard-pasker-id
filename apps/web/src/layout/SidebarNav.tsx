@@ -199,7 +199,7 @@ function HomeNav({ onNavigate }: { onNavigate?: () => void }) {
 
 /**
  * The children of a section row ("Semua Fase", "Semua UAT") hang under the section's icon,
- * the same way in every section (owner, 2026-11-24: everything symmetric).
+ * the same way in every section.
  */
 const TREE = 'ml-[1.375rem] space-y-0.5 border-l border-line pl-2'
 
@@ -358,7 +358,7 @@ function UatLink({
 }
 
 /**
- * Inside a project, laid out like Google Drive (owner, 2026-11-24): Ringkasan, the Fase
+ * Inside a project, laid out like Google Drive: Ringkasan, the Fase
  * folders with their feature folders, the UATs, Bug Reporting, and the tools to manage the
  * project. A Pengguna sees their own UATs and Bug Reporting (ADR 0019).
  */
@@ -571,7 +571,7 @@ function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /**
- * The left panel (owner, 2026-11-24: like Google Drive, one thing at a time): the project's
+ * The left panel, like Google Drive, one thing at a time: the project's
  * contents inside a project, the administration under /admin, otherwise my work and the
  * list of projects. Help, accessibility, administration and the account live in the top bar.
  */

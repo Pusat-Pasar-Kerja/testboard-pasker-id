@@ -31,7 +31,7 @@
 
 ## S01 - Login
 
-Fields email, password, remember-me (sesuai kebijakan), language switch; forgot password P1. Validasi server dan error generic. Beri identitas 'TestBoard PASKER ID'. Tidak ada daftar publik; pendaftaran user melalui admin/invite.
+Fields email, password, remember-me (sesuai kebijakan), language switch; forgot password P1. Validasi server dan error generic. Beri identitas 'TestBoard Pasker ID'. Tidak ada daftar publik; pendaftaran user melalui admin/invite.
 
 ## S02 - Project dashboard
 

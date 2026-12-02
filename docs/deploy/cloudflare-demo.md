@@ -2,7 +2,7 @@
 
 Prototype presentasi = **hanya frontend** dengan data contoh fiktif. Tidak ada API, tidak ada database, tidak ada kredensial. (Blueprint doc 12: Cloudflare hanya demo; produksi di VPS.)
 
-> Belum pernah di-deploy oleh AI agent. Deploy hanya dilakukan atas perintah pemilik proyek.
+> Belum pernah di-deploy. Deploy hanya dilakukan atas perintah pemilik proyek.
 
 ## Build
 

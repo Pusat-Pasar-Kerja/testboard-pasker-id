@@ -107,7 +107,7 @@ function ResultRow({
 }
 
 /**
- * One search for the whole project (audit 2026-11-24: the top search only looked at
+ * One search for the whole project (the top search only looked at
  * scenarios): scenarios, problems and test sheets side by side, each with a link to the
  * full filtered list.
  */

@@ -8,7 +8,7 @@
  */
 @theme {
   /*
-   * "Biru Pasker" (owner, 2026-11-24): the look of the Kemnaker family - Pusat Pasar Kerja
+   * "Biru Pasker": the look of the Kemnaker family - Pusat Pasar Kerja
    * (paskerid.kemnaker.go.id), Karirhub, SIAPkerja and kemnaker.go.id. Calm Kemnaker blue
    * for actions, Kemnaker navy for headings, SIAPkerja/Pasker teal as the second colour,
    * Pasker's pale blue canvas. brand-700 is the button colour (7.4:1 with white text),
@@ -229,8 +229,8 @@ select:not([multiple]):not([size]) {
 }
 
 /*
- * The word under an icon-only button in the top bar (owner, 2026-11-24: one calm row of
- * icons). It shows on hover and on keyboard focus. The text comes from data-tip, so it is
+ * The word under an icon-only button in the top bar. It shows on hover and on keyboard
+ * focus. The text comes from data-tip, so it is
  * not page text and is not read twice (the button carries the same words as its name).
  * data-tip-align="end" keeps the label inside the screen for the last button on the right.
  */
@@ -272,7 +272,7 @@ select:not([multiple]):not([size]) {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Accessibility ("Aksesibilitas", owner 2026-11-24). Set on <html> by src/lib/a11y.ts and
+ * Accessibility ("Aksesibilitas"). Set on <html> by src/lib/a11y.ts and
  * public/a11y-boot.js. Unlayered on purpose: these must win over every utility.
  * ---------------------------------------------------------------------------------------- */
 

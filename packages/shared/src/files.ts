@@ -4,8 +4,8 @@ import type { UserRef } from './dto.js'
 import type { FileProcessingStatus, FileScanStatus } from './enums.js'
 
 /**
- * Evidence types (doc 07, ADR 0008). Video is intentionally not accepted: the project
- * owner chose screenshots for all visual evidence.
+ * Evidence types (doc 07, ADR 0008). Video is intentionally not accepted: screenshots cover
+ * all visual evidence.
  */
 export const EVIDENCE_TYPES = ['SCREENSHOT', 'DOCUMENT', 'LOG'] as const
 export type EvidenceType = (typeof EVIDENCE_TYPES)[number]

@@ -38,7 +38,7 @@ export function CaseBulkActions({
   const queryClient = useQueryClient()
   const modules = useModules(code)
   const [action, setAction] = useState<CaseAction>('ready')
-  // Copy / move to a Fase get their own buttons and a Fase picker (owner, 2026-11-24).
+  // Copy / move to a Fase get their own buttons and a Fase picker.
   const [transfer, setTransfer] = useState<'copy' | 'move' | null>(null)
   const [value, setValue] = useState('')
   const [confirmArchive, setConfirmArchive] = useState(false)

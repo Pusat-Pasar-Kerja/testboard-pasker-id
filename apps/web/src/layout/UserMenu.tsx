@@ -19,8 +19,8 @@ const ITEM =
   'flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-neutral-soft'
 
 /**
- * The account at the right end of the top bar: only the round initials (owner, 2026-11-24:
- * one calm row). Name, e-mail and role are inside the menu.
+ * The account at the right end of the top bar: only the round initials, which keeps the
+ * row calm. Name, e-mail and role are inside the menu.
  */
 export function UserMenu() {
   const { t } = useTranslation()

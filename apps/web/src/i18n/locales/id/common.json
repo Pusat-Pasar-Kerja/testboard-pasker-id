@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "TestBoard PASKER ID",
+    "title": "TestBoard Pasker ID",
     "tagline": "Tempat menguji layanan Pusat Pasar Kerja bersama-sama: skenario uji, hasil uji, foto bukti, dan laporan masalah."
   },
   "language": {
@@ -2662,7 +2662,7 @@
     "validUntil": "Berlaku sampai {{until}}.",
     "copy": "Salin tautan",
     "whatsapp": "Kirim lewat WhatsApp",
-    "whatsappText": "Halo {{name}}, ini tautan untuk mengaktifkan akun TestBoard PASKER ID Anda. Buka tautannya, lalu buat kata sandi sendiri: {{url}} (berlaku sampai {{until}}).",
+    "whatsappText": "Halo {{name}}, ini tautan untuk mengaktifkan akun TestBoard Pasker ID Anda. Buka tautannya, lalu buat kata sandi sendiri: {{url}} (berlaku sampai {{until}}).",
     "note": "Tautan hanya tampil di sini. Bila hilang atau kedaluwarsa, buat tautan baru; tautan lama otomatis tidak berlaku."
   },
   "tasks": {

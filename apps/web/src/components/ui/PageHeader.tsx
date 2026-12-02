@@ -22,8 +22,8 @@ export function PageHeader({
   badges?: ReactNode
   actions?: ReactNode
 }) {
-  // Each page names the browser tab: "Masalah · TestBoard PASKER ID" (audit 2026-11-24).
-  const siteName = usePublicSettings().data?.['site.name'] ?? 'TestBoard PASKER ID'
+  // Each page names the browser tab: "Masalah · TestBoard Pasker ID".
+  const siteName = usePublicSettings().data?.['site.name'] ?? 'TestBoard Pasker ID'
   useEffect(() => {
     if (typeof title === 'string') document.title = `${title} · ${siteName}`
   }, [title, siteName])

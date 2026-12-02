@@ -44,8 +44,8 @@ function Banner({ text }: { text: string }) {
 }
 
 /**
- * The announcement on every page - app, public pages and the table screens (audit
- * 2026-11-24: the setting promises "semua halaman").
+ * The announcement on every page - app, public pages and the table screens - because the
+ * setting promises "semua halaman".
  */
 export function AnnouncementBanner() {
   const settings = usePublicSettings()

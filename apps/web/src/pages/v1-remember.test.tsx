@@ -32,7 +32,7 @@ describe('"Selalu login di perangkat ini" (ADR 0015)', () => {
 
     const box = await screen.findByRole('checkbox', { name: 'Selalu login di perangkat ini' })
     expect(box).not.toBeChecked()
-    // Only the short label (owner request): no explanation under it.
+    // Only the short label: no explanation under it.
     expect(screen.queryByText(/Tetap masuk selama/)).toBeNull()
 
     await user.type(screen.getByLabelText(/^Email/), 'admin@demo.invalid')

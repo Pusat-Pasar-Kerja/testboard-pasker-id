@@ -32,7 +32,7 @@ describe('routing & shell', () => {
     renderRoute(`${P}/dashboard`)
     await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
 
-    // The language lives in Aksesibilitas (owner, 2026-11-24).
+    // The language lives in Aksesibilitas.
     await user.click(screen.getByRole('button', { name: 'Aksesibilitas' }))
     const panel = await screen.findByRole('dialog', { name: 'Aksesibilitas' })
     expect(within(panel).getByRole('radio', { name: 'Bahasa Indonesia' })).toBeChecked()

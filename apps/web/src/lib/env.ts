@@ -11,7 +11,7 @@ export interface WebEnv {
 export function readWebEnv(env: ImportMetaEnv = import.meta.env): WebEnv {
   const locale = env.VITE_DEFAULT_LOCALE
   return {
-    appName: env.VITE_APP_NAME || 'TestBoard PASKER ID',
+    appName: env.VITE_APP_NAME || 'TestBoard Pasker ID',
     apiBaseUrl: env.VITE_API_BASE_URL || API_BASE_PATH,
     // Demo (mock) mode is the safe default: no backend, no real data.
     demoMode: env.VITE_DEMO_MODE !== 'false',

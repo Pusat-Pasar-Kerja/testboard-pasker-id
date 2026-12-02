@@ -4,8 +4,8 @@ import { TestBoardLogo } from '../components/brand/TestBoardLogo'
 import { TestBoardMark } from '../components/brand/TestBoardMark'
 
 /**
- * The one header of the whole website (owner, 2026-11-24: "header dan footer itu sama semua
- * dan simetris"): a single row that never wraps - on the public pages, in the application
+ * The one header of the whole website: a single row that never wraps, the same on the
+ * public pages, in the application
  * and on the table screen. It is mirrored: on the left the logo, a thin line, then where
  * you are (the project, the public menu, the group); on the right the round icon buttons,
  * a thin line, then the account. The blue-to-teal line on top is the Pasker signature.

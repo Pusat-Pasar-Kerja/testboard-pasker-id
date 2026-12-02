@@ -13,7 +13,7 @@ import {
 } from './workshop.js'
 
 /**
- * The project laid out like Google Drive (owner, 2026-11-24, ADR 0019):
+ * The project laid out like Google Drive (ADR 0019):
  *
  *   Proyek
  *   ├─ Fase      > Fitur > Skenario (with steps and screenshots); a scenario lives in one Fase
@@ -210,7 +210,7 @@ export interface UatGroupRef {
 }
 
 /**
- * Who works on one feature of a UAT (owner, 2026-11-24): groups and people, as many as needed.
+ * Who works on one feature of a UAT: groups and people, as many as needed.
  * Only those listed try its scenarios.
  */
 export interface UatFeatureAssignmentDto {
@@ -262,7 +262,7 @@ export interface PhaseTransferResult {
 export const BUG_PUBLIC_FIELDS = PUBLIC_FIELDS.filter((field) => field.startsWith('bugs.'))
 
 export interface BugReportingSettings {
-  /** Bug Reporting shown on the public pages (owner: a public ON/OFF switch). */
+  /** Bug Reporting shown on the public pages. */
   is_public: boolean
   public_fields: PublicField[]
   public_intro: string | null

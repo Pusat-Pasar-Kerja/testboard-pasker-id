@@ -180,8 +180,8 @@ function Faq({ items }: { items: { q: string; a: string }[] }) {
 }
 
 /**
- * "Panduan" is one reading page for everyone (owner, 2026-11-24: the guide next to the
- * work panel looked odd): the same header and footer as the rest of the website, no work
+ * "Panduan" is one reading page for everyone (next to the work panel it read like a third
+ * column): the same header and footer as the rest of the website, no work
  * panel, one centred column. Signed-in readers get back with "Buka TestBoard" in the
  * header (or the browser's back button), table participants with "Kembali ke meja".
  */
@@ -193,7 +193,7 @@ export function GuidePage() {
   )
 }
 
-/** The guide, arranged by role (owner, 2026-11-24): how it works, then one part per role. */
+/** The guide, arranged by role: how it works, then one part per role. */
 function GuideContent() {
   const { t } = useTranslation()
   const { hash } = useLocation()

@@ -38,7 +38,7 @@ import { formatShortDateTime, toLocale } from '../lib/format'
 
 const FILTER_KEYS = ['q', 'status', 'severity', 'priority', 'assignee', 'cycle'] as const
 const STATUS_FILTERS: readonly (DefectStatus | 'open')[] = ['open', ...DEFECT_STATUSES]
-/** The statuses people look for most, one tap away (owner, 2026-11-24: simpler filters). */
+/** The statuses people look for most, one tap away. */
 const QUICK_STATUSES: readonly (DefectStatus | 'open')[] = ['open', 'READY_FOR_RETEST', 'CLOSED']
 
 /** The problem list of the project with its filters and bulk actions. */

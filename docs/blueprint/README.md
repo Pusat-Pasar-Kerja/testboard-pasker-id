@@ -1,4 +1,4 @@
-# TestBoard PASKER ID - Blueprint Pengembangan v1.0
+# TestBoard Pasker ID - Blueprint Pengembangan v1.0
 
 **Tanggal penyusunan:** 19 November 2026  
 **Status:** Spesifikasi & referensi pengembangan; **BUKAN** source code aplikasi siap pakai  
@@ -13,7 +13,7 @@
 3. Baca `docs/03_UI_UX_DESIGN_SYSTEM.md` dan `docs/04_SITEMAP_AND_SCREEN_SPECS.md` untuk implementasi layar.
 4. Baca `docs/05_DATABASE_AND_DATA_DICTIONARY.md` dan `database/schema_baseline_reference.sql`. **Jangan jalankan SQL baseline lagi di VPS yang telah berisi skema.**
 5. Baca `docs/06_API_CONTRACT.md`, `docs/07_EVIDENCE_UPLOAD_PROCESSING.md`, `docs/08_IMPORT_LEGACY_AND_AI.md`.
-6. Ikuti `docs/11_LOCAL_DEVELOPMENT.md`, lalu `prompts/AI_BUILD_PROMPTS.md` bila menggunakan AI coding agent.
+6. Ikuti `docs/11_LOCAL_DEVELOPMENT.md`.
 7. Pastikan semua acceptance criteria di `docs/13_UAT_ACCEPTANCE_CRITERIA.md` terpenuhi sebelum dipakai tim.
 
 ## Daftar dokumen
@@ -48,7 +48,6 @@
 | `config/*.env.example` | Template environment lokal tanpa rahasia |
 | `config/docker-compose.dev.yml` | Opsional: MySQL lokal untuk pengembangan |
 | `ops/update.sh.example` | Contoh alur deployment, **tidak otomatis aman untuk produksi** |
-| `AGENTS.md` dan `prompts/AI_BUILD_PROMPTS.md` | Instruksi untuk AI coding agent |
 
 ## Arsitektur yang disepakati
 

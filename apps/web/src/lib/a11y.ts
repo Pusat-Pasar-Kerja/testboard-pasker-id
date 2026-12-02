@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
 /**
- * Accessibility settings ("Aksesibilitas", owner 2026-11-24): text size, theme, spacing,
+ * Accessibility settings ("Aksesibilitas"): text size, theme, spacing,
  * readable letters, underlined links and less motion, for every page (public, staff and the
  * table screen). Kept per browser; a convenience only and safe to lose.
  *
@@ -36,7 +36,7 @@ export const DEFAULT_A11Y: A11ySettings = {
 }
 
 export const A11Y_STORAGE_KEY = 'tb.a11y'
-/** The A-/A/A+ control before 2026-11-24 stored only a scale factor. */
+/** The older A-/A/A+ control stored only a scale factor. */
 const OLD_FONT_KEY = 'tb.font-scale'
 
 const isTheme = (value: unknown): value is Theme =>

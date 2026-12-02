@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 /**
- * The one footer of the whole website (owner, 2026-11-24): a slim white bar that mirrors
+ * The one footer of the whole website: a slim white bar that mirrors
  * the header - who runs the site on the left, a few links and the release number on the
  * right. In the application it closes the page column next to the left panel (same white,
  * same thin lines), so panel, header and footer frame the work area; on the public pages

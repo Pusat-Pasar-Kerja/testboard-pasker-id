@@ -1,7 +1,7 @@
 import type { CurrentUser } from '@testboard/shared'
 
 /**
- * The page each person starts on (owner, 2026-11-24: users first). A table card goes to
+ * The page each person starts on. A table card goes to
  * Mode Mudah; Admins and Super Admins to their projects; a Pengguna (UAT user) straight to
  * "Tugas saya", the scenarios waiting for them, instead of a list of projects to pick from.
  */

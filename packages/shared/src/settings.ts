@@ -9,7 +9,7 @@ import { LOCALES } from './enums.js'
  * within seconds, without a restart.
  */
 export const SITE_SETTINGS = {
-  'site.name': { schema: z.string().trim().min(1).max(80), default: 'TestBoard PASKER ID' },
+  'site.name': { schema: z.string().trim().min(1).max(80), default: 'TestBoard Pasker ID' },
   /** Banner shown to every signed-in user; empty = no banner. */
   'site.announcement': { schema: z.string().trim().max(500), default: '' },
   /** Language for visitors who have not chosen one yet. */

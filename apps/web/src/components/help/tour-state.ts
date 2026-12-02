@@ -1,4 +1,4 @@
-/** The short guided tour of the app (owner, 2026-11-24: "tur interaktif"). */
+/** The short guided tour of the app. */
 const DONE_KEY = 'tb-tour-done-v1'
 const EVENT = 'tb:tour'
 

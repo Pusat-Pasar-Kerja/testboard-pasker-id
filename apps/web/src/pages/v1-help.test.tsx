@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { helpKeyOf } from '../components/help/tour-state'
 import { renderRoute } from '../test/render'
 
-/** Help everywhere (owner, 2026-11-24): page help, the guide by role, plain words. */
+/** Help everywhere: page help, the guide by role, plain words. */
 describe('help on every page', () => {
   it('explains the open page in a side panel and links to the right part of the guide', async () => {
     const user = userEvent.setup()
@@ -36,7 +36,7 @@ describe('help on every page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Panduan TestBoard' }),
     ).toBeInTheDocument()
-    // A reading page (owner, 2026-11-24): no work panel next to it, a way back in the header.
+    // A reading page: no work panel next to it, a way back in the header.
     expect(screen.queryByRole('navigation', { name: 'Navigasi utama' })).toBeNull()
     expect(await screen.findByRole('link', { name: /Buka TestBoard/ })).toBeInTheDocument()
     // Each reader starts from their own role.

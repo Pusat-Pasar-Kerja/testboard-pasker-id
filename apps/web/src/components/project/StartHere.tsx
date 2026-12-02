@@ -39,7 +39,7 @@ interface Step {
   done?: (facts: StartHereFacts) => boolean
 }
 
-/** The work in order (owner, 2026-11-24: "tidak tahu harus mulai dari mana"). */
+/** The work in order. */
 const STEPS: Step[] = [
   { key: 'cycle', icon: CalendarRange, path: 'fase?baru=1', done: (f) => f.cycles > 0 },
   {

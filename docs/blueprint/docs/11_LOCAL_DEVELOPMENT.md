@@ -4,7 +4,7 @@
 
 ## Setup awal
 
-Install: Git, Node.js LTS yang masih didukung, VS Code/Cursor/Codex atau editor pilihan, DBeaver, MySQL 8.x lokal atau Docker Desktop. Pastikan `git --version`, `node --version`, `npm --version` sukses.
+Install: Git, Node.js LTS yang masih didukung, VS Code atau editor pilihan, DBeaver, MySQL 8.x lokal atau Docker Desktop. Pastikan `git --version`, `node --version`, `npm --version` sukses.
 
 ### Clone repo sendiri ketika sudah tersedia
 
@@ -13,7 +13,7 @@ git clone https://github.com/Pusat-Pasar-Kerja/testboard-pasker-id.git
 cd testboard-pasker-id
 ```
 
-Ganti URL dengan URL repo nyata. Untuk private repository gunakan autentikasi SSH/PAT aman; **tidak perlu menyambungkan GitHub ke ChatGPT**.
+Ganti URL dengan URL repo nyata. Untuk private repository gunakan autentikasi SSH/PAT aman.
 
 ## Struktur kerja yang disarankan
 
@@ -87,7 +87,7 @@ DB_PASSWORD=ISI_PASSWORD_DEV_LOKAL
 Copy `config/web.env.example` menjadi `apps/web/.env.local`, misalnya:
 
 ```dotenv
-VITE_APP_NAME=TestBoard PASKER ID
+VITE_APP_NAME=TestBoard Pasker ID
 VITE_API_BASE_URL=http://127.0.0.1:8787/api/v1
 VITE_DEMO_MODE=false
 ```
@@ -97,7 +97,7 @@ VITE_DEMO_MODE=false
 ## Urutan implementasi di komputer lokal
 
 1. Paste blueprint ini dalam repo di folder `docs/blueprint/` atau sertakan readme dan `AGENTS.md`.
-2. Mintalah AI coding agent menginisialisasi monorepo frontend/backend; belum terhubung ke production.
+2. Inisialisasi monorepo frontend/backend; belum terhubung ke production.
 3. Implement demo UI dengan mocked API dulu dan UI bilingual.
 4. Implement API + MySQL lokal, CRUD case/run/bug.
 5. Implement auth + RBAC + migration sessions, sesuai persetujuan skema baru.

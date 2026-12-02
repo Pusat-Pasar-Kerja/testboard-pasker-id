@@ -66,9 +66,9 @@
 - P1: Notifications; optional email; saved filters; bulk actions; step attachment annotations; interactive report export PDF; system audit viewer; user invitation/password reset.
 - P2: direct AI test generation; external Jira/GitHub issue sync; richer charts; SSO; public API/token; performance and trend advanced.
 
-## Prinsip kerja dengan AI coding agent
+## Prinsip kerja pengembangan
 
-- Kerjakan satu milestone, commit + test; jangan generate seluruh app sekaligus tanpa validasi DB.
+- Kerjakan satu milestone, commit + test; jangan membangun seluruh aplikasi sekaligus tanpa validasi DB.
 - Database **existing** harus diperlakukan sebagai baseline; migration baru versioned & reviewed.
 - Tidak ada mock credential/real MySQL password dalam Git.
 - Pembaruan VPS menggunakan script update yang sudah disetujui dan dikerjakan terpisah dari development lokal.

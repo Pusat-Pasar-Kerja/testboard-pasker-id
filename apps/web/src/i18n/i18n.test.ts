@@ -31,7 +31,7 @@ describe('translations (TB-I18N-001)', () => {
     }
   })
 
-  // Plain words chosen with the owner (2026-11-24) replace the blueprint labels (doc 10):
+  // Plain words replace the blueprint labels (doc 10):
   // the same three answers as at the workshop tables.
   it('uses the plain status words everywhere', () => {
     expect(idKeys['codes.execution.PASSED']).toBe('Sesuai')

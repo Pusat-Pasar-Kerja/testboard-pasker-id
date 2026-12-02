@@ -2,6 +2,17 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.2.0] - 2026-12-02
+
+Nama resmi menjadi **TestBoard Pasker ID**, dan gambar pratinjau tautan sekarang JPEG. Ada satu migration kecil (`0017`).
+
+### Diubah
+
+- Nama resmi **TestBoard Pasker ID** di judul halaman, pratinjau tautan, teks aplikasi, panduan, dan dokumen. Baris kecil di logo tetap "oleh PASKER ID".
+- Nama situs yang tersimpan di server diganti lewat migration `0017`, hanya bila masih bernilai lama. Nama yang sudah diubah Super Admin tidak tertimpa, dan perubahannya tercatat di log aktivitas.
+- Gambar pratinjau tautan sekarang JPEG (51 KB), format yang dibaca semua aplikasi chat. Label di gambar memakai huruf kapital di awal kata.
+- Panduan kerja untuk developer ada di `CONTRIBUTING.md`, dan komentar kode dirapikan menjadi penjelasan teknis singkat.
+
 ## [1.1.0] - 2026-11-24
 
 Penelusuran UX per peran (Admin, Pengguna UAT, peserta meja, pengunjung publik), lalu perbaikan yang paling terasa. Tanpa migration.

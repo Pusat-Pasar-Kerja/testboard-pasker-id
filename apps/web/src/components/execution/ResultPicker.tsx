@@ -88,7 +88,7 @@ export function ResultPicker({
 }
 
 /**
- * Says once, in words, what the step icons mean (owner, 2026-11-24: users first). The
+ * Says once, in words, what the step icons mean. The
  * step buttons show icons only until the screen is very wide.
  */
 export function StepResultLegend() {

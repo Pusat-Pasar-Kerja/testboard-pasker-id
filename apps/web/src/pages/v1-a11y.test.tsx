@@ -8,7 +8,7 @@ const root = document.documentElement
 
 afterEach(() => applyA11y(DEFAULT_A11Y))
 
-describe('accessibility bundle (owner, 2026-11-24)', () => {
+describe('accessibility bundle', () => {
   it('changes theme, text size and reading options from the top bar, and resets them', async () => {
     const user = userEvent.setup()
     renderRoute('/projects')

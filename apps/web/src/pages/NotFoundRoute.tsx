@@ -6,7 +6,7 @@ import { NotFoundPage } from './NotFoundPage'
 
 /**
  * An address that does not exist: shown in the frame the reader is in. Visitors get the
- * public frame (not the sign-in page, audit 2026-11-24); signed-in people keep their menu.
+ * public frame (not the sign-in page); signed-in people keep their menu.
  */
 export function NotFoundRoute() {
   const me = useCurrentUser()

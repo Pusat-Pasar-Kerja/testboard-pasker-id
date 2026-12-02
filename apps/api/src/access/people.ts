@@ -6,8 +6,8 @@ import { AppError } from '../lib/errors.js'
 import type { AppEnv } from '../types.js'
 
 /**
- * Find the person with this e-mail, or create their account when a name is given (owner,
- * 2026-11-24: "isian kelompok ngisi nama sama email, otomatis jadi user"). A new account has
+ * Find the person with this e-mail, or create their account when a name is given, so adding
+ * a participant by name and e-mail is enough to make them a user. A new account has
  * no password until the person activates it, with a link from an Admin or at their table.
  */
 export async function findOrCreatePerson(

@@ -7,7 +7,7 @@ import { HEADER_ICON } from '../../layout/header-styles'
 import { GUIDE_SECTION, helpKeyOf, startTour } from './tour-state'
 
 /**
- * "Bantuan" in the top bar (owner, 2026-11-24): a side panel that explains the page being
+ * "Bantuan" in the top bar: a side panel that explains the page being
  * used in plain words - what it is for and the usual steps - with a link to the full guide
  * and the short tour.
  */
@@ -116,7 +116,7 @@ export function PageHelp() {
                     <Compass aria-hidden="true" className="size-5" />
                     {t('help.tour')}
                   </button>
-                  {/* Moved here from the left panel (owner: no help items in the menu). */}
+                  {/* Moved here from the left panel. */}
                   <Link
                     to="/publik"
                     onClick={() => setOpen(false)}

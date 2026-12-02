@@ -133,7 +133,7 @@ const add = (a: ResultCounts, b: ResultCounts): ResultCounts => ({
 })
 
 /**
- * Totals over every public UAT and Bug Reporting (audit 2026-11-24: leaders saw no overall
+ * Totals over every public UAT and Bug Reporting (leaders saw no overall
  * numbers). Each figure only counts what chose to show that part, so nothing hidden leaks.
  */
 function PublicTotals({

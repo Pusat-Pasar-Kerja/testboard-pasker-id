@@ -48,7 +48,7 @@ export function PublicSiteLayout({
 }) {
   const { t } = useTranslation()
   const settings = usePublicSettings()
-  const siteName = settings.data?.['site.name'] ?? 'TestBoard PASKER ID'
+  const siteName = settings.data?.['site.name'] ?? 'TestBoard Pasker ID'
   const width = wide ? 'max-w-7xl' : 'max-w-6xl'
   // On phones the menu shows its icons only; the words stay for screen readers.
   const navClass = ({ isActive }: { isActive: boolean }) =>

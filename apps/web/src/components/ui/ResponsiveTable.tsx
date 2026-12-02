@@ -27,8 +27,8 @@ export interface Column<T> {
 }
 
 /**
- * A table when the list has room, stacked cards when it does not (owner, 2026-11-24: users
- * first). It measures its own width (container queries), not the screen's: next to the left
+ * A table when the list has room, stacked cards when it does not. It measures its own width
+ * (container queries), not the screen's: next to the left
  * panel a laptop leaves far less room than its screen size suggests, and a squeezed table
  * with four-line titles and cut-off columns is hard to read.
  * `rowLink` makes the primary cell a real link so rows are keyboard-reachable.

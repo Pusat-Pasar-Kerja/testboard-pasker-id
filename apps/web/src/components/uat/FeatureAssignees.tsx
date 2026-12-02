@@ -14,7 +14,7 @@ import { useDataSource } from '../../services/use-data-source'
 import { useToast } from '../ui/toast-context'
 
 /**
- * "Ditugaskan ke" for one feature of a UAT (owner, 2026-11-24): groups (with their table
+ * "Ditugaskan ke" for one feature of a UAT: groups (with their table
  * number) and people by name, as many as needed. Only those listed work on the feature.
  * Adding or removing saves at once.
  */

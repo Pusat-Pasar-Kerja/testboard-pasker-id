@@ -30,7 +30,7 @@ function TopbarSearch({ projectCode }: { projectCode: string }) {
       onSubmit={(event) => {
         event.preventDefault()
         const q = value.trim()
-        // One search for scenarios, problems and test sheets (audit 2026-11-24).
+        // One search for scenarios, problems and test sheets.
         navigate(`${projectPath(projectCode, 'search')}${q ? `?q=${encodeURIComponent(q)}` : ''}`)
         setValue('')
       }}
@@ -84,7 +84,7 @@ function AdminLink() {
 }
 
 /**
- * Application frame, like Google Drive (owner, 2026-11-24): one top bar in a single row
+ * Application frame, like Google Drive: one top bar in a single row
  * (logo above the left panel; project and search; accessibility with the language, help,
  * administration; the account) and below it the left panel with only the current context.
  * The same top bar and footer are used on the public pages and the table screen, so the
@@ -99,7 +99,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   // "Buka TestBoard" on the guide and the public pages comes back to this very page.
   useEffect(() => rememberPage('app', pathname + search), [pathname, search])
   const me = useCurrentUser()
-  const siteName = usePublicSettings().data?.['site.name'] ?? 'TestBoard PASKER ID'
+  const siteName = usePublicSettings().data?.['site.name'] ?? 'TestBoard Pasker ID'
   const [menuOpen, setMenuOpen] = useState(false)
   // Every drawer link calls closeMenu, so navigation from the drawer always closes it.
   const closeMenu = useCallback(() => setMenuOpen(false), [])

@@ -1,8 +1,8 @@
-# TestBoard PASKER ID
+# TestBoard Pasker ID
 
 Platform web multi-project untuk mendokumentasikan test case, merencanakan siklus UAT, menjalankan pengujian, menyimpan bukti uji, melacak bug, dan menyusun laporan. UI dua bahasa: **Indonesia** dan **English**.
 
-> Status: **v0.13.0**. Milestone M0-M7 dan perubahan v1 selesai: konsol admin, pemulihan akun, tema pastel, alat kelola data, impor Karirhub, "Selalu login di perangkat ini", dan **Mode Workshop** (fase publik per data, kartu meja QR, Mode Mudah untuk peserta, papan fasilitator, layar besar, panduan di `/panduan`). Tag `v1.0.0` setelah checklist produksi. Spesifikasi lengkap ada di [`docs/blueprint/`](docs/blueprint/README.md).
+> Status: **versi 1**, live di Pusat Pasar Kerja. Proyek tersusun seperti folder (Fase › Fitur › Skenario), UAT untuk acara uji bersama dengan kelompok bernomor meja dan kartu QR, Mode Mudah untuk peserta, Bug Reporting dengan laporan masyarakat, halaman publik, dan laporan untuk pimpinan. Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md), spesifikasi awal di [`docs/blueprint/`](docs/blueprint/README.md), dan cara berkontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Arsitektur
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Link preview pictures (WhatsApp, Telegram, Facebook, LinkedIn, X), owner 2026-11-24:
- *   apps/web/public/og-image.png          1200 x 630, shown with every shared link
+ * Link preview pictures (WhatsApp, Telegram, Facebook, LinkedIn, X):
+ *   apps/web/public/og-image.jpg          1200 x 630 JPEG, shown with every shared link
  *   apps/web/public/apple-touch-icon.png  180 x 180, phone home screens and some previews
  *
  * Drawn from the brand itself (mark geometry from mark-geometry.ts, Inter from
@@ -100,9 +100,9 @@ const ogImage = page(
       </div>
       <p class="tagline">Uji layanan bersama pengguna sebelum dipakai masyarakat</p>
       <div class="chips">
-        <span class="chip">Skenario uji</span>
-        <span class="chip">UAT bersama</span>
-        <span class="chip">Laporan masalah</span>
+        <span class="chip">Skenario Uji</span>
+        <span class="chip">UAT Bersama</span>
+        <span class="chip">Laporan Masalah</span>
       </div>
     </div>
     <div class="foot">Pusat Pasar Kerja · Kementerian Ketenagakerjaan Republik Indonesia</div>
@@ -129,9 +129,21 @@ const browser = [
 ].find((path) => path && existsSync(path))
 if (!browser) throw new Error('Chrome or Edge not found; set CHROME_PATH')
 
-function pngSize(file) {
+/** Width and height of a PNG or a JPEG (Chrome picks the format from the file name). */
+function imageSize(file) {
   const data = readFileSync(file)
-  return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
+  if (data[0] === 0x89) return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
+  // JPEG: walk the markers to the frame header (SOF0-SOF2), which holds height then width.
+  let at = 2
+  while (at < data.length) {
+    const marker = data[at + 1]
+    const length = data.readUInt16BE(at + 2)
+    if (marker >= 0xc0 && marker <= 0xc2) {
+      return { width: data.readUInt16BE(at + 7), height: data.readUInt16BE(at + 5) }
+    }
+    at += 2 + length
+  }
+  throw new Error(`cannot read the size of ${file}`)
 }
 
 function render(html, width, height, out) {
@@ -162,12 +174,13 @@ function render(html, width, height, out) {
     rmSync(dir, { recursive: true, force: true })
   }
   if (!existsSync(out)) throw new Error(`no picture made: ${out}`)
-  const size = pngSize(out)
+  const size = imageSize(out)
   if (size.width !== width || size.height !== height) {
     throw new Error(`${out} is ${size.width}x${size.height}, expected ${width}x${height}`)
   }
   console.log(`${out}  ${width}x${height}  ${Math.round(statSync(out).size / 1024)} KB`)
 }
 
-render(ogImage, 1200, 630, join(publicDir, 'og-image.png'))
+// JPEG: some apps skip other formats in link previews.
+render(ogImage, 1200, 630, join(publicDir, 'og-image.jpg'))
 render(touchIcon, 180, 180, join(publicDir, 'apple-touch-icon.png'))

@@ -1,6 +1,6 @@
 /*
- * One look for everything in the top bar (owner, 2026-11-24: "buat satu baris, simplify dan
- * nyaman di mata"). Every control is 44 px tall, icons are calm grey and turn blue on hover,
+ * One look for everything in the top bar, kept to a single calm row. Every control is 44 px
+ * tall, icons are calm grey and turn blue on hover,
  * and each icon names itself on hover or focus (header-tip, from data-tip).
  * The classes carry no display value, so a caller can add `hidden sm:inline-flex`.
  */

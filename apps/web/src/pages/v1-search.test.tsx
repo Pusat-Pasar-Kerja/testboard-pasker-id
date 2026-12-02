@@ -17,7 +17,7 @@ function setup() {
   }
 }
 
-describe('one search for the whole project (audit 2026-11-24)', () => {
+describe('one search for the whole project', () => {
   it('finds a problem by its code from the top bar', async () => {
     const user = userEvent.setup()
     const { db, project, dataSource } = setup()

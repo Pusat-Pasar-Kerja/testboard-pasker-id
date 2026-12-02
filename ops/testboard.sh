@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TestBoard PASKER ID - server operations WITHOUT sudo (ADR 0010, docs/deploy/vps-deploy.md).
+# TestBoard Pasker ID - server operations WITHOUT sudo (ADR 0010, docs/deploy/vps-deploy.md).
 #
 #   bash ops/testboard.sh check                 read-only report of the server (send it to the developer)
 #   bash ops/testboard.sh setup                 first-time setup: data folder, Node.js, settings, cron
@@ -678,7 +678,7 @@ cmd_smoke() {
     # Link preview (WhatsApp and others): the card in the page, its picture, and the address
     # without the final slash going straight to https (no http:// detour).
     if grep -q 'property="og:image" content="https://' <<<"$body"; then ok "Pratinjau tautan WhatsApp ada ($label)"; else bad "Pratinjau tautan tidak ada ($label)"; fails=$((fails + 1)); fi
-    code="$(status_of "$@" "${base}og-image.png")"
+    code="$(status_of "$@" "${base}og-image.jpg")"
     if [ "$code" = "200" ]; then ok "Gambar pratinjau tampil ($label)"; else bad "Gambar pratinjau -> $code ($label)"; fails=$((fails + 1)); fi
     loc="$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 15 "$@" "${base%/}" 2>/dev/null)" || true
     if [[ "$loc" == https://*/ ]]; then ok "Alamat tanpa / di akhir langsung ke https ($label)"; else bad "Alamat tanpa / di akhir -> ${loc:-tidak dialihkan} ($label)"; fails=$((fails + 1)); fi

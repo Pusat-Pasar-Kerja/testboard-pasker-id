@@ -6,7 +6,7 @@ import { renderRoute } from '../test/render'
 
 const P = '/projects/DEMO-KARIR'
 
-// Walkthrough per role (owner, 2026-11-24: "user above all agar MUDAH").
+// Walkthrough per role.
 describe('UX walkthrough: each person starts in the right place, lists stay calm', () => {
   it('starts a Pengguna on "Tugas saya" and an Admin on the projects', async () => {
     const pengguna = renderRoute('/', {

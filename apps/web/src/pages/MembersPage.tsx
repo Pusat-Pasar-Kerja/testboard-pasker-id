@@ -190,7 +190,7 @@ function MemberRow({
   const queryClient = useQueryClient()
   const selectId = useId()
   const [confirmRemove, setConfirmRemove] = useState(false)
-  // A task change is confirmed first (owner audit: nothing changes by accident).
+  // A task change is confirmed first.
   const [pendingRole, setPendingRole] = useState<MemberTask | null>(null)
   const [linkOpen, setLinkOpen] = useState(false)
   const name = member.user.display_name

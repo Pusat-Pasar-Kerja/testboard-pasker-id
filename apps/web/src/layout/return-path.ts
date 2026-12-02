@@ -1,7 +1,6 @@
 /**
- * Where "Buka TestBoard" / "Kembali ke meja" leads from the guide and the public pages
- * (owner, 2026-11-24: users first): back to the very page this tab was working on, not to
- * the start page. Kept per tab in session storage; without it the start page is used.
+ * Where "Buka TestBoard" / "Kembali ke meja" leads from the guide and the public pages:
+ * back to the very page this tab was working on, not to the start page. Kept per tab in session storage; without it the start page is used.
  */
 const KEYS = { app: 'testboard:last-app-page', table: 'testboard:last-table-page' } as const
 

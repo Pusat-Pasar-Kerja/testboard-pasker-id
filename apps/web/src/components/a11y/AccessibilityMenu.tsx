@@ -68,7 +68,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * "Aksesibilitas" in the top bar (owner, 2026-11-24): one place for the language, text size,
+ * "Aksesibilitas" in the top bar: one place for the language, text size,
  * theme (light, dark, high contrast, follow the device), spacing, readable letters,
  * underlined links and less motion. Changes apply at once and stay on this device.
  */
@@ -103,7 +103,7 @@ export function AccessibilityMenu() {
         data-tour="a11y"
         className={`inline-flex ${HEADER_ICON}`}
       >
-        {/* The universal access symbol (a person in a circle), not a wheelchair (owner). */}
+        {/* The universal access symbol (a person in a circle), not a wheelchair. */}
         <CirclePersonArmsSpread aria-hidden="true" className="size-5" />
       </button>
       {open &&

@@ -173,7 +173,7 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
   const queryClient = useQueryClient()
   const [confirmDeactivate, setConfirmDeactivate] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
-  // A role change is confirmed first (owner audit: nothing changes by accident).
+  // A role change is confirmed first.
   const [pendingRole, setPendingRole] = useState<SystemRoleChoice | null>(null)
   const roleSelectId = useId()
   const currentRole: SystemRoleChoice = user.system_role ?? 'NONE'

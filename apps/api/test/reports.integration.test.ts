@@ -169,7 +169,7 @@ describe('report export (TB-REPORT-001)', () => {
     const lines = text.slice(1).trim().split('\r\n')
     expect(lines[0]).toMatch(/^Kode lembar uji,Nama lembar uji,Fase,Fitur,Kode skenario uji,Judul/)
     expect(lines).toHaveLength(4)
-    // Plain words, the same as in the app (owner, 2026-11-24).
+    // Plain words, the same as in the app.
     expect(text).toContain('Sesuai')
     expect(text).toContain('Tidak bisa dicoba')
     expect(text).toContain('Belum dicoba')
@@ -240,7 +240,7 @@ describe('audit log', () => {
     )
     expect(created.actor).toMatchObject({ id: testerId })
     expect(created.changes.length).toBeGreaterThan(0)
-    // Named, not numbered (audit 2026-11-24): the item and every id inside the changes.
+    // Named, not numbered: the item and every id inside the changes.
     expect(created.entity_label).toMatch(/^BUG-/)
     const ids = (created.changes as { field: string; new: unknown }[]).filter(
       (c) => ['module_id', 'cycle_id'].includes(c.field) && c.new !== null,

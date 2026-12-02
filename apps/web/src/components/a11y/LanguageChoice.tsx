@@ -8,8 +8,8 @@ import { useDataSource } from '../../services/use-data-source'
 const NATIVE: Record<Locale, string> = { id: 'Bahasa Indonesia', en: 'English' }
 
 /**
- * The language choice, inside Aksesibilitas (owner, 2026-11-24: "bahasa en-id bisa masuk
- * bagian aksesibilitas"). Switches at once (no reload). When signed in, the choice is saved
+ * The language choice, inside Aksesibilitas next to the other reading settings. Switches at
+ * once (no reload). When signed in, the choice is saved
  * to the profile (users.preferred_locale) so it follows the user to other devices (doc 10).
  * Content of test cases is never auto-translated.
  */

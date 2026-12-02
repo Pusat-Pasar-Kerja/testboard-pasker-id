@@ -8,7 +8,7 @@ import { LocalStorage } from '../files/storage.js'
 import { writeSystemAudit } from '../lib/audit.js'
 
 /**
- * Retention (ADR 0010, DEC-05/DEC-19). Owner decision 2026-11-20: uploads that were never
+ * Retention (ADR 0010, DEC-05/DEC-19). Uploads that were never
  * used anywhere are removed after 90 days; evidence that is attached to a result, bug,
  * test case or import is NEVER removed automatically. Backups are a separate script
  * (ops/backup.sh, 30 days).

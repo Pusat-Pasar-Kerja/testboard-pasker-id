@@ -33,7 +33,7 @@ function visibleSteps() {
 }
 
 /**
- * A short guided tour of the app (owner, 2026-11-24). Starts once on the first visit (not in
+ * A short guided tour of the app. Starts once on the first visit (not in
  * tests), and again from "Bantuan > Ulangi tur". It dims the page and points at one part at a
  * time; Escape or "Lewati" ends it.
  */

@@ -5,7 +5,7 @@ import { ApiClientError } from '../services/api-client'
  * The API answers in English (for logs and developers); people read Indonesian. Every
  * message the server can send is mapped to plain words here, and anything unknown falls
  * back to a calm general sentence for its error code, so no English reaches the screen
- * (owner audit, 2026-11-24). Keys live under errors.server.* in the translation files.
+ *. Keys live under errors.server.* in the translation files.
  */
 const SERVER_TEXT: Record<string, ServerTextKey> = {
   'This account already has an active reset link.': 'resetLinkActive',

@@ -21,7 +21,7 @@ describe('TestBoard mark geometry is identical everywhere', () => {
     expect(svg).toContain(`cx="${MARK_DOT.cx}" cy="${MARK_DOT.cy}" r="${MARK_DOT.r}"`)
     expect(svg).toContain(MARK_COLOR)
     expect(svg).toContain(MARK_ACCENT)
-    // No check mark any more (owner, 2026-11-24).
+    // No check mark any more.
     expect(svg).not.toContain('<rect')
   })
 })

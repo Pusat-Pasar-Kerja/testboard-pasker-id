@@ -7,8 +7,8 @@ const control =
 
 /**
  * One row of filters above the content they scope (wraps on small screens). `more` holds
- * the filters people rarely need behind "Saring lebih lanjut" (owner, 2026-11-24: users
- * first, so a list does not start with a wall of dropdowns); it opens by itself while one
+ * the filters people rarely need behind "Saring lebih lanjut", so a list does
+ * not start with a wall of dropdowns; it opens by itself while one
  * of them is in use (`moreActive` = how many).
  */
 export function FilterBar({

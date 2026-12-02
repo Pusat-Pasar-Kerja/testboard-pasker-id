@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "TestBoard PASKER ID",
+    "title": "TestBoard Pasker ID",
     "tagline": "Where Pusat Pasar Kerja tests its services together: test scenarios, results, photo evidence and problem reports."
   },
   "language": {
@@ -2662,7 +2662,7 @@
     "validUntil": "Valid until {{until}}.",
     "copy": "Copy link",
     "whatsapp": "Send via WhatsApp",
-    "whatsappText": "Hello {{name}}, here is the link to activate your TestBoard PASKER ID account. Open it and choose your own password: {{url}} (valid until {{until}}).",
+    "whatsappText": "Hello {{name}}, here is the link to activate your TestBoard Pasker ID account. Open it and choose your own password: {{url}} (valid until {{until}}).",
     "note": "The link is only shown here. If it is lost or expires, create a new one; the old link stops working."
   },
   "tasks": {

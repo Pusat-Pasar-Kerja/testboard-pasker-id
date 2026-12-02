@@ -151,7 +151,7 @@ export const MEMBER_MODULES = (m: string) => `(
 
 /**
  * Recording a result: a Pengguna may answer the scenarios of the features they are listed for
- * in that UAT - through their group or by name (owner, 2026-11-24) - and scenarios assigned to
+ * in that UAT - through their group or by name - and scenarios assigned to
  * them. Someone in the UAT without any assignment has nothing to answer yet.
  */
 export async function assertParticipantCase(
@@ -631,7 +631,7 @@ const groupRef = (row: { id: string; name: string; table_number: number | null }
 })
 
 /**
- * Who works on each feature of a UAT (owner, 2026-11-24): its groups (their table cards) and
+ * Who works on each feature of a UAT: its groups (their table cards) and
  * the people assigned by name. Only those listed answer the feature's scenarios.
  */
 export async function featureAssignments(

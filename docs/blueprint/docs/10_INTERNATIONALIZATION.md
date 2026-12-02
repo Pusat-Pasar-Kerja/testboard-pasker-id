@@ -51,7 +51,7 @@ React + `i18next` + `react-i18next`, file JSON berisi key yang sama pada `locale
 
 ```json
 {
-  "app.title":"TestBoard PASKER ID",
+  "app.title":"TestBoard Pasker ID",
   "navigation.dashboard":"Dasbor",
   "navigation.testCases":"Test Case",
   "navigation.testRuns":"Pelaksanaan UAT",
@@ -69,7 +69,7 @@ React + `i18next` + `react-i18next`, file JSON berisi key yang sama pada `locale
 
 ```json
 {
-  "app.title":"TestBoard PASKER ID",
+  "app.title":"TestBoard Pasker ID",
   "navigation.dashboard":"Dashboard",
   "navigation.testCases":"Test Cases",
   "navigation.testRuns":"Test Runs",

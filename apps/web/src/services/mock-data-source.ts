@@ -362,7 +362,7 @@ export function createMockDataSource(
   const systemRoleOf = (userId: string): SystemRole | null =>
     superAdmins.has(userId) ? 'SUPER_ADMIN' : siteAdmins.has(userId) ? 'ADMIN' : null
   const managesAll = (userId: string) => superAdmins.has(userId) || siteAdmins.has(userId)
-  /** Permanent (owner) Super Admin; on the server only a CLI command can set it. */
+  /** Permanent Super Admin; on the server only a CLI command can set it. */
   const permanentAdmins = new Set<string>(options.permanentAdmin ? [options.permanentAdmin] : [])
   const inactive = new Set<string>()
   let siteSettings = defaultSiteSettings()

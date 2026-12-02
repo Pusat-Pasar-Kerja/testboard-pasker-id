@@ -2,7 +2,7 @@
 
 ## Identitas produk
 
-- Nama: **TestBoard PASKER ID**; nama UI ringkas: **TestBoard**.
+- Nama: **TestBoard Pasker ID**; nama UI ringkas: **TestBoard**.
 - Deskripsi: platform berbasis web untuk mendokumentasikan test case, merencanakan siklus UAT, melakukan pengujian, menyimpan bukti, melacak defect, dan menyusun laporan.
 - Inspirasi pola navigasi: issue/project workspace sekelas Jira; **bukan replika Jira** atau integrasi Jira.
 - Target: tim QA/UAT, Business Analyst, pengembang, pengelola produk, pimpinan/pemantau, dan admin aplikasi.

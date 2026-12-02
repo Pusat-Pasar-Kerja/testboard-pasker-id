@@ -133,7 +133,7 @@ function FeatureFolders({
                 <Folder className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
-                {/* Up to two lines (owner, 2026-11-24): a cut-off name is hard to recognise. */}
+                {/* Up to two lines: a cut-off name is hard to recognise. */}
                 <Link
                   to={projectPath(code, `${base}/fitur/${id}`)}
                   title={name}

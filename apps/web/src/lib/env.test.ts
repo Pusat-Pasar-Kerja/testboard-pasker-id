@@ -4,7 +4,7 @@ import { readWebEnv } from './env'
 describe('readWebEnv', () => {
   it('defaults to safe demo mode, Indonesian and same-origin API path', () => {
     expect(readWebEnv({} as ImportMetaEnv)).toEqual({
-      appName: 'TestBoard PASKER ID',
+      appName: 'TestBoard Pasker ID',
       apiBaseUrl: '/api/v1',
       demoMode: true,
       defaultLocale: 'id',

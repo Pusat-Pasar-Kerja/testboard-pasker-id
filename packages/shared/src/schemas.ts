@@ -40,7 +40,7 @@ export const emailSchema = z
   .transform((value) => value.toLowerCase())
 
 /** OWASP: length over complexity; 12+ characters, upper bound to cap hashing cost. */
-/** Owner decision 2026-11-21: at least 8 characters (login lockout guards guessing). */
+/** At least 8 characters (login lockout guards guessing). */
 export const passwordSchema = z.string().min(8).max(128)
 
 export const loginSchema = z.object({

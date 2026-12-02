@@ -23,7 +23,7 @@ import { PublicSiteLayout } from '../layout/PublicSiteLayout'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 
-/** The two ways in (owner, 2026-11-24): a table card, or a personal user account. */
+/** The two ways in: a table card, or a personal user account. */
 export type SignInWay = 'meja' | 'pengguna'
 
 const WAY_KEY = 'tb-signin-way'
@@ -308,7 +308,7 @@ const WAYS: { way: SignInWay; icon: LucideIcon }[] = [
 ]
 
 /**
- * The one sign-in page (owner, 2026-11-24): "Kartu Meja" for participants at a table, or
+ * The one sign-in page: "Kartu Meja" for participants at a table, or
  * "Akun Pengguna" for everyone with an account. /meja (printed QR cards point here) and
  * /login open their tab directly; /masuk opens the tab used last on this device.
  */
