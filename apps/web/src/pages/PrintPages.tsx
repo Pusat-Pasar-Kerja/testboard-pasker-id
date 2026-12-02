@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../components/ui/States'
 import { QrCode } from '../components/workshop/QrCode'
 import { useWorkshopTables } from '../hooks/workshop-queries'
 import { formatDateTime, toLocale } from '../lib/format'
+import { readableUrl, shortUrl, useShortBase } from '../lib/short-link'
 import { cardUrl, joinAddress, spacedCode } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 
@@ -28,8 +29,11 @@ function PrintButton() {
   )
 }
 
-/** One half of an A4 page: cut along the dashed line, fold or put in a stand. */
-function TableCard({ table }: { table: WorkshopTableDto }) {
+/**
+ * One half of an A4 page: cut along the dashed line, fold or put in a stand. The QR code and
+ * the address are the card's short link (ADR 0026), which stops working with a new card code.
+ */
+function TableCard({ table, link }: { table: WorkshopTableDto; link: string | null }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   return (
@@ -67,7 +71,10 @@ function TableCard({ table }: { table: WorkshopTableDto }) {
               <strong>1.</strong> {t('workshop.print.step1')}
             </li>
             <li>
-              <strong>2.</strong> {t('workshop.print.step2', { address: joinAddress() })}
+              <strong>2.</strong>{' '}
+              {link
+                ? t('workshop.print.step2Short', { address: readableUrl(link) })
+                : t('workshop.print.step2', { address: joinAddress() })}
             </li>
             <li>
               <strong>3.</strong> {t('workshop.print.step3')}
@@ -76,11 +83,13 @@ function TableCard({ table }: { table: WorkshopTableDto }) {
         </div>
         <div className="flex w-[64mm] shrink-0 flex-col items-center justify-center gap-2 text-center">
           <QrCode
-            value={cardUrl(table.access_code)}
+            value={link ?? cardUrl(table.access_code)}
             size={210}
             label={t('workshop.print.qrLabel', { name: table.name })}
           />
-          <p className="text-sm text-[#4b5563]">{t('workshop.print.orType')}</p>
+          <p className="text-sm text-[#4b5563]">
+            {link ? t('workshop.print.tableCode') : t('workshop.print.orType')}
+          </p>
           <p className="font-mono text-4xl font-extrabold tracking-[0.2em]">
             {spacedCode(table.access_code)}
           </p>
@@ -103,8 +112,14 @@ export function PrintCardsPage() {
   const { projectCode = '', uatId = '' } = useParams()
   const [params] = useSearchParams()
   const only = params.get('meja')
+  const ds = useDataSource()
+  const base = useShortBase()
   const tables = useWorkshopTables(projectCode, uatId)
-  if (tables.isPending)
+  const links = useQuery({
+    queryKey: ['group-card-links', projectCode, uatId],
+    queryFn: () => ds.groupCardLinks(projectCode, uatId),
+  })
+  if (tables.isPending || links.isPending)
     return (
       <div className="p-8">
         <LoadingState rows={4} />
@@ -122,9 +137,12 @@ export function PrintCardsPage() {
       <PrintButton />
       <h1 className="sr-only">{t('workshop.print.cardsTitle')}</h1>
       <div className="space-y-6 print:space-y-0">
-        {list.map((table) => (
-          <TableCard key={table.id} table={table} />
-        ))}
+        {list.map((table) => {
+          const code = links.data?.find((l) => l.table_id === table.id)?.code
+          return (
+            <TableCard key={table.id} table={table} link={code ? shortUrl(base, code) : null} />
+          )
+        })}
       </div>
     </div>
   )

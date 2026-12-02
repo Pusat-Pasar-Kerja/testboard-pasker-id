@@ -493,7 +493,7 @@ describe('people at a table with their own User account (ADR 0018)', () => {
     const userId = added.json.user.id as string
     const link = await admin.post(`${P()}/members/${userId}/activation-link`, {})
     expect(link.status).toBe(201)
-    expect(link.json.token).toMatch(/^[A-Za-z0-9_-]{20,}$/)
+    expect(link.json.token).toMatch(/^[A-HJ-KM-NP-Z2-9]{10}$/)
     const anonymous = new Client(h)
     const check = await anonymous.post('/auth/reset-password/check', { token: link.json.token })
     expect(check.json).toMatchObject({ email, display_name: 'Bu Sari', activation: true })

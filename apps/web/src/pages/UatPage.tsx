@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { RunStatusBadge } from '../components/status/StatusBadges'
 import { ParticipantsTab } from '../components/uat/ParticipantsTab'
+import { DeleteUatButton } from '../components/uat/DeleteUatButton'
 import { EventDocsTab } from '../components/uat/EventDocsTab'
 import { ShareCard } from '../components/uat/ShareCard'
 import { DataMenu } from '../components/transfer/DataMenu'
@@ -376,6 +377,7 @@ export function UatPage() {
             <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
               {t('uat.edit')}
             </Button>
+            <DeleteUatButton code={code} uat={data} />
           </div>
         ) : undefined
       }

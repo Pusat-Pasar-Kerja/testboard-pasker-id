@@ -15,6 +15,7 @@ import { FormAlert, TextArea } from '../ui/Form'
 import { Section } from '../ui/Section'
 import { useToast } from '../ui/toast-context'
 import { PublicFieldChecklist, PublicHowTo, PublicSwitch } from '../workshop/admin/PublicTab'
+import { BugShareCard } from './BugShareCard'
 
 const onlyBugs = (fields: readonly PublicField[]) =>
   normalizePublicFields([...fields]).filter((f) => f.startsWith('bugs.'))
@@ -23,7 +24,15 @@ const onlyBugs = (fields: readonly PublicField[]) =>
  * Bug Reporting on the public pages (ADR 0019): its own ON/OFF switch, the fields the
  * public may see, and the public report form (every report waits for an Admin).
  */
-export function BugPublicTab({ code, settings }: { code: string; settings: BugReportingSettings }) {
+export function BugPublicTab({
+  code,
+  projectName,
+  settings,
+}: {
+  code: string
+  projectName: string
+  settings: BugReportingSettings
+}) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const toast = useToast()
@@ -61,6 +70,7 @@ export function BugPublicTab({ code, settings }: { code: string; settings: BugRe
 
   return (
     <div className="space-y-6">
+      <BugShareCard code={code} projectName={projectName} />
       <PublicHowTo
         title={t('bugReporting.public.howTitle')}
         steps={(['step1', 'step2', 'step3'] as const).map((step) =>

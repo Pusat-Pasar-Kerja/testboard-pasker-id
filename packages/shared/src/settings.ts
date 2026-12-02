@@ -16,6 +16,18 @@ export const SITE_SETTINGS = {
   'site.default_locale': { schema: z.enum(LOCALES), default: 'id' as (typeof LOCALES)[number] },
   /** How to reach the administrators (shown on the login and account recovery pages). */
   'site.support_contact': { schema: z.string().trim().max(300), default: '' },
+  /**
+   * Where short links start (ADR 0026), e.g. a shorter domain the IT team points at this site.
+   * Empty = this website's own address (…/testboard/).
+   */
+  'site.short_link_base': {
+    schema: z
+      .string()
+      .trim()
+      .max(200)
+      .refine((v) => v === '' || /^https?:\/\/[^\s/?#]+(\/[^\s?#]*)?$/.test(v), 'Not an address'),
+    default: '',
+  },
   'auth.session_hours': { schema: z.number().int().min(1).max(72), default: 12 },
   'auth.idle_minutes': { schema: z.number().int().min(5).max(1440), default: 120 },
   /** 'Selalu login di perangkat ini' lasts this many days; 0 hides the option (ADR 0015). */
@@ -37,6 +49,7 @@ export const PUBLIC_SITE_SETTING_KEYS = [
   'site.announcement',
   'site.default_locale',
   'site.support_contact',
+  'site.short_link_base',
   'auth.remember_days',
 ] as const satisfies readonly SiteSettingKey[]
 

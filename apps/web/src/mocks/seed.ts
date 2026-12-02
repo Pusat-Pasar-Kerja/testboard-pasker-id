@@ -197,6 +197,15 @@ export interface MockBugReporting {
   accept_reports: boolean
 }
 
+/** A short link …/K7QM (ADR 0026); a table card's link belongs to its card code. */
+export interface MockShortLink {
+  code: string
+  kind: 'UAT' | 'BUGS' | 'TABLE' | 'FILE'
+  projectId: string
+  targetId: string
+  targetKey: string
+}
+
 export interface MockRunCase {
   id: string
   runId: string
@@ -324,6 +333,7 @@ export interface MockDb {
   /** ADR 0020: features assigned to people by name (groups use their table's features). */
   featurePeople: MockFeaturePerson[]
   bugReporting: MockBugReporting[]
+  shortLinks: MockShortLink[]
 }
 
 /** Small deterministic PRNG (mulberry32). */
@@ -1062,6 +1072,7 @@ export function createMockDb(seed = 20261120): MockDb {
     participants: [],
     featurePeople: [],
     bugReporting: [],
+    shortLinks: [],
   }
 
   PROJECTS.forEach((blueprint, projectIndex) => {

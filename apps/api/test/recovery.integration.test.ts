@@ -133,7 +133,8 @@ describe('reset links', () => {
       request_id: String(request?.id),
     })
     expect(first.status).toBe(201)
-    expect(first.json.token).toMatch(/^[\w-]{40,}$/)
+    // Ten characters (ADR 0026): short to share, too many to guess.
+    expect(first.json.token).toMatch(/^[A-HJ-KM-NP-Z2-9]{10}$/)
     expect(first.json.link).toMatchObject({
       user: { id: user.id, email: user.email },
       issued_by: { id: adminId },

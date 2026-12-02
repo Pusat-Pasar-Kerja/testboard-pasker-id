@@ -21,6 +21,7 @@ import { apiErrorText, apiFieldErrors } from '../lib/api-errors'
 import { formatShortDateTime, toLocale } from '../lib/format'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
+import { siteBase } from '../lib/download'
 
 type Draft = { [K in SiteSettingKey]: string }
 
@@ -161,6 +162,18 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             value={draft['site.support_contact']}
             onChange={(e) => set('site.support_contact')(e.target.value)}
             error={errors['site.support_contact']}
+          />
+          <TextField
+            className="md:col-span-2"
+            label={t('pages.adminSettings.shortLinkBase')}
+            hint={hint(t('pages.adminSettings.shortLinkBaseHint'), 'site.short_link_base')}
+            type="url"
+            inputMode="url"
+            maxLength={200}
+            placeholder={siteBase()}
+            value={draft['site.short_link_base']}
+            onChange={(e) => set('site.short_link_base')(e.target.value)}
+            error={errors['site.short_link_base']}
           />
         </div>
       </Section>

@@ -32,7 +32,7 @@ import { ResponsiveTable } from '../components/ui/ResponsiveTable'
 import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
-import { useCurrentUser, useCycles, useDefects, useMembers } from '../hooks/queries'
+import { useCurrentUser, useCycles, useDefects, useMembers, useProject } from '../hooks/queries'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { formatShortDateTime, toLocale } from '../lib/format'
@@ -282,6 +282,7 @@ export function BugsPage() {
   const [params, setParams] = useSearchParams()
   const reports = usePublicReports(code, manager)
   const settings = useBugReporting(code, manager)
+  const project = useProject(code)
   const tabs = [
     { id: 'daftar', label: t('bugReporting.tabs.list'), content: <BugList /> },
     ...(manager
@@ -299,6 +300,7 @@ export function BugsPage() {
               <BugPublicTab
                 key={JSON.stringify(settings.data)}
                 code={code}
+                projectName={project.data?.name ?? code}
                 settings={settings.data}
               />
             ) : settings.isError ? (

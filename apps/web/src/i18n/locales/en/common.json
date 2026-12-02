@@ -1153,7 +1153,9 @@
       "linkHours": "Reset Link Validity (Hours)",
       "linkHoursHint": "1-168 hours. Applies to links created from now on.",
       "rememberDays": "\"Keep Me Signed In\" Duration (Days)",
-      "rememberDaysHint": "0-90 days. Enter 0 to hide this option on the sign-in page. Remembered sessions do not time out after inactivity."
+      "rememberDaysHint": "0-90 days. Enter 0 to hide this option on the sign-in page. Remembered sessions do not time out after inactivity.",
+      "shortLinkBase": "Short Link Address",
+      "shortLinkBaseHint": "Leave empty to use this website's address. Fill it in when the IT team sets up a shorter domain that points to this website, e.g. https://example.id/."
     },
     "adminAudit": {
       "title": "Site Activity Log",
@@ -2254,7 +2256,9 @@
       "no": "No",
       "scenario": "Scenario",
       "result": "Result",
-      "note": "Note"
+      "note": "Note",
+      "step2Short": "Or type {{address}} in the phone's browser.",
+      "tableCode": "Table Code"
     }
   },
   "guide": {
@@ -2462,7 +2466,8 @@
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
         "Results can be recorded without a UAT event too: open the scenario and press \"Record Result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
         "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download everything\" on the project home keeps the whole project in one ZIP.",
-        "For a UAT event, Public tab › Share the UAT makes a short link (…/u/ABC234), a QR code for posters and a preview picture for WhatsApp. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
+        "For a UAT event, Public tab › Share the UAT makes a short link (…/testboard/K7QM), a QR code for posters and a preview picture for WhatsApp. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
+        "A UAT made by mistake or no longer used can be removed with Delete UAT. Its results are not lost: they all move to \"Without a UAT\" on their scenarios, and reported problems stay.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size, theme, colour filter, reading guide and big cursor, and can read the page aloud."
       ]
@@ -2859,7 +2864,7 @@
         "steps": [
           "Open a problem to see its details, photos and history.",
           "Public reports tab: review reports from the public before they show.",
-          "Public view tab: switch on and choose the data that may be seen."
+          "Public View tab: switch it on, choose what may be seen, then share its short link and QR code."
         ]
       },
       "evidence": {
@@ -2960,7 +2965,8 @@
           "Participants and Groups tabs: add people, put them in groups, print the cards.",
           "Features tab: assign every feature to groups and users; only those listed work on it.",
           "Public tab › Share the UAT: make a short link and a QR code for posters, then save its preview picture. Event documents tab: fill in the minutes, then print them with the attendance list.",
-          "Press Start UAT, then follow the Overview and review Incoming Problems."
+          "Press Start UAT, then follow the Overview and review Incoming Problems.",
+          "Delete a UAT you do not use: its results stay as \"Without a UAT\" on their scenarios."
         ]
       }
     },
@@ -3519,6 +3525,15 @@
       "added": "{{name}} assigned to {{feature}}.",
       "removed": "{{name}} is no longer assigned to {{feature}}.",
       "nobody": "Add participants or groups first in the Participants and Groups tabs."
+    },
+    "delete": {
+      "button": "Delete UAT",
+      "title": "Delete {{name}}?",
+      "body": "This UAT is deleted together with its people, groups, table cards, official minutes and links. Results already recorded are kept as \"Without a UAT\" on their scenarios, and reported problems stay. This cannot be undone.",
+      "confirm": "Delete UAT",
+      "done_one": "{{name}} deleted. {{count}} result moved to Without a UAT.",
+      "done_other": "{{name}} deleted. {{count}} results moved to Without a UAT.",
+      "doneEmpty": "{{name}} deleted."
     }
   },
   "bugReporting": {
@@ -3912,5 +3927,20 @@
     "group": "Group",
     "unit": "Unit / Organisation",
     "signature": "Signature"
+  },
+  "bugShare": {
+    "title": "Share the Problem List",
+    "intro": "A short link and QR code to this project's public problem list, including the report form.",
+    "notPublic": "The problem list is not open to the public yet. Switch on the public view below so others can open the link.",
+    "qrLabel": "QR Code of the Problem List of {{name}}"
+  },
+  "shortLink": {
+    "notFoundTitle": "Link Not Found",
+    "notFound": "Check the letters again. A link code always has 4 characters, for example K7QM.",
+    "notPublicTitle": "Not Open to the Public",
+    "notPublic": "This page is not open to the public right now. Try again later.",
+    "cardInvalidTitle": "This Card No Longer Works",
+    "cardInvalid": "This table card was replaced, blocked or has expired. Ask the organisers for a new card.",
+    "home": "To the Front Page"
   }
 }

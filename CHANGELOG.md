@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.7.0] - 2026-12-02
+
+Tautan pendek untuk semua yang dibagikan, dan UAT bisa dihapus. Ada satu migration (`0020`) yang hanya menambah tabel.
+
+### Ditambahkan
+
+- **Tautan pendek untuk semua yang dibagikan** (ADR 0026): `…/testboard/K7QM`, 4 karakter dengan angka, tanpa huruf yang mirip (I, L, O, 0, 1); huruf kecil juga bisa.
+  - UAT dan **Bug Reporting** (kartu "Bagikan Laporan Masalah" di tab Tampilan Publik): tautan, QR, dan pratinjau WhatsApp.
+  - **Kartu meja**: QR dan alamat yang dicetak memakai tautan pendek. Kartu dengan kode baru, kartu yang diblokir, atau yang habis masa berlakunya menampilkan "Kartu Ini Tidak Berlaku Lagi".
+  - **Link foto dan dokumen** di unduhan Excel/ZIP; impor mengenali link pendek maupun panjang.
+  - **Tautan aktivasi dan reset kata sandi**: `…/testboard/#` dan 10 karakter, tidak terkirim ke server dan tidak bisa ditebak.
+  - Tautan lama (`/u/…`, `/meja#…`, link berkas panjang) tetap berlaku.
+- **Alamat Tautan Pendek** di Pengaturan (Super Admin): bila tim IT menyiapkan domain yang lebih pendek, semua tautan pendek memakai domain itu.
+- **Hapus UAT** (Admin dan Super Admin), dengan konfirmasi. UAT dihapus beserta peserta, kelompok, kartu meja, Berita Acara, dan tautannya. Hasil ujinya tetap disimpan sebagai "Tanpa UAT" di skenarionya, nomor percobaannya disambung bila skenario sudah punya hasil di sana, dan masalah yang dilaporkan tetap ada.
+
+### Diubah
+
+- Panduan dan Bantuan menjelaskan tautan pendek dan Hapus UAT.
+
 ## [1.6.0] - 2026-12-02
 
 Label dengan huruf kapital yang rapi, menu Aksesibilitas yang lengkap, dan animasi tutup di semua panel. Tanpa migration.

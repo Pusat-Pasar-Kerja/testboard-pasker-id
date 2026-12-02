@@ -56,7 +56,7 @@ describe('people at a table with their own account', () => {
     expect(within(row).getByText('Belum Aktif')).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: /Tautan Aktivasi/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Tautan Aktivasi untuk Pak Budi' })
-    expect(await within(dialog).findByText(/reset-password#/)).toBeInTheDocument()
+    expect(await within(dialog).findByText(/\/#[A-HJ-KM-NP-Z2-9]{10}$/)).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: /Kirim Lewat WhatsApp/ })).toHaveAttribute(
       'href',
       expect.stringContaining('https://wa.me/?text='),

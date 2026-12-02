@@ -1,9 +1,6 @@
 import {
   DEFECT_SEVERITIES,
-  formatWib,
-  longDateId,
   OPEN_DEFECT_STATUSES,
-  SHARE_CODE_ALPHABET,
   SHARE_IMAGE,
   shareCodeSchema,
   uatMinutesSchema,
@@ -13,16 +10,16 @@ import {
 } from '@testboard/shared'
 import { Hono, type Context } from 'hono'
 import type { Pool } from 'mysql2/promise'
-import { randomInt } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
 import sharp from 'sharp'
 import { requirePermission } from '../access/project-access.js'
 import type { AppConfig } from '../config/env.js'
-import { execute, insertedId, isDuplicateKey, iso, parseJson, select, selectOne } from '../db/tx.js'
+import { execute, insertedId, iso, parseJson, select, selectOne } from '../db/tx.js'
 import { stripJpegMetadata } from '../files/metadata.js'
 import type { FileService } from '../files/pipeline.js'
 import { sniff } from '../files/sniff.js'
 import { BUCKET, STORAGE_BACKEND } from '../files/storage.js'
+import { shortLinkFor } from '../links/short-links.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
@@ -30,31 +27,35 @@ import type { SettingsService } from '../settings/service.js'
 import type { AppEnv } from '../types.js'
 import { loadUat, uatFeatures, uatTotals } from '../uat/service.js'
 import { receiveSource } from './imports.js'
+import {
+  basePathOf,
+  escapeHtml,
+  periodText,
+  previewHtml,
+  UAT_PREVIEW_SELECT,
+  type UatPreviewRow,
+} from './short-links.js'
 import { UAT_BUGS_WHERE } from './uats.js'
-
-const freshCode = () =>
-  Array.from(
-    { length: 6 },
-    () => SHARE_CODE_ALPHABET[randomInt(SHARE_CODE_ALPHABET.length)] ?? 'A',
-  ).join('')
 
 async function shareDto(pool: Pool, projectId: string, runId: string): Promise<UatShareDto> {
   const row = await selectOne<{
-    share_code: string | null
+    code: string | null
     share_image_file_id: string | null
     is_public: number
     image_at: Date | null
   }>(
     pool,
-    `SELECT r.share_code, r.share_image_file_id, r.is_public, f.uploaded_at AS image_at
-       FROM test_runs r LEFT JOIN file_objects f ON f.id = r.share_image_file_id
+    `SELECT s.code, r.share_image_file_id, r.is_public, f.uploaded_at AS image_at
+       FROM test_runs r
+       LEFT JOIN file_objects f ON f.id = r.share_image_file_id
+       LEFT JOIN short_links s ON s.kind = 'UAT' AND s.target_id = r.id AND s.target_key = ''
       WHERE r.id = ? AND r.project_id = ?`,
     [runId, projectId],
   )
   if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
   return {
-    code: row.share_code,
-    path: row.share_code ? `u/${row.share_code}` : null,
+    code: row.code,
+    path: row.code,
     image:
       row.share_image_file_id && row.image_at
         ? { file_id: String(row.share_image_file_id), updated_at: iso(row.image_at) as string }
@@ -162,30 +163,24 @@ export function uatEventRoutes(pool: Pool, files: FileService) {
     return c.json(await shareDto(pool, project.id, String(uat.id)))
   })
 
-  /** The short link, made once and never changed (printed QR codes keep working). */
+  /** The short link (ADR 0026), made once and never changed: printed QR codes keep working. */
   routes.post('/:runId/share', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      try {
-        const result = await execute(
-          pool,
-          'UPDATE test_runs SET share_code = ? WHERE id = ? AND share_code IS NULL',
-          [freshCode(), uat.id],
-        )
-        if (result.affectedRows > 0) {
-          await writeAudit(pool, c, {
-            projectId: project.id,
-            entityType: 'test_run',
-            entityId: String(uat.id),
-            action: 'UPDATE',
-            newValues: { share_link: 'created' },
-          })
-        }
-        break
-      } catch (error) {
-        if (!isDuplicateKey(error)) throw error
-      }
+    const before = await shareDto(pool, project.id, String(uat.id))
+    if (!before.code) {
+      await shortLinkFor(
+        pool,
+        { kind: 'UAT', projectId: project.id, targetId: String(uat.id) },
+        c.get('auth')?.userId ?? null,
+      )
+      await writeAudit(pool, c, {
+        projectId: project.id,
+        entityType: 'test_run',
+        entityId: String(uat.id),
+        action: 'UPDATE',
+        newValues: { share_link: 'created' },
+      })
     }
     return c.json(await shareDto(pool, project.id, String(uat.id)))
   })
@@ -252,60 +247,22 @@ export function uatEventRoutes(pool: Pool, files: FileService) {
   return routes
 }
 
-// ------------------------------------------------------------------------- public short link
+// ------------------------------------------------------------------------- old short links
 
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-
-/** The website's path as Apache passes it ("/testboard/"); only plain path characters. */
-function basePathOf(value: string | undefined): string {
-  const base = value ?? '/'
-  return /^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base) ? base : '/'
-}
-
-interface ShareRow {
-  id: string
-  name: string
-  is_public: number
-  share_image_file_id: string | null
-  starts_at: Date | null
-  ends_at: Date | null
-  phase: string | null
-  project_name: string
-}
-
-async function shareTarget(pool: Pool, rawCode: string): Promise<ShareRow | null> {
+/** A UAT behind an old 6-character link (/u/<code>, v1.5.0). */
+async function shareTarget(pool: Pool, rawCode: string): Promise<UatPreviewRow | null> {
   const code = rawCode.toUpperCase()
   if (!shareCodeSchema.safeParse(code).success) return null
-  return selectOne<ShareRow>(
+  return selectOne<UatPreviewRow>(
     pool,
-    `SELECT r.id, r.name, r.is_public, r.share_image_file_id, r.starts_at, r.ends_at,
-            c.title AS phase, p.name AS project_name
-       FROM test_runs r
-       JOIN projects p ON p.id = r.project_id
-       LEFT JOIN test_cycles c ON c.id = r.cycle_id
-      WHERE r.share_code = ? AND r.run_kind = 'UAT' AND p.is_archived = 0`,
+    `${UAT_PREVIEW_SELECT} WHERE r.share_code = ? AND r.run_kind = 'UAT' AND p.is_archived = 0`,
     [code],
   )
 }
 
-/** "2 Desember 2026", or "1 Desember 2026 s.d. 3 Desember 2026" (days in WIB). */
-const period = (row: ShareRow) => {
-  const from = formatWib(iso(row.starts_at), false)
-  const to = formatWib(iso(row.ends_at), false)
-  if (from && to && from !== to) return `${longDateId(from)} s.d. ${longDateId(to)}`
-  const day = from || to
-  return day ? longDateId(day) : ''
-}
-
 /**
- * The short link /u/<code> (ADR 0024): a small page with the UAT's own preview tags for
- * chat apps, which sends people straight on to the public UAT page.
+ * The first short links, /u/<code> (ADR 0024). They keep working for QR codes that were
+ * already printed; new links are four characters (ADR 0026).
  */
 export function shareRoutes(
   pool: Pool,
@@ -358,36 +315,21 @@ export function shareRoutes(
     const code = c.req.param('code').toUpperCase()
     const home = origin(c)
     const target = `${base}publik/uat/${row.id}`
-    const image = row.share_image_file_id
-      ? `${home}${base}api/v1/public/share/${code}/image.jpg`
-      : `${home}${base}og-image.jpg`
-    const description = [row.phase, period(row), row.project_name].filter(Boolean).join(' · ')
-    const html = `<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(`${row.name} · ${site}`)}</title>
-<meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${escapeHtml(`${home}${target}`)}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="${escapeHtml(site)}">
-<meta property="og:locale" content="id_ID">
-<meta property="og:title" content="${escapeHtml(row.name)}">
-<meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${escapeHtml(`${home}${base}u/${code}`)}">
-<meta property="og:image" content="${escapeHtml(image)}">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="${SHARE_IMAGE.width}">
-<meta property="og:image:height" content="${SHARE_IMAGE.height}">
-<meta property="og:image:alt" content="${escapeHtml(row.name)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${escapeHtml(target)}">
-</head>
-<body><p><a href="${escapeHtml(target)}">${escapeHtml(row.name)}</a></p></body>
-</html>
-`
-    return c.html(html)
+    return c.html(
+      previewHtml({
+        site,
+        title: row.name,
+        description: [row.phase, periodText(row.starts_at, row.ends_at), row.project_name]
+          .filter(Boolean)
+          .join(' · '),
+        canonical: `${home}${target}`,
+        url: `${home}${base}u/${code}`,
+        image: row.share_image_file_id
+          ? `${home}${base}api/v1/public/share/${code}/image.jpg`
+          : `${home}${base}og-image.jpg`,
+        target,
+      }),
+    )
   })
 
   return routes

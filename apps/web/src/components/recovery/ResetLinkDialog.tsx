@@ -10,13 +10,15 @@ import { Button } from '../ui/Button'
 import { FormAlert } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
 import { useToast } from '../ui/toast-context'
+import { useShortBase } from '../../lib/short-link'
 import { invalidateRecovery, resetLinkUrl } from './reset-link'
 import { ValidityBar } from './ValidityBar'
 
 function IssuedLink({ issued }: { issued: IssuedResetLink }) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
-  const url = resetLinkUrl(issued.token)
+  const base = useShortBase()
+  const url = resetLinkUrl(issued.token, base)
   return (
     <div className="space-y-4">
       <div className="space-y-2">

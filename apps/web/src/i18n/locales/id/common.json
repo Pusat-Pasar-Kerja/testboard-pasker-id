@@ -1153,7 +1153,9 @@
       "linkHours": "Masa Berlaku Tautan Reset (Jam)",
       "linkHoursHint": "1-168 jam. Untuk tautan yang dibuat berikutnya.",
       "rememberDays": "Lama \"Selalu Login di Perangkat Ini\" (hari)",
-      "rememberDaysHint": "0-90 hari. Isi 0 untuk menyembunyikan pilihan ini di halaman login. Sesi yang diingat tidak keluar walau lama tidak dipakai."
+      "rememberDaysHint": "0-90 hari. Isi 0 untuk menyembunyikan pilihan ini di halaman login. Sesi yang diingat tidak keluar walau lama tidak dipakai.",
+      "shortLinkBase": "Alamat Tautan Pendek",
+      "shortLinkBaseHint": "Kosongkan untuk memakai alamat situs ini. Isi bila tim IT menyiapkan domain yang lebih pendek dan mengarahkannya ke situs ini, mis. https://contoh.id/."
     },
     "adminAudit": {
       "title": "Log Aktivitas Situs",
@@ -2254,7 +2256,9 @@
       "no": "No",
       "scenario": "Skenario",
       "result": "Hasil",
-      "note": "Catatan"
+      "note": "Catatan",
+      "step2Short": "Atau ketik {{address}} di browser HP.",
+      "tableCode": "Kode Meja"
     }
   },
   "guide": {
@@ -2462,7 +2466,8 @@
         "Satu Fase boleh punya beberapa UAT, dan satu orang boleh ikut UAT 1 dan UAT 2 bila ditambahkan.",
         "Tanpa acara UAT pun hasil bisa dicatat: buka skenarionya, lalu tekan \"Catat Hasil\". Semua hasil, dari UAT maupun tanpa UAT, terkumpul di tab Hasil skenario itu.",
         "Setiap halaman data punya tombol \"Unduh / Impor\": unduh ke Excel (atau ZIP beserta foto), ubah, lalu impor lagi. Impor selalu menampilkan pratinjau dulu, dan \"Unduh semua\" di Beranda Proyek menyimpan seluruh proyek dalam satu ZIP.",
-        "Untuk acara UAT, tab Publik › Bagikan UAT membuat tautan pendek (…/u/ABC234), QR untuk poster, dan gambar pratinjau untuk WhatsApp. Tab Dokumen Acara menyiapkan Berita Acara (angka hasil uji diambil otomatis) dan Daftar Hadir, siap dicetak di A4.",
+        "Untuk acara UAT, tab Publik › Bagikan UAT membuat tautan pendek (…/testboard/K7QM), QR untuk poster, dan gambar pratinjau untuk WhatsApp. Tab Dokumen Acara menyiapkan Berita Acara (angka hasil uji diambil otomatis) dan Daftar Hadir, siap dicetak di A4.",
+        "UAT yang salah dibuat atau tidak dipakai bisa dihapus dengan tombol Hapus UAT. Hasil ujinya tidak hilang: semuanya pindah ke \"Tanpa UAT\" di skenarionya, dan masalah yang dilaporkan tetap ada.",
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, tema, filter warna, pemandu baca, dan kursor besar, serta bisa membacakan halaman."
       ]
@@ -2862,7 +2867,7 @@
         "steps": [
           "Buka satu masalah untuk melihat rincian, foto, dan riwayatnya.",
           "Tab Laporan Publik: tinjau laporan masyarakat sebelum tampil.",
-          "Tab Tampilan Publik: nyalakan saklar dan pilih data yang boleh dilihat."
+          "Tab Tampilan Publik: nyalakan saklar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya."
         ]
       },
       "evidence": {
@@ -2969,7 +2974,8 @@
           "Tab Peserta dan Kelompok: tambahkan orang, bagi ke kelompok, cetak kartunya.",
           "Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna; hanya yang tercantum yang mengerjakannya.",
           "Tab Publik › Bagikan UAT: buat tautan pendek dan QR untuk poster, lalu simpan gambar pratinjaunya. Tab Dokumen Acara: isi Berita Acara, lalu cetak bersama Daftar Hadir.",
-          "Tekan Mulai UAT, lalu pantau Ringkasan dan tinjau Masalah Masuk."
+          "Tekan Mulai UAT, lalu pantau Ringkasan dan tinjau Masalah Masuk.",
+          "Hapus UAT bila tidak dipakai: hasil ujinya tetap tersimpan sebagai \"Tanpa UAT\" di skenarionya."
         ]
       }
     },
@@ -3528,6 +3534,15 @@
       "added": "{{name}} ditugaskan ke {{feature}}.",
       "removed": "{{name}} tidak lagi ditugaskan ke {{feature}}.",
       "nobody": "Tambahkan peserta atau kelompok dulu di tab Peserta dan Kelompok."
+    },
+    "delete": {
+      "button": "Hapus UAT",
+      "title": "Hapus {{name}}?",
+      "body": "UAT ini dihapus beserta peserta, kelompok, kartu meja, Berita Acara, dan tautannya. Hasil uji yang sudah tercatat tetap disimpan sebagai \"Tanpa UAT\" di skenarionya, dan masalah yang dilaporkan tetap ada. Tindakan ini tidak bisa dibatalkan.",
+      "confirm": "Hapus UAT",
+      "done_one": "{{name}} dihapus. {{count}} hasil uji dipindah ke Tanpa UAT.",
+      "done_other": "{{name}} dihapus. {{count}} hasil uji dipindah ke Tanpa UAT.",
+      "doneEmpty": "{{name}} dihapus."
     }
   },
   "bugReporting": {
@@ -3921,5 +3936,20 @@
     "group": "Kelompok",
     "unit": "Unit Kerja / Instansi",
     "signature": "Tanda Tangan"
+  },
+  "bugShare": {
+    "title": "Bagikan Laporan Masalah",
+    "intro": "Tautan pendek dan QR ke daftar masalah publik proyek ini, termasuk formulir lapor masalah.",
+    "notPublic": "Daftar masalah belum dibuka untuk umum. Nyalakan tampilan publik di bawah agar tautannya bisa dibuka orang lain.",
+    "qrLabel": "QR Laporan Masalah {{name}}"
+  },
+  "shortLink": {
+    "notFoundTitle": "Tautan Tidak Ditemukan",
+    "notFound": "Periksa lagi hurufnya. Kode tautan selalu 4 karakter, misalnya K7QM.",
+    "notPublicTitle": "Belum Dibuka untuk Umum",
+    "notPublic": "Halaman ini sedang tidak dibuka untuk umum. Coba lagi nanti.",
+    "cardInvalidTitle": "Kartu Ini Tidak Berlaku Lagi",
+    "cardInvalid": "Kartu meja ini sudah diganti, diblokir, atau masa berlakunya habis. Minta kartu baru kepada panitia.",
+    "home": "Ke Halaman Depan"
   }
 }

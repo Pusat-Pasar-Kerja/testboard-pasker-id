@@ -1,4 +1,5 @@
 import {
+  secretCodeOf,
   recoveryRequestSchema,
   recoveryRequestUpdateSchema,
   RECOVERY_STATUSES,
@@ -31,7 +32,8 @@ import {
   type Db,
 } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
-import { randomToken, sha256Hex } from '../lib/crypto.js'
+import { sha256Hex } from '../lib/crypto.js'
+import { newSecretCode } from '../links/short-links.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
 import type { SettingsService } from '../settings/service.js'
@@ -206,7 +208,8 @@ export async function issueActivationLink(
       WHERE active_user_id = ?`,
     [input.actorId, input.userId],
   )
-  const token = randomToken()
+  // Ten characters (ADR 0026): short enough to share, too many to guess.
+  const token = newSecretCode()
   const result = await execute(
     conn,
     `INSERT INTO password_reset_links (user_id, token_hash, active_user_id, issued_by, expires_at)
@@ -268,7 +271,8 @@ async function usableLink(db: Db, token: string, forUpdate = false): Promise<Tok
             u.email, u.display_name, u.is_active, u.password_hash IS NULL AS activation
        FROM password_reset_links l JOIN users u ON u.id = l.user_id
       WHERE l.token_hash = ?${forUpdate ? ' FOR UPDATE' : ''}`,
-    [sha256Hex(token)],
+    // Short codes may be typed in lower case; older long tokens stay exactly as issued.
+    [sha256Hex(secretCodeOf(token) ?? token)],
   )
   if (!row) invalidLink('INVALID')
   if (row.used_at) invalidLink('USED')
@@ -522,7 +526,7 @@ export function recoveryAdminRoutes(pool: Pool, settings: SettingsService) {
     const userId = idParam(c, 'userId')
     const input = await parseBody(c, resetLinkIssueSchema)
     const hours = (await settings.get())['recovery.link_hours']
-    const token = randomToken()
+    const token = newSecretCode()
     const linkId = await withTransaction(pool, async (conn) => {
       const user = await selectOne<{
         id: string

@@ -1,4 +1,6 @@
 import {
+  type GroupCardLink,
+  type UatDeleted,
   canTransitionDefect,
   cyclePublicSchema,
   defectReviewSchema,
@@ -69,6 +71,8 @@ import {
 } from '../workshop/service.js'
 import { applyDefectStatus } from './defects-write.js'
 import { nextRunCode } from './runs-write.js'
+import { shortLinksFor } from '../links/short-links.js'
+import { deleteUatKeepingResults } from '../uat/delete.js'
 
 const invalid = (field: string, message: string) =>
   new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [{ field, message }])
@@ -578,12 +582,67 @@ export function uatRoutes(pool: Pool) {
     return c.json(await uatFeatures(pool, String(uat.id), { includeHidden: true }))
   })
 
+  /**
+   * Delete a UAT (owner's choice, 2 Dec 2026): its results move to "Tanpa UAT" on their
+   * scenarios, problems stay, its cards stop working. Admins and Super Admins only.
+   */
+  routes.delete('/:runId', requirePermission('run.write'), async (c) => {
+    const project = c.get('project')
+    const runId = idParam(c, 'runId')
+    const result = await withTransaction(pool, async (conn) => {
+      const done = await deleteUatKeepingResults(
+        conn,
+        project.id,
+        runId,
+        c.get('auth')?.userId ?? null,
+      )
+      await writeAudit(conn, c, {
+        projectId: project.id,
+        entityType: 'test_run',
+        entityId: runId,
+        action: 'DELETE',
+        oldValues: { name: done.name, run_code: done.run_code },
+        newValues: { moved_results: done.moved_results, moved_scenarios: done.moved_scenarios },
+      })
+      return done
+    })
+    const answer: UatDeleted = {
+      moved_results: result.moved_results,
+      moved_scenarios: result.moved_scenarios,
+    }
+    return c.json(answer)
+  })
+
   // ---- Groups (kelompok / meja) --------------------------------------------------------
   routes.get('/:runId/groups', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
     c.header('Cache-Control', 'no-store')
     return c.json(await listTables(pool, project.id, { runId: String(uat.id) }))
+  })
+
+  /** Short links for the cards (ADR 0026): one per card code, so a new code needs a new card. */
+  routes.post('/:runId/groups/links', requirePermission('run.write'), async (c) => {
+    const project = c.get('project')
+    const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
+    const groups = await select<{ id: string; access_code: string }>(
+      pool,
+      'SELECT id, access_code FROM workshop_tables WHERE run_id = ? AND project_id = ? ORDER BY id',
+      [uat.id, project.id],
+    )
+    const codes = await shortLinksFor(
+      pool,
+      'TABLE',
+      project.id,
+      groups.map((g) => ({ id: String(g.id), key: g.access_code })),
+      c.get('auth')?.userId ?? null,
+    )
+    return c.json(
+      groups.map((g): GroupCardLink => ({
+        table_id: String(g.id),
+        code: codes.get(String(g.id)) ?? '',
+      })),
+    )
   })
 
   routes.post('/:runId/groups', requirePermission('run.write'), async (c) => {

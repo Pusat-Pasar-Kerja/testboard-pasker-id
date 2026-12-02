@@ -26,14 +26,26 @@ import {
 } from '@testboard/shared'
 import {
   DEFECT_SEVERITIES,
+  makeShortCode,
   OPEN_DEFECT_STATUSES,
-  SHARE_CODE_ALPHABET,
+  shortCodeOf,
   uatMinutesSchema,
   type DefectSeverity,
+  type GroupCardLink,
+  type ShortLinkProblem,
+  type ShortLinkTargetDto,
+  type UatDeleted,
   type UatMinutesDto,
   type UatShareDto,
 } from '@testboard/shared'
-import type { MockCase, MockDb, MockParticipant, MockRun, MockTable } from '../mocks/seed'
+import type {
+  MockCase,
+  MockDb,
+  MockParticipant,
+  MockRun,
+  MockShortLink,
+  MockTable,
+} from '../mocks/seed'
 import type { DataSource } from './data-source'
 import {
   byNumericId,
@@ -64,6 +76,11 @@ type UatMethods = Pick<
   | 'createUatShare'
   | 'uploadUatShareImage'
   | 'resolveShareLink'
+  | 'resolveShortLink'
+  | 'getBugsShare'
+  | 'createBugsShare'
+  | 'groupCardLinks'
+  | 'deleteUat'
   | 'getPhaseTree'
   | 'addPhaseFeature'
   | 'listUats'
@@ -585,9 +602,62 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
     }
   }
 
+  // ---- short links (ADR 0026) ------------------------------------------------------------
+  const linkOf = (kind: MockShortLink['kind'], targetId: string, targetKey = '') =>
+    db.shortLinks.find(
+      (l) => l.kind === kind && l.targetId === targetId && l.targetKey === targetKey,
+    )
+  /** A target's short link, made on first use and never changed. */
+  const shortLinkFor = (
+    kind: MockShortLink['kind'],
+    projectId: string,
+    targetId: string,
+    targetKey = '',
+  ) => {
+    const found = linkOf(kind, targetId, targetKey)
+    if (found) return found.code
+    let code = makeShortCode((max) => Math.floor(Math.random() * max))
+    while (db.shortLinks.some((l) => l.code === code)) {
+      code = makeShortCode((max) => Math.floor(Math.random() * max))
+    }
+    db.shortLinks.push({ code, kind, projectId, targetId, targetKey })
+    return code
+  }
+  const linkProblem = (reason: ShortLinkProblem): never => problem(404, 'NOT_FOUND', 'code', reason)
+
+  /** The "Tanpa UAT" run of a Fase, made on first use (ADR 0021). */
+  const routineRunOf = (projectId: string, cycleId: string): MockRun => {
+    const found = db.runs.find(
+      (r) => r.projectId === projectId && r.kind === 'ROUTINE' && r.cycleId === cycleId,
+    )
+    if (found) return found
+    const cycleCode = db.cycles.find((c) => c.id === cycleId)?.cycle_code
+    const base = cycleCode ? `RUTIN-${cycleCode}` : 'RUTIN'
+    let runCode = base
+    for (let n = 2; db.runs.some((r) => r.projectId === projectId && r.run_code === runCode); n++) {
+      runCode = `${base}-${n}`
+    }
+    const run: MockRun = {
+      id: newId(),
+      projectId,
+      cycleId,
+      run_code: runCode,
+      name: 'Tanpa UAT',
+      environment_name: '',
+      build_version: '',
+      environment_url: '',
+      status_code: 'ACTIVE',
+      starts_at: now(),
+      ends_at: null,
+      kind: 'ROUTINE',
+    }
+    db.runs.push(run)
+    return run
+  }
+
   const shareOf = (run: MockRun): UatShareDto => ({
-    code: run.shareCode ?? null,
-    path: run.shareCode ? `u/${run.shareCode}` : null,
+    code: linkOf('UAT', run.id)?.code ?? null,
+    path: linkOf('UAT', run.id)?.code ?? null,
     image: run.shareImage ? { file_id: run.shareImage.url, updated_at: run.shareImage.at } : null,
     is_public: Boolean(run.is_public),
   })
@@ -871,10 +941,8 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
     createUatShare: (code, uatId) =>
       delay(() => {
         const { run } = staffUat(code, uatId)
-        run.shareCode ??= Array.from(
-          { length: 6 },
-          (_, i) => SHARE_CODE_ALPHABET[(Number(run.id) * 7 + i * 11) % SHARE_CODE_ALPHABET.length],
-        ).join('')
+        const { project } = staffUat(code, uatId)
+        shortLinkFor('UAT', project.id, run.id)
         return shareOf(run)
       }),
     uploadUatShareImage: (code, uatId, image) =>
@@ -884,6 +952,136 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
           typeof URL.createObjectURL === 'function' ? URL.createObjectURL(image) : 'pratinjau.jpg'
         run.shareImage = { url, at: now() }
         return shareOf(run)
+      }),
+    resolveShortLink: (raw) =>
+      delay((): ShortLinkTargetDto => {
+        const code = shortCodeOf(raw)
+        const link = code ? db.shortLinks.find((l) => l.code === code) : undefined
+        const project = link && db.projects.find((p) => p.id === link.projectId)
+        if (!link || !project) return linkProblem('NOT_FOUND')
+        if (link.kind === 'UAT') {
+          const run = db.runs.find((r) => r.id === link.targetId && r.kind !== 'ROUTINE')
+          if (!run) return linkProblem('NOT_FOUND')
+          if (!run.is_public) return linkProblem('NOT_PUBLIC')
+          return { kind: 'UAT', path: `publik/uat/${run.id}` }
+        }
+        if (link.kind === 'BUGS') {
+          if (!db.bugReporting.find((b) => b.projectId === project.id)?.is_public) {
+            return linkProblem('NOT_PUBLIC')
+          }
+          return {
+            kind: 'BUGS',
+            path: `publik/masalah/${encodeURIComponent(project.project_code)}`,
+          }
+        }
+        if (link.kind === 'TABLE') {
+          const t = db.tables.find((x) => x.id === link.targetId)
+          const open =
+            t &&
+            t.runId &&
+            !t.revokedAt &&
+            Date.parse(t.validUntil) > Date.now() &&
+            (!t.validFrom || Date.parse(t.validFrom) <= Date.now())
+          if (!t || !open || t.code !== link.targetKey) return linkProblem('CARD_INVALID')
+          return { kind: 'TABLE', path: `meja#${t.code}` }
+        }
+        return {
+          kind: 'FILE',
+          path: `projects/${encodeURIComponent(project.project_code)}/berkas/${link.targetId}`,
+        }
+      }),
+    getBugsShare: (code) =>
+      delay(() => {
+        const project = deps.project(code)
+        deps.requireRole(project.id, 'run.write')
+        return {
+          code: linkOf('BUGS', project.id)?.code ?? null,
+          is_public: Boolean(db.bugReporting.find((b) => b.projectId === project.id)?.is_public),
+        }
+      }),
+    createBugsShare: (code) =>
+      delay(() => {
+        const project = deps.project(code)
+        deps.requireRole(project.id, 'run.write')
+        return {
+          code: shortLinkFor('BUGS', project.id, project.id),
+          is_public: Boolean(db.bugReporting.find((b) => b.projectId === project.id)?.is_public),
+        }
+      }),
+    groupCardLinks: (code, uatId) =>
+      delay((): GroupCardLink[] => {
+        const { project, run } = staffUat(code, uatId)
+        return groupsOf(run.id).map((t) => ({
+          table_id: t.id,
+          code: shortLinkFor('TABLE', project.id, t.id, t.code),
+        }))
+      }),
+    /** The UAT goes; its results move to "Tanpa UAT" on their scenarios (owner's choice). */
+    deleteUat: (code, uatId) =>
+      delay((): UatDeleted => {
+        const { project, run } = staffUat(code, uatId)
+        let movedResults = 0
+        let movedScenarios = 0
+        for (const rc of db.runCases.filter((x) => x.runId === run.id)) {
+          const attempts = db.executions
+            .filter((e) => e.runCaseId === rc.id)
+            .sort((a, b) => a.attempt_number - b.attempt_number)
+          if (attempts.length === 0) continue
+          const scenario = db.cases.find((c) => c.id === rc.caseId)
+          const routine = routineRunOf(project.id, scenario?.cycleId ?? '')
+          const there = db.runCases.find((x) => x.runId === routine.id && x.caseId === rc.caseId)
+          if (!there) {
+            rc.runId = routine.id
+            rc.assignedTo = null
+            rc.sort_order = db.runCases.filter((x) => x.runId === routine.id).length + 1
+          } else {
+            let next =
+              Math.max(
+                0,
+                ...db.executions
+                  .filter((e) => e.runCaseId === there.id)
+                  .map((e) => e.attempt_number),
+              ) + 1
+            for (const attempt of attempts) {
+              attempt.runCaseId = there.id
+              attempt.attempt_number = next
+              next += 1
+            }
+          }
+          movedResults += attempts.length
+          movedScenarios += 1
+        }
+        const tableIds = new Set<string>()
+        for (const t of db.tables.filter((x) => x.runId === run.id)) {
+          tableIds.add(t.id)
+          const used =
+            db.executions.some((e) => e.testerId === t.userId) ||
+            db.defects.some((d) => d.reportedBy === t.userId) ||
+            core.confirmationsBy(new Set([t.userId])).length > 0
+          core.endSessionOf(t.id)
+          if (!used) {
+            removeWhere(db.tables, (x) => x.id === t.id)
+            removeWhere(db.users, (u) => u.id === t.userId && u.kind === 'TABLE')
+          } else {
+            t.revokedAt ??= now()
+            t.runId = null
+          }
+        }
+        const memberIds = new Set(
+          db.participants.filter((p) => p.runId === run.id).map((p) => p.id),
+        )
+        removeWhere(db.featurePeople, (f) => memberIds.has(f.memberId))
+        removeWhere(db.participants, (p) => p.runId === run.id)
+        removeWhere(db.uatFeatures, (f) => f.runId === run.id)
+        removeWhere(db.runCases, (x) => x.runId === run.id)
+        removeWhere(
+          db.shortLinks,
+          (l) =>
+            (l.kind === 'UAT' && l.targetId === run.id) ||
+            (l.kind === 'TABLE' && tableIds.has(l.targetId)),
+        )
+        removeWhere(db.runs, (r) => r.id === run.id)
+        return { moved_results: movedResults, moved_scenarios: movedScenarios }
       }),
     resolveShareLink: (shareCode) =>
       delay(() => {

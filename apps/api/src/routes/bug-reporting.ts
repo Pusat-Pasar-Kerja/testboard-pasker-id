@@ -18,6 +18,7 @@ import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
 import { BUG_SELECT, toWorkshopBugs, type BugRow } from '../workshop/service.js'
 import { reviewDefect } from './uats.js'
+import { shortLinkFor } from '../links/short-links.js'
 
 /**
  * Bug Reporting (ADR 0019): one problem list per project, filled during UAT and, after
@@ -96,6 +97,29 @@ export function bugReportingRoutes(pool: Pool) {
       })
     })
     return c.json(next)
+  })
+
+  /** The short link of the public problem list (ADR 0026), made on first use. */
+  routes.get('/share', requirePermission('run.write'), async (c) => {
+    const project = c.get('project')
+    const link = await selectOne<{ code: string }>(
+      pool,
+      "SELECT code FROM short_links WHERE kind = 'BUGS' AND target_id = ? AND target_key = ''",
+      [project.id],
+    )
+    const settings = await readBugReporting(pool, project.id)
+    return c.json({ code: link?.code ?? null, is_public: settings.is_public })
+  })
+
+  routes.post('/share', requirePermission('run.write'), async (c) => {
+    const project = c.get('project')
+    const code = await shortLinkFor(
+      pool,
+      { kind: 'BUGS', projectId: project.id, targetId: project.id },
+      c.get('auth')?.userId ?? null,
+    )
+    const settings = await readBugReporting(pool, project.id)
+    return c.json({ code, is_public: settings.is_public })
   })
 
   /** Reports from the public form that an Admin has not looked at yet. */

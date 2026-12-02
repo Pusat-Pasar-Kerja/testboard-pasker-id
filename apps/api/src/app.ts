@@ -36,6 +36,7 @@ import { recoveryAdminRoutes, recoveryPublicRoutes } from './routes/recovery.js'
 import { privacyRoutes } from './routes/privacy.js'
 import { adminTransferRoutes } from './routes/transfer.js'
 import { shareRoutes } from './routes/uat-event.js'
+import { shortLinkRoutes } from './routes/short-links.js'
 import { workshopRoutes } from './routes/workshop.js'
 import type { AppEnv } from './types.js'
 
@@ -116,6 +117,7 @@ export function createApp({
     api.route('/', authRoutes(pool, config, settings))
     api.route('/', taskRoutes(pool))
     api.route('/public/share', shareRoutes(pool, fileService, config, settings))
+    api.route('/public/s', shortLinkRoutes(pool, fileService, config, settings))
     api.route('/public', publicRoutes(pool, fileService))
     api.route('/workshop', workshopRoutes(pool, config, settings, fileService))
     api.route('/', recoveryPublicRoutes(pool))

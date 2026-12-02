@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { apiErrorText } from '../../lib/api-errors'
 import { formatShortDateTime, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
+import { useShortBase } from '../../lib/short-link'
 import { resetLinkUrl } from '../recovery/reset-link'
 import { Button } from '../ui/Button'
 import { FormAlert } from '../ui/Form'
@@ -35,7 +36,8 @@ export function ActivationLinkDialog({
     mutate()
   }, [mutate])
 
-  const url = issue.data ? resetLinkUrl(issue.data.token) : ''
+  const base = useShortBase()
+  const url = issue.data ? resetLinkUrl(issue.data.token, base) : ''
   const until = issue.data
     ? formatShortDateTime(issue.data.expires_at, toLocale(i18n.language))
     : ''

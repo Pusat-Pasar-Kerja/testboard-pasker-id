@@ -25,9 +25,11 @@ Perubahan schema **baru** di atas baseline (27 tabel). Forward-only, bernomor, d
 | `0016_feature_assignments.sql`   | 1 tabel `uat_feature_people` (pengguna yang ditugaskan langsung ke sebuah fitur UAT); peserta tanpa kelompok ditugaskan ke semua fitur UAT-nya                 | Penugasan fitur ke kelompok dan pengguna (ADR 0020)                           | **Diterapkan (lokal)** |
 | `0018_results_without_uat.sql`   | 4 kolom baru: `test_runs.run_kind` (bawaan `UAT`), `reporter_name` dan `reporter_email` di `test_executions`, `workshop_table_members.contact_email`; 1 indeks | Hasil tanpa UAT dan "Dilaporkan oleh" (ADR 0021)                              | **Diterapkan (lokal)** |
 | `0019_uat_event_tools.sql`       | 3 kolom NULL di `test_runs`: `share_code` (unik), `share_image_file_id`, `minutes_json`                                                                        | Tautan pendek, gambar pratinjau, Berita Acara (ADR 0024)                      | **Diterapkan (lokal)** |
+| `0020_short_links.sql`           | 1 tabel `short_links`: kode 4 karakter untuk UAT, Bug Reporting, kartu meja, berkas                                                                            | Tautan pendek untuk semua yang dibagikan (ADR 0026)                           | **Diterapkan (lokal)** |
 
 Dampak ke database:
 
+- 0020 (ADR 0026) **hanya menambah 1 tabel** (`short_links`). Tidak ada data yang diubah atau dihapus; tautan lama tetap berlaku; aman dijalankan ulang.
 - 0019 (ADR 0024) **hanya menambah 3 kolom NULL** di `test_runs` dan satu indeks unik untuk kode tautan pendek. Tidak ada data yang diubah atau dihapus; aman dijalankan ulang.
 - 0018 (ADR 0021) **hanya menambah kolom** dan satu indeks: `test_runs.run_kind` (semua run lama otomatis `UAT`), `test_executions.reporter_name` dan `reporter_email`, `workshop_table_members.contact_email`. Tidak ada data yang diubah atau dihapus; aman dijalankan ulang.
 - 0017 **tidak** menambah tabel atau kolom: nama situs di `system_settings` menjadi "TestBoard Pasker ID" hanya bila nilainya masih "TestBoard PASKER ID", lalu dicatat di log aktivitas. Aman dijalankan ulang.

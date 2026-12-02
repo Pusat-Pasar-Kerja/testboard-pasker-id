@@ -114,8 +114,9 @@ describe('short link', () => {
       is_public: false,
     })
     const made = await lead.post(`${P()}/uats/${uatId}/share`, {})
-    expect(made.json.code).toMatch(/^[A-HJ-KM-NP-Z2-9]{6}$/)
-    expect(made.json.path).toBe(`u/${made.json.code}`)
+    // Four characters, always with a digit (ADR 0026).
+    expect(made.json.code).toMatch(/^(?=[A-HJ-KM-NP-Z]*[2-9])[A-HJ-KM-NP-Z2-9]{4}$/)
+    expect(made.json.path).toBe(made.json.code)
     code = made.json.code
     expect((await lead.post(`${P()}/uats/${uatId}/share`, {})).json.code).toBe(code)
   })
@@ -143,35 +144,54 @@ describe('short link', () => {
   })
 
   it('shows chat apps the UAT preview only while the UAT is public', async () => {
-    const closed = await visitor.raw(`/public/share/${code}?base=/testboard/`)
+    const closed = await visitor.raw(`/public/s/${code}?base=/testboard/`)
     expect(closed.status).toBe(404)
-    expect((await visitor.raw(`/public/share/${code}/image.jpg`)).status).toBe(404)
+    // The website explains it: the lower-case address does not come back to Apache.
+    expect(closed.bytes.toString('utf8')).toContain(
+      `content="0;url=/testboard/${code.toLowerCase()}"`,
+    )
+    expect((await visitor.raw(`/public/s/${code}/image.jpg`)).status).toBe(404)
+    const notPublic = await visitor.get(`/public/s/${code}/target`)
+    expect(notPublic.status).toBe(404)
+    expect(notPublic.json.error.details[0].message).toBe('NOT_PUBLIC')
 
     await lead.put(`${P()}/uats/${uatId}/public`, {
       is_public: true,
       public_fields: [],
       public_intro: null,
     })
-    const page = await visitor.raw(`/public/share/${code.toLowerCase()}?base=/testboard/`)
+    const page = await visitor.raw(`/public/s/${code.toLowerCase()}?base=/testboard/`)
     expect(page.status).toBe(200)
     const html = page.bytes.toString('utf8')
     expect(html).toContain('<meta property="og:title" content="UAT Desember">')
     expect(html).toContain(
       '<meta property="og:description" content="Fase Acara · 2 Desember 2026 · ',
     )
-    expect(html).toContain(`/testboard/api/v1/public/share/${code}/image.jpg`)
+    expect(html).toContain(`/testboard/api/v1/public/s/${code}/image.jpg`)
+    expect(html).toContain(`/testboard/${code}">`)
     expect(html).toContain(`content="0;url=/testboard/publik/uat/${uatId}"`)
     // Only plain path characters are taken from the address.
-    const odd = (await visitor.raw(`/public/share/${code}?base=/%22%3E%3Cscript%3E/`)).bytes
+    const odd = (await visitor.raw(`/public/s/${code}?base=/%22%3E%3Cscript%3E/`)).bytes
     expect(odd.toString('utf8')).toContain(`content="0;url=/publik/uat/${uatId}"`)
     expect(odd.toString('utf8')).not.toContain('<script>')
 
-    const image = await visitor.raw(`/public/share/${code}/image.jpg`)
+    const image = await visitor.raw(`/public/s/${code}/image.jpg`)
     expect(image.status).toBe(200)
     expect(image.headers.get('content-type')).toBe('image/jpeg')
-    expect((await visitor.raw(`/public/share/${code}/target`)).bytes.toString()).toBe(
-      JSON.stringify({ uat_id: uatId }),
-    )
-    expect((await visitor.raw('/public/share/BUKAN/target')).status).toBe(404)
+    expect((await visitor.get(`/public/s/${code}/target`)).json).toEqual({
+      kind: 'UAT',
+      path: `publik/uat/${uatId}`,
+    })
+    const unknown = await visitor.get('/public/s/ZZ22/target')
+    expect(unknown.status).toBe(404)
+    expect(unknown.json.error.details[0].message).toBe('NOT_FOUND')
+  })
+
+  it('keeps the first six-character links working', async () => {
+    await h.pool.query('UPDATE test_runs SET share_code = ? WHERE id = ?', ['ABC234', uatId])
+    const page = await visitor.raw('/public/share/abc234?base=/testboard/')
+    expect(page.status).toBe(200)
+    expect(page.bytes.toString('utf8')).toContain(`content="0;url=/testboard/publik/uat/${uatId}"`)
+    expect((await visitor.get('/public/share/ABC234/target')).json).toEqual({ uat_id: uatId })
   })
 })

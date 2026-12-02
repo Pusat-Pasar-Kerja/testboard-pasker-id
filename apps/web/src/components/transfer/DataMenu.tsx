@@ -12,7 +12,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCycles } from '../../hooks/queries'
 import { apiErrorText } from '../../lib/api-errors'
-import { saveFile, siteBase } from '../../lib/download'
+import { saveFile } from '../../lib/download'
+import { useShortBase } from '../../lib/short-link'
 import { toLocale } from '../../lib/format'
 import type { ExportWhat } from '../../services/data-source'
 import { useDataSource } from '../../services/use-data-source'
@@ -116,6 +117,7 @@ export function DataMenu({
 }) {
   const { t, i18n } = useTranslation()
   const ds = useDataSource()
+  const shortBase = useShortBase()
   const toast = useToast()
   const queryClient = useQueryClient()
   const details = useRef<HTMLDetailsElement>(null)
@@ -145,7 +147,7 @@ export function DataMenu({
         ...item.query,
         format: item.format,
         locale: toLocale(i18n.resolvedLanguage),
-        link_base: siteBase(),
+        link_base: shortBase,
       }),
     onSuccess: ({ blob, filename }) => {
       saveFile(blob, filename)

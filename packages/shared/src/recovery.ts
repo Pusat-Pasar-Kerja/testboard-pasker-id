@@ -73,10 +73,10 @@ export const resetLinkIssueSchema = z
   .strict()
 export type ResetLinkIssueInput = z.input<typeof resetLinkIssueSchema>
 
-export const resetTokenSchema = z.object({ token: z.string().trim().min(20).max(200) })
+export const resetTokenSchema = z.object({ token: z.string().trim().min(10).max(200) })
 
 export const resetPasswordSchema = z.object({
-  token: z.string().trim().min(20).max(200),
+  token: z.string().trim().min(10).max(200),
   new_password: passwordSchema,
 })
 

@@ -99,6 +99,10 @@ const pages: RouteObject[] = [
     ...page(async () => (await import('./pages/ShareRedirectPage')).ShareRedirectPage),
   },
   {
+    path: '/:code',
+    ...page(async () => (await import('./pages/ShortLinkPage')).ShortLinkPage),
+  },
+  {
     element: (
       <RequireAuth>
         <AppShell />

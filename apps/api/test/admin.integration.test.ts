@@ -206,6 +206,7 @@ describe('website settings (ADR 0011)', () => {
       'site.announcement': 'UAT Fase 2 dimulai Senin.',
       'site.default_locale': 'id',
       'site.support_contact': 'Hubungi Tim SIPK',
+      'site.short_link_base': '',
       'auth.remember_days': 30,
     })
 

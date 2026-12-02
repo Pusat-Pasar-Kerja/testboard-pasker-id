@@ -50,6 +50,11 @@ ServerSignature Off
   # link preview that sends people on to its public page. The site's path goes along.
   RewriteCond %{REQUEST_URI} ^(.*/)u/[A-Za-z0-9]{6}/?$
   RewriteRule ^u/([A-Za-z0-9]{6})/?$ http://127.0.0.1:8787/api/v1/public/share/$1?base=%1 [P,L]
+  # Short links (ADR 0026): /testboard/K7QM, four capitals or digits with at least one digit,
+  # so no page of the website ever matches. Lower-case spellings go to the website, which
+  # asks the API the same question.
+  RewriteCond %{REQUEST_URI} ^(.*/)[A-HJ-KM-NP-Z2-9]{4}/?$
+  RewriteRule ^((?=[A-HJ-KM-NP-Z]*[2-9])[A-HJ-KM-NP-Z2-9]{4})/?$ http://127.0.0.1:8787/api/v1/public/s/$1?base=%1 [P,L]
 
   # Everything else is looked up inside the web build (second pass handled by
   # apps/web/dist/.htaccess). Missing build -> 404, never the source tree.

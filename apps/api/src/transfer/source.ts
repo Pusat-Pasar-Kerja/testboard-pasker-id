@@ -7,6 +7,7 @@ import {
   parseCsv,
   TRANSFER_LIMITS,
   type EvidenceRef,
+  shortCodeInUrl,
 } from '@testboard/shared'
 import type { Pool } from 'mysql2/promise'
 import { writeFile } from 'node:fs/promises'
@@ -133,6 +134,8 @@ export interface FileCheck {
  */
 export class ImportFiles {
   private readonly known = new Map<string, boolean>()
+  /** Short file links (…/K7QM, ADR 0026) already looked up: code -> project and file. */
+  private readonly shortCodes = new Map<string, { projectId: string; fileId: string } | null>()
   uploaded = 0
   linked = 0
   missing = 0
@@ -162,17 +165,57 @@ export class ImportFiles {
     return new Set(ids.filter((id) => this.known.get(id)))
   }
 
+  /** The files behind short links of a downloaded sheet: this project's or another's. */
+  private async lookUpShortLinks(db: Db, lines: string[]) {
+    const codes = [
+      ...new Set(
+        lines
+          .filter((text) => !fileIdFromLink(text, this.project.code) && !this.source.file(text))
+          .map((text) => shortCodeInUrl(text))
+          .filter((code): code is string => code !== null && !this.shortCodes.has(code)),
+      ),
+    ]
+    if (codes.length === 0) return
+    const rows = await select<{ code: string; project_id: string; target_id: string }>(
+      db,
+      `SELECT code, project_id, target_id FROM short_links
+        WHERE kind = 'FILE' AND code IN (${codes.map(() => '?').join(', ')})`,
+      codes,
+    )
+    for (const code of codes) this.shortCodes.set(code, null)
+    for (const row of rows) {
+      this.shortCodes.set(row.code, {
+        projectId: String(row.project_id),
+        fileId: String(row.target_id),
+      })
+    }
+  }
+
+  /** The file a cell line points to in this project (full or short link), or null. */
+  private fileIdOf(text: string): string | null {
+    const id = fileIdFromLink(text, this.project.code)
+    if (id) return id
+    const short = this.shortCodes.get(shortCodeInUrl(text) ?? '')
+    return short && short.projectId === String(this.project.id) ? short.fileId : null
+  }
+
   /** Preview: what the cells name, without storing anything. */
   async check(db: Db, cells: (string | undefined)[]): Promise<FileCheck> {
     const out: FileCheck = { linked: [], inZip: [], missing: [] }
     const ids: { id: string; text: string }[] = []
     const foreign: string[] = []
-    for (const text of cells.flatMap((cell) => cellLines(cell))) {
-      const id = fileIdFromLink(text, this.project.code)
+    const lines = cells.flatMap((cell) => cellLines(cell))
+    await this.lookUpShortLinks(db, lines)
+    for (const text of lines) {
+      const id = this.fileIdOf(text)
       if (id) ids.push({ id, text })
       else if (this.source.file(text) && evidenceTypeFor(text)) out.inZip.push(text)
-      else if (/\/projects\/[^/\s]+\/berkas\/\d+/.test(text)) foreign.push(text)
-      else out.missing.push(text)
+      else if (
+        /\/projects\/[^/\s]+\/berkas\/\d+/.test(text) ||
+        this.shortCodes.get(shortCodeInUrl(text) ?? '')
+      ) {
+        foreign.push(text)
+      } else out.missing.push(text)
     }
     const ok = await this.usable(
       db,
@@ -189,7 +232,7 @@ export class ImportFiles {
     const check = await this.check(db, cells)
     const refs: EvidenceRef[] = []
     for (const text of check.linked) {
-      const id = fileIdFromLink(text, this.project.code)
+      const id = this.fileIdOf(text)
       if (id) {
         refs.push({ file_id: id })
         this.linked += 1

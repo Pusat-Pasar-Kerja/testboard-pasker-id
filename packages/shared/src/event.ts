@@ -139,3 +139,15 @@ export function longDateId(isoDate: string): string {
   if (!y || !m || !d) return isoDate
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
+
+/** What deleting a UAT did with its results (they move to "Tanpa UAT"). */
+export interface UatDeleted {
+  moved_results: number
+  moved_scenarios: number
+}
+
+/** The short link of a group's card (ADR 0026). */
+export interface GroupCardLink {
+  table_id: string
+  code: string
+}

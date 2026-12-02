@@ -2,7 +2,6 @@ import {
   aboutSheet,
   BUG_COLUMNS,
   buildXlsx,
-  fileLink,
   GROUP_COLUMNS,
   PARTICIPANT_COLUMNS,
   RESULT_COLUMNS,
@@ -11,6 +10,7 @@ import {
   transferSheet,
   ZIP_FOLDERS,
   zipSafeName,
+  shortLinkUrl,
   type BugKey,
   type ExportQuery,
   type GroupKey,
@@ -24,6 +24,7 @@ import {
 import { deflateRawSync, gunzipSync } from 'node:zlib'
 import { buffer } from 'node:stream/consumers'
 import { iso, select, type Db } from '../db/tx.js'
+import { shortLinksFor } from '../links/short-links.js'
 import type { LocalStorage } from '../files/storage.js'
 import { featureAssignments, participantRows } from '../uat/service.js'
 import type { ZipSource } from './zip-stream.js'
@@ -125,8 +126,31 @@ function caseFilter(filter: Filter, alias = 'tc'): { sql: string; params: unknow
   return { sql: where.map((w) => ` AND ${w}`).join(''), params }
 }
 
-const links = (base: string | undefined, project: ExportProject, files: FileEntry[] = []) =>
-  base ? files.map((f) => fileLink(base, project.code, f.id)) : []
+/** Short links for the files of an export (ADR 0026), made once per file and kept. */
+async function fileCodes(
+  db: Db,
+  project: ExportProject,
+  base: string | undefined,
+  owners: Map<string, FileEntry[]>,
+): Promise<Map<string, string>> {
+  const files = [...owners.values()].flat()
+  if (!base || files.length === 0) return new Map()
+  return shortLinksFor(
+    db,
+    'FILE',
+    project.id,
+    files.map((f) => ({ id: String(f.id) })),
+    null,
+  )
+}
+
+const links = (base: string | undefined, codes: Map<string, string>, files: FileEntry[] = []) =>
+  base
+    ? files.flatMap((f) => {
+        const code = codes.get(String(f.id))
+        return code ? [shortLinkUrl(base, code)] : []
+      })
+    : []
 
 // ---------------------------------------------------------------------------- scenarios
 
@@ -182,6 +206,7 @@ export async function scenarioSheet(
     'test_case',
     rows.map((r) => String(r.id)),
   )
+  const codes = await fileCodes(db, project, query.link_base, docs)
   const files: FileEntry[] = []
   const records: TransferRecord<ScenarioKey>[] = rows.map((r) => {
     const own = docs.get(String(r.id)) ?? []
@@ -207,7 +232,7 @@ export async function scenarioSheet(
       version: Number(r.current_version),
       latest_result: r.latest_status,
       latest_at: iso(r.latest_at),
-      doc_links: links(query.link_base, project, own),
+      doc_links: links(query.link_base, codes, own),
       doc_files: own.map((f) => f.zipPath ?? ''),
     }
   })
@@ -289,6 +314,7 @@ export async function resultSheet(
       bugs.set(key, [...(bugs.get(key) ?? []), row.bug_code])
     }
   }
+  const codes = await fileCodes(db, project, query.link_base, evidence)
   const files: FileEntry[] = []
   const withoutUat = query.locale === 'en' ? 'Without a UAT' : 'Tanpa UAT'
   const records: TransferRecord<ResultKey>[] = rows.map((r) => {
@@ -318,7 +344,7 @@ export async function resultSheet(
       browser: r.browser_name,
       device: r.device_name,
       os: r.operating_system,
-      evidence_links: links(query.link_base, project, own),
+      evidence_links: links(query.link_base, codes, own),
       evidence_files: own.map((f) => f.zipPath ?? ''),
       bugs: bugs.get(String(r.id)) ?? [],
     }
@@ -409,6 +435,7 @@ export async function bugSheet(
       scenarios.set(key, [...(scenarios.get(key) ?? []), row.case_code])
     }
   }
+  const codes = await fileCodes(db, project, query.link_base, attachments)
   const files: FileEntry[] = []
   const records: TransferRecord<BugKey>[] = rows.map((r) => {
     const own = attachments.get(String(r.id)) ?? []
@@ -441,7 +468,7 @@ export async function bugSheet(
       fixed_in: r.fixed_in_version,
       created_at: iso(r.created_at),
       updated_at: iso(r.updated_at),
-      evidence_links: links(query.link_base, project, own),
+      evidence_links: links(query.link_base, codes, own),
       evidence_files: own.map((f) => f.zipPath ?? ''),
     }
   })

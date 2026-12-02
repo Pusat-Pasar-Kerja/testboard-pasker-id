@@ -71,29 +71,34 @@ export async function ensureRoutineRunCase(
     throw new AppError(409, 'CONFLICT', 'An archived scenario cannot be tested.')
   }
 
-  let run = await selectOne<{ id: string }>(
+  const runId = await routineRunFor(conn, projectId, row.cycle_id, row.cycle_code, userId)
+  return placeInRun(conn, runId, row)
+}
+
+/** The "Tanpa UAT" run of a Fase (or of scenarios without a Fase), made on first use. */
+export async function routineRunFor(
+  conn: Db,
+  projectId: string,
+  cycleId: string | null,
+  cycleCode: string | null,
+  userId: string | null,
+): Promise<string> {
+  const run = await selectOne<{ id: string }>(
     conn,
     `SELECT id FROM test_runs
       WHERE project_id = ? AND run_kind = 'ROUTINE' AND cycle_id <=> ?
       ORDER BY id LIMIT 1 FOR UPDATE`,
-    [projectId, row.cycle_id],
+    [projectId, cycleId],
   )
-  if (!run) {
-    const code = await freeRunCode(
-      conn,
-      projectId,
-      row.cycle_code ? `RUTIN-${row.cycle_code}` : 'RUTIN',
-    )
-    const created = await execute(
-      conn,
-      `INSERT INTO test_runs (project_id, cycle_id, run_kind, run_code, name, status_code, starts_at, created_by)
-       VALUES (?, ?, 'ROUTINE', ?, 'Tanpa UAT', 'ACTIVE', UTC_TIMESTAMP(3), ?)`,
-      [projectId, row.cycle_id, code, userId],
-    )
-    run = { id: String(insertedId(created)) }
-  }
-
-  return placeInRun(conn, String(run.id), row)
+  if (run) return String(run.id)
+  const code = await freeRunCode(conn, projectId, cycleCode ? `RUTIN-${cycleCode}` : 'RUTIN')
+  const created = await execute(
+    conn,
+    `INSERT INTO test_runs (project_id, cycle_id, run_kind, run_code, name, status_code, starts_at, created_by)
+     VALUES (?, ?, 'ROUTINE', ?, 'Tanpa UAT', 'ACTIVE', UTC_TIMESTAMP(3), ?)`,
+    [projectId, cycleId, code, userId],
+  )
+  return String(insertedId(created))
 }
 
 /** The scenario as a run needs it (for its frozen copy), or null when it is not in the project. */

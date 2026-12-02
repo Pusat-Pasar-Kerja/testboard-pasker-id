@@ -62,14 +62,16 @@ describe('Bagikan UAT', () => {
 
   it('makes a short link with a QR code and saves the preview picture', async () => {
     const user = userEvent.setup()
-    const { dataSource, uat } = setup()
+    const { db, dataSource, uat } = setup()
     drawableCanvas()
     renderRoute(`/projects/DEMO-KARIR/uat/${uat.id}?tab=publik`, { dataSource })
 
     await user.click(await screen.findByRole('button', { name: 'Buat Tautan Pendek' }))
-    expect(await screen.findByText(/\/u\/[A-HJ-KM-NP-Z2-9]{6}$/)).toHaveTextContent(
-      `/u/${uat.shareCode}`,
-    )
+    // Four characters straight after the website's address (ADR 0026).
+    const link = await screen.findByText(/\/(?=[A-HJ-KM-NP-Z]*[2-9])[A-HJ-KM-NP-Z2-9]{4}$/)
+    const code = db.shortLinks.find((l) => l.kind === 'UAT' && l.targetId === uat.id)?.code
+    expect(link.textContent?.endsWith(`/${code}`)).toBe(true)
+    expect(link.textContent).not.toContain('https://')
     expect(screen.getByRole('img', { name: `QR Tautan ${uat.name}` })).toBeInTheDocument()
     expect(screen.getByText(/^Belum disimpan/)).toBeInTheDocument()
 

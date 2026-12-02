@@ -77,7 +77,8 @@ describe('account recovery (ADR 0012)', () => {
 
     const issued = await screen.findByRole('dialog', { name: 'Tautan Reset Siap Dikirim' })
     const url = (within(issued).getByLabelText(/^Tautan untuk/) as HTMLInputElement).value
-    expect(url).toMatch(/\/reset-password#[\w-]{40,}$/)
+    // The short form (ADR 0026): the site's address and ten characters after "#".
+    expect(url).toMatch(/\/#[A-HJ-KM-NP-Z2-9]{10}$/)
     const bar = within(issued).getByRole('progressbar')
     expect(Number(bar.getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(99)
     expect(within(issued).getByText(/Berlaku 23 jam 59 menit lagi|Berlaku 1 hari 0 jam lagi/))

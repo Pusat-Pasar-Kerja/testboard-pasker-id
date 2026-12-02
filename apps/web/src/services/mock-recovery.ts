@@ -1,4 +1,7 @@
 import {
+  makeShortCode,
+  SECRET_CODE_LENGTH,
+  secretCodeOf,
   recoveryRequestSchema,
   recoveryRequestUpdateSchema,
   resetLinkIssueSchema,
@@ -98,13 +101,13 @@ function invalid(issues: { path: PropertyKey[]; message: string }[]): never {
   )
 }
 
+/** Ten characters, like the server's secret links (ADR 0026). */
 function randomToken(): string {
-  const bytes = new Uint8Array(32)
-  crypto.getRandomValues(bytes)
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
+  return makeShortCode((max) => {
+    const value = new Uint32Array(1)
+    crypto.getRandomValues(value)
+    return (value[0] ?? 0) % max
+  }, SECRET_CODE_LENGTH)
 }
 
 export function createMockRecovery(ctx: Context) {
@@ -202,7 +205,8 @@ export function createMockRecovery(ctx: Context) {
   }
 
   const usable = (token: string): MockLink => {
-    const link = links.find((l) => l.token === token)
+    const typed = secretCodeOf(token) ?? token
+    const link = links.find((l) => l.token === typed)
     const fail = (problem: ResetLinkProblem): never => {
       throw new ApiClientError(
         404,
