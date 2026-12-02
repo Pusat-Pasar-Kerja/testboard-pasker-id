@@ -2,6 +2,21 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.5.0] - 2026-12-02
+
+Alat untuk acara UAT: tautan pendek dengan QR dan gambar pratinjau, Berita Acara, dan Daftar hadir. Ada satu migration (`0019`) yang hanya menambah kolom.
+
+### Ditambahkan
+
+- **Bagikan UAT** (tab Publik, ADR 0024): tautan pendek `…/testboard/u/<kode>` yang tidak pernah berubah, QR yang bisa diunduh sebagai PNG untuk poster dan meja, dan gambar pratinjau 1200 × 630 (JPEG) yang digambar di browser dengan warna dan logo TestBoard. WhatsApp dan media sosial menampilkan nama UAT, Fase, tanggal, dan gambar itu; pengunjung langsung diteruskan ke halaman publik UAT.
+- **Berita Acara UAT** (tab Dokumen acara): Admin mengisi nomor, tempat, tanggal, kesimpulan, catatan, dan sampai enam penanda tangan (peran, nama, jabatan, NIP). Pelaksanaan, hasil per fitur, dan jumlah masalah per tingkat diambil otomatis dari UAT. Siap dicetak di A4, dengan atau tanpa kop Kementerian; tanggal ditulis lengkap ("Rabu, tanggal dua bulan Desember ...").
+- **Daftar hadir**: peserta per kelompok dengan kolom tanda tangan berselang-seling, ditambah baris kosong untuk peserta yang belum terdaftar. Tanpa sertifikat.
+
+### Diubah
+
+- Tanggal di gambar pratinjau, Berita Acara, dan Daftar hadir memakai hari WIB.
+- Panduan dan Bantuan halaman UAT menjelaskan Bagikan UAT dan Dokumen acara.
+
 ## [1.4.0] - 2026-12-02
 
 Ekspor dan impor di semua fitur, "Unduh semua" per proyek, dan alat hapus data pribadi. Tanpa migration.

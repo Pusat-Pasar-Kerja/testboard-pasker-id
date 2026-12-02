@@ -24,6 +24,15 @@ import {
   type WorkshopBoardDto,
   type WorkshopInboxItem,
 } from '@testboard/shared'
+import {
+  DEFECT_SEVERITIES,
+  OPEN_DEFECT_STATUSES,
+  SHARE_CODE_ALPHABET,
+  uatMinutesSchema,
+  type DefectSeverity,
+  type UatMinutesDto,
+  type UatShareDto,
+} from '@testboard/shared'
 import type { MockCase, MockDb, MockParticipant, MockRun, MockTable } from '../mocks/seed'
 import type { DataSource } from './data-source'
 import {
@@ -49,6 +58,12 @@ import {
  */
 type UatMethods = Pick<
   DataSource,
+  | 'getUatMinutes'
+  | 'saveUatMinutes'
+  | 'getUatShare'
+  | 'createUatShare'
+  | 'uploadUatShareImage'
+  | 'resolveShareLink'
   | 'getPhaseTree'
   | 'addPhaseFeature'
   | 'listUats'
@@ -533,6 +548,49 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
 
   // ---- groups (kelompok / meja) --------------------------------------------------------------
   const groupsOf = (runId: string) => db.tables.filter((t) => t.runId === runId).sort(tableOrder)
+
+  /** The Berita Acara: the Admin's own fields and the figures of the UAT (ADR 0024). */
+  const minutesOf = (code: string, uatId: string): UatMinutesDto => {
+    const { project, run } = staffUat(code, uatId)
+    const bugs = core.uatBugs(project.id, run.id).filter((d) => !d.duplicateOf)
+    const bySeverity = Object.fromEntries(DEFECT_SEVERITIES.map((s) => [s, 0])) as Record<
+      DefectSeverity,
+      number
+    >
+    for (const d of bugs) bySeverity[d.severity_code] += 1
+    return {
+      minutes: uatMinutesSchema.parse(run.minutes ?? {}),
+      project: { code: project.project_code, name: project.name },
+      uat: {
+        id: run.id,
+        name: run.name,
+        phase: db.cycles.find((c) => c.id === run.cycleId)?.title ?? null,
+        status_code: run.status_code,
+        starts_at: iso(run.starts_at),
+        ends_at: iso(run.ends_at),
+      },
+      participants: db.participants.filter((p) => p.runId === run.id).length,
+      groups: groupsOf(run.id).length,
+      features: core.uatFeatures(run.id, true).map((f) => ({
+        module_code: f.module.module_code,
+        name: f.module.name,
+        counts: f.progress,
+      })),
+      totals: core.uatTotals(run.id),
+      defects: {
+        total: bugs.length,
+        open: bugs.filter((d) => OPEN_DEFECT_STATUSES.includes(d.status_code)).length,
+        by_severity: bySeverity,
+      },
+    }
+  }
+
+  const shareOf = (run: MockRun): UatShareDto => ({
+    code: run.shareCode ?? null,
+    path: run.shareCode ? `u/${run.shareCode}` : null,
+    image: run.shareImage ? { file_id: run.shareImage.url, updated_at: run.shareImage.at } : null,
+    is_public: Boolean(run.is_public),
+  })
   const groupIn = (runId: string, tableId: string) =>
     db.tables.find((t) => t.id === tableId && t.runId === runId) ?? notFound()
   /** Group names are unique per UAT (case does not matter, like the database). */
@@ -798,6 +856,41 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
           }
         }
         return assignmentOf(run.id, module)
+      }),
+
+    getUatMinutes: (code, uatId) => delay(() => minutesOf(code, uatId)),
+    saveUatMinutes: (code, uatId, input) =>
+      delay(() => {
+        const { run } = staffUat(code, uatId)
+        const parsed = uatMinutesSchema.safeParse(input)
+        if (!parsed.success) return invalid(parsed.error.issues)
+        run.minutes = parsed.data
+        return minutesOf(code, uatId)
+      }),
+    getUatShare: (code, uatId) => delay(() => shareOf(staffUat(code, uatId).run)),
+    createUatShare: (code, uatId) =>
+      delay(() => {
+        const { run } = staffUat(code, uatId)
+        run.shareCode ??= Array.from(
+          { length: 6 },
+          (_, i) => SHARE_CODE_ALPHABET[(Number(run.id) * 7 + i * 11) % SHARE_CODE_ALPHABET.length],
+        ).join('')
+        return shareOf(run)
+      }),
+    uploadUatShareImage: (code, uatId, image) =>
+      delay(() => {
+        const { run } = staffUat(code, uatId)
+        const url =
+          typeof URL.createObjectURL === 'function' ? URL.createObjectURL(image) : 'pratinjau.jpg'
+        run.shareImage = { url, at: now() }
+        return shareOf(run)
+      }),
+    resolveShareLink: (shareCode) =>
+      delay(() => {
+        const run = db.runs.find(
+          (r) => r.shareCode === shareCode.toUpperCase() && r.is_public && r.kind !== 'ROUTINE',
+        )
+        return run ? { uat_id: run.id } : notFound()
       }),
 
     getWorkshopBoard: (code, uatId) =>

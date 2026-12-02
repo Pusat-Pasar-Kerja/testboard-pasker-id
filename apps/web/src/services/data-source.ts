@@ -114,6 +114,9 @@ import type {
   UatFeatureAssignmentDto,
 } from '@testboard/shared'
 import type {
+  UatMinutesDto,
+  UatMinutesInput,
+  UatShareDto,
   ExportQueryInput,
   PersonalDataErased,
   PersonalDataReport,
@@ -469,6 +472,16 @@ export interface DataSource {
   exportAccounts(locale: 'id' | 'en'): Promise<{ blob: Blob; filename: string }>
   previewAccountImport(file: File, upload?: UploadOptions): Promise<TransferPreview>
   applyAccountImport(token: string): Promise<TransferOutcome>
+  // ADR 0024: tools for a UAT event
+  getUatMinutes(projectCode: string, uatId: string): Promise<UatMinutesDto>
+  saveUatMinutes(projectCode: string, uatId: string, input: UatMinutesInput): Promise<UatMinutesDto>
+  getUatShare(projectCode: string, uatId: string): Promise<UatShareDto>
+  /** Makes the short link once; later calls return the same one. */
+  createUatShare(projectCode: string, uatId: string): Promise<UatShareDto>
+  /** The preview picture made in the browser (JPEG 1200 x 630). */
+  uploadUatShareImage(projectCode: string, uatId: string, image: Blob): Promise<UatShareDto>
+  /** Where a short link leads (public). */
+  resolveShareLink(code: string): Promise<{ uat_id: string }>
   // ADR 0023: "Data pribadi" (Super Admin)
   searchPersonalData(email: string): Promise<PersonalDataReport>
   erasePersonalData(email: string): Promise<PersonalDataErased>
@@ -864,6 +877,16 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     },
     applyAccountImport: (token) =>
       client.post('/admin/transfer/import/accounts/apply', { token, options: {} }),
+    getUatMinutes: (code, id) => client.get(`${p(code)}/uats/${seg(id)}/minutes`),
+    saveUatMinutes: (code, id, input) => client.put(`${p(code)}/uats/${seg(id)}/minutes`, input),
+    getUatShare: (code, id) => client.get(`${p(code)}/uats/${seg(id)}/share`),
+    createUatShare: (code, id) => client.post(`${p(code)}/uats/${seg(id)}/share`, {}),
+    uploadUatShareImage: (code, id, image) => {
+      const form = new FormData()
+      form.append('file', image, 'pratinjau.jpg')
+      return client.upload(`${p(code)}/uats/${seg(id)}/share/image`, form)
+    },
+    resolveShareLink: (code) => client.get(`/public/share/${seg(code)}/target`),
     searchPersonalData: (email) => client.get(`/admin/privacy${toQueryString({ email })}`),
     erasePersonalData: (email) => client.post('/admin/privacy/erase', { email, confirm: true }),
     listImports: (code, query) => client.get(`${p(code)}/imports${toQueryString(query)}`),

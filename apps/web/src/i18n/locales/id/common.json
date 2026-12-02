@@ -2462,6 +2462,7 @@
         "Satu Fase boleh punya beberapa UAT, dan satu orang boleh ikut UAT 1 dan UAT 2 bila ditambahkan.",
         "Tanpa acara UAT pun hasil bisa dicatat: buka skenarionya, lalu tekan \"Catat hasil\". Semua hasil, dari UAT maupun tanpa UAT, terkumpul di tab Hasil skenario itu.",
         "Setiap halaman data punya tombol \"Unduh / Impor\": unduh ke Excel (atau ZIP beserta foto), ubah, lalu impor lagi. Impor selalu menampilkan pratinjau dulu, dan \"Unduh semua\" di Beranda proyek menyimpan seluruh proyek dalam satu ZIP.",
+        "Untuk acara UAT, tab Publik › Bagikan UAT membuat tautan pendek (…/u/ABC234), QR untuk poster, dan gambar pratinjau untuk WhatsApp. Tab Dokumen acara menyiapkan Berita Acara (angka hasil uji diambil otomatis) dan Daftar hadir, siap dicetak di A4.",
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, dan tema."
       ]
@@ -2967,6 +2968,7 @@
           "UAT baru: pilih Fase, pilih fitur, beri nama.",
           "Tab Peserta dan Kelompok: tambahkan orang, bagi ke kelompok, cetak kartunya.",
           "Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna; hanya yang tercantum yang mengerjakannya.",
+          "Tab Publik › Bagikan UAT: buat tautan pendek dan QR untuk poster, lalu simpan gambar pratinjaunya. Tab Dokumen acara: isi Berita Acara, lalu cetak bersama Daftar hadir.",
           "Tekan Mulai UAT, lalu pantau Ringkasan dan tinjau Masalah masuk."
         ]
       }
@@ -3371,7 +3373,8 @@
       "groups": "Kelompok",
       "features": "Fitur",
       "inbox": "Masalah masuk",
-      "public": "Publik"
+      "public": "Publik",
+      "documents": "Dokumen acara"
     },
     "setup": {
       "title": "Langkah menyiapkan UAT",
@@ -3803,5 +3806,92 @@
     "download": "Unduh berkas",
     "notReady": "Berkas ini belum siap atau tidak bisa dibuka.",
     "uploaded": "Diunggah {{date}} oleh {{name}}"
+  },
+  "share": {
+    "title": "Bagikan UAT",
+    "intro": "Tautan pendek, QR, dan gambar pratinjau untuk WhatsApp dan media sosial.",
+    "notPublic": "UAT ini belum dibuka untuk umum. Nyalakan tampilan publik di bawah agar tautannya bisa dibuka orang lain.",
+    "create": "Buat tautan pendek",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin.",
+    "downloadQr": "Unduh QR (PNG)",
+    "qrLabel": "QR tautan {{name}}",
+    "linkNote": "Tautan ini tidak pernah berubah, jadi QR yang sudah dicetak tetap berlaku.",
+    "preview": "Gambar pratinjau",
+    "previewLabel": "Gambar pratinjau tautan {{name}}",
+    "saveImage": "Simpan gambar pratinjau",
+    "imageSaved": "Gambar pratinjau disimpan.",
+    "imageAt": "Tersimpan {{date}}. Simpan lagi bila nama atau tanggal UAT berubah.",
+    "imageNone": "Belum disimpan; tautan memakai gambar situs.",
+    "badge": "UAT · Uji bersama",
+    "notFoundTitle": "Tautan tidak ditemukan",
+    "notFound": "UAT ini tidak ada atau tidak dibuka untuk umum."
+  },
+  "eventDocs": {
+    "minutesTitle": "Berita Acara UAT",
+    "minutesIntro": "Isi nomor, tempat, tanggal, kesimpulan, dan penanda tangan. Angka hasil uji dan masalah diambil otomatis dari UAT ini.",
+    "number": "Nomor",
+    "place": "Tempat",
+    "date": "Tanggal",
+    "dateHint": "Kosongkan untuk memakai hari terakhir UAT.",
+    "conclusion": "Kesimpulan",
+    "conclusionHint": "Mis. layanan siap dipakai, siap dengan catatan, atau perlu uji ulang.",
+    "notes": "Catatan",
+    "letterhead": "Cetak kop Kementerian",
+    "letterheadHint": "Matikan bila dicetak di kertas berkop.",
+    "signers": "Penanda tangan",
+    "signersHint": "Sampai 6 orang. Peran misalnya Pihak Penguji, Pihak Pengembang, atau Mengetahui.",
+    "signer": {
+      "role": "Peran",
+      "name": "Nama",
+      "position": "Jabatan",
+      "nip": "NIP"
+    },
+    "addSigner": "Tambah penanda tangan",
+    "removeSigner": "Hapus penanda tangan {{n}}",
+    "save": "Simpan",
+    "saved": "Berita Acara disimpan.",
+    "printMinutes": "Cetak Berita Acara",
+    "attendanceTitle": "Daftar hadir",
+    "attendanceIntro": "Peserta UAT per kelompok dengan kolom tanda tangan, ditambah 10 baris kosong untuk peserta yang belum terdaftar. Tanpa sertifikat.",
+    "printAttendance": "Cetak daftar hadir",
+    "signerN": "Penanda tangan {{n}}",
+    "remove": "Hapus"
+  },
+  "minutesDoc": {
+    "ministry": "Kementerian Ketenagakerjaan Republik Indonesia",
+    "unit": "Pusat Pasar Kerja",
+    "title": "Berita Acara",
+    "subtitle": "User Acceptance Test (UAT)",
+    "subtitleShort": "User Acceptance Test (UAT)",
+    "number": "Nomor",
+    "printHint": "Periksa isinya, lalu cetak di kertas A4.",
+    "opening": "Pada hari ini {{date}}, bertempat di {{place}}, telah dilaksanakan User Acceptance Test (UAT) {{uat}} untuk {{project}}{{phase}}, dengan hasil sebagai berikut:",
+    "phase": ", {{phase}}",
+    "execution": "Pelaksanaan.",
+    "executionBody": "Pengujian berlangsung {{period}} dan diikuti {{people}} peserta dalam {{groups}} kelompok.",
+    "until": "s.d.",
+    "scope": "Ruang lingkup dan hasil pengujian:",
+    "no": "No",
+    "feature": "Fitur",
+    "scenarios": "Skenario",
+    "total": "Jumlah",
+    "problems": "Masalah yang ditemukan.",
+    "problemsBody": "Ditemukan {{total}} masalah ({{open}} masih terbuka): Kritis {{critical}}, Berat {{high}}, Sedang {{medium}}, Ringan {{low}}, Info saja {{info}}.",
+    "conclusion": "Kesimpulan.",
+    "notes": "Catatan.",
+    "closing": "Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.",
+    "nip": "NIP."
+  },
+  "attendanceDoc": {
+    "title": "Daftar Hadir",
+    "printHint": "Cetak di kertas A4; baris kosong untuk peserta yang belum terdaftar.",
+    "day": "Hari, tanggal",
+    "place": "Tempat",
+    "project": "Proyek",
+    "name": "Nama",
+    "group": "Kelompok",
+    "unit": "Unit kerja / instansi",
+    "signature": "Tanda tangan"
   }
 }

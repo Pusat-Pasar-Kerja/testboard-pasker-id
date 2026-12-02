@@ -107,6 +107,10 @@ export interface MockRun {
   is_public?: boolean
   public_fields?: string[]
   public_intro?: string | null
+  /** ADR 0024: short link code, preview picture (a blob address in the demo), minutes. */
+  shareCode?: string | null
+  shareImage?: { url: string; at: string } | null
+  minutes?: Record<string, unknown> | null
 }
 
 export interface MockCycle {

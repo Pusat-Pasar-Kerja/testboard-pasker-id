@@ -2462,6 +2462,7 @@
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
         "Results can be recorded without a UAT event too: open the scenario and press \"Record result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
         "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download everything\" on the project home keeps the whole project in one ZIP.",
+        "For a UAT event, Public tab › Share the UAT makes a short link (…/u/ABC234), a QR code for posters and a preview picture for WhatsApp. The Event documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size and theme."
       ]
@@ -2958,6 +2959,7 @@
           "New UAT: choose the phase, choose the features, give it a name.",
           "Participants and Groups tabs: add people, put them in groups, print the cards.",
           "Features tab: assign every feature to groups and users; only those listed work on it.",
+          "Public tab › Share the UAT: make a short link and a QR code for posters, then save its preview picture. Event documents tab: fill in the minutes, then print them with the attendance list.",
           "Press Start UAT, then follow the Overview and review Incoming problems."
         ]
       }
@@ -3362,7 +3364,8 @@
       "groups": "Groups",
       "features": "Features",
       "inbox": "Incoming problems",
-      "public": "Public"
+      "public": "Public",
+      "documents": "Event documents"
     },
     "setup": {
       "title": "Steps to prepare the UAT",
@@ -3794,5 +3797,92 @@
     "download": "Download the file",
     "notReady": "This file is not ready or cannot be opened.",
     "uploaded": "Uploaded {{date}} by {{name}}"
+  },
+  "share": {
+    "title": "Share the UAT",
+    "intro": "A short link, a QR code and a preview picture for WhatsApp and social media.",
+    "notPublic": "This UAT is not open to the public yet. Switch on the public view below so others can open the link.",
+    "create": "Make a short link",
+    "copy": "Copy the link",
+    "copied": "Link copied.",
+    "downloadQr": "Download the QR (PNG)",
+    "qrLabel": "QR code of {{name}}",
+    "linkNote": "This link never changes, so printed QR codes keep working.",
+    "preview": "Preview picture",
+    "previewLabel": "Link preview picture of {{name}}",
+    "saveImage": "Save the preview picture",
+    "imageSaved": "Preview picture saved.",
+    "imageAt": "Saved {{date}}. Save it again when the UAT name or dates change.",
+    "imageNone": "Not saved yet; the link uses the website's picture.",
+    "badge": "UAT · Testing together",
+    "notFoundTitle": "Link not found",
+    "notFound": "This UAT does not exist or is not open to the public."
+  },
+  "eventDocs": {
+    "minutesTitle": "UAT official minutes (Berita Acara)",
+    "minutesIntro": "Fill in the number, place, date, conclusion and signers. The test results and problems are counted from this UAT.",
+    "number": "Number",
+    "place": "Place",
+    "date": "Date",
+    "dateHint": "Leave empty to use the last day of the UAT.",
+    "conclusion": "Conclusion",
+    "conclusionHint": "E.g. ready to use, ready with notes, or needs another test.",
+    "notes": "Notes",
+    "letterhead": "Print the Ministry heading",
+    "letterheadHint": "Switch off when printing on letterhead paper.",
+    "signers": "Signers",
+    "signersHint": "Up to 6 people. Roles such as Testers, Developers or Acknowledged by.",
+    "signer": {
+      "role": "Role",
+      "name": "Name",
+      "position": "Position",
+      "nip": "Staff number (NIP)"
+    },
+    "addSigner": "Add a signer",
+    "removeSigner": "Remove signer {{n}}",
+    "save": "Save",
+    "saved": "Minutes saved.",
+    "printMinutes": "Print the minutes",
+    "attendanceTitle": "Attendance list",
+    "attendanceIntro": "The UAT's people by group with a column to sign, plus 10 empty rows for people who were not listed. No certificates.",
+    "printAttendance": "Print the attendance list",
+    "signerN": "Signer {{n}}",
+    "remove": "Remove"
+  },
+  "minutesDoc": {
+    "ministry": "Ministry of Manpower of the Republic of Indonesia",
+    "unit": "Pusat Pasar Kerja",
+    "title": "Official Minutes",
+    "subtitle": "User Acceptance Test (UAT)",
+    "subtitleShort": "User Acceptance Test (UAT)",
+    "number": "Number",
+    "printHint": "Check the content, then print on A4 paper.",
+    "opening": "On {{date}}, at {{place}}, the User Acceptance Test (UAT) {{uat}} was held for {{project}}{{phase}}, with the following results:",
+    "phase": ", {{phase}}",
+    "execution": "Execution.",
+    "executionBody": "Testing took place {{period}} with {{people}} participants in {{groups}} groups.",
+    "until": "to",
+    "scope": "Scope and test results:",
+    "no": "No",
+    "feature": "Feature",
+    "scenarios": "Scenarios",
+    "total": "Total",
+    "problems": "Problems found.",
+    "problemsBody": "{{total}} problems were found ({{open}} still open): Critical {{critical}}, Severe {{high}}, Moderate {{medium}}, Minor {{low}}, Info only {{info}}.",
+    "conclusion": "Conclusion.",
+    "notes": "Notes.",
+    "closing": "These minutes are made truthfully, to be used as needed.",
+    "nip": "NIP"
+  },
+  "attendanceDoc": {
+    "title": "Attendance List",
+    "printHint": "Print on A4 paper; empty rows are for people who were not listed.",
+    "day": "Day, date",
+    "place": "Place",
+    "project": "Project",
+    "name": "Name",
+    "group": "Group",
+    "unit": "Unit / organisation",
+    "signature": "Signature"
   }
 }

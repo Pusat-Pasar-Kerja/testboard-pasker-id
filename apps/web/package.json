@@ -1,6 +1,6 @@
 {
   "name": "@testboard/web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "TestBoard Pasker ID web frontend (React + TypeScript + Vite)",
   "type": "module",

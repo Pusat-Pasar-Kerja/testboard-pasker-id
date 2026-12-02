@@ -43,6 +43,7 @@ import { bugReportingRoutes } from './bug-reporting.js'
 import { phaseRoutes } from './phases.js'
 import { uatRoutes } from './uats.js'
 import { transferRoutes } from './transfer.js'
+import { uatEventRoutes } from './uat-event.js'
 import type { ImportStaging } from '../transfer/staging.js'
 
 interface ProjectRow {
@@ -196,6 +197,7 @@ export function projectRoutes(
   scoped.route('/cycles', cycleRoutes(pool))
   scoped.route('/phases', phaseRoutes(pool))
   scoped.route('/uats', uatRoutes(pool))
+  scoped.route('/uats', uatEventRoutes(pool, files))
   scoped.route('/bug-reporting', bugReportingRoutes(pool))
   scoped.route('/runs', runRoutes(pool))
   scoped.route('/runs', runWriteRoutes(pool))

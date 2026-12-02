@@ -35,6 +35,7 @@ import { publicRoutes } from './routes/public.js'
 import { recoveryAdminRoutes, recoveryPublicRoutes } from './routes/recovery.js'
 import { privacyRoutes } from './routes/privacy.js'
 import { adminTransferRoutes } from './routes/transfer.js'
+import { shareRoutes } from './routes/uat-event.js'
 import { workshopRoutes } from './routes/workshop.js'
 import type { AppEnv } from './types.js'
 
@@ -59,7 +60,7 @@ function publicSettings(all: SiteSettings): PublicSiteSettings {
 }
 
 const UPLOAD_PATH =
-  /(\/projects\/[^/]+\/(files|imports|transfer\/import\/[a-z]+\/preview)|\/workshop\/files|\/admin\/transfer\/import\/accounts\/preview)\/?$/
+  /(\/projects\/[^/]+\/(files|imports|transfer\/import\/[a-z]+\/preview|uats\/\d+\/share\/image)|\/workshop\/files|\/admin\/transfer\/import\/accounts\/preview)\/?$/
 
 /** What a workshop table card may reach: Mode Mudah, the public pages and its own session. */
 const TABLE_ALLOWED =
@@ -114,6 +115,7 @@ export function createApp({
     api.get('/settings/public', async (c) => c.json(publicSettings(await settings.get())))
     api.route('/', authRoutes(pool, config, settings))
     api.route('/', taskRoutes(pool))
+    api.route('/public/share', shareRoutes(pool, fileService, config, settings))
     api.route('/public', publicRoutes(pool, fileService))
     api.route('/workshop', workshopRoutes(pool, config, settings, fileService))
     api.route('/', recoveryPublicRoutes(pool))

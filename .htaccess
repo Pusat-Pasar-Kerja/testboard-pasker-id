@@ -46,6 +46,10 @@ ServerSignature Off
   # API -> Node service on loopback. Requires mod_proxy + mod_proxy_http.
   # API_PORT in the API settings must stay 8787.
   RewriteRule ^api/(.*)$ http://127.0.0.1:8787/api/$1 [P,L]
+  # Short link of a UAT (ADR 0024): /testboard/u/<code> -> a small page with the UAT's own
+  # link preview that sends people on to its public page. The site's path goes along.
+  RewriteCond %{REQUEST_URI} ^(.*/)u/[A-Za-z0-9]{6}/?$
+  RewriteRule ^u/([A-Za-z0-9]{6})/?$ http://127.0.0.1:8787/api/v1/public/share/$1?base=%1 [P,L]
 
   # Everything else is looked up inside the web build (second pass handled by
   # apps/web/dist/.htaccess). Missing build -> 404, never the source tree.

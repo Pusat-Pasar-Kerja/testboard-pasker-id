@@ -87,6 +87,18 @@ const pages: RouteObject[] = [
     ...signedIn(async () => (await import('./pages/PrintPages')).PrintSheetPage),
   },
   {
+    path: '/cetak/berita-acara/:projectCode/:uatId',
+    ...signedIn(async () => (await import('./pages/EventPrintPages')).PrintMinutesPage),
+  },
+  {
+    path: '/cetak/daftar-hadir/:projectCode/:uatId',
+    ...signedIn(async () => (await import('./pages/EventPrintPages')).PrintAttendancePage),
+  },
+  {
+    path: '/u/:code',
+    ...page(async () => (await import('./pages/ShareRedirectPage')).ShareRedirectPage),
+  },
+  {
     element: (
       <RequireAuth>
         <AppShell />

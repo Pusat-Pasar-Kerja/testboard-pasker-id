@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { RunStatusBadge } from '../components/status/StatusBadges'
 import { ParticipantsTab } from '../components/uat/ParticipantsTab'
+import { EventDocsTab } from '../components/uat/EventDocsTab'
+import { ShareCard } from '../components/uat/ShareCard'
 import { DataMenu } from '../components/transfer/DataMenu'
 import { Badge } from '../components/ui/Badge'
 import { Button, ButtonLink } from '../components/ui/Button'
@@ -449,13 +451,31 @@ export function UatPage() {
       id: 'publik',
       label: t('uat.tabs.public'),
       content: (
-        <PublicTab
-          key={`${boardData.uat.is_public}-${boardData.uat.public_fields.join()}`}
-          code={code}
-          board={boardData}
-          canManage={manager}
-        />
+        <div className="space-y-6">
+          <ShareCard
+            code={code}
+            uat={{
+              id: data.id,
+              name: data.name,
+              is_public: boardData.uat.is_public,
+              phase: data.phase?.title ?? null,
+              starts_at: data.starts_at,
+              ends_at: data.ends_at,
+            }}
+          />
+          <PublicTab
+            key={`${boardData.uat.is_public}-${boardData.uat.public_fields.join()}`}
+            code={code}
+            board={boardData}
+            canManage={manager}
+          />
+        </div>
       ),
+    },
+    {
+      id: 'dokumen',
+      label: t('uat.tabs.documents'),
+      content: <EventDocsTab code={code} uatId={data.id} />,
     },
   ]
   const active = params.get('tab') ?? 'papan'

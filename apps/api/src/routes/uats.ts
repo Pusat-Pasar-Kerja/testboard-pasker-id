@@ -173,7 +173,7 @@ export async function insertGroup(
 }
 
 /** Problems that belong to a UAT: reported by its groups, or found in its scenarios. */
-const UAT_BUGS_WHERE = `d.project_id = ? AND (
+export const UAT_BUGS_WHERE = `d.project_id = ? AND (
      d.reported_by IN (SELECT user_id FROM workshop_tables WHERE run_id = ?)
      OR EXISTS (SELECT 1 FROM defect_execution_links l
                   JOIN test_executions e ON e.id = l.execution_id
