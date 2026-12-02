@@ -10,6 +10,7 @@ import { FilterBar, SelectFilter } from '../components/ui/Filters'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
+import { ProjectActions } from '../components/admin/ProjectActions'
 import { StartHere, TaskIntro } from '../components/project/StartHere'
 import { DownloadAllButton } from '../components/transfer/DownloadAllButton'
 import { useCurrentUser, useCycles, useDashboard, useProject } from '../hooks/queries'
@@ -37,7 +38,14 @@ export function DashboardPage() {
         title={t('pages.dashboard.title')}
         subtitle={project.data?.name}
         crumbs={[{ label: code }]}
-        actions={manages && <DownloadAllButton code={code} />}
+        actions={
+          manages && (
+            <>
+              {project.data && <ProjectActions project={project.data} />}
+              <DownloadAllButton code={code} />
+            </>
+          )
+        }
       />
 
       {project.data && data && manages && (

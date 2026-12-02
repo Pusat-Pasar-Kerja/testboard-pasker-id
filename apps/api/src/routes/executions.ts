@@ -8,6 +8,7 @@ import { attachedFiles } from '../files/dto.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
+import { removeExecution } from '../removal/execution.js'
 import type { AppEnv } from '../types.js'
 
 async function loadExecution(db: Db, projectId: string, executionId: string) {
@@ -79,6 +80,20 @@ export function executionRoutes(pool: Pool) {
         action: 'UPDATE',
         oldValues: { attached_file_id: fileId },
       })
+    })
+    return c.body(null, 204)
+  })
+
+  /** Delete a recorded result (ADR 0028): only the people who manage the project. */
+  routes.delete('/:executionId', requirePermission('execution.manage'), async (c) => {
+    const project = c.get('project')
+    const executionId = idParam(c, 'executionId')
+    await withTransaction(pool, async (conn) => {
+      const execution = await loadExecution(conn, project.id, executionId)
+      if (execution.run_status === 'LOCKED') {
+        throw new AppError(409, 'CONFLICT', 'The run is locked and cannot be changed.')
+      }
+      await removeExecution(conn, c, project.id, executionId)
     })
     return c.body(null, 204)
   })

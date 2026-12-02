@@ -303,7 +303,14 @@ export interface MockDefect {
     comment: string | null
     at: string
   }[]
-  comments: { id: string; authorId: string; body: string; created_at: string }[]
+  comments: {
+    id: string
+    authorId: string
+    body: string
+    created_at: string
+    /** When the writer corrected it (ADR 0028). */
+    edited_at?: string | null
+  }[]
   files?: MockFileLink[]
   /** Closed as the same problem as this bug (Mode Workshop review). */
   duplicateOf?: string | null

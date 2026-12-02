@@ -2,6 +2,7 @@ import {
   canTransitionDefect,
   DEFECT_REASON_REQUIRED,
   defectBulkSchema,
+  commentUpdateSchema,
   defectCommentSchema,
   defectCreateSchema,
   defectEditableFields,
@@ -14,6 +15,7 @@ import {
   type DefectCommentDto,
   type DefectField,
   type DefectStatus,
+  roleCan,
 } from '@testboard/shared'
 import type { Context } from 'hono'
 import type { z } from 'zod'
@@ -37,7 +39,8 @@ import { IdempotencyStore } from '../lib/idempotency.js'
 import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
 import { assertAttachable, linkFiles, unlinkFile } from '../files/attach.js'
-import { loadDefectDetail } from './defects.js'
+import { editedAt, loadDefectDetail } from './defects.js'
+import { removeDefect } from '../removal/defect.js'
 
 /** DEC-08: reporter and assignee are always members of the project. VIEWER cannot own a bug. */
 const ASSIGNABLE_ROLES = ['ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER']
@@ -548,8 +551,106 @@ export function defectWriteRoutes(pool: Pool) {
       author: { id: String(comment.author_id), display_name: comment.author_name },
       body: comment.body,
       created_at: iso(comment.created_at) as string,
+      edited_at: null,
     }
     return c.json(dto, 201)
+  })
+
+  /**
+   * A comment is corrected by the person who wrote it, and deleted by them or by the people
+   * who manage the project (ADR 0028).
+   */
+  const loadComment = async (conn: PoolConnection, projectId: string, c: Context<AppEnv>) => {
+    const defectId = idParam(c, 'defectId')
+    const commentId = idParam(c, 'commentId')
+    await lockDefect(conn, projectId, defectId)
+    const row = await selectOne<{ id: string; author_id: string | null }>(
+      conn,
+      'SELECT id, author_id FROM defect_comments WHERE id = ? AND defect_id = ? FOR UPDATE',
+      [commentId, defectId],
+    )
+    if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    return { ...row, defectId, commentId, mine: String(row.author_id) === c.get('auth')?.userId }
+  }
+
+  routes.patch('/:defectId/comments/:commentId', requirePermission('defect.comment'), async (c) => {
+    const project = c.get('project')
+    const input = await parseBody(c, commentUpdateSchema)
+    const saved = await withTransaction(pool, async (conn) => {
+      const comment = await loadComment(conn, project.id, c)
+      if (!comment.mine) {
+        throw new AppError(403, 'FORBIDDEN', 'Only the writer can change this comment.')
+      }
+      await execute(conn, 'UPDATE defect_comments SET body = ? WHERE id = ?', [
+        input.body,
+        comment.commentId,
+      ])
+      await writeAudit(conn, c, {
+        projectId: project.id,
+        entityType: 'defect_comment',
+        entityId: comment.commentId,
+        action: 'UPDATE',
+        newValues: { defect_id: comment.defectId },
+      })
+      return selectOne<{
+        id: string
+        author_id: string
+        author_name: string
+        body: string
+        created_at: Date
+        updated_at: Date
+      }>(
+        conn,
+        `SELECT cm.id, cm.author_id, u.display_name AS author_name, cm.body, cm.created_at,
+                cm.updated_at
+           FROM defect_comments cm LEFT JOIN users u ON u.id = cm.author_id WHERE cm.id = ?`,
+        [comment.commentId],
+      )
+    })
+    if (!saved) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    const dto: DefectCommentDto = {
+      id: String(saved.id),
+      author: { id: String(saved.author_id), display_name: saved.author_name },
+      body: saved.body,
+      created_at: iso(saved.created_at) as string,
+      edited_at: editedAt(saved.created_at, saved.updated_at) ?? (iso(saved.updated_at) as string),
+    }
+    return c.json(dto)
+  })
+
+  routes.delete(
+    '/:defectId/comments/:commentId',
+    requirePermission('defect.comment'),
+    async (c) => {
+      const project = c.get('project')
+      await withTransaction(pool, async (conn) => {
+        const comment = await loadComment(conn, project.id, c)
+        if (!comment.mine && !roleCan(project.role, 'defect.delete')) {
+          throw new AppError(
+            403,
+            'FORBIDDEN',
+            'Only the writer or an Admin can delete this comment.',
+          )
+        }
+        await execute(conn, 'DELETE FROM defect_comments WHERE id = ?', [comment.commentId])
+        await writeAudit(conn, c, {
+          projectId: project.id,
+          entityType: 'defect_comment',
+          entityId: comment.commentId,
+          action: 'DELETE',
+          oldValues: { defect_id: comment.defectId },
+        })
+      })
+      return c.body(null, 204)
+    },
+  )
+
+  /** Delete a problem with its comments and history (ADR 0028). */
+  routes.delete('/:defectId', requirePermission('defect.delete'), async (c) => {
+    const project = c.get('project')
+    const defectId = idParam(c, 'defectId')
+    await withTransaction(pool, (conn) => removeDefect(conn, c, project.id, defectId))
+    return c.body(null, 204)
   })
 
   routes.post('/:defectId/executions', requirePermission('defect.link'), async (c) => {

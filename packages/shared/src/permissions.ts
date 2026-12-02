@@ -33,6 +33,10 @@ export const PERMISSIONS = {
   // Field and status rules on top of this live in defect-workflow.ts (ADR 0007).
   'defect.update': ['ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER'],
   'defect.comment': ['ADMIN', 'QA_LEAD', 'TESTER', 'DEVELOPER'],
+  // Deleting a problem, any comment, or a recorded result is for the people who manage the
+  // project (ADR 0028); anyone may correct or delete their own comment.
+  'defect.delete': LEADS,
+  'execution.manage': LEADS,
   // Link/unlink a bug and a test attempt (TB-BUG-001).
   'defect.link': ['ADMIN', 'QA_LEAD', 'TESTER'],
   // Upload evidence (doc 09: testers for their tests, developers for their bugs; the

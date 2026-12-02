@@ -13,6 +13,7 @@ export function ConfirmDialog({
   confirmLabel,
   tone = 'danger',
   busy = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
   children,
@@ -23,6 +24,8 @@ export function ConfirmDialog({
   confirmLabel: string
   tone?: 'danger' | 'primary'
   busy?: boolean
+  /** The choice in the dialog is not complete yet (nothing happens on confirm). */
+  confirmDisabled?: boolean
   onConfirm: () => void
   onCancel: () => void
   children?: ReactNode
@@ -68,7 +71,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onCancel} disabled={busy} data-autofocus>
             {t('actions.cancel')}
           </Button>
-          <Button variant={tone} onClick={onConfirm} loading={busy}>
+          <Button variant={tone} onClick={onConfirm} loading={busy} disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

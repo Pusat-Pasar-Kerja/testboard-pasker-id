@@ -13,7 +13,6 @@ import {
   BadgeCheck,
   CheckCheck,
   Hammer,
-  MessageSquare,
   Pencil,
   RotateCcw,
   Send,
@@ -24,6 +23,8 @@ import {
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { CommentItem } from '../components/bugs/CommentItem'
+import { DeleteDefectButton } from '../components/bugs/DeleteDefectButton'
 import { AttachmentsPanel } from '../components/evidence/AttachmentsPanel'
 import {
   DefectPriorityBadge,
@@ -398,6 +399,7 @@ export function BugDetailPage() {
                 {t('actions.edit')}
               </ButtonLink>
             )}
+            {can('defect.delete') && <DeleteDefectButton code={code} defect={d} />}
           </>
         }
       />
@@ -453,25 +455,19 @@ export function BugDetailPage() {
               <p className="text-sm text-ink-muted">{t('pages.bugDetail.noComments')}</p>
             ) : (
               <ul className="space-y-4">
-                {d.comments.map((comment) => (
-                  <li key={comment.id} className="flex gap-3">
-                    <MessageSquare
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0 text-ink-muted"
+                {d.comments.map((comment) => {
+                  const mine = Boolean(me.data && comment.author?.id === me.data.id)
+                  return (
+                    <CommentItem
+                      key={comment.id}
+                      code={code}
+                      defectId={d.id}
+                      comment={comment}
+                      canEdit={mine && can('defect.comment')}
+                      canDelete={(mine && can('defect.comment')) || can('defect.delete')}
                     />
-                    <div className="min-w-0">
-                      <p className="text-sm">
-                        <strong className="font-semibold">
-                          {comment.author?.display_name ?? none}
-                        </strong>{' '}
-                        <span className="text-xs text-ink-muted">
-                          {formatDateTime(comment.created_at, locale)}
-                        </span>
-                      </p>
-                      <p className="mt-1 text-sm break-words whitespace-pre-line">{comment.body}</p>
-                    </div>
-                  </li>
-                ))}
+                  )
+                })}
               </ul>
             )}
             {can('defect.comment') && <CommentForm code={code} defectId={d.id} />}

@@ -13,6 +13,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { DeleteProjectButton } from '../components/admin/ProjectActions'
 import { ProjectFormDialog } from '../components/admin/ProjectFormDialog'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -39,6 +40,8 @@ function ProjectCard({
   const ds = useDataSource()
   const queryClient = useQueryClient()
   const toast = useToast()
+  const me = useCurrentUser()
+  const isSuperAdmin = me.data?.system_role === 'SUPER_ADMIN'
   const [confirm, setConfirm] = useState(false)
   const toggle = useMutation({
     mutationFn: () => ds.updateAdminProject(project.id, { is_archived: !project.is_archived }),
@@ -119,6 +122,7 @@ function ProjectCard({
         <Button variant="secondary" icon={Pencil} onClick={() => onEdit(project)}>
           {t('pages.adminProjects.edit')}
         </Button>
+        {isSuperAdmin && <DeleteProjectButton project={project} />}
         {project.is_archived ? (
           <Button
             variant="ghost"

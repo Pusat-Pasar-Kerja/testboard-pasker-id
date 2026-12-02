@@ -7,6 +7,7 @@ import { ResetLinkDialog } from '../components/recovery/ResetLinkDialog'
 import { AccountsMenu } from '../components/transfer/AccountsMenu'
 import { ValidityBar } from '../components/recovery/ValidityBar'
 import { Badge } from '../components/ui/Badge'
+import { AccountActions } from '../components/admin/AccountActions'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FilterBar, SearchField } from '../components/ui/Filters'
@@ -281,6 +282,7 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
             {t('pages.adminUsers.activate')}
           </Button>
         )}
+        <AccountActions user={user} isMe={isMe} />
       </div>
       <ResetLinkDialog
         open={linkOpen}

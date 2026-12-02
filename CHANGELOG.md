@@ -2,6 +2,32 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.9.0] - 2026-12-02
+
+Ubah dan Hapus untuk semua hal, di halaman masing-masing, tanpa ada bukti uji yang hilang. Ada satu migration (`0021`) yang hanya menambah kolom.
+
+### Ditambahkan
+
+- **Ubah dan Hapus di halaman masing-masing** (ADR 0028):
+  - **Fitur**: Ubah Fitur (nama dan kode) dan Hapus Fitur di halaman foldernya. Hapus dari satu Fase atau dari semua Fase; skenario yang belum diuji dihapus, yang sudah diuji diarsipkan bersama hasilnya sehingga laporan UAT tidak berubah. Bila fitur tidak dipakai lagi, masalahnya bisa dipindah ke fitur lain.
+  - **Fase**: Hapus Fase. Isinya (skenario, folder fitur, UAT, masalah, hasil tanpa UAT) dipindah dulu ke Fase lain atau ke Belum Masuk Fase.
+  - **Skenario**: Hapus permanen untuk skenario yang belum pernah diuji; skenario yang sudah diuji diarsipkan bersama hasilnya.
+  - **Masalah**: Hapus (Admin), beserta komentar dan riwayatnya; hasil uji yang tertaut tetap ada.
+  - **Komentar**: penulis bisa mengubah komentarnya (ditandai "diubah") dan menghapusnya; Admin bisa menghapus komentar siapa pun.
+  - **Hasil uji**: Admin bisa menghapus hasil yang tercatat keliru dari Riwayat Percobaan; percobaan sesudahnya naik satu nomor. Hasil di UAT yang dikunci tetap.
+  - **Peserta UAT**: Ubah nama dan kelompok.
+  - **Akun** (Super Admin): Ubah nama dan email, dan Hapus. Akun yang sudah bekerja tetap tercatat namanya pada pekerjaannya, tetapi keluar dari semua proyek dan UAT dan tidak bisa masuk lagi.
+  - **Proyek**: Ubah, Arsipkan, dan Hapus Proyek langsung dari Beranda Proyek; menghapus meminta kode proyek diketik ulang (Super Admin).
+  - **Kelompok Skenario**: Ubah dan Hapus di Pengaturan Proyek; skenarionya tetap ada.
+- **Fitur tanpa Fase** (mis. fitur dari impor masalah seperti "Aduan user (Phase 1)") kini tampil di Belum Masuk Fase dengan jumlah masalahnya.
+- Halaman fitur menampilkan **Masalah di Fitur Ini** dengan tautan ke Bug Reporting yang langsung tersaring ke fitur itu; Bug Reporting punya saringan **Fitur**.
+
+### Diubah
+
+- Fitur tidak lagi diatur di Pengaturan Proyek, tetapi di foldernya (Fase › Fitur).
+- Foto dan berkas yang hanya dipakai item yang dihapus ikut keluar dari Pusat Bukti; laporan publik yang dibuang juga membawa fotonya.
+- Bantuan di setiap halaman menjelaskan di mana mengubah dan menghapus.
+
 ## [1.8.0] - 2026-12-02
 
 Foto atau berkas bukti wajib untuk setiap masalah dan setiap hasil Tidak Sesuai, termasuk dari formulir publik. Tanpa migration.

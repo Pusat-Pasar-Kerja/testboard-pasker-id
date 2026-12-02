@@ -5,6 +5,7 @@ import {
   auditFilterSchema,
   isOneOf,
   OPEN_DEFECT_STATUSES,
+  projectDeleteQuerySchema,
   siteSettingsUpdateSchema,
   SITE_SETTING_KEYS,
   SYSTEM_ROLES,
@@ -38,6 +39,9 @@ import { temporaryPassword } from '../lib/crypto.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, pageParams, parseBody, parseWith } from '../lib/validation.js'
 import type { SettingsService } from '../settings/service.js'
+import type { FileService } from '../files/pipeline.js'
+import { accountHistory, removeAccount } from '../removal/account.js'
+import { purgeStoredFiles, removeProject } from '../removal/project.js'
 import type { AppEnv } from '../types.js'
 
 const isSystemRole = isOneOf(SYSTEM_ROLES)
@@ -72,7 +76,7 @@ async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUser
        FROM users u
        LEFT JOIN password_reset_links l
          ON l.active_user_id = u.id AND l.expires_at > UTC_TIMESTAMP(3)
-      WHERE u.auth_provider <> 'WORKSHOP' AND (? IS NULL OR u.id = ?)
+      WHERE u.auth_provider <> 'WORKSHOP' AND u.deleted_at IS NULL AND (? IS NULL OR u.id = ?)
         AND (? IS NULL OR u.email LIKE ? OR u.display_name LIKE ?)
       ORDER BY u.display_name
       LIMIT 500`,
@@ -103,7 +107,7 @@ async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUser
  * Website-level administration (ADR 0004, 0017). The project list is for Admins and Super
  * Admins; user accounts, settings and the activity log are for the Super Admin only.
  */
-export function adminRoutes(pool: Pool, settings: SettingsService) {
+export function adminRoutes(pool: Pool, settings: SettingsService, files?: FileService) {
   const routes = new Hono<AppEnv>()
   routes.use('*', async (c, next) => {
     if (/\/admin\/projects(\/|$)/.test(c.req.path)) requireAdmin(c)
@@ -171,7 +175,9 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
       // The owner account is set on the server only and can never be revoked here (ADR 0011).
       const changesRole =
         input.system_role !== undefined && input.system_role !== (before.system_role ?? 'NONE')
-      if (before.is_permanent && (changesRole || input.is_active === false)) {
+      const changesEmail =
+        input.email !== undefined && input.email.toLowerCase() !== before.email.toLowerCase()
+      if (before.is_permanent && (changesRole || input.is_active === false || changesEmail)) {
         throw new AppError(
           403,
           'FORBIDDEN',
@@ -190,11 +196,25 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
           throw new AppError(409, 'CONFLICT', 'At least one active Super Admin must remain.')
         }
       }
+      if (changesEmail) {
+        const taken = await selectOne(conn, 'SELECT 1 FROM users WHERE email = ? AND id <> ?', [
+          input.email,
+          userId,
+        ])
+        if (taken) {
+          throw new AppError(409, 'CONFLICT', 'An account with this e-mail already exists.', [
+            { field: 'email', message: 'Already used' },
+          ])
+        }
+      }
       await execute(
         conn,
-        'UPDATE users SET display_name = COALESCE(?, display_name), is_active = COALESCE(?, is_active) WHERE id = ?',
+        `UPDATE users SET display_name = COALESCE(?, display_name), email = COALESCE(?, email),
+                is_active = COALESCE(?, is_active)
+          WHERE id = ?`,
         [
           input.display_name ?? null,
+          changesEmail ? (input.email ?? null) : null,
           input.is_active === undefined ? null : input.is_active ? 1 : 0,
           userId,
         ],
@@ -223,6 +243,7 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
         action: 'UPDATE',
         oldValues: {
           display_name: before.display_name,
+          email: before.email,
           is_active: before.is_active,
           system_role: before.system_role ?? 'NONE',
         },
@@ -231,6 +252,22 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
     })
     const [user] = await listUsers(pool, userId)
     return c.json(user)
+  })
+
+  /** What the account has done, so its deletion is explained first (ADR 0028). */
+  routes.get('/users/:userId/history', async (c) => {
+    requireSuperAdmin(c)
+    const userId = idParam(c, 'userId')
+    if (!(await listUsers(pool, userId))[0]) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    return c.json(await accountHistory(pool, userId))
+  })
+
+  /** Delete an account; its name stays on work it did (ADR 0028). */
+  routes.delete('/users/:userId', async (c) => {
+    requireSuperAdmin(c)
+    const userId = idParam(c, 'userId')
+    const result = await withTransaction(pool, (conn) => removeAccount(conn, c, userId))
+    return c.json({ mode: result.mode })
   })
 
   // ---- Website settings (ADR 0011) -------------------------------------------------
@@ -399,6 +436,21 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
     })
     const [project] = await adminProjects(projectId)
     return c.json(project)
+  })
+
+  /**
+   * Delete a whole project with everything in it (ADR 0028). Super Admin only, and the
+   * project code is typed again so it never happens by accident.
+   */
+  routes.delete('/projects/:projectId', async (c) => {
+    requireSuperAdmin(c)
+    const projectId = idParam(c, 'projectId')
+    const query = parseWith(projectDeleteQuerySchema, c.req.query())
+    const removed = await withTransaction(pool, (conn) =>
+      removeProject(conn, c, projectId, query.code),
+    )
+    if (files) await purgeStoredFiles(files.storage, removed.objectKeys)
+    return c.body(null, 204)
   })
 
   // ---- Activity log of the whole website ---------------------------------------------

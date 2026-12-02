@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { startFeatureDrag } from '../components/phase/feature-drag'
+import { DeletePhaseButton } from '../components/phase/DeletePhaseButton'
 import { FeatureFolderDialog } from '../components/phase/FeatureFolderDialog'
 import { FeatureTransferDialog } from '../components/phase/FeatureTransferDialog'
 import { PhaseFormDialog } from '../components/phase/PhaseFormDialog'
@@ -147,6 +148,10 @@ function FeatureFolders({
                   {t('phases.scenarioCount', { count: feature.scenarios })}
                   {feature.scenarios > 0 &&
                     ` · ${t('phases.readyCount', { count: feature.ready })}`}
+                  {/* A folder without scenarios says why it is there (ADR 0028). */}
+                  {feature.scenarios === 0 &&
+                    feature.problems > 0 &&
+                    ` · ${t('removal.feature.problemCount', { count: feature.problems })}`}
                 </p>
               </div>
               {canMove && (
@@ -329,6 +334,15 @@ export function PhasePage() {
                 <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
                   {t('phases.edit')}
                 </Button>
+                {phase.id && (
+                  <DeletePhaseButton
+                    code={code}
+                    phase={{ id: phase.id, title: name }}
+                    otherPhases={tree.data.phases
+                      .filter((p) => p.id && p.id !== phase.id)
+                      .map((p) => ({ id: p.id as string, title: p.title ?? '' }))}
+                  />
+                )}
                 <ButtonLink to={`${projectPath(code, 'uat/baru')}?fase=${cycleId}`} icon={Plus}>
                   {t('uat.newForPhase')}
                 </ButtonLink>

@@ -498,7 +498,8 @@ export function adminTransferRoutes(pool: Pool, files: FileService, staging: Imp
                 WHERE r.user_id = u.id AND r.role_code IN ('SUPER_ADMIN', 'ADMIN')
                 ORDER BY r.role_code = 'SUPER_ADMIN' DESC LIMIT 1) AS role,
               (SELECT MAX(s.created_at) FROM user_sessions s WHERE s.user_id = u.id) AS last_login
-         FROM users u WHERE u.auth_provider <> 'WORKSHOP' ORDER BY u.display_name`,
+         FROM users u WHERE u.auth_provider <> 'WORKSHOP' AND u.deleted_at IS NULL
+        ORDER BY u.display_name`,
     )
     const projects = await select<{ user_id: string; project_code: string; name: string }>(
       pool,

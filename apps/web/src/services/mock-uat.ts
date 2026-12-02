@@ -180,6 +180,8 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
   const phaseTree = (projectId: string): PhaseTreeDto => {
     const cases = db.cases.filter((c) => c.projectId === projectId && c.case_status !== 'ARCHIVED')
     const runs = db.runs.filter((r) => r.projectId === projectId && r.kind !== 'ROUTINE')
+    const problemsOf = (moduleId: string) =>
+      db.defects.filter((d) => d.projectId === projectId && d.moduleId === moduleId).length
     const phase = (
       id: string | null,
       info: Pick<PhaseDto, 'cycle_code' | 'title' | 'status_code' | 'starts_on' | 'ends_on'>,
@@ -189,7 +191,12 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
       for (const c of inPhase) {
         const module = core.moduleRef(c.moduleId)
         if (!module) continue
-        const feature = features.get(module.id) ?? { module, scenarios: 0, ready: 0 }
+        const feature = features.get(module.id) ?? {
+          module,
+          scenarios: 0,
+          ready: 0,
+          problems: problemsOf(module.id),
+        }
         feature.scenarios += 1
         if (c.case_status === 'READY') feature.ready += 1
         features.set(module.id, feature)
@@ -198,7 +205,22 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
       for (const link of db.phaseFeatures.filter((f) => id !== null && f.cycleId === id)) {
         const module = core.moduleRef(link.moduleId)
         if (module && !features.has(module.id)) {
-          features.set(module.id, { module, scenarios: 0, ready: 0 })
+          features.set(module.id, {
+            module,
+            scenarios: 0,
+            ready: 0,
+            problems: problemsOf(module.id),
+          })
+        }
+      }
+      // A feature in no Fase at all (no scenario, no folder) waits in "Belum masuk fase".
+      for (const m of id === null ? db.modules.filter((x) => x.projectId === projectId) : []) {
+        const used =
+          db.cases.some((c) => c.moduleId === m.id) ||
+          db.phaseFeatures.some((f) => f.moduleId === m.id)
+        const module = core.moduleRef(m.id)
+        if (!used && module && !features.has(m.id)) {
+          features.set(m.id, { module, scenarios: 0, ready: 0, problems: problemsOf(m.id) })
         }
       }
       const list = [...features.values()].sort((a, b) =>

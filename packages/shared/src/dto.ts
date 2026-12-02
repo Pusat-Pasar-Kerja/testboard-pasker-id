@@ -369,6 +369,8 @@ export interface DefectCommentDto {
   author: UserRef | null
   body: string
   created_at: string
+  /** When the writer last corrected it (null: never). */
+  edited_at: string | null
 }
 
 export interface DefectDetail extends DefectListItem {

@@ -46,6 +46,7 @@ import {
 } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { ensureRoutineRunCase } from '../uat/routine.js'
+import { removeScenario } from '../removal/scenario.js'
 import { managesProject, syncPhaseUats } from '../uat/service.js'
 import { reporterOf } from './run-cases.js'
 import { AppError } from '../lib/errors.js'
@@ -521,7 +522,7 @@ export async function createCase(
 }
 
 /** Archive one test case (a new version + revision); false when already archived. */
-async function applyCaseArchive(
+export async function applyCaseArchive(
   conn: PoolConnection,
   c: Context<AppEnv>,
   caseId: string,
@@ -835,6 +836,19 @@ export function testCaseRoutes(pool: Pool) {
     const input = await parseBody(c, testCaseUpdateSchema)
     await withTransaction(pool, (conn) => applyCaseUpdate(conn, c, caseId, input))
     return c.json(toListItem(await loadCase(pool, project.id, caseId)))
+  })
+
+  /**
+   * Delete a scenario that was never tested (ADR 0028). One with results is evidence and is
+   * archived instead (POST /:caseId/archive); this refuses it with 409.
+   */
+  routes.delete('/:caseId', requirePermission('case.archive'), async (c) => {
+    const project = c.get('project')
+    const caseId = idParam(c, 'caseId')
+    await withTransaction(pool, (conn) =>
+      removeScenario(conn, c, project.id, caseId, { archiveIfTested: false }),
+    )
+    return c.body(null, 204)
   })
 
   routes.post('/:caseId/archive', requirePermission('case.archive'), async (c) => {

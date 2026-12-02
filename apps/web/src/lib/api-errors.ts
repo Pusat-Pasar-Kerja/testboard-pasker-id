@@ -38,6 +38,10 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   EVIDENCE_REQUIRED: 'evidenceRequired',
   'The uploaded file is no longer available.': 'fileUnavailable',
   'File not found in this project': 'fileUnavailable',
+  'You cannot delete your own account.': 'selfDelete',
+  'This scenario has results; archive it instead.': 'caseTested',
+  'Only the writer can change this comment.': 'commentNotYours',
+  'Only the writer or an Admin can delete this comment.': 'commentDeleteNotAllowed',
   'The test run is not open.': 'runNotActive',
   'Tests can only be recorded while the run is ACTIVE.': 'runNotActive',
   'Restore the archived test case before editing it.': 'caseArchived',
@@ -121,6 +125,10 @@ type ServerTextKey =
   | 'notTableFeature'
   | 'unknownAccount'
   | 'evidenceRequired'
+  | 'selfDelete'
+  | 'caseTested'
+  | 'commentNotYours'
+  | 'commentDeleteNotAllowed'
 
 /** Plain-words text for one server message or detail code, or null when unknown. */
 export function serverText(t: TFunction, message: string | undefined): string | null {

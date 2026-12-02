@@ -32,12 +32,19 @@ import { ResponsiveTable } from '../components/ui/ResponsiveTable'
 import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
-import { useCurrentUser, useCycles, useDefects, useMembers, useProject } from '../hooks/queries'
+import {
+  useCurrentUser,
+  useCycles,
+  useDefects,
+  useMembers,
+  useModules,
+  useProject,
+} from '../hooks/queries'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { formatShortDateTime, toLocale } from '../lib/format'
 
-const FILTER_KEYS = ['q', 'status', 'severity', 'priority', 'assignee', 'cycle'] as const
+const FILTER_KEYS = ['q', 'status', 'severity', 'priority', 'assignee', 'cycle', 'module'] as const
 const STATUS_FILTERS: readonly (DefectStatus | 'open')[] = ['open', ...DEFECT_STATUSES]
 /** The statuses people look for most, one tap away. */
 const QUICK_STATUSES: readonly (DefectStatus | 'open')[] = ['open', 'READY_FOR_RETEST', 'CLOSED']
@@ -52,6 +59,7 @@ function BugList() {
   const me = useCurrentUser()
   const members = useMembers(code)
   const cycles = useCycles(code)
+  const modules = useModules(code)
   const [report, setReport] = useState<BulkResult | null>(null)
   const assignee = values.assignee === 'me' ? me.data?.id : values.assignee || undefined
   const defects = useDefects(code, {
@@ -61,6 +69,7 @@ function BugList() {
     priority: oneOf(DEFECT_PRIORITIES, values.priority),
     assigned_to: assignee,
     cycle: values.cycle || undefined,
+    module: values.module || undefined,
     page,
   })
   // Search and the status chips are always in view; the rest sit behind "Saring lebih
@@ -72,6 +81,7 @@ function BugList() {
     values.priority,
     values.assignee,
     values.cycle,
+    values.module,
   ].filter(Boolean).length
   const canBulk = can('defect.update')
   const selected = useRowSelection<DefectListItem>(
@@ -139,6 +149,18 @@ function BugList() {
                 ...(cycles.data ?? []).map((cy) => ({
                   value: cy.id,
                   label: `${cy.cycle_code} - ${cy.title}`,
+                })),
+              ]}
+            />
+            <SelectFilter
+              label={t('filters.module')}
+              value={values.module}
+              onChange={(value) => setFilter('module', value)}
+              options={[
+                { value: 'none', label: t('removal.feature.noFeature') },
+                ...(modules.data ?? []).map((m) => ({
+                  value: m.id,
+                  label: `${m.module_code} - ${m.name}`,
                 })),
               ]}
             />

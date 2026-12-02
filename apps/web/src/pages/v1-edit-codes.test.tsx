@@ -42,10 +42,11 @@ describe('changing codes after creation', () => {
     const auth = db.modules.find((m) => m.projectId === project.id && m.module_code === 'AUTH')!
     const authCase = db.cases.find((c) => c.moduleId === auth.id)!
     const caseCode = authCase.case_code
-    renderRoute('/projects/DEMO-KARIR/settings', { dataSource })
+    // Edited on the feature's own page (ADR 0028).
+    renderRoute(`/projects/DEMO-KARIR/fase/${authCase.cycleId}/fitur/${auth.id}`, { dataSource })
 
-    await user.click(await screen.findByRole('button', { name: 'Ubah Fitur AUTH' }))
-    const dialog = await screen.findByRole('dialog')
+    await user.click(await screen.findByRole('button', { name: 'Ubah Fitur' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ubah Fitur Autentikasi' })
     const field = within(dialog).getByLabelText(/^Kode Fitur/)
     await user.clear(field)
     await user.type(field, 'LOKER')
@@ -55,7 +56,7 @@ describe('changing codes after creation', () => {
     await user.clear(field)
     await user.type(field, 'login')
     await user.click(within(dialog).getByRole('button', { name: 'Simpan' }))
-    expect(await screen.findByText('Fitur LOGIN disimpan.')).toBeInTheDocument()
+    expect(await screen.findByText('Fitur Autentikasi disimpan.')).toBeInTheDocument()
     expect(auth.module_code).toBe('LOGIN')
     expect(authCase.case_code).toBe(caseCode)
     const detail = await dataSource.getTestCase('DEMO-KARIR', authCase.id)

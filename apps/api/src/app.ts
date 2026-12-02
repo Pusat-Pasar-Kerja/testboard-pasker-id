@@ -128,7 +128,7 @@ export function createApp({
     )
     api.route('/admin', adminTransferRoutes(pool, fileService, staging))
     api.route('/admin', privacyRoutes(pool))
-    api.route('/admin', adminRoutes(pool, settings))
+    api.route('/admin', adminRoutes(pool, settings, fileService))
     api.route('/admin', recoveryAdminRoutes(pool, settings))
   } else {
     api.all('*', () => {

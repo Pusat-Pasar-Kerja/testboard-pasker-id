@@ -19,6 +19,7 @@ import {
   Info,
   ListChecks,
   Save,
+  Trash2,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -93,12 +94,15 @@ function AttemptCard({
   projectCode,
   canAddEvidence = false,
   canDetachEvidence = false,
+  onDelete,
 }: {
   attempt: ExecutionDto
   highlight?: boolean
   projectCode: string
   canAddEvidence?: boolean
   canDetachEvidence?: boolean
+  /** The people who manage the project delete a result recorded by mistake (ADR 0028). */
+  onDelete?: () => void
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -114,6 +118,17 @@ function AttemptCard({
         <h3 className="font-semibold">{t('fields.attempt', { n: attempt.attempt_number })}</h3>
         <Badge tone="muted" label={t(`codes.executionKind.${attempt.execution_kind}`)} />
         <ExecutionStatusBadge status={attempt.result_status} />
+        {onDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={t('removal.result.delete', { n: attempt.attempt_number })}
+            title={t('removal.result.delete', { n: attempt.attempt_number })}
+            className="ml-auto inline-flex size-9 items-center justify-center rounded-lg text-danger hover:bg-danger-soft"
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </button>
+        )}
       </header>
       <p className="mt-1 text-xs text-ink-muted">
         {attempt.reporter ? (
@@ -423,6 +438,21 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   const [reporterEdit, setReporterEdit] = useState<{ name: string; email: string } | null>(null)
   const [reporterOpen, setReporterOpen] = useState(false)
   const accountReporter = { name: me.data?.display_name ?? '', email: me.data?.email ?? '' }
+  const [deleting, setDeleting] = useState<ExecutionDto | null>(null)
+  const removeResult = useMutation({
+    mutationFn: (attempt: ExecutionDto) => ds.deleteExecution(code, attempt.id),
+    onSuccess: async (_done, attempt) => {
+      setDeleting(null)
+      toast.show(t('removal.result.done', { n: attempt.attempt_number }))
+      // A scenario's only result without a UAT: its place in that run goes too.
+      if (routine && detail.attempts.length === 1) navigate(scenarioPath, { replace: true })
+      await queryClient.invalidateQueries()
+    },
+    onError: (error) => {
+      setDeleting(null)
+      toast.show(apiErrorText(t, error), 'error')
+    },
+  })
   const reporter = reporterEdit ?? accountReporter
   const changeReporter = (patch: Partial<typeof reporter>) =>
     setReporterEdit((current) => {
@@ -898,11 +928,25 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
                   (isLead || attempt.tester?.id === me.data?.id)
                 }
                 canDetachEvidence={isLead && detail.run.status_code !== 'LOCKED'}
+                onDelete={
+                  can('execution.manage') && detail.run.status_code !== 'LOCKED'
+                    ? () => setDeleting(attempt)
+                    : undefined
+                }
               />
             </li>
           ))}
         </ol>
       )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={deleting ? t('removal.result.title', { n: deleting.attempt_number }) : ''}
+        body={`${t('removal.result.body')} ${t('removal.irreversible')}`}
+        confirmLabel={t('removal.result.confirm')}
+        busy={removeResult.isPending}
+        onConfirm={() => deleting && removeResult.mutate(deleting)}
+        onCancel={() => setDeleting(null)}
+      />
     </Section>
   )
 

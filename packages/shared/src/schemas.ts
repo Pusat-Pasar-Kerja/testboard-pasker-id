@@ -188,6 +188,8 @@ export const adminUserCreateSchema = z.object({
 export const adminUserUpdateSchema = z
   .object({
     display_name: trimmed(200).min(1).optional(),
+    /** The sign-in address; never for the permanent Super Admin (recovery lives on the server). */
+    email: emailSchema.optional(),
     is_active: z.boolean().optional(),
     system_role: z.enum(['NONE', ...SYSTEM_ROLES]).optional(),
   })

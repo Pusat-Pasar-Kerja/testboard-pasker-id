@@ -28,10 +28,11 @@ import type { AppEnv } from '../types.js'
 /**
  * The scenario library laid out like Google Drive (ADR 0019): every Fase is a folder, its
  * features are folders inside it, and the scenarios are the files. Scenarios not saved in a
- * Fase yet sit in "Belum masuk fase".
+ * Fase yet sit in "Belum masuk fase", and so does a feature that is in no Fase at all (e.g. one
+ * made by a bug import, holding only problems), so every feature can be found (ADR 0028).
  */
 export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto> {
-  const [cycles, counts, unsorted, linked, uats] = await Promise.all([
+  const [cycles, counts, unsorted, linked, uats, problems, orphans] = await Promise.all([
     select<{
       id: string
       cycle_code: string
@@ -84,7 +85,24 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
         WHERE project_id = ? AND run_kind = 'UAT' GROUP BY cycle_id`,
       [projectId],
     ),
+    select<{ module_id: string; n: number }>(
+      db,
+      `SELECT module_id, COUNT(*) AS n FROM defects
+        WHERE project_id = ? AND module_id IS NOT NULL GROUP BY module_id`,
+      [projectId],
+    ),
+    // Features with no scenario (of any status) and no folder in any Fase.
+    select<{ module_id: string; module_code: string; name: string }>(
+      db,
+      `SELECT m.id AS module_id, m.module_code, m.name FROM modules m
+        WHERE m.project_id = ?
+          AND NOT EXISTS (SELECT 1 FROM test_cases tc WHERE tc.module_id = m.id)
+          AND NOT EXISTS (SELECT 1 FROM workshop_features wf WHERE wf.module_id = m.id)`,
+      [projectId],
+    ),
   ])
+  const problemsOf = (moduleId: string) =>
+    Number(problems.find((r) => String(r.module_id) === moduleId)?.n ?? 0)
   const same = (a: string | null, b: string | null) => (a === null ? b === null : String(a) === b)
   const phase = (
     id: string | null,
@@ -96,6 +114,16 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
         module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
         scenarios: Number(row.n),
         ready: Number(row.ready ?? 0),
+        problems: problemsOf(String(row.module_id)),
+      })
+    }
+    // A feature that is in no Fase at all shows in "Belum masuk fase".
+    for (const row of id === null ? orphans : []) {
+      features.set(String(row.module_id), {
+        module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
+        scenarios: 0,
+        ready: 0,
+        problems: problemsOf(String(row.module_id)),
       })
     }
     // Empty feature folders an Admin created in this Fase.
@@ -105,6 +133,7 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
           module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
           scenarios: 0,
           ready: 0,
+          problems: problemsOf(String(row.module_id)),
         })
       }
     }

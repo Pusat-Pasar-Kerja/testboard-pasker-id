@@ -118,7 +118,16 @@ describe('Fase > Fitur > Skenario', () => {
       features: [],
     })
     expect(tree.unassigned).toMatchObject({ id: null, scenarios: 1 })
-    expect(tree.unassigned.features[0].module.module_code).toBe('GIG')
+    // GIG has a scenario outside a Fase; AUTH is in no Fase at all (ADR 0028).
+    expect(
+      tree.unassigned.features.map((f: { module: { module_code: string }; scenarios: number }) => [
+        f.module.module_code,
+        f.scenarios,
+      ]),
+    ).toEqual([
+      ['AUTH', 0],
+      ['GIG', 1],
+    ])
 
     // The scenario list filters on a Fase, or on "not in a Fase yet".
     const inA = (await lead.get(`${P()}/test-cases?cycle=${faseA}`)).json

@@ -44,6 +44,8 @@ export interface PhaseFeatureDto {
   scenarios: number
   /** Of those, the ones ready to be tested. */
   ready: number
+  /** Problems filed under this feature in the whole project (shown when it has no scenarios). */
+  problems: number
 }
 
 export interface PhaseDto {

@@ -257,11 +257,12 @@ describe('moving whole feature folders between Fase', () => {
     expect(
       a.features.map((f: { module: { module_code: string } }) => f.module.module_code),
     ).toEqual(['LOKER'])
+    // AUTH has no scenario and no folder anywhere, so it waits here too (ADR 0028).
     expect(
       tree.unassigned.features.map(
         (f: { module: { module_code: string } }) => f.module.module_code,
       ),
-    ).toEqual(['GIG'])
+    ).toEqual(['AUTH', 'GIG'])
   })
 
   it('refuses the same Fase, a copy without a Fase, and Pengguna', async () => {

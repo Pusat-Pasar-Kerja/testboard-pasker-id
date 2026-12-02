@@ -109,6 +109,11 @@ import {
   type MemberDto,
   type MemberRole,
   type SuiteDto,
+  type AccountHistoryDto,
+  type FeatureContentsDto,
+  type FeatureDeletedDto,
+  type PhaseDeletedDto,
+  commentUpdateSchema,
   type DashboardSummary,
   type DefectDetail,
   type DefectListItem,
@@ -378,6 +383,8 @@ export function createMockDataSource(
   /** Permanent Super Admin; on the server only a CLI command can set it. */
   const permanentAdmins = new Set<string>(options.permanentAdmin ? [options.permanentAdmin] : [])
   const inactive = new Set<string>()
+  /** Accounts deleted with work behind them: kept for their name, hidden everywhere (ADR 0028). */
+  const deletedUsers = new Set<string>()
   let siteSettings = defaultSiteSettings()
   const settingsChanged: SiteSettingsDto['changed'] = {}
   let sequence = 900_000
@@ -1123,6 +1130,139 @@ export function createMockDataSource(
   const requireRole = (projectId: string, permission: Permission) => {
     if (!roleCan(effectiveRole(projectId), permission)) forbidden('Not allowed.')
   }
+
+  // ---- Deleting (ADR 0028): helpers shared by the demo methods below -----------------
+  /** Keep the items that pass, in place (other parts of the demo hold the same arrays). */
+  const keep = <T>(list: T[], ok: (item: T) => boolean) => {
+    const kept = list.filter(ok)
+    list.splice(0, list.length, ...kept)
+  }
+  const resultsOfCase = (caseId: string) =>
+    db.executions.filter((e) =>
+      db.runCases.some((rc) => rc.id === e.runCaseId && rc.caseId === caseId),
+    ).length
+  /** Files no result, problem or scenario uses any more leave the Evidence Center. */
+  const forgetFiles = (fileIds: string[]) => {
+    for (const id of fileIds) {
+      const used =
+        db.executions.some((e) => e.files?.some((f) => f.fileId === id)) ||
+        db.defects.some((d) => d.files?.some((f) => f.fileId === id)) ||
+        db.cases.some((c) => c.files?.some((f) => f.fileId === id))
+      const file = db.files.find((f) => f.id === id)
+      if (file && !used) file.deleted = true
+    }
+  }
+  const removeCase = (projectId: string, caseId: string, archiveIfTested: boolean) => {
+    const c = caseIn(projectId, caseId)
+    const tested = resultsOfCase(caseId)
+    if (tested > 0) {
+      if (!archiveIfTested) fail(409, 'CONFLICT', 'results', String(tested))
+      if (c.case_status === 'ARCHIVED') return 'UNCHANGED' as const
+      c.case_status = 'ARCHIVED'
+      c.current_version += 1
+      c.updated_at = now()
+      addRevision(c, 'Archived')
+      return 'ARCHIVED' as const
+    }
+    const files = (c.files ?? []).map((f) => f.fileId)
+    keep(db.runCases, (rc) => rc.caseId !== caseId)
+    for (const other of db.cases) if (other.mergedInto === caseId) other.mergedInto = null
+    keep(db.cases, (x) => x.id !== caseId)
+    forgetFiles(files)
+    return 'DELETED' as const
+  }
+  /** "all", "none" (Belum Masuk Fase) or a Fase id. */
+  const scopeTest = (scope: string) => (cycleId: string | null) =>
+    scope === 'all' || (scope === 'none' ? cycleId === null : cycleId === scope)
+  const featureContentsOf = (
+    projectId: string,
+    moduleId: string,
+    scope: string,
+  ): FeatureContentsDto => {
+    if (!db.modules.some((m) => m.id === moduleId && m.projectId === projectId)) notFound()
+    const cases = db.cases.filter((c) => c.projectId === projectId && c.moduleId === moduleId)
+    const links = db.phaseFeatures.filter((f) => f.moduleId === moduleId).map((f) => f.cycleId)
+    const visible = cases.filter((c) => c.case_status !== 'ARCHIVED')
+    const count = (list: typeof cases) => ({
+      scenarios: list.length,
+      tested: list.filter((c) => resultsOfCase(c.id) > 0).length,
+    })
+    const removes = (test: (cycleId: string | null) => boolean) =>
+      !cases.some(
+        (c) => c.case_status === 'ARCHIVED' || !test(c.cycleId ?? null) || resultsOfCase(c.id) > 0,
+      ) && !links.some((cycleId) => !test(cycleId))
+    const inScope = scopeTest(scope)
+    const others = new Map<string, string | null>()
+    for (const cycleId of [...visible.map((c) => c.cycleId ?? null), ...links]) {
+      if (scope === 'all' || inScope(cycleId)) continue
+      others.set(cycleId ?? 'none', cycleId)
+    }
+    return {
+      here: count(visible.filter((c) => inScope(c.cycleId ?? null))),
+      everywhere: count(visible),
+      other_phases: [...others.values()].map((id) => ({
+        id,
+        title: id === null ? null : (db.cycles.find((cy) => cy.id === id)?.title ?? null),
+      })),
+      problems: db.defects.filter((d) => d.projectId === projectId && d.moduleId === moduleId)
+        .length,
+      removes_feature: { here: removes(inScope), everywhere: removes(scopeTest('all')) },
+    }
+  }
+  const phaseContentsOf = (projectId: string, cycleId: string) => {
+    const features = new Set([
+      ...db.cases
+        .filter(
+          (c) =>
+            c.projectId === projectId &&
+            c.cycleId === cycleId &&
+            c.case_status !== 'ARCHIVED' &&
+            db.modules.some((m) => m.id === c.moduleId),
+        )
+        .map((c) => c.moduleId),
+      ...db.phaseFeatures.filter((f) => f.cycleId === cycleId).map((f) => f.moduleId),
+    ])
+    const routine = new Set(
+      db.runs
+        .filter((r) => r.projectId === projectId && r.kind === 'ROUTINE' && r.cycleId === cycleId)
+        .map((r) => r.id),
+    )
+    return {
+      features: features.size,
+      scenarios: db.cases.filter((c) => c.projectId === projectId && c.cycleId === cycleId).length,
+      uats: db.runs.filter(
+        (r) => r.projectId === projectId && r.kind !== 'ROUTINE' && r.cycleId === cycleId,
+      ).length,
+      problems: db.defects.filter((d) => d.projectId === projectId && d.cycleId === cycleId).length,
+      results: db.executions.filter((e) =>
+        db.runCases.some((rc) => rc.id === e.runCaseId && routine.has(rc.runId)),
+      ).length,
+      groups: db.tables.filter((t) => t.cycleId === cycleId).length,
+    }
+  }
+  const historyOf = (userId: string): AccountHistoryDto => {
+    const results = db.executions.filter((e) => e.testerId === userId).length
+    const problems = db.defects.filter((d) => d.reportedBy === userId).length
+    const comments = db.defects.reduce(
+      (n, d) => n + d.comments.filter((c) => c.authorId === userId).length,
+      0,
+    )
+    const scenarios = db.cases.filter(
+      (c) => c.createdBy === userId || c.updatedBy === userId,
+    ).length
+    const other =
+      db.defects.reduce((n, d) => n + d.history.filter((h) => h.by === userId).length, 0) +
+      db.files.filter((f) => f.uploadedBy === userId).length
+    return {
+      results,
+      problems,
+      comments,
+      scenarios,
+      projects: db.projects.filter((p) => p.members.some((m) => m.userId === userId)).length,
+      removable: results + problems + comments + scenarios + other === 0,
+    }
+  }
+
   const defectIn = (projectId: string, defectId: string) =>
     db.defects.find((d) => d.id === defectId && d.projectId === projectId) ?? notFound()
   const defectActor = (projectId: string, d: MockDefect): DefectActor => ({
@@ -1233,6 +1373,7 @@ export function createMockDataSource(
       changed_at: h.at,
     })),
     comments: d.comments.map((c) => ({
+      edited_at: c.edited_at ?? null,
       id: c.id,
       author: userRef(c.authorId),
       body: c.body,
@@ -1807,6 +1948,7 @@ export function createMockDataSource(
           .filter(
             (u) =>
               u.kind !== 'TABLE' &&
+              !deletedUsers.has(u.id) &&
               (!needle ||
                 u.email.includes(needle) ||
                 u.display_name.toLowerCase().includes(needle)),
@@ -1852,6 +1994,22 @@ export function createMockDataSource(
             'At least one active Super Admin must remain.',
             'mock-request',
           )
+        }
+        const email = input.email?.trim().toLowerCase()
+        if (email && email !== user.email) {
+          if (permanentAdmins.has(userId)) {
+            throw new ApiClientError(
+              403,
+              'FORBIDDEN',
+              'The permanent Super Admin cannot be revoked or deactivated.',
+              'mock-request',
+              [{ field: 'user', message: 'PERMANENT_SUPER_ADMIN' }],
+            )
+          }
+          if (db.users.some((u) => u.id !== userId && u.email === email)) {
+            fail(409, 'CONFLICT', 'email', 'Already used')
+          }
+          user.email = email
         }
         if (input.display_name) user.display_name = input.display_name
         if (input.is_active === false) inactive.add(userId)
@@ -2394,6 +2552,11 @@ export function createMockDataSource(
               !query.cycle || (query.cycle === 'none' ? !d.cycleId : d.cycleId === query.cycle),
           )
           .filter(
+            (d) =>
+              !query.module ||
+              (query.module === 'none' ? !d.moduleId : d.moduleId === query.module),
+          )
+          .filter(
             (d) => !q || d.bug_code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q),
           )
           .map(defectListItem)
@@ -2551,6 +2714,7 @@ export function createMockDataSource(
           author: userRef(comment.authorId),
           body: comment.body,
           created_at: comment.created_at,
+          edited_at: null,
         }
       }),
 
@@ -3144,6 +3308,352 @@ export function createMockDataSource(
           )
           .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))
         return paginate(entries, { page, page_size })
+      }),
+
+    // ---- Deleting (ADR 0028): the same rules as the API ------------------------------
+    updateSuite: (code, suiteId, input) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'suite.write')
+        const s = suites.find((x) => x.id === suiteId && x.projectId === p.id) ?? notFound()
+        const before = s.name
+        if (input.name !== undefined) s.name = input.name.trim()
+        if (input.module_id !== undefined) s.moduleId = input.module_id ?? null
+        if (input.reference_document !== undefined) {
+          s.reference_document = input.reference_document ?? null
+        }
+        if (input.reference_version !== undefined) {
+          s.reference_version = input.reference_version ?? null
+        }
+        for (const c of db.cases) {
+          if (c.projectId === p.id && c.suiteName === before) c.suiteName = s.name
+        }
+        return suiteDto(s)
+      }),
+    deleteSuite: (code, suiteId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'suite.write')
+        const index = suites.findIndex((x) => x.id === suiteId && x.projectId === p.id)
+        if (index < 0) notFound()
+        const [gone] = suites.splice(index, 1)
+        for (const c of db.cases) {
+          if (c.projectId === p.id && c.suiteName === gone?.name) c.suiteName = ''
+        }
+      }),
+
+    getFeatureContents: (code, moduleId, scope) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'module.manage')
+        return featureContentsOf(p.id, moduleId, scope)
+      }),
+    deleteModule: (code, moduleId, scope, problemsTo) =>
+      delay((): FeatureDeletedDto => {
+        const p = project(code)
+        requireRole(p.id, 'module.manage')
+        const feature =
+          db.modules.find((m) => m.id === moduleId && m.projectId === p.id) ?? notFound()
+        if (
+          problemsTo &&
+          (problemsTo === moduleId ||
+            !db.modules.some((m) => m.id === problemsTo && m.projectId === p.id))
+        ) {
+          fail(422, 'VALIDATION_ERROR', 'problems_to', 'Feature not found in this project')
+        }
+        const inScope = scopeTest(scope)
+        const uatIds = new Set(
+          db.runCases
+            .filter((rc) => db.cases.some((c) => c.id === rc.caseId && c.moduleId === feature.id))
+            .map((rc) => rc.runId)
+            .filter((runId) => db.runs.some((r) => r.id === runId && r.kind !== 'ROUTINE')),
+        )
+        const out: FeatureDeletedDto = {
+          deleted_scenarios: 0,
+          archived_scenarios: 0,
+          feature_removed: false,
+        }
+        for (const c of db.cases.filter((x) => x.projectId === p.id && x.moduleId === feature.id)) {
+          if (c.case_status === 'ARCHIVED' || !inScope(c.cycleId ?? null)) continue
+          const done = removeCase(p.id, c.id, true)
+          if (done === 'DELETED') out.deleted_scenarios += 1
+          if (done === 'ARCHIVED') out.archived_scenarios += 1
+        }
+        keep(
+          db.phaseFeatures,
+          (f) => !(f.moduleId === feature.id && (scope === 'all' || f.cycleId === scope)),
+        )
+        for (const runId of uatIds) {
+          const left = db.runCases.some(
+            (rc) =>
+              rc.runId === runId &&
+              db.cases.some((c) => c.id === rc.caseId && c.moduleId === feature.id),
+          )
+          if (left) continue
+          keep(db.uatFeatures, (f) => !(f.runId === runId && f.moduleId === feature.id))
+          const members = new Set(db.participants.filter((m) => m.runId === runId).map((m) => m.id))
+          keep(db.featurePeople, (f) => !(members.has(f.memberId) && f.moduleId === feature.id))
+          for (const t of db.tables.filter((x) => x.runId === runId)) {
+            t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
+          }
+        }
+        const stillUsed =
+          db.cases.some((c) => c.moduleId === feature.id) ||
+          db.phaseFeatures.some((f) => f.moduleId === feature.id)
+        if (!stillUsed) {
+          for (const d of db.defects) {
+            if (d.projectId === p.id && d.moduleId === feature.id) d.moduleId = problemsTo ?? null
+          }
+          keep(db.uatFeatures, (f) => f.moduleId !== feature.id)
+          keep(db.featurePeople, (f) => f.moduleId !== feature.id)
+          for (const t of db.tables) t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
+          keep(db.modules, (m) => m.id !== feature.id)
+          out.feature_removed = true
+        }
+        return out
+      }),
+
+    getPhaseContents: (code, cycleId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'run.write')
+        if (!db.cycles.some((cy) => cy.id === cycleId && cy.projectId === p.id)) notFound()
+        const { groups: _groups, ...contents } = phaseContentsOf(p.id, cycleId)
+        return contents
+      }),
+    deleteCycle: (code, cycleId, moveTo) =>
+      delay((): PhaseDeletedDto => {
+        const p = project(code)
+        requireRole(p.id, 'run.write')
+        const cycle =
+          db.cycles.find((cy) => cy.id === cycleId && cy.projectId === p.id) ?? notFound()
+        const { groups, ...contents } = phaseContentsOf(p.id, cycleId)
+        const holds = Object.values(contents).some((n) => n > 0) || groups > 0
+        if (holds) {
+          if (moveTo === undefined) fail(422, 'VALIDATION_ERROR', 'move_to', 'REQUIRED')
+          if (moveTo === null && (contents.uats > 0 || groups > 0)) {
+            fail(422, 'VALIDATION_ERROR', 'move_to', 'UATS_NEED_A_PHASE')
+          }
+          if (
+            moveTo &&
+            (moveTo === cycleId ||
+              !db.cycles.some((cy) => cy.id === moveTo && cy.projectId === p.id))
+          ) {
+            fail(422, 'VALIDATION_ERROR', 'move_to', 'Cycle not found in this project')
+          }
+          const to = moveTo ?? null
+          for (const c of db.cases)
+            if (c.projectId === p.id && c.cycleId === cycleId) c.cycleId = to
+          if (to !== null) {
+            for (const f of db.phaseFeatures.filter((x) => x.cycleId === cycleId)) {
+              if (!db.phaseFeatures.some((x) => x.cycleId === to && x.moduleId === f.moduleId)) {
+                db.phaseFeatures.push({ cycleId: to, moduleId: f.moduleId })
+              }
+            }
+            for (const t of db.tables) if (t.cycleId === cycleId) t.cycleId = to
+          }
+          for (const d of db.defects) {
+            if (d.projectId === p.id && d.cycleId === cycleId) d.cycleId = to
+          }
+          for (const r of db.runs.filter((x) => x.projectId === p.id && x.cycleId === cycleId)) {
+            if (r.kind !== 'ROUTINE') {
+              r.cycleId = to ?? ''
+              continue
+            }
+            const target = db.runs.find(
+              (x) =>
+                x.projectId === p.id &&
+                x.kind === 'ROUTINE' &&
+                x.id !== r.id &&
+                (x.cycleId || null) === to,
+            )
+            if (!target) {
+              r.cycleId = to ?? ''
+              continue
+            }
+            for (const rc of db.runCases.filter((x) => x.runId === r.id)) {
+              const there = db.runCases.find((x) => x.runId === target.id && x.caseId === rc.caseId)
+              if (!there) {
+                rc.runId = target.id
+                continue
+              }
+              let next = Math.max(0, ...attemptsOf(there.id).map((e) => e.attempt_number)) + 1
+              for (const e of attemptsOf(rc.id).sort(
+                (a, b) => a.attempt_number - b.attempt_number,
+              )) {
+                e.runCaseId = there.id
+                e.attempt_number = next
+                next += 1
+              }
+              keep(db.runCases, (x) => x.id !== rc.id)
+            }
+            keep(db.runs, (x) => x.id !== r.id)
+          }
+        }
+        keep(db.phaseFeatures, (f) => f.cycleId !== cycleId)
+        keep(db.cycles, (cy) => cy.id !== cycle.id)
+        return { moved: contents }
+      }),
+
+    deleteTestCase: (code, caseId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'case.archive')
+        removeCase(p.id, caseId, false)
+      }),
+
+    deleteDefect: (code, defectId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'defect.delete')
+        const d = defectIn(p.id, defectId)
+        const files = (d.files ?? []).map((f) => f.fileId)
+        keep(db.defects, (x) => x.id !== d.id)
+        for (const x of db.defects) if (x.duplicateOf === d.id) x.duplicateOf = null
+        forgetFiles(files)
+      }),
+    updateDefectComment: (code, defectId, commentId, body) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'defect.comment')
+        const d = defectIn(p.id, defectId)
+        const comment = d.comments.find((c) => c.id === commentId) ?? notFound()
+        if (comment.authorId !== db.currentUserId) {
+          forbidden('Only the writer can change this comment.')
+        }
+        const parsed = commentUpdateSchema.safeParse({ body })
+        if (!parsed.success) return validationError(parsed.error.issues)
+        comment.body = parsed.data.body
+        comment.edited_at = now()
+        return {
+          id: comment.id,
+          author: userRef(comment.authorId),
+          body: comment.body,
+          created_at: comment.created_at,
+          edited_at: comment.edited_at,
+        }
+      }),
+    deleteDefectComment: (code, defectId, commentId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'defect.comment')
+        const d = defectIn(p.id, defectId)
+        const comment = d.comments.find((c) => c.id === commentId) ?? notFound()
+        if (
+          comment.authorId !== db.currentUserId &&
+          !roleCan(effectiveRole(p.id), 'defect.delete')
+        ) {
+          forbidden('Only the writer or an Admin can delete this comment.')
+        }
+        d.comments = d.comments.filter((c) => c.id !== commentId)
+      }),
+
+    deleteExecution: (code, executionId) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'execution.manage')
+        const e = db.executions.find((x) => x.id === executionId) ?? notFound()
+        const rc = db.runCases.find((x) => x.id === e.runCaseId) ?? notFound()
+        const run = db.runs.find((r) => r.id === rc.runId && r.projectId === p.id) ?? notFound()
+        if (run.status_code === 'LOCKED') {
+          throw new ApiClientError(
+            409,
+            'CONFLICT',
+            'The run is locked and cannot be changed.',
+            'mock-request',
+          )
+        }
+        const files = (e.files ?? []).map((f) => f.fileId)
+        for (const d of db.defects) d.executionIds = d.executionIds.filter((id) => id !== e.id)
+        keep(db.executions, (x) => x.id !== e.id)
+        for (const later of attemptsOf(rc.id)) {
+          if (later.attempt_number > e.attempt_number) later.attempt_number -= 1
+          if (later.attempt_number === 1) later.execution_kind = 'INITIAL'
+        }
+        if (run.kind === 'ROUTINE' && attemptsOf(rc.id).length === 0) {
+          keep(db.runCases, (x) => x.id !== rc.id)
+        }
+        forgetFiles(files)
+      }),
+
+    getUserHistory: (userId) =>
+      delay(() => {
+        requireSuperAdmin()
+        if (!db.users.some((u) => u.id === userId && !deletedUsers.has(userId))) notFound()
+        return historyOf(userId)
+      }),
+    deleteUser: (userId) =>
+      delay(() => {
+        requireSuperAdmin()
+        const user =
+          db.users.find(
+            (u) => u.id === userId && u.kind !== 'TABLE' && !deletedUsers.has(userId),
+          ) ?? notFound()
+        if (permanentAdmins.has(userId)) {
+          throw new ApiClientError(
+            409,
+            'CONFLICT',
+            'The permanent Super Admin cannot be revoked or deactivated.',
+            'mock-request',
+          )
+        }
+        if (userId === db.currentUserId) {
+          throw new ApiClientError(
+            409,
+            'CONFLICT',
+            'You cannot delete your own account.',
+            'mock-request',
+          )
+        }
+        const history = historyOf(userId)
+        keep(db.participants, (m) => m.userId !== userId)
+        for (const p of db.projects) p.members = p.members.filter((m) => m.userId !== userId)
+        superAdmins.delete(userId)
+        siteAdmins.delete(userId)
+        if (history.removable) {
+          keep(db.users, (u) => u.id !== user.id)
+          return { mode: 'REMOVED' as const }
+        }
+        deletedUsers.add(userId)
+        inactive.add(userId)
+        user.email = `dihapus-${userId}@akun.invalid`
+        return { mode: 'RETIRED' as const }
+      }),
+
+    deleteAdminProject: (projectId, typedCode) =>
+      delay(() => {
+        requireSuperAdmin()
+        const p = db.projects.find((x) => x.id === projectId) ?? notFound()
+        if (typedCode.trim().toUpperCase() !== p.project_code.toUpperCase()) {
+          fail(422, 'VALIDATION_ERROR', 'code', 'Type the project code to confirm')
+        }
+        const runIds = new Set(db.runs.filter((r) => r.projectId === p.id).map((r) => r.id))
+        const runCaseIds = new Set(
+          db.runCases.filter((rc) => runIds.has(rc.runId)).map((rc) => rc.id),
+        )
+        const cycleIds = new Set(db.cycles.filter((cy) => cy.projectId === p.id).map((cy) => cy.id))
+        const memberIds = new Set(
+          db.participants.filter((m) => m.runId && runIds.has(m.runId)).map((m) => m.id),
+        )
+        const cards = new Set(db.tables.filter((t) => t.projectId === p.id).map((t) => t.userId))
+        keep(db.executions, (e) => !runCaseIds.has(e.runCaseId))
+        keep(db.runCases, (rc) => !runIds.has(rc.runId))
+        keep(db.runs, (r) => r.projectId !== p.id)
+        keep(db.defects, (d) => d.projectId !== p.id)
+        keep(db.cases, (c) => c.projectId !== p.id)
+        keep(db.modules, (m) => m.projectId !== p.id)
+        keep(db.phaseFeatures, (f) => !cycleIds.has(f.cycleId))
+        keep(db.cycles, (cy) => cy.projectId !== p.id)
+        keep(db.uatFeatures, (f) => !runIds.has(f.runId))
+        keep(db.featurePeople, (f) => !memberIds.has(f.memberId))
+        keep(db.participants, (m) => !memberIds.has(m.id))
+        keep(db.tables, (t) => t.projectId !== p.id)
+        keep(db.users, (u) => !(u.kind === 'TABLE' && cards.has(u.id)))
+        keep(db.files, (f) => f.projectId !== p.id)
+        keep(db.bugReporting, (b) => b.projectId !== p.id)
+        keep(db.shortLinks, (l) => l.projectId !== p.id)
+        keep(suites, (s) => s.projectId !== p.id)
+        keep(db.projects, (x) => x.id !== p.id)
       }),
 
     ...recovery.methods,

@@ -1,4 +1,9 @@
-import { moduleCreateSchema, moduleUpdateSchema, type ModuleDto } from '@testboard/shared'
+import {
+  featureDeleteQuerySchema,
+  moduleCreateSchema,
+  moduleUpdateSchema,
+  type ModuleDto,
+} from '@testboard/shared'
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
@@ -13,7 +18,8 @@ import {
 } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
-import { idParam, parseBody } from '../lib/validation.js'
+import { idParam, parseBody, parseWith } from '../lib/validation.js'
+import { featureContents, featureScope, removeFeature } from '../removal/feature.js'
 import type { AppEnv } from '../types.js'
 
 async function listModules(db: Db, projectId: string, moduleId?: string): Promise<ModuleDto[]> {
@@ -115,6 +121,34 @@ export function moduleRoutes(pool: Pool) {
     })
     const [updated] = await listModules(pool, project.id, moduleId)
     return c.json(updated)
+  })
+
+  /** What deleting the feature from one Fase (scope) or from every Fase would touch. */
+  routes.get('/:moduleId/contents', requirePermission('module.manage'), async (c) => {
+    const query = parseWith(featureDeleteQuerySchema, c.req.query())
+    const moduleId = idParam(c, 'moduleId')
+    c.header('Cache-Control', 'no-store')
+    return c.json(
+      await featureContents(pool, c.get('project').id, moduleId, featureScope(query.scope)),
+    )
+  })
+
+  /** Delete a feature folder from one Fase, or the feature from every Fase (ADR 0028). */
+  routes.delete('/:moduleId', requirePermission('module.manage'), async (c) => {
+    const query = parseWith(featureDeleteQuerySchema, c.req.query())
+    const moduleId = idParam(c, 'moduleId')
+    const project = c.get('project')
+    const result = await withTransaction(pool, (conn) =>
+      removeFeature(
+        conn,
+        c,
+        project.id,
+        moduleId,
+        featureScope(query.scope),
+        query.problems_to ?? null,
+      ),
+    )
+    return c.json(result)
   })
 
   return routes

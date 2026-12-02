@@ -101,6 +101,11 @@ import type {
   ProjectSummary,
   SuiteDto,
   SystemRole,
+  AccountHistoryDto,
+  FeatureContentsDto,
+  FeatureDeletedDto,
+  PhaseContentsDto,
+  PhaseDeletedDto,
   TestCaseDetail,
   TestCaseListItem,
   TestCasePriority,
@@ -158,6 +163,8 @@ export interface DefectQuery extends PageQuery {
   assigned_to?: string
   /** A cycle (phase) id, or 'none' for bugs outside any cycle. */
   cycle?: string
+  /** A feature (module id), or 'none' for problems without a feature. */
+  module?: string
 }
 
 /** Editable test case fields (mirrors the API create/update schemas). */
@@ -342,6 +349,45 @@ export interface DataSource {
   ): Promise<ModuleDto>
   listSuites(projectCode: string): Promise<SuiteDto[]>
   createSuite(projectCode: string, input: SuiteInput): Promise<SuiteDto>
+  updateSuite(projectCode: string, suiteId: string, input: SuiteInput): Promise<SuiteDto>
+
+  // Deleting (ADR 0028): every item can be deleted from its own page; evidence is kept.
+  deleteSuite(projectCode: string, suiteId: string): Promise<void>
+  /** What deleting a feature from one Fase ("none": Belum Masuk Fase) or from all would touch. */
+  getFeatureContents(
+    projectCode: string,
+    moduleId: string,
+    scope: string,
+  ): Promise<FeatureContentsDto>
+  deleteModule(
+    projectCode: string,
+    moduleId: string,
+    scope: string,
+    problemsTo?: string | null,
+  ): Promise<FeatureDeletedDto>
+  getPhaseContents(projectCode: string, cycleId: string): Promise<PhaseContentsDto>
+  /** moveTo: another Fase, null for "Belum Masuk Fase", undefined when the Fase is empty. */
+  deleteCycle(
+    projectCode: string,
+    cycleId: string,
+    moveTo?: string | null,
+  ): Promise<PhaseDeletedDto>
+  /** A scenario that was never tested; one with results is archived instead. */
+  deleteTestCase(projectCode: string, caseId: string): Promise<void>
+  deleteDefect(projectCode: string, defectId: string): Promise<void>
+  updateDefectComment(
+    projectCode: string,
+    defectId: string,
+    commentId: string,
+    body: string,
+  ): Promise<DefectCommentDto>
+  deleteDefectComment(projectCode: string, defectId: string, commentId: string): Promise<void>
+  /** A recorded result; later attempts move up one number. */
+  deleteExecution(projectCode: string, executionId: string): Promise<void>
+  getUserHistory(userId: string): Promise<AccountHistoryDto>
+  deleteUser(userId: string): Promise<{ mode: 'REMOVED' | 'RETIRED' }>
+  /** Super Admin; the project code is typed again to confirm. */
+  deleteAdminProject(projectId: string, typedCode: string): Promise<void>
 
   // Test cases
   listTestCases(projectCode: string, query?: TestCaseQuery): Promise<Paginated<TestCaseListItem>>
@@ -537,7 +583,12 @@ export interface DataSource {
   ): Promise<{ user: AdminUserDto; temporary_password: string | null }>
   updateUser(
     userId: string,
-    input: { display_name?: string; is_active?: boolean; system_role?: SystemRoleChoice },
+    input: {
+      display_name?: string
+      email?: string
+      is_active?: boolean
+      system_role?: SystemRoleChoice
+    },
   ): Promise<AdminUserDto>
 
   // Admin console (ADR 0011): projects, website settings, site-wide activity
@@ -789,6 +840,32 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     updateModule: (code, id, input) => client.patch(`${p(code)}/modules/${seg(id)}`, input),
     listSuites: (code) => client.get(`${p(code)}/suites`),
     createSuite: (code, input) => client.post(`${p(code)}/suites`, input),
+    updateSuite: (code, id, input) => client.patch(`${p(code)}/suites/${seg(id)}`, input),
+    deleteSuite: (code, id) => client.delete(`${p(code)}/suites/${seg(id)}`),
+    getFeatureContents: (code, id, scope) =>
+      client.get(`${p(code)}/modules/${seg(id)}/contents${toQueryString({ scope })}`),
+    deleteModule: (code, id, scope, problemsTo) =>
+      client.delete(
+        `${p(code)}/modules/${seg(id)}${toQueryString({ scope, problems_to: problemsTo ?? undefined })}`,
+      ),
+    getPhaseContents: (code, id) => client.get(`${p(code)}/cycles/${seg(id)}/contents`),
+    deleteCycle: (code, id, moveTo) =>
+      client.delete(
+        `${p(code)}/cycles/${seg(id)}${toQueryString({
+          move_to: moveTo === undefined ? undefined : (moveTo ?? 'none'),
+        })}`,
+      ),
+    deleteTestCase: (code, id) => client.delete(`${p(code)}/test-cases/${seg(id)}`),
+    deleteDefect: (code, id) => client.delete(`${p(code)}/defects/${seg(id)}`),
+    updateDefectComment: (code, defectId, commentId, body) =>
+      client.patch(`${p(code)}/defects/${seg(defectId)}/comments/${seg(commentId)}`, { body }),
+    deleteDefectComment: (code, defectId, commentId) =>
+      client.delete(`${p(code)}/defects/${seg(defectId)}/comments/${seg(commentId)}`),
+    deleteExecution: (code, id) => client.delete(`${p(code)}/executions/${seg(id)}`),
+    getUserHistory: (userId) => client.get(`/admin/users/${seg(userId)}/history`),
+    deleteUser: (userId) => client.delete(`/admin/users/${seg(userId)}`),
+    deleteAdminProject: (projectId, typedCode) =>
+      client.delete(`/admin/projects/${seg(projectId)}${toQueryString({ code: typedCode })}`),
 
     listTestCases: (code, query) => client.get(`${p(code)}/test-cases${toQueryString(query)}`),
     getTestCase: (code, id) => client.get(`${p(code)}/test-cases/${seg(id)}`),

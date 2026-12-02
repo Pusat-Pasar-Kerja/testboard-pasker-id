@@ -1,10 +1,14 @@
-import { FileUp, Plus } from 'lucide-react'
+import { Bug, FileUp, Pencil, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { DeleteFeatureButton } from '../components/phase/DeleteFeatureButton'
+import { FeatureFormDialog } from '../components/phase/FeatureFormDialog'
 import { ScenarioList } from '../components/scenario/ScenarioList'
 import { DataMenu } from '../components/transfer/DataMenu'
-import { ButtonLink } from '../components/ui/Button'
+import { Button, ButtonLink } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
+import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
@@ -15,6 +19,8 @@ import { NotFoundPage } from './NotFoundPage'
 /**
  * A feature folder inside a Fase (ADR 0019): its scenarios, with their screenshots one
  * click away. Select scenarios to copy them to the next Fase or move them, like in Drive.
+ * The feature itself is edited and deleted here, and its problems are one click away
+ * (ADR 0028).
  */
 export function FeaturePage() {
   const { t } = useTranslation()
@@ -23,6 +29,7 @@ export function FeaturePage() {
   const can = useCan(code)
   const manager = can('case.read')
   const tree = usePhaseTree(code, manager)
+  const [editing, setEditing] = useState(false)
 
   if (!manager) return <NotFoundPage />
   if (tree.isPending) return <LoadingState rows={6} />
@@ -109,6 +116,18 @@ export function FeaturePage() {
               <ButtonLink to={projectPath(code, 'imports')} icon={FileUp} variant="secondary">
                 {t('phases.import')}
               </ButtonLink>
+              {can('module.manage') && (
+                <>
+                  <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
+                    {t('removal.feature.edit')}
+                  </Button>
+                  <DeleteFeatureButton
+                    code={code}
+                    feature={feature.module}
+                    phase={{ id: unassigned ? null : cycleId, name: phaseName }}
+                  />
+                </>
+              )}
               <ButtonLink to={newLink} icon={Plus}>
                 {t('pages.cases.create')}
               </ButtonLink>
@@ -116,7 +135,14 @@ export function FeaturePage() {
           )
         }
       />
-      <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('phases.featureHint')}</p>
+      {editing && (
+        <FeatureFormDialog code={code} feature={feature.module} onClose={() => setEditing(false)} />
+      )}
+      {unassigned && feature.scenarios === 0 ? (
+        <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('removal.feature.looseHint')}</p>
+      ) : (
+        <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('phases.featureHint')}</p>
+      )}
       <ScenarioList
         code={code}
         cycle={unassigned ? 'none' : cycleId}
@@ -130,6 +156,28 @@ export function FeaturePage() {
           ) : undefined
         }
       />
+      <div className="mt-6">
+        <Section
+          title={t('removal.feature.problemsHeading')}
+          action={
+            feature.problems > 0 ? (
+              <ButtonLink
+                to={`${projectPath(code, 'bugs')}?module=${feature.module.id}`}
+                icon={Bug}
+                variant="secondary"
+              >
+                {t('removal.feature.problemsOpen')}
+              </ButtonLink>
+            ) : undefined
+          }
+        >
+          <p className="text-sm text-ink-muted">
+            {feature.problems > 0
+              ? t('removal.feature.problemsCount', { count: feature.problems })
+              : t('removal.feature.problemsNone')}
+          </p>
+        </Section>
+      </div>
     </>
   )
 }

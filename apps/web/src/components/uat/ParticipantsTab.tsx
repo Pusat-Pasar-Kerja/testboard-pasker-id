@@ -4,7 +4,7 @@ import {
   type UatParticipantDto,
 } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, Trash2, UserPlus } from 'lucide-react'
+import { KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { invalidateStructure, useUatParticipants } from '../../hooks/structure-queries'
@@ -16,7 +16,8 @@ import { ActivationLinkDialog } from '../members/ActivationLinkDialog'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/Dialog'
-import { FormAlert, SelectField, TextArea } from '../ui/Form'
+import { FormAlert, SelectField, TextArea, TextField } from '../ui/Form'
+import { FormDialog } from '../ui/FormDialog'
 import { Section } from '../ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
@@ -105,6 +106,85 @@ function AddPeople({
 }
 
 /**
+ * "Ubah" on one person of a UAT (ADR 0028): the name (for someone without an account; an
+ * account's name is the account's) and the group.
+ */
+function EditParticipantDialog({
+  code,
+  uat,
+  person,
+  groups,
+  onClose,
+}: {
+  code: string
+  uat: UatDetailDto
+  person: UatParticipantDto
+  groups: { id: string; label: string }[]
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const ds = useDataSource()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [name, setName] = useState(person.name)
+  const [groupId, setGroupId] = useState(person.group?.id ?? NO_GROUP)
+  const [error, setError] = useState<string>()
+  const hasAccount = Boolean(person.user_id)
+  const save = useMutation({
+    mutationFn: () =>
+      ds.updateUatParticipant(code, uat.id, person.id, {
+        ...(hasAccount || name.trim() === person.name ? {} : { name: name.trim() }),
+        group_id: groupId || null,
+      }),
+    onSuccess: async (saved) => {
+      await invalidateStructure(queryClient, code)
+      toast.show(t('removal.participant.saved', { name: saved.name }))
+      onClose()
+    },
+  })
+  return (
+    <FormDialog
+      open
+      title={t('removal.participant.editTitle', { name: person.name })}
+      submitLabel={t('actions.save')}
+      busy={save.isPending}
+      onSubmit={() => {
+        if (!hasAccount && !name.trim()) {
+          setError(t('form.required'))
+          return
+        }
+        save.mutate()
+      }}
+      onCancel={onClose}
+    >
+      <TextField
+        label={t('fields.name')}
+        required
+        value={name}
+        maxLength={100}
+        disabled={hasAccount}
+        hint={hasAccount ? t('removal.participant.accountNote') : undefined}
+        onChange={(e) => {
+          setName(e.target.value)
+          setError(undefined)
+        }}
+        error={error}
+      />
+      <SelectField
+        label={t('removal.participant.group')}
+        value={groupId}
+        onChange={(e) => setGroupId(e.target.value)}
+        options={[
+          { value: NO_GROUP, label: t('uat.people.noGroup') },
+          ...groups.map((g) => ({ value: g.id, label: g.label })),
+        ]}
+      />
+      <FormAlert message={save.isError ? apiErrorText(t, save.error) : null} />
+    </FormDialog>
+  )
+}
+
+/**
  * Pengguna UAT (ADR 0019): the people who test in this UAT, each optionally in a group
  * (kelompok) with a table number. Someone with an e-mail gets an account and finds this UAT
  * under "UAT saya"; someone without one works with the group's card.
@@ -118,6 +198,7 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
   const tables = useWorkshopTables(code, uat.id)
   const groups = (tables.data ?? []).map((g) => ({ id: g.id, label: groupLabel(t, g) }))
   const [removing, setRemoving] = useState<UatParticipantDto | null>(null)
+  const [editing, setEditing] = useState<UatParticipantDto | null>(null)
   const [activation, setActivation] = useState<UatParticipantDto | null>(null)
 
   const move = useMutation({
@@ -212,6 +293,14 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                   )}
                   <Button
                     variant="ghost"
+                    icon={Pencil}
+                    aria-label={t('removal.participant.edit', { name: person.name })}
+                    onClick={() => setEditing(person)}
+                  >
+                    <span className="sr-only sm:not-sr-only">{t('actions.edit')}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
                     icon={Trash2}
                     aria-label={t('uat.people.remove', { name: person.name })}
                     onClick={() => setRemoving(person)}
@@ -236,6 +325,15 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
         onConfirm={() => removing && remove.mutate(removing)}
         onCancel={() => setRemoving(null)}
       />
+      {editing && (
+        <EditParticipantDialog
+          code={code}
+          uat={uat}
+          person={editing}
+          groups={groups}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {activation?.user_id && (
         <ActivationLinkDialog
           code={code}

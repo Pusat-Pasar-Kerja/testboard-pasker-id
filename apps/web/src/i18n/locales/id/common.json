@@ -115,7 +115,8 @@
     "close": "Tutup",
     "copy": "Salin",
     "copied": "Tersalin",
-    "done": "Selesai"
+    "done": "Selesai",
+    "delete": "Hapus"
   },
   "states": {
     "loading": "Memuat data…",
@@ -661,12 +662,12 @@
       "suiteCreated": "Kelompok skenario {{name}} ditambahkan.",
       "noModules": "Belum ada fitur.",
       "noSuites": "Belum ada kelompok skenario.",
-      "readOnly": "Hanya Admin yang dapat menambah fitur dan kelompok skenario.",
+      "readOnly": "Hanya Admin yang dapat mengubah kelompok skenario.",
       "editModule": "Ubah",
       "editModuleTitle": "Ubah Fitur {{code}}",
       "moduleCodeEditHint": "Skenario uji yang sudah ada tetap memakai kodenya sekarang (mis. UAT-LPL-001); skenario uji baru memakai kode fitur yang baru. Saat impor, isi kode fitur yang baru.",
       "moduleSaved": "Fitur {{code}} disimpan.",
-      "subtitle": "Daftar fitur dan kelompok skenario proyek ini."
+      "subtitle": "Kelompok skenario proyek ini. Fitur diatur langsung di foldernya, di Fase › Fitur."
     },
     "profile": {
       "title": "Profil Saya",
@@ -1220,7 +1221,11 @@
       "notInProject": "Pilihan ini tidak ada di proyek ini.",
       "notTableFeature": "Fitur ini bukan bagian dari meja Anda.",
       "unknownAccount": "Akun tidak dikenal.",
-      "evidenceRequired": "Lampirkan minimal satu foto atau berkas sebagai bukti."
+      "evidenceRequired": "Lampirkan minimal satu foto atau berkas sebagai bukti.",
+      "selfDelete": "Anda tidak bisa menghapus akun yang sedang dipakai.",
+      "caseTested": "Skenario ini sudah punya hasil uji, jadi diarsipkan, bukan dihapus.",
+      "commentNotYours": "Hanya penulisnya yang bisa mengubah komentar ini.",
+      "commentDeleteNotAllowed": "Hanya penulisnya atau Admin yang bisa menghapus komentar ini."
     }
   },
   "form": {
@@ -2827,7 +2832,8 @@
         "steps": [
           "Admin: ikuti kartu Mulai di Sini dari atas ke bawah.",
           "Pilih satu UAT untuk melihat hasilnya saja.",
-          "Tekan angka atau grafik untuk membuka rinciannya."
+          "Tekan angka atau grafik untuk membuka rinciannya.",
+          "Admin situs bisa mengubah, mengarsipkan, atau menghapus proyek dari halaman ini. Menghapus proyek meminta kodenya diketik ulang."
         ]
       },
       "testCases": {
@@ -2863,7 +2869,8 @@
         "steps": [
           "Ikuti langkahnya di aplikasi yang diuji.",
           "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba.",
-          "Untuk Tidak Sesuai, tulis apa yang terjadi, lampirkan minimal satu foto layar atau berkas (wajib), lalu laporkan masalahnya."
+          "Untuk Tidak Sesuai, tulis apa yang terjadi, lampirkan minimal satu foto layar atau berkas (wajib), lalu laporkan masalahnya.",
+          "Admin bisa menghapus hasil yang tercatat keliru dari Riwayat Percobaan; percobaan sesudahnya naik satu nomor."
         ]
       },
       "bugs": {
@@ -2873,7 +2880,8 @@
           "Buka satu masalah untuk melihat rincian, foto, dan riwayatnya.",
           "Setiap masalah baru wajib disertai minimal satu foto layar atau berkas sebagai bukti.",
           "Tab Laporan Publik: tinjau laporan masyarakat sebelum tampil.",
-          "Tab Tampilan Publik: nyalakan saklar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya."
+          "Tab Tampilan Publik: nyalakan saklar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya.",
+          "Admin bisa menghapus masalah yang tercatat keliru; penulis komentar bisa mengubah atau menghapus komentarnya."
         ]
       },
       "evidence": {
@@ -2904,10 +2912,10 @@
       },
       "settings": {
         "title": "Pengaturan Proyek",
-        "what": "Daftar fitur (bagian layanan yang diuji) dan kelompok skenario di proyek ini.",
+        "what": "Kelompok skenario di proyek ini. Fitur diatur langsung di foldernya, di Fase › Fitur.",
         "steps": [
-          "Tambahkan fitur sebelum menulis skenario uji.",
-          "Kode fitur bisa diubah; kode skenario yang sudah ada tetap."
+          "Tambahkan kelompok skenario, lalu ubah atau hapus lewat ikon di barisnya; skenarionya tetap ada.",
+          "Untuk mengubah atau menghapus fitur, buka foldernya di Fase › Fitur."
         ]
       },
       "adminUsers": {
@@ -2916,7 +2924,8 @@
         "steps": [
           "Buat akun dan pilih peran: Pengguna, Admin, atau Super Admin.",
           "Ubah peran lewat pilihan di setiap baris; Anda akan diminta konfirmasi.",
-          "Buat tautan reset bila seseorang lupa kata sandi."
+          "Buat tautan reset bila seseorang lupa kata sandi.",
+          "Ubah nama atau email lewat Ubah. Hapus menghapus akun yang belum pernah bekerja seluruhnya; akun yang sudah bekerja tetap tercatat namanya pada pekerjaannya, tetapi tidak bisa masuk lagi."
         ]
       },
       "adminProjects": {
@@ -2969,7 +2978,9 @@
         "steps": [
           "Tekan Fase Baru untuk membuat folder tahap, mis. UAT Tahap 1.",
           "Buka Fase, tambahkan folder fitur, lalu isi skenarionya atau impor dari Excel.",
-          "Untuk tahap berikutnya: centang folder fitur lalu Salin/Pindahkan ke Fase, atau seret folder ke Fase di panel kiri."
+          "Untuk tahap berikutnya: centang folder fitur lalu Salin/Pindahkan ke Fase, atau seret folder ke Fase di panel kiri.",
+          "Ubah atau hapus Fase dan Fitur dari halamannya masing-masing. Isi Fase yang dihapus dipindah dulu ke Fase lain, dan skenario yang sudah diuji diarsipkan bersama hasilnya, jadi tidak ada bukti yang hilang.",
+          "Fitur yang belum ada di Fase mana pun, mis. fitur dari impor masalah, ada di Belum Masuk Fase."
         ]
       },
       "uat": {
@@ -3957,5 +3968,136 @@
     "cardInvalidTitle": "Kartu Ini Tidak Berlaku Lagi",
     "cardInvalid": "Kartu meja ini sudah diganti, diblokir, atau masa berlakunya habis. Minta kartu baru kepada panitia.",
     "home": "Ke Halaman Depan"
+  },
+  "removal": {
+    "irreversible": "Tindakan ini tidak bisa dibatalkan.",
+    "checking": "Memeriksa isinya…",
+    "phase": {
+      "delete": "Hapus Fase",
+      "title": "Hapus {{name}}?",
+      "emptyBody": "Fase ini kosong, jadi langsung dihapus.",
+      "holdsBody": "Isinya dipindah dulu ke tempat yang Anda pilih, lalu Fase ini dihapus. Tidak ada skenario, hasil uji, atau masalah yang hilang.",
+      "contents": {
+        "features": "Folder Fitur",
+        "scenarios": "Skenario",
+        "uats": "UAT",
+        "problems": "Masalah",
+        "results": "Hasil Uji tanpa UAT"
+      },
+      "moveTo": "Pindahkan Isinya ke",
+      "uatsNeedPhase": "UAT selalu berada di sebuah Fase. Pilih Fase lain sebagai tujuan, atau buat Fase baru lebih dulu.",
+      "noOtherPhase": "Belum ada Fase lain untuk menerima UAT-nya. Buat Fase baru lebih dulu.",
+      "confirm": "Hapus Fase",
+      "done": "{{name}} dihapus.",
+      "doneMoved": "{{name}} dihapus. Isinya dipindah ke {{to}}."
+    },
+    "feature": {
+      "edit": "Ubah Fitur",
+      "editTitle": "Ubah Fitur {{name}}",
+      "editIntro": "Nama dan kode berlaku di semua Fase. Skenario yang sudah ada tetap memakai kodenya sekarang; skenario baru memakai kode yang baru.",
+      "saved": "Fitur {{name}} disimpan.",
+      "delete": "Hapus Fitur",
+      "title": "Hapus {{name}}?",
+      "scope": "Hapus dari",
+      "scopeHere": "{{phase}} saja",
+      "scopeAll": "Semua Fase",
+      "scopeAllHint": "Fitur ini juga ada di {{phases}}.",
+      "untested_one": "{{count}} skenario yang belum pernah diuji akan dihapus.",
+      "untested_other": "{{count}} skenario yang belum pernah diuji akan dihapus.",
+      "tested_one": "{{count}} skenario yang sudah punya hasil uji diarsipkan bersama hasilnya, jadi laporan UAT tidak berubah.",
+      "tested_other": "{{count}} skenario yang sudah punya hasil uji diarsipkan bersama hasilnya, jadi laporan UAT tidak berubah.",
+      "noScenarios": "Folder ini tidak berisi skenario.",
+      "problemsStay_one": "{{count}} masalah di fitur ini tetap ada di Bug Reporting.",
+      "problemsStay_other": "{{count}} masalah di fitur ini tetap ada di Bug Reporting.",
+      "goneHint": "Setelah ini fitur tidak dipakai di mana pun, jadi fiturnya ikut dihapus dari proyek.",
+      "problemsTo": "Masalahnya Dipindah ke",
+      "noFeature": "Tanpa Fitur",
+      "confirm": "Hapus Fitur",
+      "done": "{{name}} dihapus.",
+      "doneArchived_one": "{{name}} dihapus. {{count}} skenario yang sudah diuji diarsipkan.",
+      "doneArchived_other": "{{name}} dihapus. {{count}} skenario yang sudah diuji diarsipkan.",
+      "problemsHeading": "Masalah di Fitur Ini",
+      "problemsCount_one": "{{count}} masalah tercatat untuk fitur ini.",
+      "problemsCount_other": "{{count}} masalah tercatat untuk fitur ini.",
+      "problemsNone": "Belum ada masalah untuk fitur ini.",
+      "problemsOpen": "Lihat di Bug Reporting",
+      "problemCount_one": "{{count}} masalah",
+      "problemCount_other": "{{count}} masalah",
+      "looseHint": "Fitur ini belum ada di Fase mana pun. Pindahkan ke sebuah Fase dengan tombol Pindahkan di foldernya, atau hapus bila tidak dipakai lagi."
+    },
+    "scenario": {
+      "delete": "Hapus",
+      "title": "Hapus {{code}}?",
+      "body": "Skenario ini belum pernah diuji, jadi dihapus beserta langkah, versi, dan gambarnya.",
+      "waitingBody": "Skenario ini juga dikeluarkan dari UAT yang belum mengujinya.",
+      "confirm": "Hapus Permanen",
+      "testedTitle": "Skenario Ini Sudah Diuji",
+      "testedBody_one": "{{code}} punya {{count}} hasil uji. Agar bukti uji tetap utuh, skenario ini tidak dihapus permanen tetapi diarsipkan: hilang dari daftar dan Fase, hasil ujinya tetap tersimpan, dan bisa dipulihkan kapan saja.",
+      "testedBody_other": "{{code}} punya {{count}} hasil uji. Agar bukti uji tetap utuh, skenario ini tidak dihapus permanen tetapi diarsipkan: hilang dari daftar dan Fase, hasil ujinya tetap tersimpan, dan bisa dipulihkan kapan saja.",
+      "done": "{{code}} dihapus."
+    },
+    "defect": {
+      "delete": "Hapus",
+      "title": "Hapus {{code}}?",
+      "body": "Masalah ini dihapus beserta komentar, riwayat status, dan tanda \"Saya Juga Mengalami\". Foto yang hanya dipakai masalah ini ikut dihapus; hasil uji yang tertaut tetap ada.",
+      "confirm": "Hapus Masalah",
+      "done": "Masalah {{code}} dihapus."
+    },
+    "comment": {
+      "edit": "Ubah Komentar",
+      "delete": "Hapus Komentar",
+      "edited": "diubah",
+      "deleteTitle": "Hapus komentar ini?",
+      "deleteBody": "Komentar dihapus dari masalah ini.",
+      "saved": "Komentar disimpan.",
+      "deleted": "Komentar dihapus."
+    },
+    "result": {
+      "delete": "Hapus Percobaan #{{n}}",
+      "title": "Hapus percobaan #{{n}}?",
+      "body": "Hasil ini dihapus dari riwayat dan dari semua hitungan. Percobaan sesudahnya naik satu nomor, foto yang hanya dipakai hasil ini ikut dihapus, dan masalah yang tertaut tetap ada. Log aktivitas tetap mencatatnya.",
+      "confirm": "Hapus Hasil",
+      "done": "Percobaan #{{n}} dihapus."
+    },
+    "participant": {
+      "edit": "Ubah {{name}}",
+      "editTitle": "Ubah {{name}}",
+      "group": "Kelompok",
+      "accountNote": "Nama orang ini mengikuti akunnya. Super Admin mengubahnya di halaman Pengguna.",
+      "saved": "{{name}} disimpan."
+    },
+    "account": {
+      "edit": "Ubah",
+      "editTitle": "Ubah Akun {{name}}",
+      "permanentEmail": "Email Super Admin utama diatur di server.",
+      "saved": "Akun {{name}} disimpan.",
+      "delete": "Hapus",
+      "title": "Hapus akun {{name}}?",
+      "removableBody": "Akun ini belum pernah dipakai bekerja, jadi dihapus seluruhnya.",
+      "retireBody": "Akun ini sudah punya pekerjaan: {{results}} hasil uji, {{problems}} masalah, {{comments}} komentar, dan {{scenarios}} skenario. Namanya tetap tercatat pada pekerjaan itu, tetapi akunnya dikeluarkan dari semua proyek dan UAT, tidak bisa masuk lagi, dan emailnya bisa dipakai untuk akun baru.",
+      "confirm": "Hapus Akun",
+      "done": "Akun {{name}} dihapus."
+    },
+    "project": {
+      "edit": "Ubah Proyek",
+      "delete": "Hapus Proyek",
+      "title": "Hapus proyek {{name}}?",
+      "body": "Semua isinya ikut terhapus permanen: Fase, fitur, skenario, UAT, hasil uji, masalah, anggota, dan semua berkas. Bila hanya ingin menyimpannya tanpa diubah lagi, pakai Arsipkan.",
+      "typeLabel": "Kode Proyek",
+      "typeHint": "Ketik {{code}} untuk memastikan.",
+      "wrongCode": "Kode tidak sama.",
+      "confirm": "Hapus Proyek",
+      "done": "Proyek {{name}} dihapus."
+    },
+    "suite": {
+      "edit": "Ubah {{name}}",
+      "editTitle": "Ubah Kelompok Skenario {{name}}",
+      "saved": "Kelompok skenario {{name}} disimpan.",
+      "delete": "Hapus {{name}}",
+      "title": "Hapus {{name}}?",
+      "body": "Kelompok ini dihapus. Skenarionya tetap ada, tanpa kelompok.",
+      "confirm": "Hapus Kelompok",
+      "done": "{{name}} dihapus."
+    }
   }
 }

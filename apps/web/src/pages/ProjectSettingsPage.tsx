@@ -1,9 +1,10 @@
-import { codeSchema, type ModuleDto } from '@testboard/shared'
+import type { SuiteDto } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../components/ui/Button'
+import { ConfirmDialog } from '../components/ui/Dialog'
 import { FormAlert, SelectField, TextField } from '../components/ui/Form'
 import { FormDialog } from '../components/ui/FormDialog'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -14,6 +15,7 @@ import { useCan } from '../hooks/permissions'
 import { useModules, useSuites } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import type { TFunction } from 'i18next'
+import { apiErrorText } from '../lib/api-errors'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 import { TeamTabs } from './MembersPage'
@@ -26,176 +28,168 @@ function apiMessage(t: TFunction, error: unknown) {
   return t('errors.INTERNAL_ERROR')
 }
 
-/** Rename a module's code and/or name; existing test case codes keep their prefix. */
-function EditModuleDialog({
+interface SuiteForm {
+  name: string
+  module_id: string
+  reference_document: string
+  reference_version: string
+}
+
+const EMPTY_SUITE: SuiteForm = {
+  name: '',
+  module_id: '',
+  reference_document: '',
+  reference_version: '',
+}
+
+const toInput = (form: SuiteForm) => ({
+  name: form.name.trim(),
+  module_id: form.module_id || null,
+  reference_document: form.reference_document.trim() || null,
+  reference_version: form.reference_version.trim() || null,
+})
+
+/** The fields of a scenario group, for adding one and for editing one. */
+function SuiteFields({
   code,
-  module,
-  onClose,
+  form,
+  onChange,
+  nameError,
 }: {
   code: string
-  module: ModuleDto
-  onClose: () => void
+  form: SuiteForm
+  onChange: (next: SuiteForm) => void
+  nameError?: string
 }) {
   const { t } = useTranslation()
-  const ds = useDataSource()
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const [moduleCode, setModuleCode] = useState(module.module_code)
-  const [name, setName] = useState(module.name)
-  const [errors, setErrors] = useState<{ module_code?: string; name?: string }>({})
-
-  const save = useMutation({
-    mutationFn: () =>
-      ds.updateModule(code, module.id, { module_code: moduleCode.trim(), name: name.trim() }),
-    onSuccess: async (saved) => {
-      // Test cases, bugs, filters and reports all show the module code.
-      await queryClient.invalidateQueries()
-      toast.show(t('pages.projectSettings.moduleSaved', { code: saved.module_code }))
-      onClose()
-    },
-    onError: (error) => {
-      if (error instanceof ApiClientError && error.status === 409) {
-        setErrors({ module_code: t('form.alreadyUsed') })
-      }
-    },
-  })
-
-  const submit = () => {
-    const next: { module_code?: string; name?: string } = {}
-    if (!codeSchema(40).safeParse(moduleCode).success) next.module_code = t('form.invalid')
-    if (!name.trim()) next.name = t('form.required')
-    setErrors(next)
-    if (!next.module_code && !next.name) save.mutate()
-  }
-
+  const modules = useModules(code)
   return (
-    <FormDialog
-      open
-      title={t('pages.projectSettings.editModuleTitle', { code: module.module_code })}
-      submitLabel={t('actions.save')}
-      busy={save.isPending}
-      onSubmit={submit}
-      onCancel={onClose}
-    >
-      <TextField
-        label={t('fields.moduleCode')}
-        required
-        value={moduleCode}
-        maxLength={40}
-        autoComplete="off"
-        onChange={(e) => setModuleCode(e.target.value.toUpperCase())}
-        hint={t('pages.projectSettings.moduleCodeEditHint')}
-        error={errors.module_code}
-      />
+    <>
       <TextField
         label={t('fields.name')}
         required
-        value={name}
+        value={form.name}
         maxLength={200}
-        onChange={(e) => setName(e.target.value)}
-        error={errors.name}
+        onChange={(e) => onChange({ ...form, name: e.target.value })}
+        error={nameError}
       />
-      <FormAlert
-        message={
-          save.isError && !(save.error instanceof ApiClientError && save.error.status === 409)
-            ? apiMessage(t, save.error)
-            : null
-        }
+      <SelectField
+        label={t('fields.module')}
+        value={form.module_id}
+        onChange={(e) => onChange({ ...form, module_id: e.target.value })}
+        options={[
+          { value: '', label: t('pages.caseForm.noModule') },
+          ...(modules.data ?? []).map((m) => ({
+            value: m.id,
+            label: `${m.module_code} - ${m.name}`,
+          })),
+        ]}
       />
-    </FormDialog>
+      <TextField
+        label={t('fields.referenceDocument')}
+        value={form.reference_document}
+        onChange={(e) => onChange({ ...form, reference_document: e.target.value })}
+      />
+      <TextField
+        label={t('fields.referenceVersion')}
+        value={form.reference_version}
+        onChange={(e) => onChange({ ...form, reference_version: e.target.value })}
+      />
+    </>
   )
 }
 
-function ModulesSection({ code, manage }: { code: string; manage: boolean }) {
+/** "Ubah" and "Hapus" on one scenario group (ADR 0028); its scenarios always stay. */
+function SuiteActions({ code, suite }: { code: string; suite: SuiteDto }) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const modules = useModules(code)
-  const [moduleCode, setModuleCode] = useState('')
-  const [name, setName] = useState('')
-  const [codeError, setCodeError] = useState<string>()
-  const [editing, setEditing] = useState<ModuleDto | null>(null)
-
-  const create = useMutation({
-    mutationFn: () => ds.createModule(code, { module_code: moduleCode, name: name.trim() }),
-    onSuccess: async (created) => {
-      setModuleCode('')
-      setName('')
-      await queryClient.invalidateQueries({ queryKey: ['modules', code] })
-      toast.show(t('pages.projectSettings.moduleCreated', { code: created.module_code }))
+  const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [form, setForm] = useState<SuiteForm>(EMPTY_SUITE)
+  const [nameError, setNameError] = useState<string>()
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['suites', code] }),
+      queryClient.invalidateQueries({ queryKey: ['test-cases', code] }),
+    ])
+  const save = useMutation({
+    mutationFn: () => ds.updateSuite(code, suite.id, toInput(form)),
+    onSuccess: async (saved) => {
+      setEditing(false)
+      toast.show(t('removal.suite.saved', { name: saved.name }))
+      await refresh()
     },
   })
-
-  function onSubmit(event: FormEvent) {
-    event.preventDefault()
-    const parsed = codeSchema(40).safeParse(moduleCode)
-    setCodeError(parsed.success ? undefined : t('form.required'))
-    if (parsed.success && name.trim()) create.mutate()
-  }
-
+  const remove = useMutation({
+    mutationFn: () => ds.deleteSuite(code, suite.id),
+    onSuccess: async () => {
+      setDeleting(false)
+      toast.show(t('removal.suite.done', { name: suite.name }))
+      await refresh()
+    },
+    onError: (error) => {
+      setDeleting(false)
+      toast.show(apiErrorText(t, error), 'error')
+    },
+  })
   return (
-    <Section title={t('pages.projectSettings.modules')}>
-      {modules.isPending && <LoadingState rows={3} />}
-      {modules.isError && (
-        <ErrorState error={modules.error} onRetry={() => void modules.refetch()} />
-      )}
-      {modules.isSuccess && modules.data.length === 0 && (
-        <EmptyState description={t('pages.projectSettings.noModules')} />
-      )}
-      {modules.isSuccess && modules.data.length > 0 && (
-        <ul className="divide-y divide-line">
-          {modules.data.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 py-1.5 text-sm">
-              <span className="w-24 shrink-0 font-semibold break-all text-brand-700">
-                {m.module_code}
-              </span>
-              <span className="min-w-0 flex-1 break-words">{m.name}</span>
-              {manage && (
-                <Button
-                  variant="ghost"
-                  icon={Pencil}
-                  aria-label={t('pages.projectSettings.editModuleTitle', { code: m.module_code })}
-                  onClick={() => setEditing(m)}
-                >
-                  {t('pages.projectSettings.editModule')}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {editing && (
-        <EditModuleDialog code={code} module={editing} onClose={() => setEditing(null)} />
-      )}
-      {manage && (
-        <form
-          onSubmit={onSubmit}
-          className="mt-5 grid grid-cols-1 items-start gap-3 border-t border-line pt-5 sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
-        >
-          <TextField
-            label={t('fields.moduleCode')}
-            required
-            value={moduleCode}
-            onChange={(e) => setModuleCode(e.target.value.toUpperCase())}
-            hint={t('pages.projectSettings.moduleCodeHint')}
-            error={codeError}
-          />
-          <TextField
-            label={t('fields.name')}
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <Button type="submit" icon={Plus} loading={create.isPending} className="sm:mt-6">
-            {t('pages.projectSettings.addModule')}
-          </Button>
-          <div className="sm:col-span-3">
-            <FormAlert message={create.isError ? apiMessage(t, create.error) : null} />
-          </div>
-        </form>
-      )}
-    </Section>
+    <div className="flex shrink-0 gap-1">
+      <button
+        type="button"
+        onClick={() => {
+          setForm({
+            name: suite.name,
+            module_id: suite.module?.id ?? '',
+            reference_document: suite.reference_document ?? '',
+            reference_version: suite.reference_version ?? '',
+          })
+          setNameError(undefined)
+          setEditing(true)
+        }}
+        aria-label={t('removal.suite.edit', { name: suite.name })}
+        title={t('removal.suite.edit', { name: suite.name })}
+        className="inline-flex size-9 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50"
+      >
+        <Pencil aria-hidden="true" className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeleting(true)}
+        aria-label={t('removal.suite.delete', { name: suite.name })}
+        title={t('removal.suite.delete', { name: suite.name })}
+        className="inline-flex size-9 items-center justify-center rounded-lg text-danger hover:bg-danger-soft"
+      >
+        <Trash2 aria-hidden="true" className="size-4" />
+      </button>
+      <FormDialog
+        open={editing}
+        title={t('removal.suite.editTitle', { name: suite.name })}
+        submitLabel={t('actions.save')}
+        busy={save.isPending}
+        onSubmit={() => {
+          if (!form.name.trim()) {
+            setNameError(t('form.required'))
+            return
+          }
+          save.mutate()
+        }}
+        onCancel={() => setEditing(false)}
+      >
+        <SuiteFields code={code} form={form} onChange={setForm} nameError={nameError} />
+        <FormAlert message={save.isError ? apiMessage(t, save.error) : null} />
+      </FormDialog>
+      <ConfirmDialog
+        open={deleting}
+        title={t('removal.suite.title', { name: suite.name })}
+        body={t('removal.suite.body')}
+        confirmLabel={t('removal.suite.confirm')}
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate()}
+        onCancel={() => setDeleting(false)}
+      />
+    </div>
   )
 }
 
@@ -205,24 +199,12 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
   const toast = useToast()
   const queryClient = useQueryClient()
   const suites = useSuites(code)
-  const modules = useModules(code)
-  const [form, setForm] = useState({
-    name: '',
-    module_id: '',
-    reference_document: '',
-    reference_version: '',
-  })
+  const [form, setForm] = useState<SuiteForm>(EMPTY_SUITE)
 
   const create = useMutation({
-    mutationFn: () =>
-      ds.createSuite(code, {
-        name: form.name.trim(),
-        module_id: form.module_id || null,
-        reference_document: form.reference_document.trim() || null,
-        reference_version: form.reference_version.trim() || null,
-      }),
+    mutationFn: () => ds.createSuite(code, toInput(form)),
     onSuccess: async (created) => {
-      setForm({ name: '', module_id: '', reference_document: '', reference_version: '' })
+      setForm(EMPTY_SUITE)
       await queryClient.invalidateQueries({ queryKey: ['suites', code] })
       toast.show(t('pages.projectSettings.suiteCreated', { name: created.name }))
     },
@@ -238,11 +220,8 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
       {suites.isSuccess && suites.data.length > 0 && (
         <ul className="divide-y divide-line">
           {suites.data.map((s) => (
-            <li
-              key={s.id}
-              className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline sm:justify-between"
-            >
-              <span>
+            <li key={s.id} className="flex items-center gap-3 py-2 text-sm">
+              <span className="min-w-0 flex-1">
                 <span className="font-medium">{s.name}</span>
                 {s.module && (
                   <span className="ml-2 text-xs text-brand-700">{s.module.module_code}</span>
@@ -254,9 +233,10 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
                   </span>
                 )}
               </span>
-              <span className="text-xs text-ink-muted">
+              <span className="shrink-0 text-xs text-ink-muted">
                 {t('pages.projectSettings.caseCount', { count: s.case_count })}
               </span>
+              {manage && <SuiteActions code={code} suite={s} />}
             </li>
           ))}
         </ul>
@@ -269,34 +249,7 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
           }}
           className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2"
         >
-          <TextField
-            label={t('fields.name')}
-            required
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-          <SelectField
-            label={t('fields.module')}
-            value={form.module_id}
-            onChange={(e) => setForm({ ...form, module_id: e.target.value })}
-            options={[
-              { value: '', label: t('pages.caseForm.noModule') },
-              ...(modules.data ?? []).map((m) => ({
-                value: m.id,
-                label: `${m.module_code} - ${m.name}`,
-              })),
-            ]}
-          />
-          <TextField
-            label={t('fields.referenceDocument')}
-            value={form.reference_document}
-            onChange={(e) => setForm({ ...form, reference_document: e.target.value })}
-          />
-          <TextField
-            label={t('fields.referenceVersion')}
-            value={form.reference_version}
-            onChange={(e) => setForm({ ...form, reference_version: e.target.value })}
-          />
+          <SuiteFields code={code} form={form} onChange={setForm} />
           <div className="sm:col-span-2">
             <FormAlert message={create.isError ? apiMessage(t, create.error) : null} />
           </div>
@@ -316,6 +269,10 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
   )
 }
 
+/**
+ * Settings of a project. Features are managed in their own folders (Fase › Fitur, ADR 0028),
+ * so this page keeps the scenario groups (Kelompok Skenario).
+ */
 export function ProjectSettingsPage() {
   const { t } = useTranslation()
   const code = useProjectCode()
@@ -325,15 +282,14 @@ export function ProjectSettingsPage() {
       <PageHeader
         title={t('nav.settings')}
         subtitle={
-          can('module.manage')
+          can('suite.write')
             ? t('pages.projectSettings.subtitle')
             : t('pages.projectSettings.readOnly')
         }
         crumbs={[{ label: code, to: projectPath(code) }, { label: t('nav.settings') }]}
       />
       <TeamTabs code={code} />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <ModulesSection code={code} manage={can('module.manage')} />
+      <div className="max-w-3xl">
         <SuitesSection code={code} manage={can('suite.write')} />
       </div>
     </>

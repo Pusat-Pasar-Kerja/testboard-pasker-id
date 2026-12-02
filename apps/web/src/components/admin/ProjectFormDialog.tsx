@@ -20,7 +20,7 @@ export function ProjectFormDialog({
   onClose,
 }: {
   /** Absent = create a new project. */
-  project?: AdminProjectDto
+  project?: Pick<AdminProjectDto, 'id' | 'project_code' | 'name' | 'description'>
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -43,6 +43,7 @@ export function ProjectFormDialog({
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: ['projects'] }),
       queryClient.invalidateQueries({ queryKey: ['admin-projects'] }),
+      queryClient.invalidateQueries({ queryKey: ['project'] }),
     ])
   }
 
@@ -76,6 +77,10 @@ export function ProjectFormDialog({
       if (project) {
         toast.show(t('pages.adminProjects.saved'))
         onClose()
+        // Edited from inside the project with a new code: its pages move to the new address.
+        if (codeChanged && window.location.pathname.includes(`/projects/${project.project_code}`)) {
+          navigate(`/projects/${encodeURIComponent(saved.project_code)}`, { replace: true })
+        }
         return
       }
       toast.show(t('pages.adminProjects.created', { code: saved.project_code }))

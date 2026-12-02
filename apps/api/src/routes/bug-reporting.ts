@@ -13,12 +13,12 @@ import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
 import { execute, parseJson, select, selectOne, withTransaction, type Db } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
-import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
 import { BUG_SELECT, toWorkshopBugs, type BugRow } from '../workshop/service.js'
 import { reviewDefect } from './uats.js'
 import { shortLinkFor } from '../links/short-links.js'
+import { removeDefect } from '../removal/defect.js'
 
 /**
  * Bug Reporting (ADR 0019): one problem list per project, filled during UAT and, after
@@ -179,22 +179,14 @@ export function bugReportingRoutes(pool: Pool) {
     const project = c.get('project')
     const defectId = idParam(c, 'defectId')
     await withTransaction(pool, async (conn) => {
-      const row = await selectOne<{ bug_code: string; title: string }>(
+      // Its photos go with it (ADR 0028).
+      await removeDefect(
         conn,
-        `SELECT bug_code, title FROM defects
-          WHERE id = ? AND project_id = ? AND source_kind = 'PUBLIC' AND reviewed_at IS NULL
-          FOR UPDATE`,
-        [defectId, project.id],
+        c,
+        project.id,
+        defectId,
+        " AND source_kind = 'PUBLIC' AND reviewed_at IS NULL",
       )
-      if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'defect',
-        entityId: defectId,
-        action: 'DELETE',
-        oldValues: { bug_code: row.bug_code, title: row.title },
-      })
-      await execute(conn, 'DELETE FROM defects WHERE id = ?', [defectId])
     })
     return c.body(null, 204)
   })

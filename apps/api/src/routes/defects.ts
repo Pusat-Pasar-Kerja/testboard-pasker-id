@@ -105,6 +105,14 @@ export async function recentDefects(db: Db, projectId: string, limit: number) {
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&')
 
 /** Full bug view (links, status history, comments) or null when not in this project. */
+/** A comment counts as corrected when it changed more than a moment after it was written. */
+export function editedAt(created: Date, updated: Date | null): string | null {
+  if (!updated) return null
+  return new Date(updated).getTime() - new Date(created).getTime() > 1000
+    ? (iso(updated) as string)
+    : null
+}
+
 export async function loadDefectDetail(
   db: Db,
   projectId: string,
@@ -161,9 +169,11 @@ export async function loadDefectDetail(
       author_name: string | null
       body: string
       created_at: Date
+      updated_at: Date
     }>(
       db,
-      `SELECT cm.id, cm.author_id, u.display_name AS author_name, cm.body, cm.created_at
+      `SELECT cm.id, cm.author_id, u.display_name AS author_name, cm.body, cm.created_at,
+              cm.updated_at
            FROM defect_comments cm LEFT JOIN users u ON u.id = cm.author_id
           WHERE cm.defect_id = ? ORDER BY cm.created_at, cm.id`,
       [defectId],
@@ -206,6 +216,7 @@ export async function loadDefectDetail(
       author: person(cm.author_id, cm.author_name),
       body: cm.body,
       created_at: iso(cm.created_at) as string,
+      edited_at: editedAt(cm.created_at, cm.updated_at),
     })),
     files: files.get(String(defectId)) ?? [],
   }
@@ -244,6 +255,13 @@ export function defectRoutes(pool: Pool) {
     else if (assignee && /^\d{1,20}$/.test(assignee)) {
       where.push('d.assigned_to = ?')
       params.push(assignee)
+    }
+    // A feature (module id), or 'none' for problems without a feature (ADR 0028).
+    const feature = c.req.query('module')
+    if (feature === 'none') where.push('d.module_id IS NULL')
+    else if (feature && /^\d{1,20}$/.test(feature)) {
+      where.push('d.module_id = ?')
+      params.push(feature)
     }
     const cycle = c.req.query('cycle')
     if (cycle === 'none') where.push('d.cycle_id IS NULL')

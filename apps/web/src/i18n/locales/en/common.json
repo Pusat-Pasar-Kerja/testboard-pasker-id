@@ -115,7 +115,8 @@
     "close": "Close",
     "copy": "Copy",
     "copied": "Copied",
-    "done": "Done"
+    "done": "Done",
+    "delete": "Delete"
   },
   "states": {
     "loading": "Loading data…",
@@ -661,12 +662,12 @@
       "suiteCreated": "Scenario group {{name}} added.",
       "noModules": "No features yet.",
       "noSuites": "No scenario groups yet.",
-      "readOnly": "Only Admins can add features and scenario groups.",
+      "readOnly": "Only Admins can change scenario groups.",
       "editModule": "Edit",
       "editModuleTitle": "Edit Feature {{code}}",
       "moduleCodeEditHint": "Existing test scenarios keep their current code (e.g. UAT-LPL-001); new test scenarios use the new feature code. Use the new feature code when importing.",
       "moduleSaved": "Feature {{code}} saved.",
-      "subtitle": "The features and scenario groups of this project."
+      "subtitle": "The scenario groups of this project. Features are managed in their own folders, under Phase › Feature."
     },
     "profile": {
       "title": "My Profile",
@@ -1220,7 +1221,11 @@
       "notInProject": "This choice does not exist in this project.",
       "notTableFeature": "This feature is not part of your table.",
       "unknownAccount": "Unknown account.",
-      "evidenceRequired": "Attach at least one photo or file as evidence."
+      "evidenceRequired": "Attach at least one photo or file as evidence.",
+      "selfDelete": "You cannot delete the account you are using.",
+      "caseTested": "This scenario already has results, so it is archived instead of deleted.",
+      "commentNotYours": "Only the writer can change this comment.",
+      "commentDeleteNotAllowed": "Only the writer or an Admin can delete this comment."
     }
   },
   "form": {
@@ -2824,7 +2829,8 @@
         "steps": [
           "Admins: follow the Start Here card from top to bottom.",
           "Choose one UAT to see only its results.",
-          "Press a number or chart to open the details."
+          "Press a number or chart to open the details.",
+          "Website Admins can edit, archive or delete the project from this page. Deleting asks for its code to be typed again."
         ]
       },
       "testCases": {
@@ -2860,7 +2866,8 @@
         "steps": [
           "Follow its steps in the service under test.",
           "Choose As Expected, Not as Expected, or Could Not Try.",
-          "For Not as Expected, describe what happened, attach at least one screenshot or file (required), then report the problem."
+          "For Not as Expected, describe what happened, attach at least one screenshot or file (required), then report the problem.",
+          "Admins can delete a result recorded by mistake from the attempt history; later attempts move up one number."
         ]
       },
       "bugs": {
@@ -2870,7 +2877,8 @@
           "Open a problem to see its details, photos and history.",
           "Every new problem needs at least one screenshot or file as evidence.",
           "Public reports tab: review reports from the public before they show.",
-          "Public View tab: switch it on, choose what may be seen, then share its short link and QR code."
+          "Public View tab: switch it on, choose what may be seen, then share its short link and QR code.",
+          "Admins can delete a problem recorded by mistake; the writer of a comment can edit or delete it."
         ]
       },
       "evidence": {
@@ -2898,10 +2906,10 @@
       },
       "settings": {
         "title": "Project Settings",
-        "what": "The features (parts of the service under test) and scenario groups of this project.",
+        "what": "The scenario groups of this project. Features are managed in their own folders, under Phase › Feature.",
         "steps": [
-          "Add features before writing test scenarios.",
-          "Feature codes can be changed; existing scenario codes stay."
+          "Add scenario groups, then edit or delete them with the icons on their row; their scenarios stay.",
+          "To edit or delete a feature, open its folder under Phase › Feature."
         ]
       },
       "adminUsers": {
@@ -2910,7 +2918,8 @@
         "steps": [
           "Create an account and choose a role: User, Admin or Super Admin.",
           "Change a role with the choice on each row; you will be asked to confirm.",
-          "Create a reset link when someone forgets their password."
+          "Create a reset link when someone forgets their password.",
+          "Change a name or e-mail with Edit. Delete removes an account that never worked completely; an account that did work keeps its name on that work but can never sign in again."
         ]
       },
       "adminProjects": {
@@ -2960,7 +2969,9 @@
         "steps": [
           "Press New Phase to make a folder for a stage, e.g. UAT round 1.",
           "Open the phase, add feature folders, then fill them with scenarios or import from Excel.",
-          "For the next stage: tick feature folders and Copy/Move them to a phase, or drag folders onto a phase in the left panel."
+          "For the next stage: tick feature folders and Copy/Move them to a phase, or drag folders onto a phase in the left panel.",
+          "Edit or delete a phase or a feature from its own page. A deleted phase hands its contents to another phase first, and tested scenarios are archived with their results, so no evidence is lost.",
+          "A feature that is in no phase yet, e.g. one made by a problem import, is under Not in a Phase Yet."
         ]
       },
       "uat": {
@@ -3948,5 +3959,136 @@
     "cardInvalidTitle": "This Card No Longer Works",
     "cardInvalid": "This table card was replaced, blocked or has expired. Ask the organisers for a new card.",
     "home": "To the Front Page"
+  },
+  "removal": {
+    "irreversible": "This cannot be undone.",
+    "checking": "Checking what it holds…",
+    "phase": {
+      "delete": "Delete Phase",
+      "title": "Delete {{name}}?",
+      "emptyBody": "This phase is empty, so it is deleted at once.",
+      "holdsBody": "Its contents move first to the place you choose, then this phase is deleted. No scenario, result or problem is lost.",
+      "contents": {
+        "features": "Feature Folders",
+        "scenarios": "Scenarios",
+        "uats": "UATs",
+        "problems": "Problems",
+        "results": "Results Without a UAT"
+      },
+      "moveTo": "Move Its Contents To",
+      "uatsNeedPhase": "A UAT always belongs to a phase. Choose another phase, or create a new phase first.",
+      "noOtherPhase": "There is no other phase to take its UATs yet. Create a new phase first.",
+      "confirm": "Delete Phase",
+      "done": "{{name}} deleted.",
+      "doneMoved": "{{name}} deleted. Its contents moved to {{to}}."
+    },
+    "feature": {
+      "edit": "Edit Feature",
+      "editTitle": "Edit Feature {{name}}",
+      "editIntro": "The name and code apply in every phase. Existing scenarios keep their current code; new scenarios use the new code.",
+      "saved": "Feature {{name}} saved.",
+      "delete": "Delete Feature",
+      "title": "Delete {{name}}?",
+      "scope": "Delete From",
+      "scopeHere": "{{phase}} only",
+      "scopeAll": "Every Phase",
+      "scopeAllHint": "This feature is also in {{phases}}.",
+      "untested_one": "{{count}} scenario that was never tested will be deleted.",
+      "untested_other": "{{count}} scenarios that were never tested will be deleted.",
+      "tested_one": "{{count}} scenario with results is archived with its results, so UAT reports stay the same.",
+      "tested_other": "{{count}} scenarios with results are archived with their results, so UAT reports stay the same.",
+      "noScenarios": "This folder holds no scenarios.",
+      "problemsStay_one": "{{count}} problem of this feature stays in Bug Reporting.",
+      "problemsStay_other": "{{count}} problems of this feature stay in Bug Reporting.",
+      "goneHint": "After this the feature is used nowhere, so it is removed from the project too.",
+      "problemsTo": "Move Its Problems To",
+      "noFeature": "No Feature",
+      "confirm": "Delete Feature",
+      "done": "{{name}} deleted.",
+      "doneArchived_one": "{{name}} deleted. {{count}} tested scenario was archived.",
+      "doneArchived_other": "{{name}} deleted. {{count}} tested scenarios were archived.",
+      "problemsHeading": "Problems in This Feature",
+      "problemsCount_one": "{{count}} problem is recorded for this feature.",
+      "problemsCount_other": "{{count}} problems are recorded for this feature.",
+      "problemsNone": "No problems recorded for this feature yet.",
+      "problemsOpen": "View in Bug Reporting",
+      "problemCount_one": "{{count}} problem",
+      "problemCount_other": "{{count}} problems",
+      "looseHint": "This feature is not in any phase yet. Move it into a phase with the Move button on its folder, or delete it if it is no longer used."
+    },
+    "scenario": {
+      "delete": "Delete",
+      "title": "Delete {{code}}?",
+      "body": "This scenario was never tested, so it is deleted with its steps, versions and pictures.",
+      "waitingBody": "It also leaves the UATs that have not tested it yet.",
+      "confirm": "Delete Permanently",
+      "testedTitle": "This Scenario Has Been Tested",
+      "testedBody_one": "{{code}} has {{count}} result. To keep the evidence whole it is archived instead of deleted: it leaves the lists and phases, its results stay, and it can be restored at any time.",
+      "testedBody_other": "{{code}} has {{count}} results. To keep the evidence whole it is archived instead of deleted: it leaves the lists and phases, its results stay, and it can be restored at any time.",
+      "done": "{{code}} deleted."
+    },
+    "defect": {
+      "delete": "Delete",
+      "title": "Delete {{code}}?",
+      "body": "The problem is deleted with its comments, status history and \"I Saw This Too\" marks. Photos used only by it go too; linked results stay.",
+      "confirm": "Delete Problem",
+      "done": "Problem {{code}} deleted."
+    },
+    "comment": {
+      "edit": "Edit Comment",
+      "delete": "Delete Comment",
+      "edited": "edited",
+      "deleteTitle": "Delete this comment?",
+      "deleteBody": "The comment is removed from this problem.",
+      "saved": "Comment saved.",
+      "deleted": "Comment deleted."
+    },
+    "result": {
+      "delete": "Delete Attempt #{{n}}",
+      "title": "Delete attempt #{{n}}?",
+      "body": "This result leaves the history and every count. Later attempts move up one number, photos used only by it go too, and linked problems stay. The activity log keeps a record.",
+      "confirm": "Delete Result",
+      "done": "Attempt #{{n}} deleted."
+    },
+    "participant": {
+      "edit": "Edit {{name}}",
+      "editTitle": "Edit {{name}}",
+      "group": "Group",
+      "accountNote": "This person's name follows their account. A Super Admin changes it on the Users page.",
+      "saved": "{{name}} saved."
+    },
+    "account": {
+      "edit": "Edit",
+      "editTitle": "Edit Account {{name}}",
+      "permanentEmail": "The main Super Admin's e-mail is set on the server.",
+      "saved": "Account {{name}} saved.",
+      "delete": "Delete",
+      "title": "Delete the account of {{name}}?",
+      "removableBody": "This account has not done any work yet, so it is removed completely.",
+      "retireBody": "This account has done work: {{results}} results, {{problems}} problems, {{comments}} comments and {{scenarios}} scenarios. Its name stays on that work, but the account leaves every project and UAT, can never sign in again, and its e-mail can be used for a new account.",
+      "confirm": "Delete Account",
+      "done": "Account {{name}} deleted."
+    },
+    "project": {
+      "edit": "Edit Project",
+      "delete": "Delete Project",
+      "title": "Delete the project {{name}}?",
+      "body": "Everything in it is deleted permanently: phases, features, scenarios, UATs, results, problems, members and all files. To keep it unchanged instead, use Archive.",
+      "typeLabel": "Project Code",
+      "typeHint": "Type {{code}} to confirm.",
+      "wrongCode": "The code does not match.",
+      "confirm": "Delete Project",
+      "done": "Project {{name}} deleted."
+    },
+    "suite": {
+      "edit": "Edit {{name}}",
+      "editTitle": "Edit Scenario Group {{name}}",
+      "saved": "Scenario group {{name}} saved.",
+      "delete": "Delete {{name}}",
+      "title": "Delete {{name}}?",
+      "body": "The group is deleted. Its scenarios stay, without a group.",
+      "confirm": "Delete Group",
+      "done": "{{name}} deleted."
+    }
   }
 }

@@ -171,5 +171,31 @@ export function suiteRoutes(pool: Pool) {
     return c.json(updated)
   })
 
+  /** Delete a scenario group; its scenarios stay, without a group (ADR 0028). */
+  routes.delete('/:suiteId', requirePermission('suite.write'), async (c) => {
+    const project = c.get('project')
+    const suiteId = idParam(c, 'suiteId')
+    await withTransaction(pool, async (conn) => {
+      const before = await selectOne<{ name: string }>(
+        conn,
+        'SELECT name FROM test_suites WHERE id = ? AND project_id = ? FOR UPDATE',
+        [suiteId, project.id],
+      )
+      if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+      await execute(conn, 'DELETE FROM test_suites WHERE id = ? AND project_id = ?', [
+        suiteId,
+        project.id,
+      ])
+      await writeAudit(conn, c, {
+        projectId: project.id,
+        entityType: 'test_suite',
+        entityId: suiteId,
+        action: 'DELETE',
+        oldValues: { name: before.name },
+      })
+    })
+    return c.body(null, 204)
+  })
+
   return routes
 }

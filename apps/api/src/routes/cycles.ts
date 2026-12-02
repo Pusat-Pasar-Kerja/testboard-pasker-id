@@ -1,6 +1,7 @@
 import {
   cycleCreateSchema,
   cycleUpdateSchema,
+  phaseDeleteQuerySchema,
   type CycleDto,
   type CycleStatus,
 } from '@testboard/shared'
@@ -19,7 +20,8 @@ import {
 } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
-import { idParam, parseBody } from '../lib/validation.js'
+import { idParam, parseBody, parseWith } from '../lib/validation.js'
+import { phaseContents, removePhase } from '../removal/phase.js'
 import type { AppEnv } from '../types.js'
 
 async function listCycles(db: Db, projectId: string, cycleId?: string): Promise<CycleDto[]> {
@@ -161,6 +163,30 @@ export function cycleRoutes(pool: Pool) {
     })
     const [updated] = await listCycles(pool, project.id, cycleId)
     return c.json(updated)
+  })
+
+  /** What the Fase holds, shown before it is deleted. */
+  routes.get('/:cycleId/contents', requirePermission('run.write'), async (c) => {
+    const { groups: _groups, ...contents } = await phaseContents(
+      pool,
+      c.get('project').id,
+      idParam(c, 'cycleId'),
+    )
+    c.header('Cache-Control', 'no-store')
+    return c.json(contents)
+  })
+
+  /** Delete a Fase; what it holds moves to another Fase or "Belum Masuk Fase" (ADR 0028). */
+  routes.delete('/:cycleId', requirePermission('run.write'), async (c) => {
+    const query = parseWith(phaseDeleteQuerySchema, c.req.query())
+    const cycleId = idParam(c, 'cycleId')
+    const project = c.get('project')
+    const moveTo =
+      query.move_to === undefined ? undefined : query.move_to === 'none' ? null : query.move_to
+    const { title: _title, ...result } = await withTransaction(pool, (conn) =>
+      removePhase(conn, c, project.id, cycleId, moveTo),
+    )
+    return c.json(result)
   })
 
   return routes
