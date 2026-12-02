@@ -1,0 +1,64 @@
+import { titleCase, type TitleCaseLocale } from '@testboard/shared'
+
+/**
+ * Which locale texts are short labels (titles, menus, tabs, buttons, field labels, badges,
+ * empty-state titles) and so take Title Case (EN) or PUEBI title capitals (ID) through
+ * titleCase(). Everything else is a sentence or an explanation and keeps sentence case.
+ * The locale test applies these rules to every text in both languages.
+ */
+
+/** Count texts ("{{count}} skenario uji") read as part of a sentence. */
+const PLURAL_KEY = /_(zero|one|two|few|many|other)$/
+/** Keys that hold explanations or examples, never labels. */
+const PROSE_KEY =
+  /^(placeholder|hint|intro|body|description|desc|note|message|example|caption|subtitle|summary|tooltip|lead)$|(Placeholder|Hint|Intro|Body|Description|Desc|Note|Message|Example|Caption|Subtitle|Summary|Tooltip|Lead)$/
+/** Groups of messages (validation, file checks, import problems): sentences, even when short. */
+const MESSAGE_GROUP =
+  /^(errors?|form|reasons?|method|scan|messages?|issues?|importIssue|warnings?|validation)$/
+const MESSAGE_KEY = /^(invalid|error)|(Invalid|Error|Errors)$/
+/** Short status phrases that read as a sentence around their values. */
+const PHRASE_KEYS = new Set([
+  'recovery.validity.remaining',
+  'pages.importJob.summaryRun',
+  'bulk.noCode',
+])
+/** A sentence ends with a full stop, question or exclamation mark, a colon or an ellipsis. */
+const SENTENCE_END = /[.!?:;…]["'”’)\]]*\s*$/
+const SENTENCE_BREAK = /[.!?]["'”’)\]]*\s+\S/
+const MAX_LABEL_WORDS = 6
+
+const words = (text: string) =>
+  text
+    .replace(/\{\{[^}]+\}\}/g, ' ')
+    .split(/\s+/)
+    .filter((word) => /\p{L}/u.test(word))
+
+export function isLabelText(path: string, value: string): boolean {
+  const key = path.split('.').pop() ?? path
+  if (PLURAL_KEY.test(key) || PROSE_KEY.test(key.replace(/\[\d+\]$/, ''))) return false
+  if (/\[\d+\]$/.test(key)) return false
+  if (PHRASE_KEYS.has(path) || MESSAGE_KEY.test(key)) return false
+  if (path.split('.').some((part) => MESSAGE_GROUP.test(part))) return false
+  // A text that starts in lower case is part of a sentence ("dari {{count}} masalah").
+  if (/^[^\p{L}{]*\p{Ll}/u.test(value)) return false
+  // Counts ("{{count}} skenario uji", "+{{count}} lainnya") belong to the sentence around them.
+  if (!/\p{L}/u.test(value) || /^[^\p{L}\s]*(\{\{|\d)/u.test(value)) return false
+  if (SENTENCE_END.test(value) || SENTENCE_BREAK.test(value)) return false
+  return words(value).length <= MAX_LABEL_WORDS
+}
+
+/** Every text of a locale file with its dotted key. */
+export function localeTexts(node: unknown, path = ''): [string, string][] {
+  if (typeof node === 'string') return [[path, node]]
+  if (Array.isArray(node)) return node.flatMap((item, i) => localeTexts(item, `${path}[${i}]`))
+  if (node && typeof node === 'object')
+    return Object.entries(node).flatMap(([key, value]) =>
+      localeTexts(value, path ? `${path}.${key}` : key),
+    )
+  return []
+}
+
+/** The label as it should be written, or the text unchanged when it is not a label. */
+export function labelCase(path: string, value: string, locale: TitleCaseLocale): string {
+  return isLabelText(path, value) ? titleCase(value, locale) : value
+}

@@ -41,7 +41,7 @@ describe('Fase folders (TB-RUN-001, ADR 0019)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Fase' })
     expect(await screen.findByText('SIKLUS-1-2026')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Fase baru' }))
+    await user.click(screen.getByRole('button', { name: 'Fase Baru' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Buat Fase' }))
     expect(
@@ -49,7 +49,7 @@ describe('Fase folders (TB-RUN-001, ADR 0019)', () => {
     ).toBeInTheDocument()
 
     await user.type(within(dialog).getByLabelText(/^Nama Fase/), 'Siklus UAT 2 - 2026')
-    await user.type(within(dialog).getByLabelText(/^Kode singkat/), 'siklus-2-2026')
+    await user.type(within(dialog).getByLabelText(/^Kode Singkat/), 'siklus-2-2026')
     await user.click(within(dialog).getByRole('button', { name: 'Buat Fase' }))
     expect(await screen.findByText('Fase Siklus UAT 2 - 2026 dibuat.')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Siklus UAT 2 - 2026' })).toBeInTheDocument()
@@ -61,7 +61,7 @@ describe('UAT planning (TB-RUN-001..003, ADR 0019)', () => {
     const user = userEvent.setup()
     const { db, dataSource } = withDb()
     const { router } = renderRoute(`${P}/uat/baru`, { dataSource })
-    await screen.findByRole('heading', { level: 1, name: 'UAT baru' })
+    await screen.findByRole('heading', { level: 1, name: 'UAT Baru' })
 
     await user.click(screen.getByRole('button', { name: 'Buat UAT' }))
     expect(await screen.findByText('Pilih Fase dulu.')).toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('UAT planning (TB-RUN-001..003, ADR 0019)', () => {
     const created = db.runs.find((r) => r.name === 'UAT Regresi M3')!
     expect(db.runCases.filter((rc) => rc.runId === created.id).length).toBeGreaterThan(0)
 
-    await user.type(await screen.findByLabelText(/^Nama dan e-mail/), 'Bu Sri{enter}Pak Budi')
+    await user.type(await screen.findByLabelText(/^Nama dan E-mail/), 'Bu Sri{enter}Pak Budi')
     await user.click(screen.getByRole('button', { name: 'Tambahkan' }))
     expect(await screen.findByText('2 peserta ditambahkan.')).toBeInTheDocument()
     expect(await screen.findByText('Bu Sri')).toBeInTheDocument()
@@ -115,21 +115,21 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db, 'RUN-S2-20261109')
     renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
-    await screen.findByRole('heading', { name: 'Catat hasil' })
+    await screen.findByRole('heading', { name: 'Catat Hasil' })
 
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Pilih hasil uji terlebih dahulu.')).toBeInTheDocument()
 
-    const result = screen.getByRole('group', { name: 'Hasil uji' })
-    await user.click(within(result).getByRole('radio', { name: 'Tidak sesuai' }))
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    const result = screen.getByRole('group', { name: 'Hasil Uji' })
+    await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Wajib diisi')).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/^Hasil aktual/), 'Tombol kirim tidak merespons')
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
-    expect(await screen.findByText('Percobaan #1 tersimpan: Tidak sesuai.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Tombol kirim tidak merespons')
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
+    expect(await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')).toBeInTheDocument()
 
-    const history = await screen.findByRole('heading', { name: 'Riwayat percobaan' })
+    const history = await screen.findByRole('heading', { name: 'Riwayat Percobaan' })
     const section = history.closest('section') as HTMLElement
     expect(await within(section).findByText('Percobaan #1')).toBeInTheDocument()
     const saved = db.executions.filter((e) => e.runCaseId === rc.id)
@@ -142,14 +142,14 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db, 'RUN-S2-20261109')
     const { router } = renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
-    await screen.findByRole('heading', { name: 'Catat hasil' })
+    await screen.findByRole('heading', { name: 'Catat Hasil' })
     // The step icons are explained once, in words.
     expect(screen.getByText('Tandai tiap langkah (tidak wajib):')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Tandai semua langkah sesuai' }))
-    const result = screen.getByRole('group', { name: 'Hasil uji' })
+    await user.click(screen.getByRole('button', { name: 'Tandai Semua Langkah Sesuai' }))
+    const result = screen.getByRole('group', { name: 'Hasil Uji' })
     await user.click(within(result).getByRole('radio', { name: 'Sesuai' }))
-    await user.click(screen.getByRole('button', { name: 'Simpan & lanjut' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan & Lanjut' }))
 
     expect(await screen.findByText('Percobaan #1 tersimpan: Sesuai.')).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.pathname).not.toContain(`/cases/${rc.id}`))
@@ -163,10 +163,10 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db, 'RUN-S2-20261109')
     renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
-    const result = await screen.findByRole('group', { name: 'Hasil uji' })
-    await user.click(within(result).getByRole('radio', { name: 'Tidak bisa dicoba' }))
+    const result = await screen.findByRole('group', { name: 'Hasil Uji' })
+    await user.click(within(result).getByRole('radio', { name: 'Tidak Bisa Dicoba' }))
     expect(screen.getByLabelText(/^Alasan/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Wajib diisi')).toBeInTheDocument()
   })
 
@@ -179,12 +179,12 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     expect(
       await screen.findByText(/^Skenario uji ini ditugaskan ke Demo Penguji 2/),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Simpan hasil' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Simpan Hasil' })).toBeNull()
     view.unmount()
 
     const mine = freshCase(db, 'RUN-S2-20261109', '3')
     renderRoute(`${P}/runs/${mine.run.id}/cases/${mine.rc.id}`, { dataSource })
-    expect(await screen.findByRole('button', { name: 'Simpan hasil' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Simpan Hasil' })).toBeInTheDocument()
   })
 
   it('shows why results cannot be recorded on a completed run', async () => {
@@ -195,6 +195,6 @@ describe('execution workspace (TB-EXEC-001..004)', () => {
     expect(
       await screen.findByText('UAT sudah selesai. Minta Admin membuka lagi UAT untuk uji ulang.'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Simpan hasil' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Simpan Hasil' })).toBeNull()
   })
 })

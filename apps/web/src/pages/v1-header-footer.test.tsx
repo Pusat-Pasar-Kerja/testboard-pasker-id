@@ -10,7 +10,7 @@ afterEach(() => sessionStorage.clear())
 describe('one header and one footer on every page', () => {
   it('keeps the top bar to one row of icons, with the language inside Aksesibilitas', async () => {
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
     // The top bar comes first; page titles also use <header>.
     const header = screen.getAllByRole('banner')[0] as HTMLElement
 
@@ -29,17 +29,17 @@ describe('one header and one footer on every page', () => {
 
   it('names the project tools without the old numbers in the left panel', async () => {
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
-    const panel = screen.getByRole('navigation', { name: 'Navigasi utama' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
+    const panel = screen.getByRole('navigation', { name: 'Navigasi Utama' })
 
-    expect(within(panel).getByText('Kelola proyek')).toBeInTheDocument()
+    expect(within(panel).getByText('Kelola Proyek')).toBeInTheDocument()
     expect(within(panel).queryByText(/^\d\.\s/)).toBeNull()
-    expect(within(panel).getByRole('link', { name: 'Pengaturan proyek' })).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Pengaturan Proyek' })).toBeInTheDocument()
   })
 
   it('brings a signed-in reader of the guide back to the page they were working on', async () => {
     const work = renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
     work.unmount()
 
     renderRoute('/panduan')
@@ -51,7 +51,7 @@ describe('one header and one footer on every page', () => {
 
   it('keeps the footer slim, with the release number', async () => {
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByText(`Versi ${__APP_VERSION__}`)).toBeInTheDocument()
     // No big logo block any more: just one line of text and links.
@@ -67,11 +67,11 @@ describe('one header and one footer on every page', () => {
     const publicPage = renderRoute('/publik')
     const publicFooter = await screen.findByRole('contentinfo')
     const publicLinks = linksOf(publicFooter)
-    expect(publicLinks).toEqual(expect.arrayContaining(['Beranda publik', 'Panduan']))
+    expect(publicLinks).toEqual(expect.arrayContaining(['Beranda Publik', 'Panduan']))
     publicPage.unmount()
 
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
     const appFooter = screen.getByRole('contentinfo')
     expect(linksOf(appFooter)).toEqual(publicLinks)
     expect(within(appFooter).getByText(/Pusat Pasar Kerja/)).toBeInTheDocument()

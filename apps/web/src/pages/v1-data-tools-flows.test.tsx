@@ -26,8 +26,8 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     await screen.findAllByText(targets[0]!.bug_code)
     for (const d of targets) await user.click(checkbox(`Pilih ${d.bug_code}`))
     const bar = screen.getByRole('region', { name: '2 dipilih' })
-    await user.selectOptions(within(bar).getByLabelText('Yang diubah'), 'Tingkat dampak')
-    await user.selectOptions(within(bar).getByLabelText('Nilai baru'), 'Kritis')
+    await user.selectOptions(within(bar).getByLabelText('Yang Diubah'), 'Tingkat Dampak')
+    await user.selectOptions(within(bar).getByLabelText('Nilai Baru'), 'Kritis')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
 
     expect(await screen.findByText(/2 diubah · 0 sudah sesuai · 0 dilewati/)).toBeInTheDocument()
@@ -43,7 +43,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     await screen.findAllByText(open.bug_code)
     await user.click(checkbox(`Pilih ${open.bug_code}`))
     const bar = screen.getByRole('region', { name: '1 dipilih' })
-    await user.selectOptions(within(bar).getByLabelText('Nilai baru'), 'Selesai')
+    await user.selectOptions(within(bar).getByLabelText('Nilai Baru'), 'Selesai')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 1' }))
     expect(await screen.findByText(/0 diubah · 0 sudah sesuai · 1 dilewati/)).toBeInTheDocument()
     expect(
@@ -64,8 +64,8 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     expect(bug.cycle).toMatchObject({ id: cycle.id, cycle_code: cycle.cycle_code })
     renderRoute('/projects/DEMO-KARIR/bugs', { dataSource })
     const label = `${cycle.cycle_code} - ${cycle.title}`
-    // The Fase filter sits behind "Saring lebih lanjut".
-    await user.click(await screen.findByRole('button', { name: /Saring lebih lanjut/ }))
+    // The Fase filter sits behind "Saring Lebih Lanjut".
+    await user.click(await screen.findByRole('button', { name: /Saring Lebih Lanjut/ }))
     await screen.findByRole('option', { name: label })
     await user.selectOptions(screen.getByLabelText('Fase'), label)
     await waitFor(() =>
@@ -120,7 +120,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     await user.click(checkbox(`Pilih ${keep!.case_code}`))
     await user.click(checkbox(`Pilih ${dup!.case_code}`))
     const bar = screen.getByRole('region', { name: '2 dipilih' })
-    await user.selectOptions(within(bar).getByLabelText('Aksi'), 'Gabungkan (duplikat)')
+    await user.selectOptions(within(bar).getByLabelText('Aksi'), 'Gabungkan (Duplikat)')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
     const dialog = await screen.findByRole('dialog', { name: 'Gabungkan 2 skenario uji' })
     await user.click(within(dialog).getByRole('radio', { name: new RegExp(keep!.case_code) }))
@@ -178,7 +178,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     ].join('\n')
     const { router } = renderRoute('/projects/DEMO-KARIR/imports', { dataSource })
     await user.upload(
-      await screen.findByLabelText('Pilih file'),
+      await screen.findByLabelText('Pilih File'),
       new File([csv], 'fase2-tersembunyi.csv', { type: 'text/csv' }),
     )
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/imports\/\d+$/))
@@ -190,19 +190,19 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     })
     expect(decision).toHaveValue('SKIP')
     expect(screen.getByText('Aksi lapor pada lowongan yang sudah dilamar')).toBeInTheDocument()
-    await user.selectOptions(decision, 'Buat dengan kode baru')
+    await user.selectOptions(decision, 'Buat dengan Kode Baru')
     await user.click(screen.getByRole('button', { name: 'Periksa' }))
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: /Keputusan untuk UAT-KON-001/ })).toHaveValue(
         'NEW_CODE',
       ),
     )
-    const apply = await screen.findByRole('button', { name: 'Terapkan impor' })
+    const apply = await screen.findByRole('button', { name: 'Terapkan Impor' })
     await waitFor(() => expect(apply).toBeEnabled())
     await user.click(apply)
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', {
-        name: 'Terapkan impor',
+        name: 'Terapkan Impor',
       }),
     )
     await waitFor(() =>
@@ -228,7 +228,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
       'UAT-X-003,Unggah foto,Gagal Diuji,Foto tidak tersimpan,Critical,Penguji Contoh,31/07/2026',
     ].join('\n')
     await user.upload(
-      screen.getByLabelText('Pilih file'),
+      screen.getByLabelText('Pilih File'),
       new File([csv], 'tracker.csv', { type: 'text/csv' }),
     )
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/imports\/\d+$/))
@@ -243,11 +243,11 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
       ),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('combobox', { name: 'Status di file → status masalah: Gagal Diuji' }),
+      screen.getByRole('combobox', { name: 'Status di File → Status Masalah: Gagal Diuji' }),
     ).toHaveValue('OPEN')
-    await user.click(screen.getByRole('button', { name: 'Terapkan impor' }))
+    await user.click(screen.getByRole('button', { name: 'Terapkan Impor' }))
     const dialog = await screen.findByRole('alertdialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Terapkan impor' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Terapkan Impor' }))
     expect(await screen.findByText(/2 masalah dibuat · 1 baris dilewati/)).toBeInTheDocument()
     const created = db.defects.filter((d) => d.projectId === project.id).slice(before)
     expect(created.map((d) => [d.title, d.severity_code, d.status_code])).toEqual([

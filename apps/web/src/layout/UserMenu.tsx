@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useCurrentUser } from '../hooks/queries'
 import { useDataSource } from '../services/use-data-source'
+import { closeDetails } from '../components/ui/exit'
 
 function initials(name: string): string {
   return name
@@ -32,7 +33,7 @@ export function UserMenu() {
   const demo = ds.kind === 'mock'
   const name = me.data?.display_name ?? '…'
   const role = me.data?.system_role ?? null
-  const close = () => details.current?.removeAttribute('open')
+  const close = () => closeDetails(details.current)
 
   const logout = useMutation({
     mutationFn: () => ds.logout(),
@@ -49,8 +50,15 @@ export function UserMenu() {
           {t('mode.demoShort')}
         </span>
       )}
-      <details ref={details} className="relative">
+      <details ref={details} data-menu className="relative">
         <summary
+          onClick={(event) => {
+            // An open menu closes with its animation.
+            if (details.current?.open) {
+              event.preventDefault()
+              close()
+            }
+          }}
           className="header-tip flex size-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-neutral-soft [&::-webkit-details-marker]:hidden"
           aria-label={t('shell.signedInAs', { name })}
           data-tip={name}

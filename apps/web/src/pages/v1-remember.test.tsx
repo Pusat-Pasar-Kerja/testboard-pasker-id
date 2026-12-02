@@ -6,7 +6,7 @@ import type { DataSource } from '../services/data-source'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
 
-/** Signed out until login; records whether "Selalu login di perangkat ini" was ticked. */
+/** Signed out until login; records whether "Selalu Login di Perangkat Ini" was ticked. */
 function httpLike(calls: { remember?: boolean }[]): DataSource {
   const base = createMockDataSource({ latencyMs: 0 })
   let signedIn = false
@@ -30,13 +30,13 @@ describe('"Selalu login di perangkat ini" (ADR 0015)', () => {
     const calls: { remember?: boolean }[] = []
     const { router } = renderRoute('/login', { dataSource: httpLike(calls) })
 
-    const box = await screen.findByRole('checkbox', { name: 'Selalu login di perangkat ini' })
+    const box = await screen.findByRole('checkbox', { name: 'Selalu Login di Perangkat Ini' })
     expect(box).not.toBeChecked()
     // Only the short label: no explanation under it.
     expect(screen.queryByText(/Tetap masuk selama/)).toBeNull()
 
     await user.type(screen.getByLabelText(/^Email/), 'admin@demo.invalid')
-    await user.type(screen.getByLabelText(/^Kata sandi/), 'benar-sekali-12')
+    await user.type(screen.getByLabelText(/^Kata Sandi/), 'benar-sekali-12')
     await user.click(box)
     await user.click(screen.getByRole('button', { name: 'Masuk' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/projects'))
@@ -82,20 +82,20 @@ describe('"Selalu login di perangkat ini" (ADR 0015)', () => {
     renderRoute('/profile', { dataSource })
 
     const section = (
-      await screen.findByRole('heading', { name: 'Perangkat yang sedang masuk' })
+      await screen.findByRole('heading', { name: 'Perangkat yang Sedang Masuk' })
     ).closest('section') as HTMLElement
     expect(await within(section).findByText('Chrome · Windows')).toBeInTheDocument()
     expect(within(section).getByText('Chrome · Android')).toBeInTheDocument()
-    expect(within(section).getByText('Perangkat ini')).toBeInTheDocument()
+    expect(within(section).getByText('Perangkat Ini')).toBeInTheDocument()
     expect(within(section).getByText(/Diingat sampai/)).toBeInTheDocument()
 
     await user.click(
-      within(section).getByRole('button', { name: 'Keluar dari semua perangkat lain' }),
+      within(section).getByRole('button', { name: 'Keluar dari Semua Perangkat Lain' }),
     )
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog).toHaveTextContent('1 perangkat lain akan keluar')
     await user.click(
-      within(dialog).getByRole('button', { name: 'Keluar dari semua perangkat lain' }),
+      within(dialog).getByRole('button', { name: 'Keluar dari Semua Perangkat Lain' }),
     )
     expect(await screen.findByText('Semua perangkat lain sudah dikeluarkan.')).toBeInTheDocument()
     await waitFor(() => expect(within(section).queryByText('Chrome · Android')).toBeNull())

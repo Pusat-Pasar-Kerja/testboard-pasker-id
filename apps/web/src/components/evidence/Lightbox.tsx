@@ -2,6 +2,7 @@ import type { AttachedFileDto } from '@testboard/shared'
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 import { useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useExitRef } from '../ui/exit'
 import { useTranslation } from 'react-i18next'
 import { useFocusTrap } from '../../hooks/use-focus-trap'
 
@@ -24,11 +25,15 @@ export function Lightbox({
   const titleId = useId()
   const file = files[index]
   useFocusTrap(Boolean(file), ref, onClose, '[data-autofocus]')
+  const exitRef = useExitRef<HTMLDivElement>()
   if (!file) return null
   const go = (delta: number) => onIndex((index + delta + files.length) % files.length)
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-brand-900/85 p-3 sm:p-6">
+    <div
+      ref={exitRef}
+      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-brand-900/85 p-3 sm:p-6"
+    >
       <div aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
         ref={ref}

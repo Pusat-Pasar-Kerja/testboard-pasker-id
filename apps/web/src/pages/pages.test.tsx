@@ -24,13 +24,13 @@ describe('routing & shell', () => {
 
   it('shows a 404 for unknown pages', async () => {
     renderRoute('/tidak-ada')
-    expect(await screen.findByText('Halaman tidak ditemukan')).toBeInTheDocument()
+    expect(await screen.findByText('Halaman Tidak Ditemukan')).toBeInTheDocument()
   })
 
   it('switches the whole UI to English without reload (TB-I18N-001)', async () => {
     const user = userEvent.setup()
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
 
     // The language lives in Aksesibilitas.
     await user.click(screen.getByRole('button', { name: 'Aksesibilitas' }))
@@ -40,20 +40,20 @@ describe('routing & shell', () => {
     await user.click(within(panel).getByRole('button', { name: 'Done' }))
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Project home' }),
+      await screen.findByRole('heading', { level: 1, name: 'Project Home' }),
     ).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /^Bug Reporting/ }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('link', { name: /^All phases/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: /^All Phases/ }).length).toBeGreaterThan(0)
     expect(document.documentElement.lang).toBe('en')
   })
 
   it('opens the mobile navigation drawer and closes it with Escape', async () => {
     const user = userEvent.setup()
     renderRoute(`${P}/dashboard`)
-    await screen.findByRole('heading', { level: 1, name: 'Beranda proyek' })
+    await screen.findByRole('heading', { level: 1, name: 'Beranda Proyek' })
 
-    await user.click(screen.getByRole('button', { name: 'Buka menu navigasi' }))
-    const dialog = screen.getByRole('dialog', { name: 'Navigasi utama' })
+    await user.click(screen.getByRole('button', { name: 'Buka Menu Navigasi' }))
+    const dialog = screen.getByRole('dialog', { name: 'Navigasi Utama' })
     expect(within(dialog).getByRole('link', { name: /^Bug Reporting/ })).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: /^Semua Fase/ })).toBeInTheDocument()
 
@@ -65,9 +65,9 @@ describe('routing & shell', () => {
 describe('dashboard', () => {
   it('renders KPIs, the latest-status bar with legend, and severity bars', async () => {
     renderRoute(`${P}/dashboard`)
-    expect(await screen.findByText('Skenario uji direncanakan')).toBeInTheDocument()
-    expect(screen.getByText('Persentase sesuai')).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: /Distribusi status terbaru/ })).toBeInTheDocument()
+    expect(await screen.findByText('Skenario Uji Direncanakan')).toBeInTheDocument()
+    expect(screen.getByText('Persentase Sesuai')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /Distribusi Status Terbaru/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Kritis: \d+ masalah terbuka/ })).toHaveAttribute(
       'href',
       `${P}/bugs?status=open&severity=CRITICAL`,
@@ -92,7 +92,7 @@ describe('test cases', () => {
     expect(
       await screen.findByText('Tidak ada skenario uji yang cocok dengan filter.'),
     ).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Hapus filter/ }))
+    await user.click(screen.getByRole('button', { name: /Hapus Filter/ }))
     await waitFor(() => expect(router.state.location.search).toBe(''))
   })
 
@@ -130,8 +130,8 @@ describe('runs and bugs', () => {
     ).toBeInTheDocument()
     const table = screen.queryByRole('table')
     if (table) {
-      const badges = within(table).getAllByText(/Tidak sesuai|Sesuai|Tidak bisa dicoba|Dilewati/)
-      expect(badges.every((b) => b.textContent === 'Tidak sesuai')).toBe(true)
+      const badges = within(table).getAllByText(/Tidak Sesuai|Sesuai|Tidak Bisa Dicoba|Dilewati/)
+      expect(badges.every((b) => b.textContent === 'Tidak Sesuai')).toBe(true)
     } else {
       expect(screen.getByText('Tidak ada skenario uji dengan status ini.')).toBeInTheDocument()
     }
@@ -142,8 +142,8 @@ describe('runs and bugs', () => {
     const defect = db.defects.find((d) => d.source_kind === 'UAT' && d.history.length > 2)
     renderRoute(`${P}/bugs/${defect?.id}`)
     expect((await screen.findAllByText(defect?.bug_code ?? '')).length).toBeGreaterThan(0)
-    expect(screen.getByRole('heading', { name: 'Riwayat status' })).toBeInTheDocument()
-    expect(screen.getByText('Dibuat dengan status Baru dilaporkan')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Riwayat Status' })).toBeInTheDocument()
+    expect(screen.getByText('Dibuat dengan Status Baru Dilaporkan')).toBeInTheDocument()
     expect(screen.getAllByText(/Percobaan #1/).length).toBeGreaterThan(0)
   })
 

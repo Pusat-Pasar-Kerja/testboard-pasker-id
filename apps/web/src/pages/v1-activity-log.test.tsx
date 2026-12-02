@@ -17,8 +17,8 @@ function setup() {
 
 async function openLog() {
   const user = userEvent.setup()
-  await user.click(await screen.findByRole('tab', { name: 'Log aktivitas' }))
-  const log = (await screen.findByRole('heading', { name: 'Log aktivitas' })).closest(
+  await user.click(await screen.findByRole('tab', { name: 'Log Aktivitas' }))
+  const log = (await screen.findByRole('heading', { name: 'Log Aktivitas' })).closest(
     'section',
   ) as HTMLElement
   await within(log).findAllByRole('listitem')
@@ -43,10 +43,10 @@ describe('activity log in plain words', () => {
     expect(created).toBeDefined()
     await user.click(
       within(created as HTMLElement).getByText(
-        'Lihat 3 perubahan: Kode masalah, Judul, Tingkat dampak',
+        'Lihat 3 perubahan: Kode Masalah, Judul, Tingkat Dampak',
       ),
     )
-    expect(within(created as HTMLElement).getByText('Tingkat dampak')).toBeVisible()
+    expect(within(created as HTMLElement).getByText('Tingkat Dampak')).toBeVisible()
 
     const text = log.textContent ?? ''
     expect(text).not.toMatch(/status_code|severity_code|bug_code|result_status/)
@@ -59,7 +59,7 @@ describe('activity log in plain words', () => {
     await dataSource.updateSiteSettings({ 'site.support_contact': 'Tim SIPK' })
     renderRoute('/admin/audit', { dataSource })
     const user = userEvent.setup()
-    const summary = await screen.findByText('Lihat 1 perubahan: Kontak bantuan')
+    const summary = await screen.findByText('Lihat 1 perubahan: Kontak Bantuan')
     await user.click(summary)
     expect(screen.getByText('Tim SIPK')).toBeVisible()
     expect(document.body.textContent).not.toMatch(/site\.support_contact/)

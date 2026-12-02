@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useExitRef } from '../ui/exit'
 import { useTranslation } from 'react-i18next'
 import { markTourDone, onTourStart, tourDone } from './tour-state'
 
@@ -43,6 +44,7 @@ export function Tour() {
   const [index, setIndex] = useState(0)
   const [box, setBox] = useState<Box | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const exitRef = useExitRef<HTMLDivElement>()
   const step = steps[index]
 
   const start = useCallback(() => {
@@ -109,7 +111,7 @@ export function Tour() {
 
   // Portal: a sticky, blurred header or an animated page would trap a fixed overlay.
   return createPortal(
-    <div className="fixed inset-0 z-[60]" aria-live="polite">
+    <div ref={exitRef} className="fixed inset-0 z-[60] animate-fade-in" aria-live="polite">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute rounded-2xl ring-4 ring-teal-500/70 transition-all duration-200"

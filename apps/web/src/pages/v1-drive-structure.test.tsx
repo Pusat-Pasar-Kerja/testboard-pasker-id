@@ -28,8 +28,8 @@ describe('Fase > Fitur > Skenario like Google Drive', () => {
     const user = userEvent.setup()
     const { dataSource, phase } = setup()
     renderRoute('/projects/DEMO-KARIR/fase', { dataSource })
-    const menu = await screen.findByRole('navigation', { name: 'Navigasi utama' })
-    const toggle = await within(menu).findByRole('button', { name: `Buka folder ${phase.title}` })
+    const menu = await screen.findByRole('navigation', { name: 'Navigasi Utama' })
+    const toggle = await within(menu).findByRole('button', { name: `Buka Folder ${phase.title}` })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
     const features = within(menu).getByRole('list', { name: `Fitur di ${phase.title}` })
@@ -57,8 +57,8 @@ describe('Fase > Fitur > Skenario like Google Drive', () => {
     const bar = await screen.findByRole('region', { name: '1 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Salin ke Fase…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Salin 1 skenario ke Fase' })
-    // Copies need a Fase: "Belum masuk Fase" is not offered.
-    expect(within(dialog).queryByRole('radio', { name: /Belum masuk Fase/ })).toBeNull()
+    // Copies need a Fase: "Belum Masuk Fase" is not offered.
+    expect(within(dialog).queryByRole('radio', { name: /Belum Masuk Fase/ })).toBeNull()
     await user.click(within(dialog).getByRole('radio', { name: /UAT Tahap 2/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Salin' }))
     await waitFor(() => expect(db.cases.filter((c) => c.cycleId === next.id)).toHaveLength(1))
@@ -73,7 +73,7 @@ describe('UAT: people, groups and table numbers', () => {
     const { db, dataSource, workshop } = setup()
     renderRoute(`/projects/DEMO-KARIR/uat/${workshop.id}?tab=peserta`, { dataSource })
     await user.type(
-      await screen.findByLabelText(/^Nama dan e-mail/),
+      await screen.findByLabelText(/^Nama dan E-mail/),
       'Pak Tono{enter}Bu Lina, lina.uji@demo.invalid',
     )
     await user.click(screen.getByRole('button', { name: 'Tambahkan' }))
@@ -97,8 +97,8 @@ describe('a Pengguna works inside their own UATs', () => {
     mine.tableId = db.tables.find((t) => t.runId === workshop.id && t.name === 'Meja 1')!.id
     renderRoute('/projects/DEMO-KARIR/uat', { dataSource })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'UAT saya' })).toBeInTheDocument()
-    const menu = screen.getByRole('navigation', { name: 'Navigasi utama' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'UAT Saya' })).toBeInTheDocument()
+    const menu = screen.getByRole('navigation', { name: 'Navigasi Utama' })
     expect(within(menu).queryByRole('link', { name: /^Semua Fase/ })).toBeNull()
     expect(within(menu).getByRole('link', { name: /^Bug Reporting/ })).toBeInTheDocument()
     const card = (await screen.findByRole('heading', { name: workshop.name })).closest(
@@ -108,7 +108,7 @@ describe('a Pengguna works inside their own UATs', () => {
 
     await user.click(within(card).getByRole('link', { name: workshop.name }))
     expect(await screen.findByRole('heading', { name: 'UAT Anda' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Kerjakan skenario' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Kerjakan Skenario' })).toHaveAttribute(
       'href',
       `/projects/DEMO-KARIR/runs/${workshop.id}`,
     )
@@ -134,7 +134,7 @@ describe('Bug Reporting', () => {
       'li',
     ) as HTMLElement
     expect(within(card).getByText(/Warga/)).toBeInTheDocument()
-    await user.click(within(card).getByRole('button', { name: 'Sudah ditinjau' }))
+    await user.click(within(card).getByRole('button', { name: 'Sudah Ditinjau' }))
     expect(await screen.findByText('Tidak ada laporan publik yang menunggu.')).toBeInTheDocument()
     expect(report.reviewedAt).toBeTruthy()
   })

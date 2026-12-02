@@ -16,10 +16,12 @@ import '@fontsource-variable/inter/wght.css'
 import '@fontsource/atkinson-hyperlegible/latin-400.css'
 import '@fontsource/atkinson-hyperlegible/latin-700.css'
 import { startA11y } from './lib/a11y'
+import { startAccordionAnimations } from './components/ui/exit'
 import { SiteDefaultLocale } from './components/SiteDefaultLocale'
 import './styles.css'
 
 startA11y()
+startAccordionAnimations()
 const i18n = createI18n(readStoredLocale() ?? webEnv.defaultLocale)
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } },

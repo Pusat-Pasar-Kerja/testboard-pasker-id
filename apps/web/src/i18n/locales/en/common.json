@@ -9,41 +9,41 @@
     "title": "Bahasa · Language"
   },
   "mode": {
-    "demo": "DEMO - fictitious sample data",
+    "demo": "DEMO - Fictitious Sample Data",
     "demoShort": "DEMO",
     "live": "Connected to API"
   },
   "nav": {
-    "main": "Main navigation",
-    "projects": "All projects",
-    "dashboard": "Project home",
-    "testCases": "Test scenarios",
-    "cycles": "Test phases",
+    "main": "Main Navigation",
+    "projects": "All Projects",
+    "dashboard": "Project Home",
+    "testCases": "Test Scenarios",
+    "cycles": "Test Phases",
     "runs": "UATs",
     "bugs": "Problems",
-    "evidence": "Photos & evidence",
+    "evidence": "Photos & Evidence",
     "imports": "Import from Excel",
     "reports": "Reports",
-    "team": "Members & tasks",
-    "openMenu": "Open navigation menu",
-    "closeMenu": "Close navigation menu",
-    "profile": "My profile",
+    "team": "Members & Tasks",
+    "openMenu": "Open Navigation Menu",
+    "closeMenu": "Close Navigation Menu",
+    "profile": "My Profile",
     "adminUsers": "Administration",
-    "settings": "Project settings",
+    "settings": "Project Settings",
     "members": "Members",
     "adminSection": "Administration",
     "adminProjects": "Projects",
     "adminUsersShort": "Users",
-    "adminSettings": "Site settings",
-    "adminAudit": "Activity log",
-    "adminRecovery": "Account recovery",
+    "adminSettings": "Site Settings",
+    "adminAudit": "Activity Log",
+    "adminRecovery": "Account Recovery",
     "openRequests": "new requests",
     "workshop": "UAT",
     "guide": "Guide",
-    "publicSite": "Public site",
-    "myTasks": "My tasks",
-    "thisProject": "This project",
-    "yourTask": "Your task: {{task}}",
+    "publicSite": "Public Site",
+    "myTasks": "My Tasks",
+    "thisProject": "This Project",
+    "yourTask": "Your Task: {{task}}",
     "term": {
       "dashboard": "Dashboard",
       "cycles": "Test Cycle",
@@ -56,53 +56,53 @@
       "reports": "Report",
       "members": "Members & Roles",
       "settings": "Modules & Suites",
-      "bugReporting": "Problem reports"
+      "bugReporting": "Problem Reports"
     },
     "group": {
-      "manage": "Manage project"
+      "manage": "Manage Project"
     },
-    "projectList": "My projects",
-    "adminEyebrow": "Website management",
+    "projectList": "My Projects",
+    "adminEyebrow": "Website Management",
     "phases": "Phases",
-    "allPhases": "All phases",
+    "allPhases": "All Phases",
     "uat": "UAT",
     "allUats": "All UATs",
     "myUat": "My UATs",
     "uatCount": "UATs",
     "bugReporting": "Bug Reporting",
-    "collapse": "Close folder {{name}}",
-    "expand": "Open folder {{name}}",
+    "collapse": "Close Folder {{name}}",
+    "expand": "Open Folder {{name}}",
     "featuresOf": "Features in {{name}}",
-    "noFeatures": "No features yet",
+    "noFeatures": "No Features Yet",
     "scenarioCount": "scenarios",
     "waitingReports": "public reports waiting for review",
     "youArePengguna": "You are a User in this project",
     "phaseCount": "phases",
-    "phaseFolders": "Phase folders",
-    "uatList": "UAT list",
-    "adminPrivacy": "Personal data"
+    "phaseFolders": "Phase Folders",
+    "uatList": "UAT List",
+    "adminPrivacy": "Personal Data"
   },
   "shell": {
-    "skipToContent": "Skip to main content",
+    "skipToContent": "Skip to Main Content",
     "project": "Project",
     "search": "Search scenarios, problems, UATs…",
-    "searchLabel": "Search this project",
-    "signedInAs": "Signed in as {{name}}",
-    "signOutDemo": "Leave demo",
+    "searchLabel": "Search This Project",
+    "signedInAs": "Signed In as {{name}}",
+    "signOutDemo": "Leave Demo",
     "breadcrumb": "Breadcrumb",
-    "signOut": "Sign out",
+    "signOut": "Sign Out",
     "superAdmin": "Super Admin",
     "announcement": "Announcement",
-    "dismiss": "Dismiss announcement",
+    "dismiss": "Dismiss Announcement",
     "projectArchived": "This project is archived: everything can still be opened and reported, but nothing can be changed. A Super Admin can reactivate it."
   },
   "actions": {
     "retry": "Retry",
     "back": "Back",
-    "viewAll": "View all",
-    "resetFilters": "Clear filters",
+    "viewAll": "View All",
+    "resetFilters": "Clear Filters",
     "search": "Search",
-    "signInDemo": "Sign in as demo user",
+    "signInDemo": "Sign In as Demo User",
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -119,8 +119,8 @@
   },
   "states": {
     "loading": "Loading data…",
-    "emptyTitle": "Nothing here yet",
-    "filteredTitle": "No results",
+    "emptyTitle": "Nothing Here Yet",
+    "filteredTitle": "No Results",
     "errorTitle": "Could not load data",
     "loadingPage": "Loading the page..."
   },
@@ -141,45 +141,45 @@
     "run": "UAT",
     "all": "All",
     "allRuns": "All UATs",
-    "openOnly": "Not done yet",
-    "fileStatus": "File status",
+    "openOnly": "Not Done Yet",
+    "fileStatus": "File Status",
     "cycle": "Phase",
     "phase": "Phase",
-    "more": "More filters"
+    "more": "More Filters"
   },
   "codes": {
     "execution": {
-      "NOT_RUN": "Not tried yet",
-      "IN_PROGRESS": "Being tried",
-      "PASSED": "As expected",
-      "FAILED": "Not as expected",
-      "BLOCKED": "Could not try",
+      "NOT_RUN": "Not Tried Yet",
+      "IN_PROGRESS": "Being Tried",
+      "PASSED": "As Expected",
+      "FAILED": "Not as Expected",
+      "BLOCKED": "Could Not Try",
       "SKIPPED": "Skipped"
     },
     "executionKind": {
-      "INITIAL": "First try",
-      "RETEST": "Retest after a fix",
+      "INITIAL": "First Try",
+      "RETEST": "Retest After a Fix",
       "RERUN": "Repeated"
     },
     "defectStatus": {
-      "OPEN": "Newly reported",
-      "IN_PROGRESS": "Being fixed",
+      "OPEN": "Newly Reported",
+      "IN_PROGRESS": "Being Fixed",
       "FIXED": "Fixed",
-      "READY_FOR_RETEST": "Ready to retest",
-      "VERIFIED": "Checked, all good",
-      "REOPENED": "Came back",
+      "READY_FOR_RETEST": "Ready to Retest",
+      "VERIFIED": "Checked, All Good",
+      "REOPENED": "Came Back",
       "CLOSED": "Done",
-      "WONT_FIX": "Won't be fixed"
+      "WONT_FIX": "Won't Be Fixed"
     },
     "severity": {
       "CRITICAL": "Critical",
       "HIGH": "Severe",
       "MEDIUM": "Moderate",
       "LOW": "Minor",
-      "INFO": "Info only"
+      "INFO": "Info Only"
     },
     "defectPriority": {
-      "URGENT": "Right away",
+      "URGENT": "Right Away",
       "HIGH": "High",
       "MEDIUM": "Medium",
       "LOW": "Low"
@@ -188,20 +188,20 @@
       "MUST_HAVE": "Must",
       "SHOULD_HAVE": "Important",
       "COULD_HAVE": "Extra",
-      "WONT_HAVE": "Not now"
+      "WONT_HAVE": "Not Now"
     },
     "testType": {
       "POSITIVE": "Positive",
       "NEGATIVE": "Negative",
-      "RBAC": "Access rights",
-      "SLA": "Service time (SLA)",
-      "UI_UX": "Look and feel (UI/UX)",
+      "RBAC": "Access Rights",
+      "SLA": "Service Time (SLA)",
+      "UI_UX": "Look and Feel (UI/UX)",
       "INTEGRATION": "Integration",
       "OTHER": "Other"
     },
     "caseStatus": {
       "DRAFT": "Draft",
-      "READY": "Ready to test",
+      "READY": "Ready to Test",
       "ARCHIVED": "Archived"
     },
     "runStatus": {
@@ -212,21 +212,21 @@
     },
     "role": {
       "ADMIN": "Admin",
-      "QA_LEAD": "QA Lead (old role)",
+      "QA_LEAD": "QA Lead (Old Role)",
       "TESTER": "User",
       "DEVELOPER": "Developer",
       "VIEWER": "Observer"
     },
     "caseSource": {
       "MANUAL": "Manual",
-      "LEGACY_IMPORT": "Legacy Excel import",
-      "AI_IMPORT": "AI-generated import"
+      "LEGACY_IMPORT": "Legacy Excel Import",
+      "AI_IMPORT": "AI-Generated Import"
     },
     "defectSource": {
       "UAT": "UAT",
-      "USER_REPORT": "User report",
+      "USER_REPORT": "User Report",
       "OTHER": "Other",
-      "PUBLIC": "Public report"
+      "PUBLIC": "Public Report"
     },
     "cycleStatus": {
       "PLANNED": "Planned",
@@ -250,13 +250,13 @@
       "PREVIEW": "Preview",
       "IMPORTING": "Applying",
       "COMPLETED": "Completed",
-      "PARTIAL": "Partly completed",
+      "PARTIAL": "Partly Completed",
       "FAILED": "Failed"
     },
     "importMode": {
-      "CREATE_ONLY": "Create new only",
-      "UPDATE": "Update existing",
-      "NEW_REVISION": "Full revision"
+      "CREATE_ONLY": "Create New Only",
+      "UPDATE": "Update Existing",
+      "NEW_REVISION": "Full Revision"
     },
     "importRowStatus": {
       "PENDING": "Pending",
@@ -272,44 +272,44 @@
       "UNCHANGED": "Unchanged"
     },
     "auditEntity": {
-      "test_case": "Test scenario",
+      "test_case": "Test Scenario",
       "test_run": "UAT",
-      "test_execution": "Test result",
-      "test_cycle": "Test phase",
-      "test_suite": "Scenario group",
+      "test_execution": "Test Result",
+      "test_cycle": "Test Phase",
+      "test_suite": "Scenario Group",
       "module": "Feature",
       "defect": "Problem",
-      "defect_comment": "Problem comment",
-      "file": "Evidence file",
+      "defect_comment": "Problem Comment",
+      "file": "Evidence File",
       "import_job": "Import",
-      "report": "Report download",
+      "report": "Report Download",
       "project": "Project",
-      "project_member": "Project member",
-      "user": "User account",
-      "system_setting": "Site settings",
-      "recovery_request": "Account recovery request",
-      "reset_link": "Password link",
+      "project_member": "Project Member",
+      "user": "User Account",
+      "system_setting": "Site Settings",
+      "recovery_request": "Account Recovery Request",
+      "reset_link": "Password Link",
       "workshop_table": "Group"
     },
     "auditAction": {
       "CREATE": "Created",
       "UPDATE": "Changed",
-      "STATUS_CHANGE": "Status changed",
+      "STATUS_CHANGE": "Status Changed",
       "ARCHIVE": "Archived",
       "DELETE": "Deleted",
       "IMPORT": "Imported",
-      "EXPORT": "Downloaded as a file",
+      "EXPORT": "Downloaded as a File",
       "DOWNLOAD": "Downloaded",
-      "LOGIN": "Signed in",
-      "LOGOUT": "Signed out",
-      "PASSWORD_CHANGE": "Password changed",
-      "PASSWORD_RESET": "Password set again",
+      "LOGIN": "Signed In",
+      "LOGOUT": "Signed Out",
+      "PASSWORD_CHANGE": "Password Changed",
+      "PASSWORD_RESET": "Password Set Again",
       "REVOKE": "Revoked",
-      "CONFIRM": "Also seen",
+      "CONFIRM": "Also Seen",
       "REVIEW": "Reviewed",
-      "ACTIVATE": "Account activated",
-      "COPY": "Copied to another phase",
-      "MOVE": "Moved to another phase"
+      "ACTIVATE": "Account Activated",
+      "COPY": "Copied to Another Phase",
+      "MOVE": "Moved to Another Phase"
     },
     "roleHelp": {
       "TESTER": "Opens the UATs they were added to, tries their scenarios, records results and reports problems.",
@@ -331,84 +331,84 @@
     "caseCode": "Code",
     "title": "Title",
     "module": "Feature",
-    "suite": "Scenario group",
+    "suite": "Scenario Group",
     "category": "Category",
     "priority": "Priority",
-    "type": "Test type",
+    "type": "Test Type",
     "status": "Status",
     "version": "Version",
     "updatedAt": "Updated",
     "createdAt": "Created",
     "actor": "Actor",
     "preconditions": "Preconditions",
-    "steps": "Test steps",
-    "expectedResult": "Expected result",
-    "requirementRefs": "Requirement references",
+    "steps": "Test Steps",
+    "expectedResult": "Expected Result",
+    "requirementRefs": "Requirement References",
     "source": "Source",
-    "contentLanguage": "Content language",
-    "assignee": "Assigned to",
+    "contentLanguage": "Content Language",
+    "assignee": "Assigned To",
     "reporter": "Reporter",
     "severity": "Impact",
     "attempts": "Attempts",
-    "lastTested": "Last tested",
-    "linkedBugs": "Linked problems",
+    "lastTested": "Last Tested",
+    "linkedBugs": "Linked Problems",
     "environment": "Environment",
     "environmentUrl": "Environment URL",
-    "build": "App version",
+    "build": "App Version",
     "cycle": "Phase",
     "period": "Period",
     "progress": "Progress",
-    "bugCode": "Problem code",
+    "bugCode": "Problem Code",
     "description": "Description",
-    "stepsToReproduce": "Steps to reproduce",
-    "expectedBehavior": "Expected behaviour",
-    "actualBehavior": "Actual behaviour",
+    "stepsToReproduce": "Steps to Reproduce",
+    "expectedBehavior": "Expected Behaviour",
+    "actualBehavior": "Actual Behaviour",
     "browser": "Browser",
-    "fixedIn": "Fixed in version",
+    "fixedIn": "Fixed in Version",
     "run": "UAT",
     "name": "Name",
     "attempt": "Attempt #{{n}}",
     "result": "Result",
-    "testedAt": "Tested at",
+    "testedAt": "Tested At",
     "role": "Role",
     "none": "-",
     "email": "Email",
     "password": "Password",
     "displayName": "Name",
-    "language": "Interface language",
-    "testSteps": "Test steps",
-    "moduleCode": "Feature code",
-    "referenceDocument": "Reference document",
-    "referenceVersion": "Document version",
-    "accountStatus": "Account status",
-    "runCode": "UAT code",
-    "cycleCode": "Phase code",
-    "startsOn": "Start date",
-    "endsOn": "End date",
+    "language": "Interface Language",
+    "testSteps": "Test Steps",
+    "moduleCode": "Feature Code",
+    "referenceDocument": "Reference Document",
+    "referenceVersion": "Document Version",
+    "accountStatus": "Account Status",
+    "runCode": "UAT Code",
+    "cycleCode": "Phase Code",
+    "startsOn": "Start Date",
+    "endsOn": "End Date",
     "device": "Device",
-    "os": "Operating system",
+    "os": "Operating System",
     "notes": "Notes",
     "reason": "Reason",
-    "actualResult": "Actual result",
-    "executionKind": "Attempt type",
+    "actualResult": "Actual Result",
+    "executionKind": "Attempt Type",
     "tester": "Tester",
     "runCount": "UATs",
     "severityHint": "How badly users are affected. Critical: the service cannot be used at all.",
     "priorityHint": "How soon it must be fixed. It can differ from the impact.",
     "phase": "Phase",
     "feature": "Feature",
-    "latestResult": "Latest result"
+    "latestResult": "Latest Result"
   },
   "pages": {
     "login": {
-      "title": "Sign in to TestBoard",
+      "title": "Sign In to TestBoard",
       "demoNotice": "Sample mode: this page uses sample data without a server, so nothing real is saved.",
       "demoUser": "You will sign in as {{name}} ({{role}}) in the sample project.",
-      "submit": "Sign in",
+      "submit": "Sign In",
       "invalid": "Incorrect email or password.",
       "locked": "Too many failed attempts. Try again in 15 minutes.",
       "noAccount": "No account yet? Accounts are created by a TestBoard Admin. Ask an Admin for one.",
-      "titleSite": "Sign in to {{name}}",
+      "titleSite": "Sign In to {{name}}",
       "support": "Need help? {{contact}}",
       "remember": "Keep me signed in on this device"
     },
@@ -421,45 +421,45 @@
       "runs_other": "{{count}} UATs",
       "openBugs_one": "{{count}} open problem",
       "openBugs_other": "{{count}} open problems",
-      "yourRole": "Your task: {{role}}",
-      "empty": "You are not a member of any project yet. Ask an Admin to add you, or open My tasks if you are listed at a group.",
-      "create": "Create project",
-      "emptyAdminTitle": "No projects yet",
-      "emptyAdmin": "Create the first project, then follow the \"Start here\" steps on the project home.",
+      "yourRole": "Your Task: {{role}}",
+      "empty": "You are not a member of any project yet. Ask an Admin to add you, or open My Tasks if you are listed at a group.",
+      "create": "Create Project",
+      "emptyAdminTitle": "No Projects Yet",
+      "emptyAdmin": "Create the first project, then follow the \"Start Here\" steps on the project home.",
       "archived": "Archived",
-      "signedInAs": "You are signed in as {{role}}",
+      "signedInAs": "You Are Signed In as {{role}}",
       "welcome": "Welcome, {{name}}",
       "welcomeAdmin": "Choose a project to manage, or create a new one. Inside a project the menu on the left follows the order of the work.",
-      "welcomeUser": "Choose a project to start, or open My tasks to see everything assigned to you.",
-      "youManage": "You manage this project",
-      "open": "Open project"
+      "welcomeUser": "Choose a project to start, or open My Tasks to see everything assigned to you.",
+      "youManage": "You Manage This Project",
+      "open": "Open Project"
     },
     "dashboard": {
-      "title": "Project home",
-      "kpiPlanned": "Test scenarios planned",
+      "title": "Project Home",
+      "kpiPlanned": "Test Scenarios Planned",
       "kpiExecuted": "Tried",
-      "kpiPassRate": "Share as expected",
-      "kpiOpenBugs": "Open problems",
-      "kpiCriticalHigh": "Critical & high problems",
-      "statusHeading": "Latest test scenario status",
-      "statusNote": "Counted from the latest attempt of each test scenario in a UAT. Retests are not counted twice; \"Could not try\", \"Skipped\" and \"Not tried yet\" never count as \"As expected\".",
-      "statusBarLabel": "Latest status distribution: {{summary}}",
-      "severityHeading": "Open problems by impact",
+      "kpiPassRate": "Share as Expected",
+      "kpiOpenBugs": "Open Problems",
+      "kpiCriticalHigh": "Critical & High Problems",
+      "statusHeading": "Latest Test Scenario Status",
+      "statusNote": "Counted from the latest attempt of each test scenario in a UAT. Retests are not counted twice; \"Could Not Try\", \"Skipped\" and \"Not Tried Yet\" never count as \"As Expected\".",
+      "statusBarLabel": "Latest Status Distribution: {{summary}}",
+      "severityHeading": "Open Problems by Impact",
       "severityBarLabel": "{{severity}}: {{count}} open problems",
-      "runsHeading": "UAT progress",
-      "recentBugs": "Recent problems",
+      "runsHeading": "UAT Progress",
+      "recentBugs": "Recent Problems",
       "noRuns": "No UATs in this project yet.",
       "noBugs": "No problems in this project yet.",
       "noRunCases": "No test scenarios have been scheduled in a UAT yet.",
       "subtitle": "Summary of the testing progress and problems in this project."
     },
     "cases": {
-      "title": "Test scenarios",
+      "title": "Test Scenarios",
       "subtitle": "The steps to try and the expected result. Record results right on a scenario or in a UAT.",
       "searchPlaceholder": "Search code or title…",
       "empty": "No test scenarios in this project yet.",
       "emptyFiltered": "No test scenarios match the filters.",
-      "create": "Create test scenario"
+      "create": "Create Test Scenario"
     },
     "caseDetail": {
       "tabOverview": "Overview",
@@ -475,12 +475,12 @@
       "restored": "{{code}} restored as Draft.",
       "cloned": "Duplicate {{code}} created as Draft.",
       "archivedNotice": "This test scenario is archived. Restore it before editing.",
-      "files": "Reference documents",
+      "files": "Reference Documents",
       "tabResults": "Results",
-      "record": "Record result",
+      "record": "Record Result",
       "recordHint": "Record a test result right here, no UAT needed. Results from UATs show in this list too.",
       "noResults": "Nobody has recorded a result for this scenario yet.",
-      "latest": "Latest result",
+      "latest": "Latest Result",
       "withoutUat": "Without a UAT",
       "attempt": "Attempt {{n}}",
       "evidence_one": "{{count}} piece of evidence",
@@ -494,7 +494,7 @@
       "newRun": "New UAT"
     },
     "runDetail": {
-      "casesHeading": "Test scenarios in this UAT",
+      "casesHeading": "Test Scenarios in This UAT",
       "snapshotNote": "Title and version come from the copy saved when the scenario was added to this UAT, so later edits never change past results.",
       "emptyFiltered": "No test scenarios with this status.",
       "unassigned": "Unassigned",
@@ -521,17 +521,17 @@
         "COMPLETED": "The UAT is complete. Reopen it for retests, or lock it once the results are approved.",
         "LOCKED": "The UAT is locked and final."
       },
-      "addCases": "Add test scenarios",
-      "addHeading": "Add test scenarios to the UAT",
+      "addCases": "Add Test Scenarios",
+      "addHeading": "Add Test Scenarios to the UAT",
       "addHint": "Only Ready test scenarios can be added. A copy of each one is saved with the UAT.",
-      "addSearch": "Search code or title",
-      "addAssignee": "Assign to",
+      "addSearch": "Search Code or Title",
+      "addAssignee": "Assign To",
       "addSubmit": "Add ({{count}})",
       "addEmpty": "No matching Ready test scenarios.",
       "inRun": "Already in UAT",
       "added": "{{added}} test scenarios added.",
       "addedSkipped": "{{added}} added, {{skipped}} skipped (already in the UAT or not Ready).",
-      "selectAll": "Select all test scenarios",
+      "selectAll": "Select All Test Scenarios",
       "selectRow": "Select {{code}}",
       "selected": "{{count}} selected",
       "assignApply": "Apply",
@@ -543,8 +543,8 @@
       "removeBlocked": "Test scenarios that already have results cannot be removed.",
       "removed": "{{count}} test scenarios removed from the UAT.",
       "assigneeFilter": "Assignment",
-      "myTasks": "My tasks",
-      "continueTesting": "Continue testing"
+      "myTasks": "My Tasks",
+      "continueTesting": "Continue Testing"
     },
     "bugs": {
       "title": "Problems",
@@ -552,83 +552,83 @@
       "searchPlaceholder": "Search problem code or title…",
       "empty": "No problems in this project yet.",
       "emptyFiltered": "No problems match the filters.",
-      "newBug": "Report a problem",
+      "newBug": "Report a Problem",
       "assigneeFilter": "Assignment",
-      "mine": "Assigned to me",
+      "mine": "Assigned to Me",
       "unassigned": "Unassigned",
-      "noCycle": "No phase"
+      "noCycle": "No Phase"
     },
     "bugDetail": {
       "details": "Details",
-      "linkedExecutions": "Linked attempts",
+      "linkedExecutions": "Linked Attempts",
       "noLinked": "Standalone problem - not linked to a test attempt.",
-      "history": "Status history",
-      "created": "Created with status {{to}}",
+      "history": "Status History",
+      "created": "Created with Status {{to}}",
       "comments": "Comments",
       "noComments": "No comments yet.",
       "action": {
-        "IN_PROGRESS": "Start fixing",
-        "FIXED": "Mark fixed",
-        "READY_FOR_RETEST": "Ready for retest",
-        "VERIFIED": "Mark as checked, all good",
+        "IN_PROGRESS": "Start Fixing",
+        "FIXED": "Mark Fixed",
+        "READY_FOR_RETEST": "Ready for Retest",
+        "VERIFIED": "Mark as Checked, All Good",
         "REOPENED": "Reopen",
-        "CLOSED": "Close problem",
-        "WONT_FIX": "Won't fix"
+        "CLOSED": "Close Problem",
+        "WONT_FIX": "Won't Fix"
       },
       "statusTitle": "Change {{code}} to \"{{status}}\"?",
       "statusNote": "The change is recorded in the status history with your name.",
       "statusHint": {
-        "VERIFIED": "Make sure the retest result is \"As expected\". Earlier test results do not change.",
-        "REOPENED": "Explain why the problem is reopened, e.g. the retest is still \"Not as expected\".",
+        "VERIFIED": "Make sure the retest result is \"As Expected\". Earlier test results do not change.",
+        "REOPENED": "Explain why the problem is reopened, e.g. the retest is still \"Not as Expected\".",
         "WONT_FIX": "Explain why the problem will not be fixed.",
         "CLOSED": "A closed problem can still be reopened if it happens again."
       },
       "statusChanged": "{{code}} is now: {{status}}.",
-      "workflowHint": "Flow: Open → In progress → Fixed → Ready for retest → Verified → Closed.",
-      "commentLabel": "Write a comment",
+      "workflowHint": "Flow: Open → In Progress → Fixed → Ready for Retest → Verified → Closed.",
+      "commentLabel": "Write a Comment",
       "commentPlaceholder": "Update, question or check result…",
-      "commentSubmit": "Send comment",
+      "commentSubmit": "Send Comment",
       "commentAdded": "Comment sent.",
-      "unlink": "Unlink {{case}} attempt #{{n}}",
+      "unlink": "Unlink {{case}} Attempt #{{n}}",
       "unlinkTitle": "Unlink {{case}} attempt #{{n}}?",
       "unlinkBody": "The test result is not deleted; only its link to this problem is removed.",
       "unlinked": "Link removed.",
       "files": "Attachments",
       "legacyReporter": "{{name}} (from an imported file)",
-      "importedFrom": "Imported from",
-      "reportedAt": "Reported on"
+      "importedFrom": "Imported From",
+      "reportedAt": "Reported On"
     },
     "comingSoon": {
-      "title": "Coming soon",
+      "title": "Coming Soon",
       "body": "{{feature}} is built in Milestone {{milestone}}. See the roadmap in the README.",
-      "back": "Back to dashboard"
+      "back": "Back to Dashboard"
     },
     "notFound": {
-      "title": "Page not found",
+      "title": "Page Not Found",
       "body": "The address you opened does not exist or has moved.",
       "project": "Project not found, or you are not a member of it.",
       "item": "This item was not found in the project.",
-      "home": "Go to projects"
+      "home": "Go to Projects"
     },
     "caseForm": {
-      "newTitle": "Create test scenario",
+      "newTitle": "Create Test Scenario",
       "editTitle": "Edit {{code}}",
       "codeHint": "Leave empty to generate one, e.g. UAT-AUTH-001.",
       "statusHint": "Draft scenarios are not used in UATs yet; Ready scenarios can be added to a UAT.",
       "stepsHint": "One step per line, starting with a number (1., 2., ...). Text is stored as written.",
-      "changeReason": "Reason for change",
+      "changeReason": "Reason for Change",
       "changeReasonHint": "Recorded in the revision history.",
       "versionNote": "Saving creates version {{next}}. UATs already in progress keep their own version.",
-      "noModule": "No feature",
-      "noSuite": "No scenario group",
+      "noModule": "No Feature",
+      "noSuite": "No Scenario Group",
       "created": "Test scenario {{code}} created.",
       "saved": "Changes saved (version {{version}}).",
       "phaseHint": "The phase folder this scenario is saved in. UATs of that phase use it automatically once it is Ready."
     },
     "members": {
-      "title": "Project members",
+      "title": "Project Members",
       "subtitle": "Users who can open this project. They see the UATs they were added to.",
-      "addTitle": "Add a member",
+      "addTitle": "Add a Member",
       "emailHint": "If this person has no account yet, you will be asked for their name to create one.",
       "added": "{{name}} added as {{role}}.",
       "roleChanged": "{{name}} is now {{role}}.",
@@ -639,21 +639,21 @@
       "inactive": "Inactive",
       "readOnly": "Only Admins can change the members.",
       "roleLabel": "Task of {{name}}",
-      "nameLabel": "Full name",
+      "nameLabel": "Full Name",
       "nameHint": "There is no account with this e-mail yet. Enter the name and press Add to create one. The person activates it with an activation link.",
-      "notActivated": "Not activated",
+      "notActivated": "Not Activated",
       "notActivatedHint": "The account was made from a name and e-mail; the person has not chosen a password yet.",
       "changeTitle": "Change the task of {{name}}?",
       "changeBody": "New task: {{role}}. {{help}}",
-      "change": "Change task",
-      "tasksTitle": "Kind of member",
+      "change": "Change Task",
+      "tasksTitle": "Kind of Member",
       "adminsNote": "Admins and Super Admins can manage every project, so they do not need to be added here."
     },
     "projectSettings": {
       "modules": "Features",
-      "suites": "Scenario groups",
-      "addModule": "Add feature",
-      "addSuite": "Add scenario group",
+      "suites": "Scenario Groups",
+      "addModule": "Add Feature",
+      "addSuite": "Add Scenario Group",
       "moduleCodeHint": "Upper case, no spaces, e.g. AUTH.",
       "caseCount_one": "{{count}} test scenario",
       "caseCount_other": "{{count}} test scenarios",
@@ -663,32 +663,32 @@
       "noSuites": "No scenario groups yet.",
       "readOnly": "Only Admins can add features and scenario groups.",
       "editModule": "Edit",
-      "editModuleTitle": "Edit feature {{code}}",
+      "editModuleTitle": "Edit Feature {{code}}",
       "moduleCodeEditHint": "Existing test scenarios keep their current code (e.g. UAT-LPL-001); new test scenarios use the new feature code. Use the new feature code when importing.",
       "moduleSaved": "Feature {{code}} saved.",
       "subtitle": "The features and scenario groups of this project."
     },
     "profile": {
-      "title": "My profile",
+      "title": "My Profile",
       "account": "Account",
       "saved": "Profile saved.",
-      "passwordTitle": "Change password",
-      "currentPassword": "Current password",
-      "newPassword": "New password",
-      "confirmPassword": "Repeat new password",
+      "passwordTitle": "Change Password",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Repeat New Password",
       "passwordHint": "At least 8 characters. A long sentence is safer than a short complex word.",
       "mismatch": "The confirmation does not match the new password.",
       "passwordChanged": "Password changed. Other devices have been signed out.",
       "demoNote": "DEMO mode: password changes are not really stored.",
       "devices": {
-        "title": "Signed-in devices",
+        "title": "Signed-In Devices",
         "subtitle": "Devices that can still open your account without signing in again. If you do not recognise one, sign out all other devices and change your password.",
-        "unknown": "Unknown device",
-        "current": "This device",
-        "lastSeen": "Last active {{date}}",
-        "rememberedUntil": "Remembered until {{date}}",
+        "unknown": "Unknown Device",
+        "current": "This Device",
+        "lastSeen": "Last Active {{date}}",
+        "rememberedUntil": "Remembered Until {{date}}",
         "notRemembered": "Signs out when the browser closes or after inactivity",
-        "revokeOthers": "Sign out all other devices",
+        "revokeOthers": "Sign Out All Other Devices",
         "revokeTitle": "Sign out all other devices?",
         "revokeBody_one": "{{count}} other device will be signed out and must sign in again. This device stays signed in.",
         "revokeBody_other": "{{count}} other devices will be signed out and must sign in again. This device stays signed in.",
@@ -699,9 +699,9 @@
       "title": "Users",
       "subtitle": "Super Admin only: create accounts, set their website role and help with account recovery.",
       "search": "Search name or email…",
-      "create": "Create account",
+      "create": "Create Account",
       "created": "Account {{email}} created.",
-      "tempPasswordTitle": "Temporary password for {{email}}",
+      "tempPasswordTitle": "Temporary Password for {{email}}",
       "tempPasswordBody": "Shown only this once. Hand it over securely and ask the owner to change it in Profile right away.",
       "active": "Active",
       "inactive": "Inactive",
@@ -714,35 +714,35 @@
       "empty": "No matching users.",
       "permanent": "Permanent Super Admin",
       "permanentHint": "Owner account: nobody can revoke or deactivate it from the website.",
-      "resetLink": "Reset link",
-      "roleLegend": "Website role",
-      "roleOf": "Website role of {{name}}",
+      "resetLink": "Reset Link",
+      "roleLegend": "Website Role",
+      "roleOf": "Website Role of {{name}}",
       "roleChangeTitle": "Make {{name}} a {{role}}?",
-      "roleChange": "Change role"
+      "roleChange": "Change Role"
     },
     "cycles": {
-      "title": "Test phases",
+      "title": "Test Phases",
       "subtitle": "A phase is one round of testing in a given period (e.g. UAT Stage 1). UATs and groups always belong to a phase.",
       "empty": "No test phases in this project yet.",
-      "newHeading": "New phase",
+      "newHeading": "New Phase",
       "codeHint": "Capital letters, digits and hyphens. Example: PHASE-1 or UAT-STAGE-1",
       "created": "Phase {{code}} created.",
       "updated": "Phase {{code}} updated.",
-      "statusLabel": "Status of phase {{code}}",
+      "statusLabel": "Status of Phase {{code}}",
       "runs": "{{count}} UATs",
       "dateOrder": "The end date must not be before the start date.",
       "edit": "Edit",
-      "editTitle": "Edit phase {{code}}",
+      "editTitle": "Edit Phase {{code}}",
       "editCodeHint": "Letters, numbers, dot, dash or underscore (e.g. PHASE-1). Existing UATs and problems stay linked to this phase.",
       "statusConfirmTitle": "Change {{code}} to {{status}}?",
       "statusConfirmBody": "The phase status tells whether its UATs and tables are being worked on. It can be changed again any time.",
-      "statusConfirm": "Change status"
+      "statusConfirm": "Change Status"
     },
     "runForm": {
       "newTitle": "New UAT",
       "editTitle": "Edit UAT {{code}}",
       "codeHint": "Leave empty to generate one (RUN-YYYYMMDD-N).",
-      "noCycle": "No phase",
+      "noCycle": "No Phase",
       "urlHint": "Address of the site under test, starting with https://",
       "invalidUrl": "The URL must start with http:// or https://",
       "created": "UAT {{code}} created. Add test scenarios, then start the UAT.",
@@ -750,30 +750,30 @@
     },
     "execution": {
       "scenarioTab": "Scenario",
-      "resultTab": "Record result",
+      "resultTab": "Record Result",
       "historyTab": "History",
-      "snapshotVersion": "Version {{version}} (saved with the UAT)",
+      "snapshotVersion": "Version {{version}} (Saved with the UAT)",
       "newerVersion": "The test scenario was updated to version {{current}} after it was added to the UAT. This page keeps using version {{version}} so results stay consistent.",
       "noSteps": "Steps are not numbered. Follow the step text above.",
       "stepLabel": "Step {{n}}",
-      "stepResult": "Result of step {{n}}",
-      "stepActual": "Actual result of step {{n}}",
+      "stepResult": "Result of Step {{n}}",
+      "stepActual": "Actual Result of Step {{n}}",
       "stepExpected": "Expected:",
-      "markAllPassed": "Mark all steps as expected",
+      "markAllPassed": "Mark All Steps as Expected",
       "stepsMarked": "{{done}}/{{total}} steps marked",
-      "resultHeading": "Record result",
-      "resultLabel": "Test result",
-      "actualHint": "Required for \"Not as expected\". Describe what happened, not what was expected.",
-      "reasonHint": "Required for \"Could not try\" or \"Skipped\".",
-      "envHeading": "Test environment",
+      "resultHeading": "Record Result",
+      "resultLabel": "Test Result",
+      "actualHint": "Required for \"Not as Expected\". Describe what happened, not what was expected.",
+      "reasonHint": "Required for \"Could Not Try\" or \"Skipped\".",
+      "envHeading": "Test Environment",
       "attemptNext": "Will be saved as attempt #{{n}}.",
-      "previous": "Previous attempt",
-      "save": "Save result",
-      "saveNext": "Save & next",
+      "previous": "Previous Attempt",
+      "save": "Save Result",
+      "saveNext": "Save & Next",
       "saved": "Attempt #{{n}} saved: {{status}}.",
       "chooseResult": "Choose a test result first.",
-      "prev": "Previous test scenario",
-      "next": "Next test scenario",
+      "prev": "Previous Test Scenario",
+      "next": "Next Test Scenario",
       "locked": {
         "PLANNED": "The UAT has not started. Results can be recorded once an Admin starts the UAT.",
         "COMPLETED": "The UAT is complete. Ask an Admin to reopen it for retests.",
@@ -782,59 +782,59 @@
       "notAssigned": "This test scenario is assigned to {{name}}. You can only record results for test scenarios assigned to you.",
       "notAssignedNobody": "This test scenario is not assigned yet. Ask an Admin to assign it to you.",
       "readOnly": "Your role can only view test results.",
-      "historyHeading": "Attempt history",
+      "historyHeading": "Attempt History",
       "historyEmpty": "No attempts yet.",
-      "stepResults": "Step results",
-      "bugsHeading": "Linked problems",
+      "stepResults": "Step Results",
+      "bugsHeading": "Linked Problems",
       "bugsEmpty": "No linked problems yet.",
-      "openEnvironment": "Open the test environment",
-      "conflict": "Result not saved: {{message}}",
+      "openEnvironment": "Open the Test Environment",
+      "conflict": "Result Not Saved: {{message}}",
       "stepsPassed": "{{passed}}/{{total}} steps as expected",
-      "reportBug": "Report a problem from attempt #{{n}}",
-      "linkBug": "Link an existing problem",
-      "linkSearch": "Search open problems",
+      "reportBug": "Report a Problem from Attempt #{{n}}",
+      "linkBug": "Link an Existing Problem",
+      "linkSearch": "Search Open Problems",
       "linkEmpty": "No matching open problems.",
       "linkAction": "Link {{code}}",
       "linked": "Problem {{code}} linked to attempt #{{n}}.",
-      "bugsHint": "A \"Not as expected\" result does not become a problem report by itself. Report a new problem or link an existing one.",
+      "bugsHint": "A \"Not as Expected\" result does not become a problem report by itself. Report a new problem or link an existing one.",
       "bugsNeedAttempt": "Record a test result first to report or link a problem.",
-      "evidenceHeading": "Evidence (screenshots, documents, logs)",
+      "evidenceHeading": "Evidence (Screenshots, Documents, Logs)",
       "stepLegend": "Mark each step (optional):",
-      "routineTitle": "Record result",
-      "backToScenario": "Back to the scenario"
+      "routineTitle": "Record Result",
+      "backToScenario": "Back to the Scenario"
     },
     "bugForm": {
-      "newTitle": "Report a problem",
-      "editTitle": "Edit problem {{code}}",
+      "newTitle": "Report a Problem",
+      "editTitle": "Edit Problem {{code}}",
       "fromExecution": "This problem will be linked to {{run}} · {{case}} · attempt #{{n}}. The fields below come from that test result; review and complete them.",
       "titleHint": "Short and specific, e.g. \"Save button does nothing on the job form\".",
-      "describe": "Problem description",
+      "describe": "Problem Description",
       "classify": "Classification",
       "environment": "Environment",
-      "noModule": "No feature",
+      "noModule": "No Feature",
       "unassigned": "Unassigned",
       "assigneeHint": "Only an Admin can assign a problem.",
       "lockedField": "Some fields are locked because your role cannot change them.",
       "created": "Problem {{code}} created.",
       "saved": "Problem changes saved.",
-      "attemptFiles": "Include the evidence of attempt #{{n}}",
-      "newFiles": "More evidence",
-      "noCycle": "No phase",
+      "attemptFiles": "Include the Evidence of Attempt #{{n}}",
+      "newFiles": "More Evidence",
+      "noCycle": "No Phase",
       "cycleFromRun": "Leave empty to use the phase of the UAT where this problem was found."
     },
     "evidence": {
-      "title": "Photos & evidence",
+      "title": "Photos & Evidence",
       "subtitle": "All screenshots, documents and notes that prove the testing. Only project members can open them.",
       "empty": "No evidence files in this project yet.",
       "emptyFiltered": "No files match the filters.",
       "searchPlaceholder": "Search file name…",
-      "unlinkedOnly": "Not used yet",
-      "usedIn": "Used in",
-      "notUsed": "Not used anywhere yet",
+      "unlinkedOnly": "Not Used Yet",
+      "usedIn": "Used In",
+      "notUsed": "Not Used Anywhere Yet",
       "deleteTitle": "Delete {{name}}?",
       "deleteBody": "An unused file is hidden and can no longer be opened.",
       "deleted": "File deleted.",
-      "upload": "Upload files",
+      "upload": "Upload Files",
       "uploadHint": "Files uploaded here are kept as project evidence and can be opened by every project member.",
       "uploader": "Uploaded by {{name}}"
     },
@@ -842,14 +842,14 @@
       "title": "Import from Excel",
       "subtitle": "Bring in many test scenarios or problems at once from an Excel file. Every row is checked first and you decide before anything is saved.",
       "leadsOnly": "Only an Admin can import.",
-      "newImport": "New import",
+      "newImport": "New Import",
       "drop": "Drag an XLSX, CSV or JSON file here",
-      "choose": "Choose file",
+      "choose": "Choose File",
       "rules": "Up to 40 MB · Excel (many sheets, embedded screenshots) · CSV template · AI JSON v1.0",
-      "templateCsv": "CSV template",
-      "templateJson": "AI JSON sample",
+      "templateCsv": "CSV Template",
+      "templateJson": "AI JSON Sample",
       "uploading": "Uploading and reading the file…",
-      "history": "Import history",
+      "history": "Import History",
       "empty": "No imports in this project yet.",
       "rowsSummary": "{{total}} rows · {{valid}} valid · {{invalid}} invalid",
       "fileError": {
@@ -870,74 +870,74 @@
       },
       "targetQuestion": "What do you want to import?",
       "target": {
-        "TEST_CASES": "Test scenarios",
+        "TEST_CASES": "Test Scenarios",
         "DEFECTS": "Problems"
       },
       "targetHint": {
         "TEST_CASES": "A test scenario library, optionally with old UAT results (and screenshots).",
-        "DEFECTS": "Problems from a tracker: \"Not as expected\" rows and user complaints, with impact and screenshots."
+        "DEFECTS": "Problems from a tracker: \"Not as Expected\" rows and user complaints, with impact and screenshots."
       }
     },
     "importJob": {
-      "sheets": "Sheets and columns",
+      "sheets": "Sheets and Columns",
       "sheetsHint": "Select the sheets with the official test scenarios. Old versions or copies are better left out.",
-      "include": "Import sheet {{name}}",
+      "include": "Import Sheet {{name}}",
       "hidden": "Hidden",
-      "headerRow": "Header row",
-      "module": "Feature code",
+      "headerRow": "Header Row",
+      "module": "Feature Code",
       "moduleHint": "Used when a row has no feature column.",
-      "suite": "Scenario group name",
-      "reference": "Reference document: {{doc}}",
+      "suite": "Scenario Group Name",
+      "reference": "Reference Document: {{doc}}",
       "referenceVersion": "version {{version}}",
       "images": "{{count}} images",
       "rows": "{{count}} rows",
-      "mapping": "Column mapping",
+      "mapping": "Column Mapping",
       "mappingHint": "Unused columns are still kept as source data.",
       "column": "Column \"{{name}}\"",
-      "ignore": "Not imported",
-      "groupCase": "Test scenario",
-      "groupResult": "Legacy UAT result",
+      "ignore": "Not Imported",
+      "groupCase": "Test Scenario",
+      "groupResult": "Legacy UAT Result",
       "sample": "Example: {{value}}",
       "noHeader": "No header found automatically; enter the header row number.",
-      "options": "Import options",
+      "options": "Import Options",
       "mode": "When a test scenario code already exists",
       "modeHint": {
         "CREATE_ONLY": "Skip existing ones. Safe for importing the same file again.",
         "UPDATE": "Filled columns overwrite the old content; a new version is created.",
         "NEW_REVISION": "The definition is fully replaced from the file; a new version is created."
       },
-      "caseStatus": "Status of new test scenarios",
-      "results": "Also migrate legacy UAT results",
+      "caseStatus": "Status of New Test Scenarios",
+      "results": "Also Migrate Legacy UAT Results",
       "resultsHint": "Status, date, tester name (as text, no accounts are created) and embedded screenshots go into a new UAT. Test scenarios become Ready.",
-      "runName": "UAT name",
+      "runName": "UAT Name",
       "runEnvironment": "Environment",
       "runBuild": "Build/version",
       "check": "Check",
       "preview": "Preview",
       "counts": {
-        "create": "To create",
-        "update": "To update",
+        "create": "To Create",
+        "update": "To Update",
         "unchanged": "Unchanged",
-        "review": "Needs review",
+        "review": "Needs Review",
         "duplicate": "Duplicates",
         "invalid": "Invalid"
       },
-      "newModules": "New features: {{list}}",
-      "newSuites": "New scenario groups: {{list}}",
-      "statusMap": "Result status mapping",
+      "newModules": "New Features: {{list}}",
+      "newSuites": "New Scenario Groups: {{list}}",
+      "statusMap": "Result Status Mapping",
       "statusMapHint": "Labels such as Closed/Open from Retest Status are never translated automatically; choose yourself or leave them without a result.",
-      "statusLabel": "Status \"{{label}}\" ({{count}} rows)",
-      "statusIgnore": "No result",
+      "statusLabel": "Status \"{{label}}\" ({{count}} Rows)",
+      "statusIgnore": "No Result",
       "imagesAuto": "{{count}} embedded images are linked to their rows automatically.",
-      "imagesReview": "Images to review ({{count}})",
+      "imagesReview": "Images to Review ({{count}})",
       "imagesReviewHint": "These images are not on a test scenario row (e.g. a logo in the title area). Assign a row number or leave them out.",
       "imageAt": "Image at {{sheet}}!{{anchor}}",
-      "imageRow": "Row number for image {{anchor}}",
+      "imageRow": "Row Number for Image {{anchor}}",
       "applyChanges": "Apply the mapping changes and check again.",
       "tabs": {
         "all": "All",
         "ok": "OK",
-        "review": "Needs review",
+        "review": "Needs Review",
         "DUPLICATE": "Duplicates",
         "ERROR": "Invalid",
         "IMPORTED": "Imported",
@@ -947,11 +947,11 @@
       "duplicateOf": "duplicate of {{ref}}",
       "duplicateExisting": "already in the project",
       "downloadErrors": "Download the issue list (CSV)",
-      "apply": "Apply import",
+      "apply": "Apply Import",
       "applyTitle": "Apply import {{name}}?",
       "applyBody": "{{create}} test scenarios are created and {{update}} updated. Invalid and duplicate rows are left out. Everything is applied at once.",
       "applying": "Applying the import… screenshots are being checked and compressed.",
-      "cancel": "Cancel import",
+      "cancel": "Cancel Import",
       "cancelTitle": "Cancel import {{name}}?",
       "cancelBody": "The uploaded file is deleted. No data changes.",
       "cancelled": "Import cancelled.",
@@ -964,7 +964,7 @@
       "summaryRun": "UAT {{code}}: {{executions}} results and {{images}} screenshots migrated",
       "imagesNotUsed": "{{count}} images not used",
       "openRun": "Open UAT",
-      "openCases": "View test scenarios",
+      "openCases": "View Test Scenarios",
       "failure": {
         "COMMIT_FAILED": "Something went wrong while applying; all changes were rolled back.",
         "INTERRUPTED": "The server stopped while applying; all changes were rolled back."
@@ -975,15 +975,15 @@
       "codeConflict": "When a code is already used by another test scenario",
       "codeConflictHint": "E.g. the hidden \"... 3\" sheet uses UAT-LPL-001 for different content. New code = the next number in that feature; the original code is kept in the history.",
       "conflictDecision": {
-        "SKIP": "Skip the row",
-        "NEW_CODE": "Create with a new code"
+        "SKIP": "Skip the Row",
+        "NEW_CODE": "Create with a New Code"
       },
       "conflicts_one": "Code conflicts ({{count}})",
       "conflicts_other": "Code conflicts ({{count}})",
       "conflictsHint": "These codes are already used by test scenarios with different content. Decide per row, then press \"Check\" again.",
       "conflictAll": {
-        "SKIP": "Skip all",
-        "NEW_CODE": "New codes for all"
+        "SKIP": "Skip All",
+        "NEW_CODE": "New Codes for All"
       },
       "conflictOther": {
         "EXISTING": "Already in the project:",
@@ -996,40 +996,40 @@
       "subtitle": "Summary of testing results and problems, data downloads and the project activity log.",
       "tabs": {
         "overview": "Overview",
-        "activity": "Activity log"
+        "activity": "Activity Log"
       },
       "filters": {
         "cycle": "Phase",
-        "allCycles": "All phases",
+        "allCycles": "All Phases",
         "module": "Feature",
-        "allModules": "All features",
-        "from": "From date",
-        "to": "To date",
+        "allModules": "All Features",
+        "from": "From Date",
+        "to": "To Date",
         "rangeInvalid": "The end date is before the start date; the end date is ignored."
       },
-      "howTitle": "How numbers are counted",
+      "howTitle": "How Numbers Are Counted",
       "how1": "Each test scenario in a UAT counts once, by its latest attempt. Retests are not counted twice.",
-      "how2": "Share as expected = the number of \"As expected\" divided by all test scenarios in the UATs. \"Not tried yet\", \"Could not try\" and \"Skipped\" never count as \"As expected\".",
+      "how2": "Share as expected = the number of \"As Expected\" divided by all test scenarios in the UATs. \"Not Tried Yet\", \"Could Not Try\" and \"Skipped\" never count as \"As Expected\".",
       "how3": "Periods are calendar days in WIB (UTC+7): UATs whose period overlaps, attempts tested and problems reported within the range.",
       "kpi": {
-        "runCases": "Test scenarios in UATs",
+        "runCases": "Test Scenarios in UATs",
         "executed": "Tried",
-        "passRate": "Share as expected",
+        "passRate": "Share as Expected",
         "attempts": "Attempts",
         "retests": "{{count}} retests",
-        "openBugs": "Open problems",
+        "openBugs": "Open Problems",
         "ofBugs": "of {{count}} problems"
       },
-      "statusHeading": "Latest status",
-      "byModule": "By feature",
+      "statusHeading": "Latest Status",
+      "byModule": "By Feature",
       "byRun": "By UAT",
-      "byTester": "By tester",
+      "byTester": "By Tester",
       "byTesterNote": "Every attempt a tester recorded, retests included.",
-      "defectsHeading": "Open problems by impact",
+      "defectsHeading": "Open Problems by Impact",
       "defectsSummary": "{{open}} open of {{total}} problems for these filters.",
       "col": {
         "module": "Feature",
-        "runCases": "Test scenarios",
+        "runCases": "Test Scenarios",
         "status": "Status",
         "passRate": "% as expected",
         "run": "UAT",
@@ -1037,30 +1037,30 @@
         "tester": "Tester",
         "attempts": "Attempts",
         "retests": "Retests",
-        "lastTested": "Last tested"
+        "lastTested": "Last Tested"
       },
-      "noModule": "No feature",
+      "noModule": "No Feature",
       "legacyTester": "imported",
       "empty": "No data for these filters yet.",
       "export": {
-        "heading": "Export data",
+        "heading": "Export Data",
         "description": "The filters above apply. Times are in WIB.",
         "dataset": "Data",
         "datasets": {
           "results": {
-            "title": "Latest result per test scenario",
+            "title": "Latest Result per Test Scenario",
             "hint": "One row per test scenario in a UAT: latest status, tester and linked problems."
           },
           "attempts": {
-            "title": "All attempts",
+            "title": "All Attempts",
             "hint": "Every attempt including retests, with result, tester and test time."
           },
           "defects": {
-            "title": "Problem list",
+            "title": "Problem List",
             "hint": "Problems reported for these filters, with linked test scenarios and UATs."
           },
           "cases": {
-            "title": "Test scenario library",
+            "title": "Test Scenario Library",
             "hint": "Same format as the import template. Only the feature filter applies."
           }
         },
@@ -1069,7 +1069,7 @@
           "csv": "CSV",
           "xlsx": "Excel (.xlsx)"
         },
-        "language": "Label language",
+        "language": "Label Language",
         "languages": {
           "id": "Indonesia",
           "en": "English"
@@ -1080,30 +1080,30 @@
         "leadsOnly": "Only Admins can export data."
       },
       "activity": {
-        "heading": "Activity log",
+        "heading": "Activity Log",
         "description": "Changes in this project are recorded automatically and cannot be edited. Visible to Admins only.",
-        "entity": "Data type",
+        "entity": "Data Type",
         "action": "Action",
         "actor": "User",
-        "system": "System (automatic)",
+        "system": "System (Automatic)",
         "noChanges": "No details of the change.",
         "empty": "No activity for these filters yet.",
         "show_one": "See the change: {{fields}}",
         "show_other": "See {{count}} changes: {{fields}}",
         "more": "+{{count}} more",
-        "visitor": "Visitor (not signed in)"
+        "visitor": "Visitor (Not Signed In)"
       }
     },
     "adminProjects": {
       "title": "Projects",
       "subtitle": "Every project on the website, archived ones included. The creator automatically becomes the project Admin.",
-      "create": "Create project",
-      "createTitle": "Create a new project",
+      "create": "Create Project",
+      "createTitle": "Create a New Project",
       "createHint": "You become the Admin of this project and can add team members afterwards.",
-      "editTitle": "Edit project {{code}}",
-      "code": "Project code",
+      "editTitle": "Edit Project {{code}}",
+      "code": "Project Code",
       "codeHint": "Capital letters, digits, dot, underscore or hyphen; 2-40 characters, e.g. KARIRHUB. Used in the project links; changing it later makes old links stop working.",
-      "name": "Project name",
+      "name": "Project Name",
       "description": "Description",
       "created": "Project {{code}} created.",
       "saved": "Project changes saved.",
@@ -1124,43 +1124,43 @@
       "codeEditHint": "Changing the code also changes the project's links; old links stop working. Existing problem codes stay as they are."
     },
     "adminSettings": {
-      "title": "Site settings",
+      "title": "Site Settings",
       "subtitle": "Apply to the whole website and every project. Changes take effect within seconds, no restart needed.",
       "general": "General",
-      "security": "Sign-in security",
-      "retention": "Data retention",
-      "siteName": "Site name",
+      "security": "Sign-In Security",
+      "retention": "Data Retention",
+      "siteName": "Site Name",
       "siteNameHint": "Shown on the sign-in page and in the browser tab.",
       "announcement": "Announcement",
       "announcementHint": "Shown as a strip above every page for all signed-in users. Leave empty to hide it.",
-      "defaultLocale": "Default language",
+      "defaultLocale": "Default Language",
       "defaultLocaleHint": "For visitors who have not chosen a language yet.",
-      "supportContact": "Support contact",
+      "supportContact": "Support Contact",
       "supportContactHint": "How to reach the administrators, shown on the sign-in page (e.g. team name and office WhatsApp).",
-      "sessionHours": "Sign-in session length (hours)",
+      "sessionHours": "Sign-In Session Length (Hours)",
       "sessionHoursHint": "1-72 hours. Applies to the next sign-in.",
-      "idleMinutes": "Sign out when idle (minutes)",
+      "idleMinutes": "Sign Out When Idle (Minutes)",
       "idleMinutesHint": "5-1440 minutes without activity.",
       "unusedFileDays": "Delete uploads that were never used after (days)",
       "unusedFileDaysHint": "Evidence used in a result, problem or test scenario is never deleted automatically.",
-      "importDays": "Delete import work files after (days)",
+      "importDays": "Delete Import Work Files After (Days)",
       "importDaysHint": "Import history and per-row results are kept.",
-      "save": "Save settings",
+      "save": "Save Settings",
       "saved": "Site settings saved.",
       "noChanges": "Nothing to save.",
       "lastChanged": "Changed {{date}} by {{name}}",
-      "isDefault": "Default value",
-      "linkHours": "Reset link validity (hours)",
+      "isDefault": "Default Value",
+      "linkHours": "Reset Link Validity (Hours)",
       "linkHoursHint": "1-168 hours. Applies to links created from now on.",
-      "rememberDays": "\"Keep me signed in\" duration (days)",
+      "rememberDays": "\"Keep Me Signed In\" Duration (Days)",
       "rememberDaysHint": "0-90 days. Enter 0 to hide this option on the sign-in page. Remembered sessions do not time out after inactivity."
     },
     "adminAudit": {
-      "title": "Site activity log",
+      "title": "Site Activity Log",
       "subtitle": "Every change across the website: projects, user accounts and site settings. Cannot be edited.",
       "project": "Project",
       "allProjects": "All",
-      "siteLevel": "Website level",
+      "siteLevel": "Website Level",
       "empty": "No activity for these filters yet."
     }
   },
@@ -1233,7 +1233,7 @@
   },
   "evidence": {
     "dropTitle": "Drag files here or paste a screenshot (Ctrl+V)",
-    "choose": "Choose files",
+    "choose": "Choose Files",
     "rules": "Screenshots PNG/JPG/WebP up to 15 MB · Documents PDF/DOCX/XLSX up to 25 MB · Logs TXT/CSV/JSON/HAR up to 20 MB",
     "status": {
       "uploading": "Uploading {{percent}}%",
@@ -1280,7 +1280,7 @@
     "caption": "Caption for {{name}}",
     "captionPlaceholder": "Caption (optional)",
     "step": "Step for {{name}}",
-    "noStep": "No step",
+    "noStep": "No Step",
     "stepOption": "Step {{n}}",
     "remove": "Remove {{name}}",
     "retry": "Retry {{name}}",
@@ -1289,7 +1289,7 @@
     "preview": "View {{name}}",
     "download": "Download",
     "open": "Open",
-    "close": "Close preview",
+    "close": "Close Preview",
     "prev": "Previous",
     "next": "Next",
     "counter": "{{n}} of {{total}}",
@@ -1298,32 +1298,32 @@
     "detach": "Detach {{name}}",
     "detached": "File detached.",
     "empty": "No attachments yet.",
-    "failedWarning": "A \"Not as expected\" result should come with a screenshot as evidence.",
-    "addMore": "Add evidence",
+    "failedWarning": "A \"Not as Expected\" result should come with a screenshot as evidence.",
+    "addMore": "Add Evidence",
     "stepBadge": "Step {{n}}"
   },
   "importField": {
-    "case_code": "Test scenario code",
-    "module_code": "Feature code",
-    "suite_name": "Scenario group",
+    "case_code": "Test Scenario Code",
+    "module_code": "Feature Code",
+    "suite_name": "Scenario Group",
     "sequence_number": "Sequence no.",
     "category": "Category",
     "title": "Title",
-    "requirement_refs": "Requirement refs",
+    "requirement_refs": "Requirement Refs",
     "priority_code": "Priority",
-    "test_type_code": "Test type",
+    "test_type_code": "Test Type",
     "actor_label": "Actor",
     "preconditions": "Preconditions",
-    "test_steps_text": "Test steps",
-    "expected_result": "Expected result",
+    "test_steps_text": "Test Steps",
+    "expected_result": "Expected Result",
     "source_locale": "Language",
-    "source_document": "Source document",
-    "result_status": "Test result (status)",
-    "actual_result": "Actual result",
+    "source_document": "Source Document",
+    "result_status": "Test Result (Status)",
+    "actual_result": "Actual Result",
     "notes": "Notes",
-    "tester_name": "Tester name",
-    "tested_at": "Test date",
-    "evidence": "Evidence (images)"
+    "tester_name": "Tester Name",
+    "tested_at": "Test Date",
+    "evidence": "Evidence (Images)"
   },
   "importIssue": {
     "REQUIRED": "required",
@@ -1340,12 +1340,12 @@
     "CODE_TAKEN": "code was taken while applying"
   },
   "recovery": {
-    "help": "Sign-in help",
+    "help": "Sign-In Help",
     "forgotPassword": "Forgot password?",
     "forgotEmail": "Forgot e-mail?",
-    "forgotPasswordTab": "Forgot password",
-    "forgotEmailTab": "Forgot e-mail",
-    "backToLogin": "Back to sign in",
+    "forgotPasswordTab": "Forgot Password",
+    "forgotEmailTab": "Forgot E-mail",
+    "backToLogin": "Back to Sign In",
     "duration": {
       "daysHours": "{{days}} d {{hours}} h",
       "hoursMinutes": "{{hours}} h {{minutes}} min",
@@ -1353,14 +1353,14 @@
       "lessThanMinute": "less than 1 min"
     },
     "validity": {
-      "label": "Remaining link validity",
+      "label": "Remaining Link Validity",
       "remaining": "Valid for {{time}}",
-      "expired": "The link has expired",
+      "expired": "The Link Has Expired",
       "until": "until {{date}}"
     },
     "kind": {
-      "FORGOT_PASSWORD": "Forgot password",
-      "FORGOT_EMAIL": "Forgot e-mail"
+      "FORGOT_PASSWORD": "Forgot Password",
+      "FORGOT_EMAIL": "Forgot E-mail"
     },
     "status": {
       "OPEN": "Waiting",
@@ -1374,67 +1374,67 @@
       "ALL": "All"
     },
     "errors": {
-      "RESET_LINK_ACTIVE": "This account already has an active link. Revoke it first, or choose \"Revoke & create new link\".",
+      "RESET_LINK_ACTIVE": "This account already has an active link. Revoke it first, or choose \"Revoke & Create New Link\".",
       "ACCOUNT_INACTIVE": "The account is inactive. Activate it before creating a reset link."
     },
     "request": {
-      "title": "Contact the administrators",
+      "title": "Contact the Administrators",
       "subtitle": "Only a Super Admin can help you recover an account. Your request goes straight to their list.",
       "introPassword": "Enter the e-mail of your account. After confirming who you are, an administrator sends you a link to set a new password.",
       "introEmail": "Enter your name and a way to reach you. An administrator will look up your account and tell you the registered e-mail.",
-      "accountEmail": "Account e-mail",
+      "accountEmail": "Account E-mail",
       "invalidEmail": "Not a valid e-mail address",
-      "contact": "How to reach you",
+      "contact": "How to Reach You",
       "contactHint": "E.g. office WhatsApp number or another e-mail, so the administrator can confirm it is you.",
       "message": "Message to the administrators",
       "messageHintEmail": "E.g. your unit, your role in the project, or the e-mail you think you used.",
-      "submit": "Send to the administrators",
+      "submit": "Send to the Administrators",
       "tooMany": "Too many requests from this network. Try again in 1 hour.",
-      "sentTitle": "Request sent",
+      "sentTitle": "Request Sent",
       "sentBody": "If the details match an account, an administrator will contact you using the details you gave. Never share your password with anyone, administrators included."
     },
     "reset": {
-      "title": "Set a new password",
+      "title": "Set a New Password",
       "account": "Account",
-      "submit": "Save new password",
+      "submit": "Save New Password",
       "containsEmail": "The password must not contain your e-mail name.",
-      "doneTitle": "New password saved",
+      "doneTitle": "New Password Saved",
       "doneBody": "Every device that was still signed in has been signed out. Sign in with your new password.",
-      "toLogin": "Sign in now",
-      "askAgain": "Ask the administrators for a new link with the \"Forgot password\" form.",
-      "newRequest": "Contact the administrators",
+      "toLogin": "Sign In Now",
+      "askAgain": "Ask the administrators for a new link with the \"Forgot Password\" form.",
+      "newRequest": "Contact the Administrators",
       "problem": {
         "INVALID": "This link is unknown or incomplete.",
         "EXPIRED": "This link has expired.",
         "USED": "This link has already been used.",
         "REVOKED": "This link was revoked by an administrator."
       },
-      "activationTitle": "Activate your account",
+      "activationTitle": "Activate Your Account",
       "activationIntro": "Create a password for this account. Afterwards you can sign in with that e-mail and password.",
-      "activationSubmit": "Activate account",
-      "activationDone": "Your account is active",
+      "activationSubmit": "Activate Account",
+      "activationDone": "Your Account Is Active",
       "activationDoneBody": "Please sign in with your e-mail and the password you just created."
     },
     "dialog": {
-      "title": "Create a reset link for {{name}}",
+      "title": "Create a Reset Link for {{name}}",
       "body_one": "The link is valid for {{count}} hour and works only once.",
       "body_other": "The link is valid for {{count}} hours and works only once.",
       "bodyNoHours": "The link is valid for a limited time and works only once.",
       "activeWarning": "This account already has an active link. To never have two links for one account, the old link is revoked when the new one is created.",
       "issue": "Create link",
-      "replace": "Revoke & create new link",
+      "replace": "Revoke & Create New Link",
       "issued": "Reset link for {{email}} created.",
-      "issuedTitle": "Reset link ready to send",
+      "issuedTitle": "Reset Link Ready to Send",
       "linkFor": "Link for {{email}}",
       "tipSend": "Send it only to the account owner, through a contact you have verified.",
       "tipOnce": "The link is shown only this once. If it gets lost, create a new one (the old one is revoked).",
       "tipWhat": "When opened, the owner sees the account e-mail and sets a new password. All their sessions are signed out."
     },
     "admin": {
-      "title": "Account recovery",
-      "subtitle": "Requests from the \"Forgot password\" and \"Forgot e-mail\" buttons on the sign-in page. Confirm who is asking through their contact, then create a time-limited reset link.",
+      "title": "Account Recovery",
+      "subtitle": "Requests from the \"Forgot Password\" and \"Forgot E-mail\" buttons on the sign-in page. Confirm who is asking through their contact, then create a time-limited reset link.",
       "howNotified": "No e-mail is sent yet: the number of new requests appears as a red badge at Administration > Account recovery.",
-      "activeLinks": "Active links",
+      "activeLinks": "Active Links",
       "activeLinksHint": "An account can have only one active link. The bar shows the remaining validity.",
       "noActiveLinks": "No reset link is active.",
       "requests": "Requests",
@@ -1444,7 +1444,7 @@
       "revokeBody": "The link stops working immediately. You can create a new one at any time.",
       "revoked": "Link for {{email}} revoked.",
       "pickAccount": "Choose an account…",
-      "findAccount": "Link to account",
+      "findAccount": "Link to Account",
       "linkAccount": "Link",
       "linked": "Request linked to the account.",
       "statusSaved": {
@@ -1456,24 +1456,24 @@
       "sentAt": "Sent {{date}}",
       "sentTimes_one": "sent {{count}}×",
       "sentTimes_other": "sent {{count}}×",
-      "typedEmail": "E-mail entered",
+      "typedEmail": "E-mail Entered",
       "account": "Account:",
       "noMatch": "This e-mail matches no account. Link it to the right account if needed.",
       "findHint": "Find the account that matches the name and contact above, then link it.",
-      "activeLink": "Active reset link",
+      "activeLink": "Active Reset Link",
       "handled": {
         "RESOLVED": "Resolved by {{name}}, {{date}}",
         "DISMISSED": "Dismissed by {{name}}, {{date}}"
       },
       "handledAuto": "Resolved automatically: the password was changed with the link",
-      "newLink": "Create new link",
-      "issueLink": "Create reset link",
-      "resolve": "Mark resolved",
+      "newLink": "Create New Link",
+      "issueLink": "Create Reset Link",
+      "resolve": "Mark Resolved",
       "dismiss": "Dismiss",
       "reopen": "Reopen",
       "closeTitle": {
-        "RESOLVED": "Mark request as resolved",
-        "DISMISSED": "Dismiss request"
+        "RESOLVED": "Mark Request as Resolved",
+        "DISMISSED": "Dismiss Request"
       },
       "note": "Note",
       "noteHint": "Optional, e.g. \"E-mail told via WhatsApp\". Only Super Admins see it.",
@@ -1484,9 +1484,9 @@
   "bulk": {
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
-    "clear": "Clear selection",
+    "clear": "Clear Selection",
     "selectRow": "Select {{code}}",
-    "selectPage": "Select everything on this page",
+    "selectPage": "Select Everything on This Page",
     "report": "{{updated}} changed · {{unchanged}} already so · {{skipped}} skipped",
     "reasons": {
       "NOT_FOUND": "not found, it may have been deleted or moved",
@@ -1499,7 +1499,7 @@
     },
     "property": "Change",
     "action": "Action",
-    "newValue": "New value",
+    "newValue": "New Value",
     "chooseValue": "Choose…",
     "reason": "Reason (required)",
     "apply_one": "Apply to {{count}}",
@@ -1513,15 +1513,15 @@
       "assigned_to": "Assignee"
     },
     "caseActions": {
-      "ready": "Mark ready",
-      "draft": "Make draft",
-      "set_module": "Move to feature",
-      "set_priority": "Change priority",
+      "ready": "Mark Ready",
+      "draft": "Make Draft",
+      "set_module": "Move to Feature",
+      "set_priority": "Change Priority",
       "add_to_run": "Add to UAT",
       "archive": "Archive",
-      "merge": "Merge (duplicates)"
+      "merge": "Merge (Duplicates)"
     },
-    "noOpenRun": "No planned or active UAT yet",
+    "noOpenRun": "No Planned or Active UAT Yet",
     "archiveTitle_one": "Archive {{count}} test scenario?",
     "archiveTitle_other": "Archive {{count}} test scenarios?",
     "archiveBody": "Archived test scenarios cannot be used in new UATs. Old results stay, and a test scenario can be restored at any time.",
@@ -1537,14 +1537,14 @@
     "submit_one": "Merge {{count}} into {{code}}",
     "submit_other": "Merge {{count}} into {{code}}",
     "done": "{{codes}} merged into {{code}}.",
-    "mergedInto": "This test scenario was merged into",
+    "mergedInto": "This Test Scenario Was Merged Into",
     "mergedIntoHint": "Use that test scenario for new UATs. If it was merged by mistake, restore this one.",
     "mergedFrom_one": "Merged from:",
     "mergedFrom_other": "Merged from:"
   },
   "similar": {
-    "open": "Find similar",
-    "title": "Similar test scenarios",
+    "open": "Find Similar",
+    "title": "Similar Test Scenarios",
     "subtitle": "Likely duplicates by similar title, expected result and bracket references (e.g. [FSD-LPL-001]). Codes are ignored, because different sheets can use the same code for different content.",
     "empty": "No similar pairs. Try another feature.",
     "score": "{{percent}}% similar",
@@ -1555,83 +1555,83 @@
     },
     "sharedRefs": "References: {{refs}}",
     "keep": "Keep {{code}}",
-    "notDuplicate": "Not a duplicate"
+    "notDuplicate": "Not a Duplicate"
   },
   "defectImport": {
     "sheetsHint": "Tick the sheets that contain problems. Hidden sheets are usually copies; leave them unticked if the content is the same.",
     "moduleHint": "Feature code for the problems of this sheet. New features are created automatically.",
-    "sourceKind": "Problem source",
+    "sourceKind": "Problem Source",
     "mapping_one": "Columns ({{count}} mapped)",
     "mapping_other": "Columns ({{count}} mapped)",
-    "columnFor": "Meaning of column {{column}}",
-    "notUsed": "Not used (kept as raw data)",
+    "columnFor": "Meaning of Column {{column}}",
+    "notUsed": "Not Used (Kept as Raw Data)",
     "fields": {
-      "bug_code": "Problem code",
-      "case_code": "Test scenario code (ID UAT)",
+      "bug_code": "Problem Code",
+      "case_code": "Test Scenario Code (ID UAT)",
       "category": "Category",
       "title": "Title",
       "description": "Details / actual result",
-      "notes": "Notes (become a comment)",
+      "notes": "Notes (Become a Comment)",
       "severity": "Impact",
       "priority": "Priority",
       "status": "Status",
-      "retest_status": "Retest status",
-      "reporter_name": "Reporter / tester (text)",
-      "reported_at": "Report date",
-      "evidence": "Evidence / screenshot"
+      "retest_status": "Retest Status",
+      "reporter_name": "Reporter / Tester (Text)",
+      "reported_at": "Report Date",
+      "evidence": "Evidence / Screenshot"
     },
     "settings": "Settings",
     "cycleHint": "Every imported problem goes into this phase, e.g. UAT Phase 1.",
-    "linkResults": "Link to test results",
-    "linkResultsHint": "With an ID UAT column, each problem is linked to the latest result of that test scenario in the chosen phase (\"Not as expected\" ones first).",
+    "linkResults": "Link to Test Results",
+    "linkResultsHint": "With an ID UAT column, each problem is linked to the latest result of that test scenario in the chosen phase (\"Not as Expected\" ones first).",
     "check": "Check",
-    "recheck": "Check again",
-    "stale": "The settings changed. Press \"Check again\" before applying.",
+    "recheck": "Check Again",
+    "stale": "The settings changed. Press \"Check Again\" before applying.",
     "counts": "{{create}} problems will be created · {{skipped}} rows skipped · {{duplicate}} already exist · {{invalid}} rows with errors",
     "imageCount": "{{auto}} of {{total}} screenshots matched to their row",
-    "statusMap": "Status in the file → problem status",
-    "severityMap": "Impact in the file",
-    "priorityMap": "Priority in the file",
+    "statusMap": "Status in the File → Problem Status",
+    "severityMap": "Impact in the File",
+    "priorityMap": "Priority in the File",
     "empty": "(empty)",
-    "unknown": "Not mapped yet (becomes Open)",
-    "skip": "Skip (not imported)",
+    "unknown": "Not Mapped Yet (Becomes Open)",
+    "skip": "Skip (Not Imported)",
     "applyBody_one": "{{count}} problem will be created with its screenshots. Existing problems are not created again.",
     "applyBody_other": "{{count}} problems will be created with their screenshots. Existing problems are not created again.",
     "summary": "{{created}} problems created · {{skipped}} rows skipped · {{linked}} linked to results · {{images}} screenshots",
-    "openBugs": "Open the problem list"
+    "openBugs": "Open the Problem List"
   },
   "progress": {
     "summary": "{{tried}} of {{total}} scenarios tried",
     "of": "of {{total}} scenarios tried",
-    "passed": "As expected",
-    "failed": "Not as expected",
-    "blocked": "Could not try",
+    "passed": "As Expected",
+    "failed": "Not as Expected",
+    "blocked": "Could Not Try",
     "skipped": "Skipped",
-    "untried": "Not tried yet",
+    "untried": "Not Tried Yet",
     "status": {
-      "PASSED": "As expected",
-      "FAILED": "Not as expected",
-      "BLOCKED": "Could not try",
+      "PASSED": "As Expected",
+      "FAILED": "Not as Expected",
+      "BLOCKED": "Could Not Try",
       "SKIPPED": "Skipped",
-      "IN_PROGRESS": "In progress",
-      "NOT_RUN": "Not tried yet"
+      "IN_PROGRESS": "In Progress",
+      "NOT_RUN": "Not Tried Yet"
     }
   },
   "public": {
-    "nav": "Main menu",
+    "nav": "Main Menu",
     "guide": "Guide",
-    "tableSignIn": "Sign in with a table card",
+    "tableSignIn": "Sign In with a Table Card",
     "footer": "Pusat Pasar Kerja · Ministry of Manpower",
     "period": "{{from}} - {{to}}",
-    "eyebrow": "User acceptance testing (UAT) together",
+    "eyebrow": "User Acceptance Testing (UAT) Together",
     "title": "Together we make sure Labour Market services are ready for the public",
     "subtitle": "Here you can see the UATs in progress, the features being tried and the problems found. Participants sign in with their group's table card, without e-mail or password.",
-    "howTo": "How to take part",
-    "stepsTitle": "How to test at the workshop",
+    "howTo": "How to Take Part",
+    "stepsTitle": "How to Test at the Workshop",
     "stepNumber": "Step {{n}}",
     "steps": {
       "gather": {
-        "title": "Sit at your group table",
+        "title": "Sit at Your Group Table",
         "body": "Each table works together on the features chosen by the organisers."
       },
       "scan": {
@@ -1639,99 +1639,99 @@
         "body": "Point your phone camera at the QR code on the card, or type the 6 digits under it."
       },
       "answer": {
-        "title": "Try it, then answer",
-        "body": "Follow the steps on screen, then press As expected, Not as expected, or Could not try."
+        "title": "Try It, Then Answer",
+        "body": "Follow the steps on screen, then press As Expected, Not as Expected, or Could Not Try."
       },
       "photo": {
-        "title": "Tell us about problems",
+        "title": "Tell Us About Problems",
         "body": "Write what happened and take a photo. If another table already reported it, just press \"Same\"."
       }
     },
     "featureState": {
-      "OPEN": "To do",
+      "OPEN": "To Do",
       "DONE": "Done"
     },
-    "tablesWorking": "Worked on by",
+    "tablesWorking": "Worked on By",
     "casesToggle_one": "Show {{count}} scenario",
     "casesToggle_other": "Show {{count}} scenarios",
-    "searchBugs": "Search problems",
-    "statusFilter": "Filter by status",
+    "searchBugs": "Search Problems",
+    "statusFilter": "Filter by Status",
     "status": {
       "ALL": "All",
-      "OPEN": "Not finished",
+      "OPEN": "Not Finished",
       "DONE": "Finished"
     },
     "bugFeature": "Feature",
-    "allFeatures": "All features",
+    "allFeatures": "All Features",
     "bugCount_one": "{{count}} problem",
     "bugCount_other": "{{count}} problems",
     "noBugs": "No matching problems.",
-    "loadMore": "Show more",
-    "bugReporter": "Reported by",
+    "loadMore": "Show More",
+    "bugReporter": "Reported By",
     "bugDate": "Date",
     "bugConfirmations_one": "{{count}} also saw this",
     "bugConfirmations_other": "{{count}} also saw this",
     "photoOf": "Photo: {{name}}",
     "notPublic": "This UAT is not open to the public, or it has closed.",
-    "back": "Back to the front page",
-    "featuresTab": "Features being tested",
-    "bugsTab": "Problem list",
+    "back": "Back to the Front Page",
+    "featuresTab": "Features Being Tested",
+    "bugsTab": "Problem List",
     "noFeatures": "No feature is open in this phase yet.",
     "joinAsTable": "I am a participant: sign in with a table card",
     "nothingShared": "The organisers have not shared these details with the public yet.",
-    "tabsLabel": "Phase content",
+    "tabsLabel": "Phase Content",
     "backToApp": "Open TestBoard",
     "previewTitle": "Preview.",
     "previewBody": "This is how the public sees this phase with the current data choices. Visitors only see it after the public view is switched on and saved.",
     "home": "Home",
-    "signIn": "Sign in",
-    "backToTable": "Back to the table",
-    "footerNav": "Footer links",
+    "signIn": "Sign In",
+    "backToTable": "Back to the Table",
+    "footerNav": "Footer Links",
     "totals": {
-      "title": "Summary of every open UAT",
+      "title": "Summary of Every Open UAT",
       "subtitle": "Combined figures of the UATs and Bug Reporting open to the public. Updated automatically every minute.",
       "projects_one": "in {{count}} project",
       "projects_other": "in {{count}} projects",
-      "tried": "Scenarios tried",
+      "tried": "Scenarios Tried",
       "triedHint": "{{tried}} of {{total}} test scenarios",
-      "passed": "Results as expected",
+      "passed": "Results as Expected",
       "passedHint": "{{percent}}% of those tried",
-      "bugs": "Problems reported",
+      "bugs": "Problems Reported",
       "bugsHint_one": "{{open}} still being worked on",
       "bugsHint_other": "{{open}} still being worked on",
       "partial": "Some UATs do not show their progress, so they are not counted.",
       "uats": "Open UATs"
     },
-    "openUat": "View this UAT",
-    "openBugs": "View the problem list",
-    "uatsTitle": "UATs open to the public",
+    "openUat": "View This UAT",
+    "openBugs": "View the Problem List",
+    "uatsTitle": "UATs Open to the Public",
     "uatsSubtitle": "Testing the applications together with their users. Admins choose what is shown.",
     "noUats": "No UAT is open to the public yet. Please come back later.",
     "bugReporting": "Bug Reporting",
-    "bugReportingTitle": "Problem reports",
+    "bugReportingTitle": "Problem Reports",
     "bugReportingSubtitle": "Problems found during UAT and after the applications went live. You can report too.",
     "bugCounts_one": "{{total}} problem, {{open}} still open",
     "bugCounts_other": "{{total}} problems, {{open}} still open",
     "bugsNotPublic": "The problem list of this project is not open to the public.",
     "report": {
-      "open": "Report a problem",
-      "title2": "Report a problem",
+      "open": "Report a Problem",
+      "title2": "Report a Problem",
       "intro": "Tell us what happened. The team reviews every report before it shows in the list.",
-      "title": "Short title",
+      "title": "Short Title",
       "titlePlaceholder": "e.g. The sign-up button does nothing",
       "titleHint": "At least 5 letters.",
       "description": "What happened?",
       "descriptionHint": "At least 10 letters. Say what you did and what you saw.",
-      "feature": "Page or feature (if you know)",
+      "feature": "Page or Feature (If You Know)",
       "featurePlaceholder": "e.g. The sign-up page",
-      "name": "Your name",
-      "contact": "E-mail or phone number",
+      "name": "Your Name",
+      "contact": "E-mail or Phone Number",
       "contactHint": "So the team can ask you. Never shown.",
       "privacy": "Your name and contact are only seen by Admins and never shown on the public pages.",
-      "send": "Send report",
+      "send": "Send Report",
       "thanks": "Thank you, the report was received.",
       "thanksBody": "The team will review it. Once reviewed, it may appear in the problem list.",
-      "another": "Send another report",
+      "another": "Send Another Report",
       "tooMany": "Too many reports from this device. Please try again in a few minutes.",
       "consent": "I agree that this report, including my name and contact if I filled them in, is kept and used by the team to follow it up.",
       "consentRequired": "Tick this box to send the report.",
@@ -1740,7 +1740,7 @@
   },
   "easy": {
     "help": "Help",
-    "leave": "Sign out",
+    "leave": "Sign Out",
     "leaveTitle": "Sign out of {{name}}?",
     "leaveBody": "Answers already sent stay saved. To come back, scan the table card or type its code.",
     "cancel": "Cancel",
@@ -1750,20 +1750,20 @@
         "body": "This card works once the workshop starts. Please ask the organisers."
       },
       "EXPIRED": {
-        "title": "The table card has expired",
+        "title": "The Table Card Has Expired",
         "body": "This card is no longer valid. Thank you for testing with us."
       },
       "REVOKED": {
         "title": "The table card can no longer be used",
         "body": "The organisers switched this card off or made a new code. Ask them for the latest card."
       },
-      "again": "Sign in with a table card"
+      "again": "Sign In with a Table Card"
     },
     "join": {
-      "title": "Sign in with a table card",
+      "title": "Sign In with a Table Card",
       "subtitle": "Scan the QR code on the table card with your phone camera, or type the 6 digits printed on it.",
       "checking": "Checking the table card...",
-      "codeLabel": "Table code (6 digits)",
+      "codeLabel": "Table Code (6 Digits)",
       "codeHint": "For example: 246 810",
       "staffWarning": "You are signed in as {{name}}. If you continue, that account is signed out on this device.",
       "error": {
@@ -1774,87 +1774,87 @@
         "RATE_LIMITED": "Too many wrong codes. Wait 15 minutes or ask the organisers.",
         "OTHER": "Cannot sign in right now. Check the internet and try again."
       },
-      "submit": "Sign in",
+      "submit": "Sign In",
       "noCard": "No table card yet? The organisers hand one out at every group."
     },
     "members": {
-      "title": "Table members",
+      "title": "Table Members",
       "hint": "Names record who is answering. Names with an account (entered by the organisers) cannot be changed here.",
-      "save": "Save names",
+      "save": "Save Names",
       "remove": "Remove {{name}}",
       "newName": "New name, e.g. Ms Sri",
       "add": "Add",
-      "hasAccount": "Has an account"
+      "hasAccount": "Has an Account"
     },
     "tester": {
       "title": "Who is answering?",
-      "edit": "Edit members",
-      "noMembers": "No names yet. Press \"Edit members\" to add some (optional)."
+      "edit": "Edit Members",
+      "noMembers": "No names yet. Press \"Edit Members\" to add some (optional)."
     },
     "home": {
       "welcome": "Welcome, {{name}}",
       "intro": "You are testing {{cycle}} - {{project}}. Work through the features below one by one.",
-      "validUntil": "Table card valid until {{date}}",
+      "validUntil": "Table Card Valid Until {{date}}",
       "runClosed": "The UAT is not open yet or was closed. Wait for the organisers, then reload this page.",
       "noRun": "This group is not in a UAT yet. Ask the organisers.",
-      "featuresTitle": "Features for this table",
+      "featuresTitle": "Features for This Table",
       "featuresHint": "Press the button on a feature to start. Progress is saved automatically.",
       "noFeatures": "The organisers have not chosen features for this table yet.",
-      "review": "Look again",
+      "review": "Look Again",
       "continue": "Continue",
-      "start": "Start testing",
-      "bugsTitle": "Problems found so far",
-      "bugsHint": "See problems from all tables, add \"I saw this too\", or report another problem.",
-      "seeBugs": "See the problem list",
-      "reportOther": "Report another problem"
+      "start": "Start Testing",
+      "bugsTitle": "Problems Found So Far",
+      "bugsHint": "See problems from all tables, add \"I Saw This Too\", or report another problem.",
+      "seeBugs": "See the Problem List",
+      "reportOther": "Report Another Problem"
     },
     "photo": {
-      "title": "Photo of the screen (if any)",
+      "title": "Photo of the Screen (If Any)",
       "hint": "Take a photo of the computer or phone screen showing the problem. More than one is fine.",
-      "camera": "Take a photo",
-      "gallery": "Choose a picture",
+      "camera": "Take a Photo",
+      "gallery": "Choose a Picture",
       "state": {
         "uploading": "Sending...",
         "checking": "Checking...",
         "ready": "Ready",
-        "failed": "Failed, remove and try again"
+        "failed": "Failed, Remove and Try Again"
       },
-      "remove": "Remove photo {{name}}",
+      "remove": "Remove Photo {{name}}",
       "waiting": "Waiting for the photos to be checked..."
     },
     "case": {
-      "actor": "You act as: {{actor}}",
+      "actor": "You Act as: {{actor}}",
       "preparation": "Preparation",
       "steps": "Steps",
-      "expected": "What should happen",
+      "expected": "What Should Happen",
       "answered": "Answered: {{result}}",
-      "change": "Change the answer",
+      "change": "Change the Answer",
       "question": "After trying it, was the result as expected?",
-      "queued": "Waiting to be sent: {{result}}",
+      "queued": "Waiting to Be Sent: {{result}}",
       "whoFirst": "Choose your name first, then answer."
     },
     "result": {
-      "PASSED": "As expected",
-      "FAILED": "Not as expected",
-      "BLOCKED": "Could not try",
+      "PASSED": "As Expected",
+      "FAILED": "Not as Expected",
+      "BLOCKED": "Could Not Try",
       "SKIPPED": "Skipped",
-      "IN_PROGRESS": "In progress",
-      "NOT_RUN": "Not tried yet"
+      "IN_PROGRESS": "In Progress",
+      "NOT_RUN": "Not Tried Yet"
     },
     "bugs": {
       "alsoSeen_one": "{{count}} other also saw this",
       "alsoSeen_other": "{{count}} others also saw this",
       "photo": "Photo: {{name}}",
-      "mine": "This table has recorded it",
-      "metoo": "I saw this too",
+      "mine": "This Table Has Recorded It",
+      "metoo": "I Saw This Too",
       "metooNote": "Extra note (optional)",
       "metooSend": "Send",
-      "newTitle": "Report another problem",
+      "newTitle": "Report Another Problem",
       "whichFeature": "Which feature?",
-      "title": "Problem list",
+      "title": "Problem List",
       "subtitle": "Problems found by all tables in this phase.",
-      "search": "Search problems",
-      "allFeatures": "All features",
+      "search": "Search Problems",
+      "allFeatures": "All Features",
       "empty": "No problems reported yet.",
       "reportedBy": "Reported by {{table}}"
     },
@@ -1862,16 +1862,16 @@
       "title": "Not as expected: tell us what happened",
       "what": "What happened?",
       "whatHint": "Use everyday words, e.g. \"After pressing Save, an error appeared\".",
-      "maybeSame": "Maybe already reported",
-      "maybeSameHint": "If it is the same problem, press \"Yes, the same as this\" so it is not recorded twice.",
-      "same": "Yes, the same as this",
-      "notSame": "No, this is a different problem",
-      "sendSame": "Send: same as the chosen problem",
-      "send": "Send the report",
+      "maybeSame": "Maybe Already Reported",
+      "maybeSameHint": "If it is the same problem, press \"Yes, the Same as This\" so it is not recorded twice.",
+      "same": "Yes, the Same as This",
+      "notSame": "No, This Is a Different Problem",
+      "sendSame": "Send: Same as the Chosen Problem",
+      "send": "Send the Report",
       "noteRequired": "Please describe what happened, or choose the same problem."
     },
     "blocked": {
-      "title": "Could not try",
+      "title": "Could Not Try",
       "why": "Why could it not be tried?",
       "reason": {
         "PAGE": "The page would not open",
@@ -1879,7 +1879,7 @@
         "STEPS": "The steps are unclear",
         "OTHER": "Another reason"
       },
-      "more": "Extra note (optional)",
+      "more": "Extra Note (Optional)",
       "send": "Send"
     },
     "saved": {
@@ -1887,51 +1887,51 @@
       "newBug": "The problem was recorded as {{code}}.",
       "sameBug": "Added to problem {{code}} as \"also seen\".",
       "answer": "Answer \"{{result}}\" recorded.",
-      "next": "Go to the next scenario",
-      "allDone": "Back to the table page",
-      "queuedTitle": "Kept on this device",
+      "next": "Go to the Next Scenario",
+      "allDone": "Back to the Table Page",
+      "queuedTitle": "Kept on This Device",
       "queued": "The internet is down. The answer is sent automatically when it is back; you can go on to the next scenario."
     },
     "grid": {
-      "title": "All scenarios",
+      "title": "All Scenarios",
       "close": "Close",
       "legend": "Green = as expected, red = not as expected, yellow = could not try, white = not tried yet.",
       "item": "Scenario {{n}}: {{title}} ({{result}})"
     },
     "feature": {
       "notYours": "This feature is not part of your table.",
-      "back": "Back to the table page",
-      "all": "See all scenarios",
+      "back": "Back to the Table Page",
+      "all": "See All Scenarios",
       "position": "Scenario {{n}} of {{total}}",
       "empty": "No scenarios for this feature yet.",
-      "nav": "Move between scenarios",
+      "nav": "Move Between Scenarios",
       "previous": "Previous",
       "nextPlain": "Next"
     },
     "outbox": {
       "pending_one": "{{count}} answer not sent yet. It is sent automatically when the internet is back.",
       "pending_other": "{{count}} answers not sent yet. They are sent automatically when the internet is back.",
-      "sendNow": "Send now",
+      "sendNow": "Send Now",
       "rejected_one": "{{count}} answer could not be sent (the UAT may be closed). Tell the organisers:",
       "rejected_other": "{{count}} answers could not be sent (the UAT may be closed). Tell the organisers:",
       "dismiss": "Close"
     },
     "activate": {
       "offer": "The organisers made accounts for some of you. Activate yours so you can sign in yourself later.",
-      "open": "Activate my account",
-      "title": "Activate my account",
+      "open": "Activate My Account",
+      "title": "Activate My Account",
       "intro": "Choose your name, then create a password. Only once; afterwards you can sign in with your e-mail on any device.",
-      "who": "Your name",
-      "password": "New password",
+      "who": "Your Name",
+      "password": "New Password",
       "passwordHint": "At least 8 characters. Do not use your e-mail name.",
-      "repeat": "Repeat the password",
-      "submit": "Activate account",
+      "repeat": "Repeat the Password",
+      "submit": "Activate Account",
       "chooseFirst": "Choose your name first.",
       "tooShort": "The password needs at least 8 characters.",
       "mismatch": "The two passwords are not the same.",
       "alreadyActive": "This account is already active. If you forgot the password, use \"Forgot password?\" on the sign-in page.",
-      "doneTitle": "Your account is active",
-      "doneBody": "You can now sign in with the e-mail {{email}} and that password, through User account on the sign-in page.",
+      "doneTitle": "Your Account Is Active",
+      "doneBody": "You can now sign in with the e-mail {{email}} and that password, through User Account on the sign-in page.",
       "doneNote": "You can keep testing at this table as usual."
     },
     "email": {
@@ -1940,111 +1940,111 @@
       "label": "Email",
       "consent": "I agree that this email is kept for this test.",
       "privacyLink": "Read the Privacy Policy",
-      "save": "Save email",
+      "save": "Save Email",
       "invalid": "Enter a valid email, e.g. name@example.com.",
       "consentRequired": "Please tick the agreement first.",
-      "needed": "Email needed"
+      "needed": "Email Needed"
     }
   },
   "workshop": {
     "title": "UAT: {{cycle}}",
     "subtitle": "Set up participant tables, follow progress, tidy incoming problems and decide what the public may see.",
-    "publicOn": "Open to the public",
-    "publicOff": "Not public",
-    "bigScreen": "Big screen",
-    "publicPage": "Public page",
-    "tabsLabel": "UAT sections",
+    "publicOn": "Open to the Public",
+    "publicOff": "Not Public",
+    "bigScreen": "Big Screen",
+    "publicPage": "Public Page",
+    "tabsLabel": "UAT Sections",
     "tabs": {
       "board": "Board",
       "tables": "Tables",
-      "inbox": "Incoming problems",
-      "public": "Public view",
+      "inbox": "Incoming Problems",
+      "public": "Public View",
       "features": "Features"
     },
     "notFound": "Phase not found.",
     "indexSubtitle": "Choose the phase tested together with participants at groups.",
-    "noCycles": "No phase yet. Create one under Test phases first.",
-    "makeCycle": "Open Test phases",
+    "noCycles": "No phase yet. Create one under Test Phases first.",
+    "makeCycle": "Open Test Phases",
     "open": "Open UAT",
     "setup": {
-      "title": "Workshop preparation",
+      "title": "Workshop Preparation",
       "intro": "Steps not done yet. This box disappears once everything is ticked.",
-      "cases": "Test scenarios exist (menu Test scenarios or Import from Excel)",
-      "run": "A UAT for this phase exists",
-      "active": "The UAT has started (status Active)",
-      "tables": "Tables exist and each has features",
-      "public": "Public view is set",
-      "go": "Do it"
+      "cases": "Test scenarios exist (menu Test Scenarios or Import from Excel)",
+      "run": "A UAT for This Phase Exists",
+      "active": "The UAT Has Started (Status Active)",
+      "tables": "Tables Exist and Each Has Features",
+      "public": "Public View Is Set",
+      "go": "Do It"
     },
     "board": {
-      "tried": "Scenarios tried",
-      "toReview": "Problems to review",
+      "tried": "Scenarios Tried",
+      "toReview": "Problems to Review",
       "bugsTotal_one": "of {{count}} problem",
       "bugsTotal_other": "of {{count}} problems",
-      "confirmations": "\"Also seen\"",
+      "confirmations": "\"Also Seen\"",
       "inboxCta_one": "{{count}} new problem from tables is waiting for review",
       "inboxCta_other": "{{count}} new problems from tables are waiting for review",
-      "tables": "Progress per table",
+      "tables": "Progress per Table",
       "noTables": "No tables yet. Create them in the Tables tab.",
-      "lastActivity": "Last active {{date}}",
-      "noActivity": "No answers yet",
+      "lastActivity": "Last Active {{date}}",
+      "noActivity": "No Answers Yet",
       "tableBugs_one": "{{count}} problem reported",
       "tableBugs_other": "{{count}} problems reported",
-      "recent": "Latest activity",
+      "recent": "Latest Activity",
       "noRecent": "No activity from tables yet.",
       "recentResult": "{{result}}: {{title}}",
-      "recentBug": "Reported a problem: {{title}}",
-      "recentConfirm": "Also seen: {{title}}",
-      "features": "Progress per feature",
+      "recentBug": "Reported a Problem: {{title}}",
+      "recentConfirm": "Also Seen: {{title}}",
+      "features": "Progress per Feature",
       "noFeatures": "No features yet. Choose the features to test in the Features tab."
     },
     "tables": {
       "intro": "Each table gets a card with a QR code and a 6-digit code. Participants sign in without e-mail or password, only while the card is valid.",
-      "noFeatures": "No features yet",
+      "noFeatures": "No Features Yet",
       "saved": "{{name}} saved.",
-      "created": "{{name}} created. Print its card with Print card.",
+      "created": "{{name}} created. Print its card with Print Card.",
       "editTitle": "Edit {{name}}",
-      "createTitle": "Create a table",
+      "createTitle": "Create a Table",
       "createHint": "The card code is created automatically. Names can be entered now or later by the table itself.",
-      "name": "Table name",
+      "name": "Table Name",
       "namePlaceholder": "e.g. Table 1",
       "run": "UAT",
       "noRuns": "This phase has no UAT yet. Create one under UATs first.",
       "runHint": "The table's scenarios come from this UAT.",
-      "noRun": "Not chosen",
-      "features": "Features to test",
+      "noRun": "Not Chosen",
+      "features": "Features to Test",
       "featuresEmpty": "This UAT has no features yet. Choose them in the Features tab.",
-      "members": "People at the table",
-      "membersHint": "Enter each person's name. The e-mail may stay empty; when given, the person gets a User account they activate themselves, and their name can be chosen at the table right away.",
-      "validFrom": "Valid from",
-      "validUntil": "Valid until",
+      "members": "People at the Table",
+      "membersHint": "Enter each person's name. The e-mail may stay empty; when given, the person gets a User Account they activate themselves, and their name can be chosen at the table right away.",
+      "validFrom": "Valid From",
+      "validUntil": "Valid Until",
       "defaultPrefix": "Table",
       "bulkDone_one": "{{count}} table created.",
       "bulkDone_other": "{{count}} tables created.",
-      "bulkTitle": "Create several tables",
+      "bulkTitle": "Create Several Tables",
       "bulkHint": "Tables are numbered (e.g. Table 1 to Table 10). Set features and members per table afterwards.",
-      "bulkSubmit": "Create tables",
-      "bulkPrefix": "Name prefix",
-      "bulkCount": "Number of tables",
+      "bulkSubmit": "Create Tables",
+      "bulkPrefix": "Name Prefix",
+      "bulkCount": "Number of Tables",
       "hasActivity": "This table already has answers, so it cannot be deleted. Block it instead.",
-      "bulk": "Create several tables",
-      "create": "Create a table",
-      "printAll": "Print all cards",
+      "bulk": "Create Several Tables",
+      "create": "Create a Table",
+      "printAll": "Print All Cards",
       "empty": "No tables in this phase yet.",
       "state": {
         "ACTIVE": "Active",
-        "NOT_YET": "Not valid yet",
+        "NOT_YET": "Not Valid Yet",
         "EXPIRED": "Expired",
-        "REVOKED": "Switched off"
+        "REVOKED": "Switched Off"
       },
-      "code": "Card code",
+      "code": "Card Code",
       "devices_one": "{{count}} device signed in",
       "devices_other": "{{count}} devices signed in",
-      "until": "Valid until {{date}}",
+      "until": "Valid Until {{date}}",
       "edit": "Edit",
-      "printCard": "Print card",
-      "printSheet": "Paper backup",
-      "newCode": "New code",
+      "printCard": "Print Card",
+      "printSheet": "Paper Backup",
+      "newCode": "New Code",
       "restore": "Unblock",
       "revoke": "Block",
       "delete": "Delete",
@@ -2058,7 +2058,7 @@
         "code": {
           "title": "Create a new code for {{name}}?",
           "body": "The old card stops working and every device of this table is signed out. Existing answers stay saved.",
-          "action": "Create new code"
+          "action": "Create New Code"
         },
         "revoke": {
           "title": "Block {{name}}?",
@@ -2076,13 +2076,13 @@
           "action": "Delete"
         }
       },
-      "memberName": "Name of person {{n}}",
-      "memberEmail": "E-mail (optional)",
+      "memberName": "Name of Person {{n}}",
+      "memberEmail": "E-mail (Optional)",
       "memberEmailPlaceholder": "name@example.go.id",
-      "accountActive": "Account active",
-      "activationLink": "Activation link",
-      "removeMember": "Remove person {{name}}",
-      "addMember": "Add a person"
+      "accountActive": "Account Active",
+      "activationLink": "Activation Link",
+      "removeMember": "Remove Person {{name}}",
+      "addMember": "Add a Person"
     },
     "inbox": {
       "intro": "Problems sent by tables arrive here. Set the impact, merge it when it is the same as another problem, then mark it reviewed.",
@@ -2090,16 +2090,16 @@
       "markedDuplicate": "{{code}} marked as the same problem.",
       "reviewed": "{{code}} reviewed.",
       "scenario": "Scenario: {{code}} - {{title}}",
-      "similar": "Maybe the same as",
+      "similar": "Maybe the Same As",
       "sameAs": "Same as {{code}}",
       "severity": "Impact",
       "markReviewed": "Reviewed",
-      "openBug": "Open problem details"
+      "openBug": "Open Problem Details"
     },
     "public": {
       "savedOn": "Public view saved. This UAT is visible on the front page.",
       "savedOff": "Public view saved. This UAT is not visible to the public.",
-      "mainTitle": "Show publicly",
+      "mainTitle": "Show Publicly",
       "main": "Show this UAT on the front page",
       "mainOn": "Anyone opening the site address can see this UAT and the data ticked below.",
       "mainOff": "This UAT is not visible to the public. Only signed-in users and group participants can see it.",
@@ -2108,53 +2108,53 @@
       "privacy": "All data is hidden by default. Tick only what the public may see. Screenshots and descriptions can contain job seekers' personal data (ID number, name, phone), so check before opening them.",
       "group": {
         "cycle": "About the UAT",
-        "features": "Features being tested",
-        "bugs": "Problem list"
+        "features": "Features Being Tested",
+        "bugs": "Problem List"
       },
       "field": {
         "cycle": {
           "description": {
-            "label": "Phase description",
+            "label": "Phase Description",
             "hint": "The description written on this UAT's phase."
           },
           "period": {
-            "label": "UAT schedule",
+            "label": "UAT Schedule",
             "hint": "Start and end dates."
           },
           "progress": {
-            "label": "Overall progress",
+            "label": "Overall Progress",
             "hint": "How many scenarios were tried, as expected and not."
           }
         },
         "features": {
           "list": {
-            "label": "Feature list",
-            "hint": "Feature names and To do / Done."
+            "label": "Feature List",
+            "hint": "Feature names and To Do / Done."
           },
           "progress": {
-            "label": "Progress per feature",
+            "label": "Progress per Feature",
             "hint": "Numbers and chart per feature."
           },
           "cases": {
-            "label": "Scenario titles",
+            "label": "Scenario Titles",
             "hint": "Each scenario's title and latest result."
           },
           "tables": {
-            "label": "Tables working on it",
+            "label": "Tables Working on It",
             "hint": "Table names per feature."
           },
           "members": {
-            "label": "Group member names",
+            "label": "Group Member Names",
             "hint": "The participants of every group."
           }
         },
         "bugs": {
           "list": {
-            "label": "Problem list",
+            "label": "Problem List",
             "hint": "Title and status of each problem."
           },
           "code": {
-            "label": "Problem code",
+            "label": "Problem Code",
             "hint": "e.g. BUG-KAR-0012."
           },
           "feature": {
@@ -2162,8 +2162,8 @@
             "hint": "Where the problem was found."
           },
           "description": {
-            "label": "Problem description",
-            "hint": "\"What happened\" as written by the reporter."
+            "label": "Problem Description",
+            "hint": "\"What Happened\" as written by the reporter."
           },
           "severity": {
             "label": "Impact",
@@ -2178,36 +2178,36 @@
             "hint": "Table and member who reported it."
           },
           "date": {
-            "label": "Report date",
+            "label": "Report Date",
             "hint": "When it was reported."
           },
           "confirmations": {
-            "label": "\"Also seen\" count",
+            "label": "\"Also Seen\" Count",
             "hint": "How many tables saw the same problem."
           },
           "evidence": {
-            "label": "Screen photos",
+            "label": "Screen Photos",
             "hint": "Pictures attached to the problem."
           }
         }
       },
       "sensitive": "Personal data?",
       "needs": "Turn on \"{{field}}\" first.",
-      "preview": "See the public page",
-      "save": "Save public view",
+      "preview": "See the Public Page",
+      "save": "Save Public View",
       "howTitle": "How to open this UAT to the public",
       "how": {
         "step1": "Switch on \"Show this UAT on the front page\" below.",
-        "step2": "Tick the data the public may see (everything starts hidden). A safe start: Feature list and Progress per feature.",
-        "step3": "Press \"Preview the public view\" to check the result first, then press \"Save public view\" at the bottom.",
+        "step2": "Tick the data the public may see (everything starts hidden). A safe start: Feature list and Progress per Feature.",
+        "step3": "Press \"Preview the public view\" to check the result first, then press \"Save Public View\" at the bottom.",
         "step4": "Done: anyone opening paskerid.kemnaker.go.id/testboard/ without signing in sees this UAT. The problem list is set up separately in Bug Reporting."
       },
-      "previewButton": "Preview public view",
-      "guideLink": "Full explanation in the Guide"
+      "previewButton": "Preview Public View",
+      "guideLink": "Full Explanation in the Guide"
     },
     "features": {
       "intro": "The features tested in this UAT and who works on them. Only the groups and users listed can work on a feature. Choose Done when finished, or Hidden to keep it off the public page.",
-      "stateFor": "Status of feature {{name}}",
+      "stateFor": "Status of Feature {{name}}",
       "state": {
         "OPEN": "Open",
         "DONE": "Done",
@@ -2215,16 +2215,16 @@
       },
       "confirmTitle": "Change the status of feature {{name}} to \"{{state}}\"?",
       "confirmBody": {
-        "OPEN": "The public page shows this feature as \"To do\". Tables keep working on it as usual. You can change it again at any time.",
+        "OPEN": "The public page shows this feature as \"To Do\". Tables keep working on it as usual. You can change it again at any time.",
         "DONE": "The public page shows this feature as \"Done\". Tables can still record results if something needs another try. You can change it again at any time.",
         "HIDDEN": "This feature is not shown on the public page. Tables and the big screen still show it. You can change it again at any time."
       },
-      "confirm": "Change status",
+      "confirm": "Change Status",
       "changed": "Feature {{name}} is now \"{{state}}\"."
     },
     "screen": {
-      "eyebrow": "UAT workshop - live progress",
-      "fullscreen": "Full screen",
+      "eyebrow": "UAT Workshop - Live Progress",
+      "fullscreen": "Full Screen",
       "tried": "scenarios tried",
       "bugs_one": "{{count}} problem found",
       "bugs_other": "{{count}} problems found",
@@ -2236,18 +2236,18 @@
     "print": {
       "hint": "Use A4 paper. Two cards per page; cut along the dashed line.",
       "print": "Print",
-      "cardsTitle": "Table cards",
-      "cardTitle": "Table card",
-      "features": "Features to test",
+      "cardsTitle": "Table Cards",
+      "cardTitle": "Table Card",
+      "features": "Features to Test",
       "members": "Members",
       "step1": "Open the phone camera and point it at the QR code on the right.",
       "step2": "Or open {{address}} and type the 6-digit code.",
-      "step3": "Try each scenario, then press As expected / Not as expected / Could not try.",
-      "qrLabel": "QR code to sign in as {{name}}",
+      "step3": "Try each scenario, then press As Expected / Not as Expected / Could Not Try.",
+      "qrLabel": "QR Code to Sign In as {{name}}",
       "orType": "or type the code",
-      "validUntil": "Valid until {{date}}",
+      "validUntil": "Valid Until {{date}}",
       "keepSafe": "This card is only for your table. Do not share it outside the room.",
-      "sheetTitle": "Paper backup UAT",
+      "sheetTitle": "Paper Backup UAT",
       "sheetIntro": "Use it when the internet fails. Tick the results; the organisers will enter them into TestBoard.",
       "filledBy": "Filled in by:",
       "date": "Date:",
@@ -2258,57 +2258,57 @@
     }
   },
   "guide": {
-    "eyebrow": "User guide",
-    "title": "TestBoard guide",
+    "eyebrow": "User Guide",
+    "title": "TestBoard Guide",
     "subtitle": "Everything you need to use TestBoard. Start from your role, or pick a part from the contents.",
     "toc": "Contents",
-    "faqTitle": "Frequently asked questions",
+    "faqTitle": "Frequently Asked Questions",
     "help": "Still unsure? Ask your project Admin.",
-    "backHome": "Back to the home page",
+    "backHome": "Back to the Home Page",
     "stepNumber": "Step {{n}}",
     "sections": {
-      "cara-kerja": "How TestBoard works",
-      "masuk": "How to sign in",
-      "peserta": "For participants at a table",
-      "penguji": "For UAT users",
+      "cara-kerja": "How TestBoard Works",
+      "masuk": "How to Sign In",
+      "peserta": "For Participants at a Table",
+      "penguji": "For UAT Users",
       "admin": "For Admins",
-      "peran": "Roles and access",
+      "peran": "Roles and Access",
       "publik": "Opening UATs and Bug Reporting to the public",
       "super-admin": "For the Super Admin",
       "istilah": "Glossary",
-      "privasi": "Privacy and security",
+      "privasi": "Privacy and Security",
       "bug-reporting": "Bug Reporting"
     },
     "flow": {
       "intro": "TestBoard helps Pusat Pasar Kerja test services together with their users. A project is laid out like Google Drive: a phase holds feature folders, a feature holds scenarios. A UAT uses the scenarios of one phase, and every problem gathers in Bug Reporting.",
       "test": {
         "title": "Testing",
-        "menu": "My UATs or a table card",
-        "body": "Participants try every scenario and choose Passed, Failed or Could not try."
+        "menu": "My UATs or a Table Card",
+        "body": "Participants try every scenario and choose Passed, Failed or Could Not Try."
       },
       "bugs": {
         "title": "Bug Reporting",
-        "menu": "Left panel › Bug Reporting",
+        "menu": "Left Panel › Bug Reporting",
         "body": "Failed results land here. After go-live the public can report too; an Admin reviews every report before it shows."
       },
       "example": "Example: the Karirhub project has the phase \"UAT round 1\" with the features Job posting and Gig workers. The Admin makes \"UAT 1\" from it, adds 30 participants in 10 numbered groups, and starts the UAT. Every Failed answer lands in Bug Reporting for the Admin to review.",
       "phase": {
         "title": "Phase",
-        "menu": "Left panel › Phases",
+        "menu": "Left Panel › Phases",
         "body": "A big folder for one stage, e.g. \"UAT round 1\" or \"After go-live\"."
       },
       "features": {
-        "title": "Features and scenarios",
-        "menu": "Phase › feature folder",
+        "title": "Features and Scenarios",
+        "menu": "Phase › Feature Folder",
         "body": "Each feature holds test scenarios with their screenshots. Write them one by one or import from Excel. Copy them to the next phase when needed."
       },
       "uat": {
         "title": "UAT",
-        "menu": "Left panel › UAT › New UAT",
+        "menu": "Left Panel › UAT › New UAT",
         "body": "Choose a phase, choose its features, give it a name. Ready scenarios come along. A phase may have UAT 1, UAT 2 and so on."
       },
       "people": {
-        "title": "Participants and groups",
+        "title": "Participants and Groups",
         "menu": "UAT › Participants, Groups",
         "body": "Add the UAT users, put them in numbered groups, then assign every feature to groups and users. Only those listed work on that feature."
       }
@@ -2322,39 +2322,39 @@
           "body": "Open the phone camera and point it at the QR. You are signed in to the table right away."
         },
         {
-          "title": "Or type the 6 digits",
-          "body": "Open Sign in, choose Table card, then type the 6 digits under the QR."
+          "title": "Or Type the 6 Digits",
+          "body": "Open Sign In, choose Table Card, then type the 6 digits under the QR."
         },
         {
-          "title": "Tap your name",
+          "title": "Tap Your Name",
           "body": "On the table screen, tap your name so answers are recorded under it. No e-mail or password needed."
         }
       ],
       "userTitle": "User account: for people with an account",
       "userSteps": [
         {
-          "title": "Choose User account",
-          "body": "On the Sign in page, choose User account."
+          "title": "Choose User Account",
+          "body": "On the Sign In page, choose User Account."
         },
         {
-          "title": "Enter e-mail and password",
-          "body": "Tick \"Stay signed in on this device\" only on a personal device."
+          "title": "Enter E-mail and Password",
+          "body": "Tick \"Stay Signed In on This Device\" only on a personal device."
         },
         {
           "title": "Forgot your password?",
           "body": "Press \"Forgot password?\". Your request goes to the Super Admin, who sends a link to create a new password."
         }
       ],
-      "activationTitle": "Activating a new account",
+      "activationTitle": "Activating a New Account",
       "activationBody": "If an Admin listed you with a name and e-mail, your account exists but has no password yet. Activate it in one of these ways:",
       "activationSteps": [
         {
-          "title": "With a link from an Admin",
+          "title": "With a Link from an Admin",
           "body": "An Admin sends an activation link (e.g. via WhatsApp). Open it, create a password, done."
         },
         {
-          "title": "On the table screen",
-          "body": "At a group, press \"Activate my account\", choose your name and create a password. Only once."
+          "title": "On the Table Screen",
+          "body": "At a group, press \"Activate My Account\", choose your name and create a password. Only once."
         }
       ]
     },
@@ -2362,15 +2362,15 @@
       "intro": "You test together with your group at a table, from a phone or tablet, with large text and buttons.",
       "steps": [
         {
-          "title": "Sit at your group's table",
+          "title": "Sit at Your Group's Table",
           "body": "Each table works on the features the organisers chose."
         },
         {
-          "title": "Scan the table card",
+          "title": "Scan the Table Card",
           "body": "Point the phone camera at the QR on the card, or type the 6 digits under it."
         },
         {
-          "title": "Tap your name",
+          "title": "Tap Your Name",
           "body": "Choose who is answering. You can change it any time."
         },
         {
@@ -2378,11 +2378,11 @@
           "body": "Follow the steps on screen, then press one of the three answer buttons."
         },
         {
-          "title": "Tell us about problems",
+          "title": "Tell Us About Problems",
           "body": "Write what happened and take a photo of the screen. If another table already reported it, just press \"I have it too\"."
         }
       ],
-      "buttons": "Three answer buttons",
+      "buttons": "Three Answer Buttons",
       "passed": "As expected: the result matches what was expected.",
       "failed": "Not as expected: the result is different or something is wrong. You will be asked to describe it.",
       "blocked": "Could not try: the step could not be done, e.g. the page did not open.",
@@ -2413,36 +2413,36 @@
           "body": "In the project's left panel, My UATs lists the UATs you take part in, with your group and table number."
         },
         {
-          "title": "Work on the scenarios",
-          "body": "Press \"Work on scenarios\" and open a scenario not tried yet. In a group you can also use your group's Easy Mode from My tasks."
+          "title": "Work on the Scenarios",
+          "body": "Press \"Work on Scenarios\" and open a scenario not tried yet. In a group you can also use your group's Easy Mode from My Tasks."
         },
         {
-          "title": "Record the result",
-          "body": "Choose Passed, Failed or Could not try. For Failed, write what happened and attach a screenshot."
+          "title": "Record the Result",
+          "body": "Choose Passed, Failed or Could Not Try. For Failed, write what happened and attach a screenshot."
         },
         {
-          "title": "Report a problem",
-          "body": "From a Failed result press \"Report a problem\". It is filled in from your attempt and lands in Bug Reporting."
+          "title": "Report a Problem",
+          "body": "From a Failed result press \"Report a Problem\". It is filled in from your attempt and lands in Bug Reporting."
         },
         {
-          "title": "Check again after a fix",
-          "body": "When a problem is Ready to retest, try the scenario again and mark it Checked, fixed or Came back."
+          "title": "Check Again After a Fix",
+          "body": "When a problem is Ready to Retest, try the scenario again and mark it Checked, fixed or Came Back."
         }
       ]
     },
     "admin": {
-      "intro": "As an Admin you prepare and manage the project. Follow the \"Start here\" card on the project overview; it has the same steps as below.",
+      "intro": "As an Admin you prepare and manage the project. Follow the \"Start Here\" card on the project overview; it has the same steps as below.",
       "steps": [
         {
-          "title": "Create the project",
-          "body": "On Projects press \"Create project\". Enter a short code (e.g. KARIRHUB) and a name."
+          "title": "Create the Project",
+          "body": "On Projects press \"Create Project\". Enter a short code (e.g. KARIRHUB) and a name."
         },
         {
-          "title": "Create a phase",
+          "title": "Create a Phase",
           "body": "Left panel › Phases › the + sign. Enter a name and period, e.g. \"UAT round 1\"."
         },
         {
-          "title": "Fill the feature folders with scenarios",
+          "title": "Fill the Feature Folders with Scenarios",
           "body": "Open the phase, add feature folders, then write scenarios or import from Excel. For the next stage, copy or move whole feature folders: with the button, by ticking several folders, or by dragging them onto a phase folder in the left panel."
         },
         {
@@ -2450,21 +2450,21 @@
           "body": "Left panel › UAT › the + sign. Choose the phase, choose its features, give it a name. Ready scenarios come along."
         },
         {
-          "title": "Add participants, groups and assignments",
+          "title": "Add Participants, Groups and Assignments",
           "body": "Participants tab: write names (and e-mails if any). Groups tab: make numbered groups. Features tab: assign every feature to groups and users."
         },
         {
-          "title": "Start, follow, review",
-          "body": "Press \"Start UAT\". Follow the Overview, review Incoming problems, set up the Public view, and share Reports with the leaders."
+          "title": "Start, Follow, Review",
+          "body": "Press \"Start UAT\". Follow the Overview, review Incoming Problems, set up the Public View, and share Reports with the leaders."
         }
       ],
       "tips": [
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
-        "Results can be recorded without a UAT event too: open the scenario and press \"Record result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
+        "Results can be recorded without a UAT event too: open the scenario and press \"Record Result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
         "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download everything\" on the project home keeps the whole project in one ZIP.",
-        "For a UAT event, Public tab › Share the UAT makes a short link (…/u/ABC234), a QR code for posters and a preview picture for WhatsApp. The Event documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
+        "For a UAT event, Public tab › Share the UAT makes a short link (…/u/ABC234), a QR code for posters and a preview picture for WhatsApp. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
-        "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size and theme."
+        "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size, theme, colour filter, reading guide and big cursor, and can read the page aloud."
       ]
     },
     "roles": {
@@ -2472,39 +2472,39 @@
       "rows": [
         {
           "role": "Super Admin",
-          "who": "Site manager",
+          "who": "Site Manager",
           "can": "Everything an Admin can do, plus creating user accounts and their roles, the site settings, account recovery and the site activity log."
         },
         {
           "role": "Admin",
-          "who": "Project managers and UAT organisers",
+          "who": "Project Managers and UAT Organisers",
           "can": "Manage every project: phases, features, scenarios, imports, UATs with their participants and groups, the public view, Bug Reporting and reports."
         },
         {
           "role": "User",
-          "who": "UAT participants with an account",
+          "who": "UAT Participants with an Account",
           "can": "Open the UATs they were added to (UAT 1, UAT 2, ...), try their scenarios, record results and report problems."
         }
       ],
       "head": {
         "role": "Role",
-        "who": "For whom",
-        "can": "What they can do"
+        "who": "For Whom",
+        "can": "What They Can Do"
       }
     },
     "publish": {
       "intro": "UATs and Bug Reporting can each be opened to the public (no sign-in), with their own switch. Everything starts hidden; the Admin chooses what may be seen.",
       "steps": [
         {
-          "title": "UAT: open the Public tab",
-          "body": "On the UAT page choose the data to show (features, progress, groups), then switch on \"Show publicly\"."
+          "title": "UAT: Open the Public Tab",
+          "body": "On the UAT page choose the data to show (features, progress, groups), then switch on \"Show Publicly\"."
         },
         {
-          "title": "Bug Reporting: open the Public view tab",
+          "title": "Bug Reporting: open the Public View tab",
           "body": "Switch on Bug Reporting, choose which problem data may be seen and, if needed, open the report form."
         },
         {
-          "title": "Look at the preview",
+          "title": "Look at the Preview",
           "body": "Press \"Preview the public view\" to see exactly what the public sees."
         },
         {
@@ -2522,19 +2522,19 @@
           "body": "Create accounts and choose their role: User, Admin or Super Admin. Role changes always ask for confirmation. Accounts can also be downloaded and imported from the Users page, without passwords."
         },
         {
-          "title": "Account recovery",
-          "body": "\"Forgot password\" and \"Forgot e-mail\" requests arrive here. Create a reset link after checking who is asking."
+          "title": "Account Recovery",
+          "body": "\"Forgot Password\" and \"Forgot E-mail\" requests arrive here. Create a reset link after checking who is asking."
         },
         {
-          "title": "Website settings",
+          "title": "Website Settings",
           "body": "Site name, an announcement on every page, the help contact and sign-in time limits."
         },
         {
-          "title": "Activity log",
+          "title": "Activity Log",
           "body": "A record of who did what and when, across the website."
         },
         {
-          "title": "Personal data",
+          "title": "Personal Data",
           "body": "When someone asks for their data to be erased, look up their email here, check what is kept, then erase it. Test results stay; the name and email are anonymised."
         }
       ]
@@ -2543,7 +2543,7 @@
       "intro": "Terms used in TestBoard, with the original English term.",
       "head": {
         "term": "Term",
-        "original": "Original term",
+        "original": "Original Term",
         "meaning": "Meaning"
       },
       "rows": [
@@ -2558,7 +2558,7 @@
           "meaning": "A folder inside a phase for one part of the service, e.g. Job posting."
         },
         {
-          "term": "Test scenario",
+          "term": "Test Scenario",
           "original": "Test Case",
           "meaning": "The steps to try and the expected result, with screenshots."
         },
@@ -2573,18 +2573,18 @@
           "meaning": "Testing one phase with users: chosen features, participants, groups and its public page."
         },
         {
-          "term": "UAT user",
-          "original": "UAT participant",
+          "term": "UAT User",
+          "original": "UAT Participant",
           "meaning": "A person who tests in a given UAT."
         },
         {
-          "term": "Group and table number",
-          "original": "Group / table",
+          "term": "Group and Table Number",
+          "original": "Group / Table",
           "meaning": "Participants testing together at one table with one card."
         },
         {
-          "term": "Table card",
-          "original": "Table card",
+          "term": "Table Card",
+          "original": "Table Card",
           "meaning": "A card with a QR code and 6 digits to enter the group's Easy Mode."
         },
         {
@@ -2593,23 +2593,23 @@
           "meaning": "The project's problem list, from UAT and from public reports after go-live."
         },
         {
-          "term": "Public report",
-          "original": "Public report",
+          "term": "Public Report",
+          "original": "Public Report",
           "meaning": "A report from the public form; shows after an Admin reviewed it."
         },
         {
-          "term": "Passed / Failed / Could not try",
+          "term": "Passed / Failed / Could Not Try",
           "original": "Passed / Failed / Blocked",
           "meaning": "The three answers when trying a scenario."
         },
         {
-          "term": "Copy / Move to phase",
+          "term": "Copy / Move to Phase",
           "original": "Copy / Move",
           "meaning": "Like in Google Drive: copy scenarios to another phase, or move them."
         },
         {
-          "term": "Public view",
-          "original": "Public view",
+          "term": "Public View",
+          "original": "Public View",
           "meaning": "Pages without sign-in; only the data an Admin switched on."
         }
       ]
@@ -2627,33 +2627,33 @@
       "intro": "Bug Reporting stands on its own in every project. It holds the problems from UAT and, after the application went live, reports from the public. It has its own public ON/OFF switch.",
       "steps": [
         {
-          "title": "Problem list",
+          "title": "Problem List",
           "body": "Every problem with its impact, priority and fix status. Tick several to change them together."
         },
         {
-          "title": "Public reports",
-          "body": "Reports from the public form wait in the Public reports tab. Mark them reviewed, join them with the same problem, or throw them away when they are not a problem."
+          "title": "Public Reports",
+          "body": "Reports from the public form wait in the Public Reports tab. Mark them reviewed, join them with the same problem, or throw them away when they are not a problem."
         },
         {
-          "title": "Public view",
+          "title": "Public View",
           "body": "Switch on to show the problem list on the public pages, choose its data, and if needed open the report form."
         },
         {
-          "title": "Fix and check again",
+          "title": "Fix and Check Again",
           "body": "The team fixes it and changes the status; UAT users check again until it is solved."
         }
       ]
     },
-    "backToContents": "Back to contents",
+    "backToContents": "Back to Contents",
     "start": {
-      "title": "Start from your role",
+      "title": "Start from Your Role",
       "cards": {
         "peserta": {
-          "title": "Participant at a table",
-          "body": "Sign in with the table card, try the feature, then press As expected, Not as expected or Could not try."
+          "title": "Participant at a Table",
+          "body": "Sign in with the table card, try the feature, then press As Expected, Not as Expected or Could Not Try."
         },
         "penguji": {
-          "title": "UAT user",
+          "title": "UAT User",
           "body": "Work through the scenarios of the UATs you were added to, then report the problems you find."
         },
         "admin": {
@@ -2666,91 +2666,91 @@
         }
       }
     },
-    "privacyFull": "Read the full Privacy Policy"
+    "privacyFull": "Read the Full Privacy Policy"
   },
   "signIn": {
-    "tabsLabel": "How to sign in",
+    "tabsLabel": "How to Sign In",
     "choose": "Choose the way that fits you.",
     "meja": {
-      "title": "Table card",
+      "title": "Table Card",
       "who": "For participants testing at a group table. No e-mail or password."
     },
     "pengguna": {
-      "title": "User account",
+      "title": "User Account",
       "who": "For Admins and Users who have an account."
     },
     "user": {
       "intro": "Sign in with your account e-mail and password.",
-      "showPassword": "Show password"
+      "showPassword": "Show Password"
     },
     "welcome": {
-      "eyebrow": "Testing Pasar Kerja services together",
+      "eyebrow": "Testing Pasar Kerja Services Together",
       "title": "Welcome",
       "body": "In TestBoard, the Pusat Pasar Kerja team and participants try services together, record the results and report problems before the public uses them.",
-      "guide": "Read how to sign in"
+      "guide": "Read How to Sign In"
     }
   },
   "activation": {
-    "title": "Activation link for {{name}}",
+    "title": "Activation Link for {{name}}",
     "intro": "Give this link to the person. With it they choose their own password and can then sign in with their e-mail.",
     "making": "Creating the link...",
-    "linkLabel": "Activation link (single use)",
+    "linkLabel": "Activation Link (Single Use)",
     "validUntil": "Valid until {{until}}.",
-    "copy": "Copy link",
+    "copy": "Copy Link",
     "whatsapp": "Send via WhatsApp",
     "whatsappText": "Hello {{name}}, here is the link to activate your TestBoard Pasker ID account. Open it and choose your own password: {{url}} (valid until {{until}}).",
     "note": "The link is only shown here. If it is lost or expires, create a new one; the old link stops working."
   },
   "tasks": {
-    "title": "My tasks",
+    "title": "My Tasks",
     "subtitle": "Everything assigned to you, across all projects you are a member of.",
-    "tablesTitle": "My groups (UAT)",
+    "tablesTitle": "My Groups (UAT)",
     "tablesHint": "Tables where you are listed. Open a table to test together with your group.",
     "tableLine": "As {{name}} · {{cycle}} · {{project}}",
-    "validUntil": "Table card valid until {{date}}",
-    "openTable": "Open this table",
+    "validUntil": "Table Card Valid Until {{date}}",
+    "openTable": "Open This Table",
     "openTitle": "Open {{table}} on this device?",
     "openBody": "This device switches to the table screen with {{name}} already chosen. Your account signs out of this device; sign in again any time with your e-mail and password.",
-    "runsTitle": "UATs assigned to me",
+    "runsTitle": "UATs Assigned to Me",
     "runsHint": "Scenarios you should try yourself and record the results of.",
     "runLine": "{{project}} · {{done}} of {{total}} scenarios tried",
     "progress": "Progress",
     "continue": "Continue",
     "view": "View",
-    "bugsTitle": "Problems I reported",
+    "bugsTitle": "Problems I Reported",
     "bugLine": "{{open}} still being handled out of {{total}} reports",
-    "emptyTitle": "No tasks yet",
+    "emptyTitle": "No Tasks Yet",
     "empty": "No table or scenario is assigned to you yet. An Admin will add you to a table or assign test scenarios.",
-    "toProjects": "See my projects",
+    "toProjects": "See My Projects",
     "footer": "Only your own tasks are shown here. Other people's tasks are not."
   },
   "startHere": {
-    "title": "Start here",
+    "title": "Start Here",
     "subtitle": "Follow these steps from top to bottom. {{done}} of {{total}} preparation steps are done.",
-    "show": "Show the steps",
+    "show": "Show the Steps",
     "hide": "Hide",
     "done": "done",
     "steps": {
       "cycle": {
-        "title": "Create a phase",
+        "title": "Create a Phase",
         "body": "A phase is a folder for one stage, e.g. \"UAT round 1, 3-4 December\".",
-        "action": "Create phase"
+        "action": "Create Phase"
       },
       "cases": {
-        "title": "Fill the feature folders with scenarios",
+        "title": "Fill the Feature Folders with Scenarios",
         "body": "Inside the phase, make feature folders and write their scenarios, or import them at once from Excel.",
-        "action": "Open phase folders",
+        "action": "Open Phase Folders",
         "alt": "Import from Excel"
       },
       "plan": {
         "title": "Create a UAT",
         "body": "Choose the phase and its features, then add participants and numbered groups.",
         "action": "Create UAT",
-        "alt": "See all UATs"
+        "alt": "See All UATs"
       },
       "test": {
         "title": "Run the UAT",
-        "body": "Press Start UAT. Participants try every scenario and choose Passed, Failed or Could not try.",
+        "body": "Press Start UAT. Participants try every scenario and choose Passed, Failed or Could Not Try.",
         "action": "Open UAT"
       },
       "review": {
@@ -2760,65 +2760,65 @@
         "action": "Open Bug Reporting"
       },
       "report": {
-        "title": "See the reports",
+        "title": "See the Reports",
         "body": "A summary for leaders, downloadable as Excel or CSV.",
-        "action": "Open reports"
+        "action": "Open Reports"
       }
     },
     "task": {
       "TESTER": {
-        "title": "You: UAT user",
+        "title": "You: UAT User",
         "body": "Open My UATs in the left panel, work on its scenarios, record the results and report any problem."
       }
     },
     "links": {
-      "reportBug": "Report a problem",
+      "reportBug": "Report a Problem",
       "bugs": "View Bug Reporting",
       "myUat": "Open My UATs"
     }
   },
   "help": {
     "button": "Help",
-    "eyebrow": "Help for this page",
-    "close": "Close help",
-    "stepsTitle": "What you usually do here",
-    "fullGuide": "Open the full guide",
-    "tour": "Repeat the short tour",
+    "eyebrow": "Help for This Page",
+    "close": "Close Help",
+    "stepsTitle": "What You Usually Do Here",
+    "fullGuide": "Open the Full Guide",
+    "tour": "Repeat the Short Tour",
     "pages": {
       "projects": {
         "title": "Projects",
         "what": "The projects you can open. One project is usually one service under test, e.g. Karirhub.",
         "steps": [
-          "Press Open project to enter.",
-          "Admins can create a project with Create project.",
-          "Open My tasks to see all your work."
+          "Press Open Project to enter.",
+          "Admins can create a project with Create Project.",
+          "Open My Tasks to see all your work."
         ]
       },
       "tasks": {
-        "title": "My tasks",
+        "title": "My Tasks",
         "what": "Everything that is yours across projects: your UATs and groups, scenarios assigned to you, and problems you reported.",
         "steps": [
-          "Press Open this table to test with your group; your name is already chosen.",
+          "Press Open This Table to test with your group; your name is already chosen.",
           "Press Continue to try the next scenario.",
           "Press View to follow the problems you reported."
         ]
       },
       "profile": {
-        "title": "My profile",
+        "title": "My Profile",
         "what": "Your name, language, password and the devices signed in with your account.",
         "steps": ["Change your password regularly.", "Sign out devices you do not recognise."]
       },
       "dashboard": {
-        "title": "Project overview",
+        "title": "Project Overview",
         "what": "The project at a glance: how many scenarios were tried, how many passed, and the problems still open.",
         "steps": [
-          "Admins: follow the Start here card from top to bottom.",
+          "Admins: follow the Start Here card from top to bottom.",
           "Choose one UAT to see only its results.",
           "Press a number or chart to open the details."
         ]
       },
       "testCases": {
-        "title": "All scenarios",
+        "title": "All Scenarios",
         "what": "Every test scenario of the project in one list. Usually easier through the phase and feature folders in the left panel.",
         "steps": [
           "Filter by phase, feature or the status buttons (Ready, Draft, Archived).",
@@ -2836,21 +2836,21 @@
         ]
       },
       "runs": {
-        "title": "UAT scenarios",
+        "title": "UAT Scenarios",
         "what": "The scenarios of one UAT with their latest result. Open a scenario here to try it.",
         "steps": [
           "Open a scenario not tried yet.",
-          "Record the result: Passed, Failed or Could not try.",
+          "Record the result: Passed, Failed or Could Not Try.",
           "For Failed, report the problem; it lands in Bug Reporting."
         ]
       },
       "execution": {
-        "title": "Trying a scenario",
+        "title": "Trying a Scenario",
         "what": "Here you try one scenario and record the result.",
         "steps": [
           "Follow its steps in the service under test.",
-          "Choose As expected, Not as expected, or Could not try.",
-          "For Not as expected, describe what happened, attach a screenshot, then report the problem."
+          "Choose As Expected, Not as Expected, or Could Not Try.",
+          "For Not as Expected, describe what happened, attach a screenshot, then report the problem."
         ]
       },
       "bugs": {
@@ -2863,7 +2863,7 @@
         ]
       },
       "evidence": {
-        "title": "Photos & evidence",
+        "title": "Photos & Evidence",
         "what": "All screenshots, documents and notes that prove the results in this project.",
         "steps": ["Filter by type or keyword.", "Open a file to see where it is used."]
       },
@@ -2872,12 +2872,12 @@
         "what": "A summary of testing results and problems for leaders, and data downloads.",
         "steps": [
           "Choose filters, e.g. phase or feature.",
-          "Download as Excel or CSV under Export data.",
-          "See the Activity log to know who changed what."
+          "Download as Excel or CSV under Export Data.",
+          "See the Activity Log to know who changed what."
         ]
       },
       "members": {
-        "title": "Project members",
+        "title": "Project Members",
         "what": "Users who can open this project. Admins and Super Admins manage every project, so they need not be added. UAT participants are usually added straight in a UAT's Participants tab.",
         "steps": [
           "Add people by e-mail; without an account, enter their name.",
@@ -2886,7 +2886,7 @@
         ]
       },
       "settings": {
-        "title": "Project settings",
+        "title": "Project Settings",
         "what": "The features (parts of the service under test) and scenario groups of this project.",
         "steps": [
           "Add features before writing test scenarios.",
@@ -2903,7 +2903,7 @@
         ]
       },
       "adminProjects": {
-        "title": "Manage projects",
+        "title": "Manage Projects",
         "what": "All projects on this website, archived ones included.",
         "steps": [
           "Change a project's name, code or description.",
@@ -2911,8 +2911,8 @@
         ]
       },
       "adminRecovery": {
-        "title": "Account recovery",
-        "what": "\"Forgot password\" and \"Forgot e-mail\" requests from users.",
+        "title": "Account Recovery",
+        "what": "\"Forgot Password\" and \"Forgot E-mail\" requests from users.",
         "steps": [
           "Check who is asking through the contact they gave.",
           "Create a reset link and send it to them.",
@@ -2920,12 +2920,12 @@
         ]
       },
       "adminSettings": {
-        "title": "Website settings",
+        "title": "Website Settings",
         "what": "Settings for the whole website: name, announcement, help contact and sign-in time limits.",
         "steps": ["Change a value and save.", "The announcement shows at the top of every page."]
       },
       "adminAudit": {
-        "title": "Website activity log",
+        "title": "Website Activity Log",
         "what": "A record of who did what and when, across the website.",
         "steps": ["Filter by project, type or date.", "Open an entry to see the detailed changes."]
       },
@@ -2935,7 +2935,7 @@
         "steps": ["Choose the part that fits your role in the contents."]
       },
       "search": {
-        "title": "Search this project",
+        "title": "Search This Project",
         "what": "Finds test scenarios, problems and UATs at once by their title or code.",
         "steps": [
           "Type part of a title or a code, e.g. \"login\" or \"BUG-KAR-0012\".",
@@ -2947,7 +2947,7 @@
         "title": "Phases",
         "what": "A project is laid out like Google Drive: every phase is a folder, inside are feature folders, and inside a feature are the test scenarios with their screenshots.",
         "steps": [
-          "Press New phase to make a folder for a stage, e.g. UAT round 1.",
+          "Press New Phase to make a folder for a stage, e.g. UAT round 1.",
           "Open the phase, add feature folders, then fill them with scenarios or import from Excel.",
           "For the next stage: tick feature folders and Copy/Move them to a phase, or drag folders onto a phase in the left panel."
         ]
@@ -2960,30 +2960,30 @@
           "Participants and Groups tabs: add people, put them in groups, print the cards.",
           "Features tab: assign every feature to groups and users; only those listed work on it.",
           "Public tab › Share the UAT: make a short link and a QR code for posters, then save its preview picture. Event documents tab: fill in the minutes, then print them with the attendance list.",
-          "Press Start UAT, then follow the Overview and review Incoming problems."
+          "Press Start UAT, then follow the Overview and review Incoming Problems."
         ]
       }
     },
-    "publicSite": "View the public pages",
-    "more": "More help"
+    "publicSite": "View the Public Pages",
+    "more": "More Help"
   },
   "tour": {
-    "counter": "Short tour · {{n}} of {{total}}",
+    "counter": "Short Tour · {{n}} of {{total}}",
     "skip": "Skip",
     "back": "Back",
     "next": "Next",
     "done": "Done",
     "steps": {
       "myTasks": {
-        "title": "My tasks",
+        "title": "My Tasks",
         "body": "Everything assigned to you, from every project, is here."
       },
       "projectMenu": {
-        "title": "Left panel",
+        "title": "Left Panel",
         "body": "Like Google Drive: phases hold feature folders, then UATs and Bug Reporting. The panel only shows the project you opened."
       },
       "startHere": {
-        "title": "Start here",
+        "title": "Start Here",
         "body": "Follow these steps from top to bottom to prepare and run the testing."
       },
       "pageHelp": {
@@ -2992,7 +2992,7 @@
       },
       "a11y": {
         "title": "Accessibility",
-        "body": "Change the language, make the text bigger, choose a dark or high-contrast theme, and set comfortable reading spacing."
+        "body": "Change the language, have the page read aloud, make the text bigger, choose a theme or colour filter, and switch on the reading guide or a big cursor."
       },
       "admin": {
         "title": "Administration",
@@ -3015,15 +3015,15 @@
       "steps_one": "{{count}} step",
       "steps_other": "{{count}} steps",
       "target": {
-        "CASES": "Test scenarios",
+        "CASES": "Test Scenarios",
         "DEFECTS": "Problems"
       },
       "scope": {
-        "OTHER_DEVICES": "All other devices"
+        "OTHER_DEVICES": "All Other Devices"
       },
       "via": {
-        "workshop_table": "Table card",
-        "table": "Table card"
+        "workshop_table": "Table Card",
+        "table": "Table Card"
       },
       "reason": {
         "RETENTION_UNUSED": "Cleaned up automatically because it was not used"
@@ -3035,149 +3035,149 @@
       }
     },
     "field": {
-      "actor_label": "User role",
-      "actual_behavior": "What happened",
+      "actor_label": "User Role",
+      "actual_behavior": "What Happened",
       "activated": "Activated",
-      "activation": "Activation link",
-      "added_cases": "Scenarios added",
-      "assigned_to": "Assigned to",
-      "attached_file_id": "Evidence file",
-      "attached_file_ids": "Evidence files",
+      "activation": "Activation Link",
+      "added_cases": "Scenarios Added",
+      "assigned_to": "Assigned To",
+      "attached_file_id": "Evidence File",
+      "attached_file_ids": "Evidence Files",
       "attempt_number": "Attempt",
       "browser_name": "Browser",
-      "bug_code": "Problem code",
-      "build_version": "App version",
-      "case_code": "Scenario code",
-      "case_status": "Scenario status",
+      "bug_code": "Problem Code",
+      "build_version": "App Version",
+      "case_code": "Scenario Code",
+      "case_status": "Scenario Status",
       "category": "Category",
-      "cloned_from": "Copied from",
+      "cloned_from": "Copied From",
       "comment": "Note",
       "contact": "Contact",
-      "created_cases": "New scenarios",
-      "created_defects": "New problems",
-      "cycle_code": "Phase code",
-      "cycle_id": "Test phase",
-      "dataset": "Data downloaded",
-      "days": "Day limit",
+      "created_cases": "New Scenarios",
+      "created_defects": "New Problems",
+      "cycle_code": "Phase Code",
+      "cycle_id": "Test Phase",
+      "dataset": "Data Downloaded",
+      "days": "Day Limit",
       "defect_id": "Problem",
       "description": "Description",
       "display_name": "Name",
-      "duplicate_of_id": "Same as problem",
+      "duplicate_of_id": "Same as Problem",
       "email": "Email",
       "ends_at": "Ends",
-      "ends_on": "End date",
-      "environment_name": "Test environment",
-      "environment_url": "Test environment address",
+      "ends_on": "End Date",
+      "environment_name": "Test Environment",
+      "environment_url": "Test Environment Address",
       "evidence": "Evidence",
-      "evidence_file_ids": "Evidence files",
-      "execution_ids": "Linked results",
-      "execution_kind": "Kind of try",
+      "evidence_file_ids": "Evidence Files",
+      "execution_ids": "Linked Results",
+      "execution_kind": "Kind of Try",
       "executions": "Results",
-      "expected_behavior": "What should happen",
-      "expected_result": "Expected result",
+      "expected_behavior": "What Should Happen",
+      "expected_result": "Expected Result",
       "feature_module_id": "Feature",
-      "filename": "File name",
-      "filters": "Filters used",
-      "fixed_in_version": "Fixed in version",
-      "format": "File format",
-      "images_failed": "Images that could not be read",
-      "images_imported": "Images added",
-      "images_left_out": "Images left out",
-      "is_active": "Account active",
+      "filename": "File Name",
+      "filters": "Filters Used",
+      "fixed_in_version": "Fixed in Version",
+      "format": "File Format",
+      "images_failed": "Images That Could Not Be Read",
+      "images_imported": "Images Added",
+      "images_left_out": "Images Left Out",
+      "is_active": "Account Active",
       "is_archived": "Archived",
-      "is_public": "Shown on the public page",
-      "kind": "Request kind",
-      "linked_execution_id": "Linked result",
-      "linked_results": "Results linked",
+      "is_public": "Shown on the Public Page",
+      "kind": "Request Kind",
+      "linked_execution_id": "Linked Result",
+      "linked_results": "Results Linked",
       "member": "Member",
-      "member_names": "Table members",
-      "members": "Table members",
-      "merged_from": "Merged from",
-      "merged_into": "Merged into",
+      "member_names": "Table Members",
+      "members": "Table Members",
+      "merged_from": "Merged From",
+      "merged_into": "Merged Into",
       "message": "Message",
-      "mode": "Import mode",
-      "module_code": "Feature code",
+      "mode": "Import Mode",
+      "module_code": "Feature Code",
       "module_id": "Feature",
       "module_ids": "Features",
       "name": "Name",
-      "new_account": "New account created",
+      "new_account": "New Account Created",
       "note": "Note",
-      "note_changed": "Note changed",
-      "owner_unit": "Owning unit",
+      "note_changed": "Note Changed",
+      "owner_unit": "Owning Unit",
       "permanent_super_admin": "Main Super Admin",
-      "preconditions": "Before you start",
+      "preconditions": "Before You Start",
       "preferred_locale": "Language",
-      "preparation_date": "Prepared on",
+      "preparation_date": "Prepared On",
       "priority_code": "Priority",
-      "project_code": "Project code",
-      "public_fields": "Fields shown to the public",
-      "public_intro": "Public page intro",
+      "project_code": "Project Code",
+      "public_fields": "Fields Shown to the Public",
+      "public_intro": "Public Page Intro",
       "reason": "Reason",
-      "reference_document": "Reference document",
-      "reference_url": "Reference document address",
-      "reference_version": "Document version",
-      "regenerate_code": "New table code",
-      "remember_device": "Stay signed in on this device",
-      "removed_test_case_id": "Scenario taken out",
-      "replaced": "Replaced an older link",
-      "requirement_refs": "Requirement references",
+      "reference_document": "Reference Document",
+      "reference_url": "Reference Document Address",
+      "reference_version": "Document Version",
+      "regenerate_code": "New Table Code",
+      "remember_device": "Stay Signed In on This Device",
+      "removed_test_case_id": "Scenario Taken Out",
+      "replaced": "Replaced an Older Link",
+      "requirement_refs": "Requirement References",
       "reviewed": "Reviewed",
-      "revoked": "Card revoked",
-      "role_code": "Task in the project",
+      "revoked": "Card Revoked",
+      "role_code": "Task in the Project",
       "rows": "Rows",
       "run": "UAT",
       "run_case_ids": "Scenarios",
-      "run_code": "UAT code",
+      "run_code": "UAT Code",
       "run_id": "UAT",
       "scope": "Scope",
-      "scope_description": "Test scope",
-      "sequence_number": "Order number",
+      "scope_description": "Test Scope",
+      "sequence_number": "Order Number",
       "severity_code": "Impact",
-      "skipped_rows": "Rows skipped",
-      "source_kind": "Report source",
-      "source_locale": "Content language",
-      "source_notes": "Source notes",
+      "skipped_rows": "Rows Skipped",
+      "source_kind": "Report Source",
+      "source_locale": "Content Language",
+      "source_notes": "Source Notes",
       "starts_at": "Starts",
-      "starts_on": "Start date",
-      "state_code": "Feature state in the workshop",
+      "starts_on": "Start Date",
+      "state_code": "Feature State in the Workshop",
       "status": "Status",
       "status_code": "Status",
-      "steps": "Test steps",
-      "steps_to_reproduce": "Steps until the problem shows",
-      "suite_id": "Scenario group",
-      "system_role": "Website role",
+      "steps": "Test Steps",
+      "steps_to_reproduce": "Steps Until the Problem Shows",
+      "suite_id": "Scenario Group",
+      "system_role": "Website Role",
       "table": "Table",
-      "target": "Data type",
+      "target": "Data Type",
       "test_case_ids": "Scenarios",
-      "test_steps_text": "Test steps",
-      "test_type_code": "Test type",
-      "tester_name": "Tester name",
+      "test_steps_text": "Test Steps",
+      "test_type_code": "Test Type",
+      "tester_name": "Tester Name",
       "title": "Title",
-      "unchanged_cases": "Scenarios unchanged",
-      "updated_cases": "Scenarios updated",
+      "unchanged_cases": "Scenarios Unchanged",
+      "updated_cases": "Scenarios Updated",
       "user_id": "Account",
-      "valid_from": "Valid from",
-      "valid_hours": "Valid (hours)",
-      "valid_until": "Valid until",
+      "valid_from": "Valid From",
+      "valid_hours": "Valid (Hours)",
+      "valid_until": "Valid Until",
       "version": "Version",
       "via": "Via",
-      "site_name": "Website name",
+      "site_name": "Website Name",
       "site_announcement": "Announcement",
-      "site_default_locale": "Default language",
-      "site_support_contact": "Support contact",
-      "auth_session_hours": "Sign-in session length (hours)",
-      "auth_idle_minutes": "Sign out when not used (minutes)",
-      "auth_remember_days": "\"Stay signed in\" length (days)",
-      "recovery_link_hours": "Link valid for (hours)",
-      "retention_unused_file_days": "Remove unused files after (days)",
-      "retention_import_days": "Keep import history for (days)"
+      "site_default_locale": "Default Language",
+      "site_support_contact": "Support Contact",
+      "auth_session_hours": "Sign-In Session Length (Hours)",
+      "auth_idle_minutes": "Sign Out When Not Used (Minutes)",
+      "auth_remember_days": "\"Stay Signed In\" Length (Days)",
+      "recovery_link_hours": "Link Valid for (Hours)",
+      "retention_unused_file_days": "Remove Unused Files After (Days)",
+      "retention_import_days": "Keep Import History for (Days)"
     },
     "openItem": "Open {{name}}"
   },
   "search": {
-    "title": "Search this project",
+    "title": "Search This Project",
     "subtitle": "One search for test scenarios, problems and UATs. Type part of a title or its code.",
-    "label": "Words or code to find",
+    "label": "Words or Code to Find",
     "placeholder": "e.g. login, BUG-KAR-0012 or UAT-PKI-001",
     "submit": "Search",
     "hint": "Type a word or a code, then press Search.",
@@ -3185,90 +3185,118 @@
     "nothing": "Nothing matches \"{{q}}\". Try other words or the full code.",
     "none": "Nothing matches here.",
     "groups": {
-      "cases": "Test scenarios",
+      "cases": "Test Scenarios",
       "bugs": "Problems",
       "runs": "UATs"
     },
-    "allCases": "See all {{count}} scenarios",
-    "allBugs": "See all {{count}} problems",
-    "allRuns": "Open the list of UATs",
-    "hintTitle": "Type what you are looking for"
+    "allCases": "See All {{count}} Scenarios",
+    "allBugs": "See All {{count}} Problems",
+    "allRuns": "Open the List of UATs",
+    "hintTitle": "Type What You Are Looking For"
   },
   "a11y": {
     "button": "Accessibility",
     "title": "Accessibility",
-    "subtitle": "Choose the language and adjust the display so it is comfortable to read. Your choices apply at once and are saved on this device.",
-    "close": "Close accessibility",
-    "reset": "Back to the defaults",
+    "subtitle": "Choose the language, listen to the page and set how it looks, so it is comfortable to read. Your choices apply at once and stay on this device.",
+    "close": "Close Accessibility",
+    "reset": "Back to the Defaults",
     "done": "Done",
     "size": {
-      "title": "Text size",
+      "title": "Text Size",
       "levels": {
-        "0": "Small text (90%)",
-        "1": "Normal text (100%)",
-        "2": "Large text (113%)",
-        "3": "Larger text (125%)",
-        "4": "Largest text (140%)"
+        "0": "Small Text (90%)",
+        "1": "Normal Text (100%)",
+        "2": "Large Text (113%)",
+        "3": "Larger Text (125%)",
+        "4": "Largest Text (140%)"
       }
     },
     "theme": {
       "title": "Theme",
       "light": "Light",
       "dark": "Dark",
-      "contrast": "High contrast",
-      "system": "Follow the device"
+      "contrast": "High Contrast",
+      "system": "Follow the Device"
     },
     "reading": {
-      "title": "Reading comfort",
+      "title": "Reading Comfort",
       "spacing": {
-        "label": "More spacing",
+        "label": "More Spacing",
         "hint": "More room between lines, letters and words."
       },
       "readable": {
-        "label": "Easy-to-read letters",
+        "label": "Easy-to-Read Letters",
         "hint": "Letters that are hard to confuse, such as I, l and 1."
       },
       "underline": {
-        "label": "Underline links",
+        "label": "Underline Links",
         "hint": "Every link is underlined so it is easy to spot."
       },
       "reduceMotion": {
-        "label": "Reduce motion",
+        "label": "Reduce Motion",
         "hint": "No animations or smooth scrolling."
+      },
+      "guide": {
+        "label": "Reading Guide",
+        "hint": "A thin band follows the pointer so your eyes stay on one line."
+      },
+      "bigCursor": {
+        "label": "Big Cursor",
+        "hint": "The arrow, the hand and the text cursor twice as large."
+      },
+      "hideImages": {
+        "label": "Hide Images",
+        "hint": "Photos and pictures are not shown; their text stays."
       }
+    },
+    "filter": {
+      "title": "Colour Filter",
+      "none": "Original Colours",
+      "grayscale": "Greyscale",
+      "soft": "Soft Colours",
+      "vivid": "Strong Colours"
+    },
+    "speech": {
+      "title": "Read Aloud",
+      "page": "Read This Page Aloud",
+      "selection": "Read the Selected Text",
+      "stop": "Stop Reading",
+      "speaking": "Reading aloud…",
+      "hint": "Uses your device's own voice. Select some text first to hear only that part.",
+      "unsupported": "This browser cannot read text aloud yet. Try a recent Chrome, Edge or Safari."
     }
   },
   "phases": {
     "title": "Phases",
     "subtitle": "Like folders in Google Drive: open a phase, then a feature folder, then its scenarios.",
-    "new": "New phase",
+    "new": "New Phase",
     "newIntro": "A phase is a big folder, for example \"UAT round 1\" or \"After go-live\". Scenarios are saved in it per feature.",
-    "create": "Create phase",
+    "create": "Create Phase",
     "created": "Phase {{name}} created.",
     "updated": "Phase {{name}} saved.",
-    "edit": "Edit phase",
-    "editTitle": "Edit phase {{name}}",
-    "name": "Phase name",
+    "edit": "Edit Phase",
+    "editTitle": "Edit Phase {{name}}",
+    "name": "Phase Name",
     "namePlaceholder": "e.g. UAT round 1",
-    "code": "Short code",
+    "code": "Short Code",
     "codeHint": "Capital letters, numbers, dot or dash; e.g. PHASE-1.",
-    "status": "Phase status",
+    "status": "Phase Status",
     "empty": "No phases yet. Create the first phase, then add feature folders and their scenarios.",
-    "emptyTitle": "Start with a phase",
-    "unassigned": "Not in a phase yet",
+    "emptyTitle": "Start with a Phase",
+    "unassigned": "Not in a Phase Yet",
     "unassignedHint": "Scenarios that are not saved in any phase yet.",
     "unassignedFeaturesHint": "Open a feature, tick its scenarios, then use \"Move to phase\" or \"Copy to phase\".",
-    "featuresHeading": "Feature folders",
+    "featuresHeading": "Feature Folders",
     "featuresHint": "Every feature is a folder with test scenarios and their screenshots.",
     "noFeatures": "No feature folders here yet.",
-    "addFeature": "New feature folder",
-    "addFeatureTitle": "New feature folder in {{phase}}",
+    "addFeature": "New Feature Folder",
+    "addFeatureTitle": "New Feature Folder in {{phase}}",
     "addFeatureIntro": "Choose a feature the project already has, or create a new one.",
     "chooseFeature": "Choose a feature…",
-    "newFeature": "+ New feature",
-    "featureName": "Feature name",
+    "newFeature": "+ New Feature",
+    "featureName": "Feature Name",
     "featureNamePlaceholder": "e.g. Job posting",
-    "featureCode": "Feature code",
+    "featureCode": "Feature Code",
     "featureCodeHint": "Capital letters or numbers, e.g. JOBS.",
     "featureAdded": "Feature folder added to {{phase}}.",
     "featureCount_one": "{{count}} feature",
@@ -3277,14 +3305,14 @@
     "scenarioCount_other": "{{count}} scenarios",
     "readyCount_one": "{{count}} ready",
     "readyCount_other": "{{count}} ready",
-    "allScenarios": "All scenarios",
+    "allScenarios": "All Scenarios",
     "import": "Import from Excel",
-    "openFolders": "Open phase folders",
-    "listScenarios": "Scenario list",
-    "uatsHeading": "UATs of this phase",
+    "openFolders": "Open Phase Folders",
+    "listScenarios": "Scenario List",
+    "uatsHeading": "UATs of This Phase",
     "uatsHint": "A phase may have several UATs, for example UAT 1 and UAT 2.",
     "noUats": "No UAT for this phase yet.",
-    "manageHeading": "Manage phase",
+    "manageHeading": "Manage Phase",
     "notFound": "This phase was not found.",
     "featureNotFound": "This feature folder was not found in that phase.",
     "featureSubtitle_one": "In {{phase}} · {{count}} scenario, {{ready}} ready",
@@ -3297,12 +3325,12 @@
       "title_one": "Copy or move {{count}} feature",
       "title_other": "Copy or move {{count}} features",
       "features": "Features: {{names}}",
-      "modeLabel": "What to do",
+      "modeLabel": "What to Do",
       "move": "Move",
       "copy": "Copy",
       "moveHint": "The feature and all its scenarios move to the target phase. UATs of the old phase keep their results.",
       "copyHint": "Copies of all its scenarios are made in the target phase; Ready stays Ready. The originals stay here.",
-      "target": "Target phase",
+      "target": "Target Phase",
       "chooseTarget": "Choose the target phase first.",
       "noTargets": "There is no other phase yet. Create a new phase first.",
       "submitMove": "Move",
@@ -3313,13 +3341,13 @@
       "doneCopy_other": "{{count}} features ({{scenarios}} scenarios) copied to {{target}}.",
       "selected_one": "{{count}} feature folder selected",
       "selected_other": "{{count}} feature folders selected",
-      "select": "Select folder {{name}}",
-      "open": "Copy or move {{name}}",
+      "select": "Select Folder {{name}}",
+      "open": "Copy or Move {{name}}",
       "bulkCopy": "Copy to phase…",
       "bulkMove": "Move to phase…",
-      "clear": "Clear selection",
+      "clear": "Clear Selection",
       "dragHint": "Tip: drag feature folders onto a phase folder in the left panel to move them, like in Google Drive.",
-      "dropHere": "Drop to move to {{name}}",
+      "dropHere": "Drop to Move to {{name}}",
       "copyScenarios_one": "Copy {{count}} scenario to a phase",
       "copyScenarios_other": "Copy {{count}} scenarios to a phase",
       "moveScenarios_one": "Move {{count}} scenario to a phase",
@@ -3332,16 +3360,16 @@
     "title": "UAT",
     "subtitle": "Every UAT tests one phase: the chosen features, its participants and groups, and its own public page.",
     "new": "New UAT",
-    "newForPhase": "New UAT for this phase",
+    "newForPhase": "New UAT for This Phase",
     "created": "UAT {{name}} created. Now add the participants.",
     "saved": "UAT saved.",
     "edit": "Edit UAT",
     "editTitle": "Edit {{name}}",
-    "name": "UAT name",
+    "name": "UAT Name",
     "startsAt": "Starts",
     "endsAt": "Ends",
     "empty": "No UAT yet. Create a UAT from a phase: choose its features, then add the participants.",
-    "emptyTitle": "No UAT yet",
+    "emptyTitle": "No UAT Yet",
     "emptyFiltered": "No UAT matches this choice.",
     "count_one": "{{count}} UAT",
     "count_other": "{{count}} UATs",
@@ -3352,26 +3380,26 @@
     "groupCount_one": "{{count}} group",
     "groupCount_other": "{{count}} groups",
     "publicOn": "Public",
-    "publicOff": "Not public",
-    "scenarios": "Scenario list",
+    "publicOff": "Not Public",
+    "scenarios": "Scenario List",
     "groupWithTable": "{{name}} · Table {{number}}",
-    "yourGroup": "Your group: {{group}}",
+    "yourGroup": "Your Group: {{group}}",
     "noGroupYet": "You are not in a group yet. An Admin will place you.",
-    "tabsLabel": "UAT sections",
+    "tabsLabel": "UAT Sections",
     "tabs": {
       "board": "Overview",
       "people": "Participants",
       "groups": "Groups",
       "features": "Features",
-      "inbox": "Incoming problems",
+      "inbox": "Incoming Problems",
       "public": "Public",
-      "documents": "Event documents"
+      "documents": "Event Documents"
     },
     "setup": {
-      "title": "Steps to prepare the UAT",
+      "title": "Steps to Prepare the UAT",
       "intro": "Follow them from top to bottom. Finished steps are crossed out automatically.",
       "features": "Choose the features to test (Ready scenarios come along)",
-      "people": "Add the UAT participants",
+      "people": "Add the UAT Participants",
       "groups": "Put participants into groups and give tables a number",
       "start": "Start the UAT (\"Start UAT\" button above)",
       "public": "Choose what the public page shows (optional)"
@@ -3381,7 +3409,7 @@
         "PLANNED_ACTIVE": "Start UAT",
         "ACTIVE_COMPLETED": "Finish UAT",
         "COMPLETED_ACTIVE": "Reopen",
-        "COMPLETED_LOCKED": "Lock results"
+        "COMPLETED_LOCKED": "Lock Results"
       },
       "confirm": {
         "ACTIVE": "Participants can start recording results.",
@@ -3397,36 +3425,36 @@
     "mine": {
       "title": "Your UAT",
       "subtitle": "The UATs you take part in. Choose one to start testing.",
-      "start": "Work on scenarios",
-      "easyMode": "Open your group's Easy Mode",
-      "report": "Report a problem",
-      "features": "Features under test",
+      "start": "Work on Scenarios",
+      "easyMode": "Open Your Group's Easy Mode",
+      "report": "Report a Problem",
+      "features": "Features Under Test",
       "empty": "You have not been added to any UAT yet. Contact the project's Admin.",
-      "emptyTitle": "No UAT for you yet",
+      "emptyTitle": "No UAT for You Yet",
       "noFeatures": "No feature is assigned to you or your group yet. Contact the UAT Admin."
     },
     "features": {
       "summary_one": "This UAT tests {{count}} feature of {{phase}}.",
       "summary_other": "This UAT tests {{count}} features of {{phase}}.",
-      "edit": "Change the features",
-      "editTitle": "Features tested in this UAT",
+      "edit": "Change the Features",
+      "editTitle": "Features Tested in This UAT",
       "editHint": "Ready scenarios of the ticked features come along. A feature taken out takes its untried scenarios with it; existing results always stay.",
       "saved": "UAT features saved."
     },
     "create": {
       "subtitle": "Three steps: choose the phase, choose its features, give it a name.",
-      "step1": "Choose the phase",
+      "step1": "Choose the Phase",
       "step1Hint": "A UAT tests the scenarios of one phase.",
-      "step2": "Choose the features",
+      "step2": "Choose the Features",
       "step2Hint": "Ready scenarios of these features come along, also those marked Ready later.",
-      "step3": "Name and schedule",
+      "step3": "Name and Schedule",
       "step3Hint": "The schedule may stay empty.",
       "pickPhaseFirst": "Choose a phase in step 1 first.",
       "noFeatures": "This phase has no feature folders yet. Add features and scenarios to that phase.",
-      "noReady": "No Ready scenario yet",
+      "noReady": "No Ready Scenario Yet",
       "readyOf_one": "{{ready}} ready of {{count}} scenario",
       "readyOf_other": "{{ready}} ready of {{count}} scenarios",
-      "all": "Select all",
+      "all": "Select All",
       "none": "Clear",
       "willTake_one": "{{count}} Ready scenario will join this UAT.",
       "willTake_other": "{{count}} Ready scenarios will join this UAT.",
@@ -3436,11 +3464,11 @@
       "chooseFeatures": "Choose at least one feature.",
       "dateOrder": "The end must be after the start.",
       "submit": "Create UAT",
-      "noPhasesTitle": "No phase yet",
+      "noPhasesTitle": "No Phase Yet",
       "noPhases": "A UAT is made from a phase. Create a phase and fill it with scenarios first."
     },
     "groups": {
-      "number": "Table number",
+      "number": "Table Number",
       "numberHint": "A number 1–999, printed on the card. May stay empty.",
       "tableNumber": "Table {{number}}",
       "tableShort": "Table"
@@ -3450,41 +3478,41 @@
       "title_other": "Participants ({{count}})",
       "intro": "The people who test in this UAT. Someone with an e-mail gets an account and finds this UAT under \"My UATs\"; someone without one uses their group's card.",
       "none": "No participants yet. Add them with the form beside.",
-      "listLabel": "Participant list",
-      "noEmail": "No e-mail (uses the group card)",
-      "notActivated": "Account not activated",
+      "listLabel": "Participant List",
+      "noEmail": "No E-mail (Uses the Group Card)",
+      "notActivated": "Account Not Activated",
       "groupOf": "Group of {{name}}",
-      "noGroup": "Not in a group",
+      "noGroup": "Not in a Group",
       "remove": "Remove {{name}} from the UAT",
       "removeTitle": "Remove {{name}} from this UAT?",
       "removeBody": "Results already recorded stay. The account is not deleted.",
       "removed": "{{name}} removed from the UAT.",
       "moved": "{{name}} joined {{group}}.",
       "ungrouped": "{{name}} left the group.",
-      "addTitle": "Add participants",
+      "addTitle": "Add Participants",
       "addHint": "One person per line: name, then the e-mail if any.",
-      "list": "Names and e-mails",
+      "list": "Names and E-mails",
       "listPlaceholder": "Mrs Sri, sri@example.org\nMr Budi",
       "listHint": "People already in the UAT are never added twice.",
-      "intoGroup": "Put into group",
+      "intoGroup": "Put into Group",
       "add": "Add",
       "added_one": "{{count}} participant added.",
       "added_other": "{{count}} participants added.",
       "empty": "Write at least one name.",
       "duplicate": "Line {{row}}: this name or e-mail is already in the list.",
       "invalidRow": "Line {{row}} is not right yet. Check the name and e-mail.",
-      "typedAtTable": "Typed at the table"
+      "typedAtTable": "Typed at the Table"
     },
     "public": {
       "bugsElsewhere": "The problem list is shown through Bug Reporting, with its own ON/OFF switch.",
-      "bugsLink": "Set up public Bug Reporting"
+      "bugsLink": "Set Up Public Bug Reporting"
     },
     "assign": {
-      "title": "Assigned to",
+      "title": "Assigned To",
       "none": "Nobody is assigned yet. Only the groups and users listed here can work on this feature.",
       "listOf": "Assigned to {{feature}}",
       "add": "+ Assign a group or user…",
-      "addLabel": "Assign a group or user to {{feature}}",
+      "addLabel": "Assign a Group or User to {{feature}}",
       "groups": "Groups",
       "people": "Users",
       "remove": "Remove {{name}} from {{feature}}",
@@ -3496,20 +3524,20 @@
   "bugReporting": {
     "title": "Bug Reporting",
     "subtitle": "Every problem of the project in one place: from UAT and, after go-live, from the public.",
-    "tabsLabel": "Bug Reporting sections",
+    "tabsLabel": "Bug Reporting Sections",
     "tabs": {
-      "list": "Problem list",
-      "reports": "Public reports",
-      "public": "Public view"
+      "list": "Problem List",
+      "reports": "Public Reports",
+      "public": "Public View"
     },
     "publicOn": "Public: ON",
     "publicOff": "Public: OFF",
     "reports": {
       "intro": "Reports from the public form. Nothing shows before you review it: mark it reviewed, join it with the same problem, or throw it away when it is not a problem.",
       "empty": "No public report is waiting.",
-      "anonymous": "Visitor (no name)",
+      "anonymous": "Visitor (No Name)",
       "contact": "contact",
-      "discard": "Throw away",
+      "discard": "Throw Away",
       "discardTitle": "Throw away report {{code}}?",
       "discardBody": "The report is deleted and will never show. Use it for pranks, tests or reports in the wrong place.",
       "discarded": "Report {{code}} thrown away."
@@ -3518,10 +3546,10 @@
       "howTitle": "How to open Bug Reporting to the public",
       "how": {
         "step1": "Switch on \"Show Bug Reporting\".",
-        "step2": "Choose which problem data may be seen (start with \"Problem list\").",
+        "step2": "Choose which problem data may be seen (start with \"Problem List\").",
         "step3": "If needed, open the report form so the public can report. You review every report first."
       },
-      "mainTitle": "Public switch",
+      "mainTitle": "Public Switch",
       "main": "Show Bug Reporting on the public pages",
       "mainOn": "The public can see the problem list as chosen below.",
       "mainOff": "Hidden. Only Admins can see it.",
@@ -3537,14 +3565,14 @@
     }
   },
   "footer": {
-    "publicHome": "Public home",
+    "publicHome": "Public Home",
     "version": "Version {{version}}",
     "privacy": "Privacy"
   },
   "reporter": {
-    "heading": "Reported by",
-    "name": "Reporter's name",
-    "email": "Reporter's email",
+    "heading": "Reported By",
+    "name": "Reporter's Name",
+    "email": "Reporter's Email",
     "fromAccount": "Filled in from your account. Change it if someone else reported this result.",
     "emailHint": "So the team can ask if needed. Only Admins see it.",
     "nameRequired": "Enter one reporter name.",
@@ -3555,12 +3583,12 @@
   "privacy": {
     "eyebrow": "Privacy",
     "title": "Privacy Policy",
-    "updated": "In effect since 2 December 2026",
+    "updated": "In Effect Since 2 December 2026",
     "intro": "TestBoard Pasker ID is a tool of Pusat Pasar Kerja, the Ministry of Manpower's labour market centre, for testing services and recording the problems found. This page explains which personal data is kept, what it is used for, who can see it and what your rights are. It follows Indonesia's Personal Data Protection Law (Law No. 27 of 2022).",
-    "toc": "On this page",
+    "toc": "On This Page",
     "sections": {
       "data": {
-        "title": "Data we keep",
+        "title": "Data We Keep",
         "points": [
           "Accounts: name, email, role in the project, and the password in scrambled form (a hash) that nobody can read, Admins included.",
           "UAT participants and table members: name, and the email an Admin entered or that you typed yourself on the table screen.",
@@ -3570,7 +3598,7 @@
         ]
       },
       "use": {
-        "title": "What the data is used for",
+        "title": "What the Data Is Used For",
         "points": [
           "Running tests: recording who did what and how it went.",
           "Contacting you when the team needs more detail about your test result or report.",
@@ -3580,11 +3608,11 @@
         "note": "Your data is not used for advertising, is never sold, and is not used for automated decisions about you."
       },
       "basis": {
-        "title": "Legal basis",
+        "title": "Legal Basis",
         "body": "Data is processed with your consent (for example when you tick the agreement on the problem report form or on the table screen) and to carry out Pusat Pasar Kerja's task of testing public services, under Article 20 of Law No. 27 of 2022."
       },
       "access": {
-        "title": "Who can see it",
+        "title": "Who Can See It",
         "points": [
           "Emails and contacts can only be seen by the project's Admins and Super Admins. The table screen only shows masked emails.",
           "Public pages never show emails or contacts. Names only appear on public pages when an Admin switches them on.",
@@ -3592,11 +3620,11 @@
         ]
       },
       "retention": {
-        "title": "How long it is kept",
+        "title": "How Long It Is Kept",
         "body": "Data is kept while the test project runs and is still needed for reports. Files that were uploaded but never used are deleted automatically. You can ask for your data to be deleted earlier through the contact below."
       },
       "rights": {
-        "title": "Your rights",
+        "title": "Your Rights",
         "points": [
           "To be told which data is kept and what it is used for.",
           "To correct or complete data that is wrong.",
@@ -3616,7 +3644,7 @@
         ]
       },
       "cookies": {
-        "title": "Cookies and browser storage",
+        "title": "Cookies and Browser Storage",
         "points": [
           "This site only uses the cookies needed to keep you signed in and safe from forged requests. There are no advertising or tracking cookies.",
           "Your language, accessibility settings and table answers not yet sent are stored in your own browser."
@@ -3628,7 +3656,7 @@
         "fallback": "Your project's Admin at Pusat Pasar Kerja, Ministry of Manpower."
       },
       "changes": {
-        "title": "Changes to this policy",
+        "title": "Changes to This Policy",
         "body": "If this policy changes, this page and the date at the top are updated before the change takes effect."
       }
     },
@@ -3637,7 +3665,7 @@
   "transfer": {
     "menu": "Download / Import",
     "download": "Download",
-    "downloading": "Preparing the file",
+    "downloading": "Preparing the File",
     "downloaded": "{{name}} downloaded.",
     "hintXlsx": "Edit it and import it again.",
     "hintZip": "With its files, as an archive or for another project.",
@@ -3646,25 +3674,25 @@
     "import": "Import",
     "items": {
       "scenarios": "Scenarios (Excel)",
-      "scenariosZip": "Scenarios + reference documents (ZIP)",
-      "results": "Test results (Excel)",
-      "resultsZip": "Test results + evidence photos (ZIP)",
-      "resultsOne": "This scenario's results (Excel)",
-      "resultsOneZip": "This scenario's results + evidence photos (ZIP)",
+      "scenariosZip": "Scenarios + Reference Documents (ZIP)",
+      "results": "Test Results (Excel)",
+      "resultsZip": "Test Results + Evidence Photos (ZIP)",
+      "resultsOne": "This Scenario's Results (Excel)",
+      "resultsOneZip": "This Scenario's Results + Evidence Photos (ZIP)",
       "bugs": "Problems (Excel)",
-      "bugsZip": "Problems + attachments (ZIP)",
-      "uat": "Participants, groups and results (Excel)",
-      "uatZip": "Participants, groups, results + evidence photos (ZIP)",
+      "bugsZip": "Problems + Attachments (ZIP)",
+      "uat": "Participants, Groups and Results (Excel)",
+      "uatZip": "Participants, Groups, Results + Evidence Photos (ZIP)",
       "accounts": "Accounts (Excel)"
     },
-    "all": "Download everything (ZIP)",
+    "all": "Download Everything (ZIP)",
     "allHint": "Scenarios, results, problems, every UAT and all their files in one ZIP.",
     "importTitle": {
-      "scenarios": "Import scenarios",
-      "results": "Import test results",
-      "bugs": "Import problems",
-      "uat": "Import participants and groups",
-      "accounts": "Import accounts"
+      "scenarios": "Import Scenarios",
+      "results": "Import Test Results",
+      "bugs": "Import Problems",
+      "uat": "Import Participants and Groups",
+      "accounts": "Import Accounts"
     },
     "importIntro": {
       "scenarios": "Use a file from Download (Excel or ZIP). Scenarios with the same code are updated as a new version, new codes are added, and new features are created.",
@@ -3675,12 +3703,12 @@
     },
     "chooseFile": "File (.xlsx, .csv or .zip)",
     "chooseFirst": "Choose the file first.",
-    "check": "Check the file",
+    "check": "Check the File",
     "checking": "Checking",
     "uploading": "Uploading {{percent}}%",
     "apply": "Apply",
     "applying": "Applying",
-    "another": "Choose another file",
+    "another": "Choose Another File",
     "previewNote": "Nothing is saved yet. Check this list, then press Apply.",
     "summary": "Summary",
     "counts": {
@@ -3688,23 +3716,23 @@
       "UPDATE": "Updated",
       "UNCHANGED": "Unchanged",
       "SKIP": "Skipped",
-      "ERROR": "With problems"
+      "ERROR": "With Problems"
     },
     "files": "Files: {{linked}} from TestBoard links, {{uploaded}} from the ZIP, {{missing}} not found.",
-    "showUnchanged": "Show unchanged rows",
+    "showUnchanged": "Show Unchanged Rows",
     "row": "Row {{row}}",
     "firstRows": "Showing the first {{count}} rows; the numbers above cover all of them.",
     "nothing": "Nothing to add or update.",
-    "done": "Import finished",
+    "done": "Import Finished",
     "doneBody": "{{create}} added, {{update}} updated, {{error}} failed.",
     "options": {
-      "phase": "New scenarios go to",
-      "phaseFromFile": "The Phase named in the file",
-      "phaseNone": "Not in a Phase yet",
-      "destination": "Keep the results as",
+      "phase": "New Scenarios Go To",
+      "phaseFromFile": "The Phase Named in the File",
+      "phaseNone": "Not in a Phase Yet",
+      "destination": "Keep the Results As",
       "routine": "Without a UAT: a normal record on the scenario",
       "newUat": "A new UAT: for an earlier event",
-      "uatName": "Name of the new UAT"
+      "uatName": "Name of the New UAT"
     },
     "errors": {
       "NOT_RECOGNIZED": "This is not a TestBoard file for this data. Download one with Download / Import, change it, then import it. For older Excel files, use the Import wizard.",
@@ -3737,7 +3765,7 @@
       "FILES_MISSING": "{{value}} file(s) not found.",
       "UNKNOWN_SCENARIO": "Scenario {{value}} is not in this project.",
       "NO_PHASE": "This scenario is not in a Phase, so it cannot be in a UAT.",
-      "NOT_RECORDABLE": "Result \"{{value}}\" cannot be recorded; use As expected, Not as expected, Could not try or Skipped.",
+      "NOT_RECORDABLE": "Result \"{{value}}\" cannot be recorded; use As Expected, Not as Expected, Could Not Try or Skipped.",
       "UNKNOWN_RESULT": "Unknown result \"{{value}}\".",
       "BAD_TIME": "The test time cannot be read; the import time is used.",
       "TIME_MISSING": "No test time; the import time is used.",
@@ -3759,8 +3787,8 @@
     }
   },
   "personalData": {
-    "nav": "Personal data",
-    "title": "Personal data",
+    "nav": "Personal Data",
+    "title": "Personal Data",
     "subtitle": "Look up what is kept about one email, then erase it when its owner asks (Law No. 27 of 2022, Article 8).",
     "email": "Email",
     "search": "Search",
@@ -3768,19 +3796,19 @@
     "account": "Account",
     "accountNone": "No account uses this email.",
     "accountPermanent": "This is the owner's Super Admin account; it is not erased here.",
-    "participations": "Takes part in {{count}} UAT(s)",
+    "participations": "Takes Part in {{count}} UAT(s)",
     "counts": {
-      "results": "Test results as reporter",
-      "table_contacts": "Emails typed at a table",
-      "bug_contacts": "Problem reports with this contact",
-      "recovery_requests": "Forgotten email or password requests",
-      "login_records": "Sign-in records (for security)",
-      "activity_mentions": "Activity log entries naming this email"
+      "results": "Test Results as Reporter",
+      "table_contacts": "Emails Typed at a Table",
+      "bug_contacts": "Problem Reports with This Contact",
+      "recovery_requests": "Forgotten Email or Password Requests",
+      "login_records": "Sign-In Records (for Security)",
+      "activity_mentions": "Activity Log Entries Naming This Email"
     },
-    "erase": "Erase this personal data",
+    "erase": "Erase This Personal Data",
     "eraseTitle": "Erase the personal data of {{email}}?",
     "eraseBody": "Test results and problems stay, but the reporter's name and email become \"Data dihapus\". The account (if any) is deactivated and anonymised, and the email in the activity log is masked. This cannot be undone.",
-    "erased": "Personal data erased",
+    "erased": "Personal Data Erased",
     "erasedSummary": "The personal data of {{email}} in TestBoard Pasker ID has been erased: {{results}} test results, {{contacts}} contacts and {{logs}} activity log entries anonymised.",
     "accountState": {
       "ANONYMISED": "The account was deactivated and anonymised.",
@@ -3788,13 +3816,13 @@
       "NONE": "No account uses this email."
     },
     "notify": "Tell the owner that their data has been erased (Law No. 27 of 2022, Article 45). You can copy the summary above.",
-    "copy": "Copy the summary",
+    "copy": "Copy the Summary",
     "copied": "Summary copied.",
-    "searchAgain": "Look up another email"
+    "searchAgain": "Look Up Another Email"
   },
   "fileView": {
     "title": "File",
-    "download": "Download the file",
+    "download": "Download the File",
     "notReady": "This file is not ready or cannot be opened.",
     "uploaded": "Uploaded {{date}} by {{name}}"
   },
@@ -3802,24 +3830,24 @@
     "title": "Share the UAT",
     "intro": "A short link, a QR code and a preview picture for WhatsApp and social media.",
     "notPublic": "This UAT is not open to the public yet. Switch on the public view below so others can open the link.",
-    "create": "Make a short link",
-    "copy": "Copy the link",
+    "create": "Make a Short Link",
+    "copy": "Copy the Link",
     "copied": "Link copied.",
     "downloadQr": "Download the QR (PNG)",
-    "qrLabel": "QR code of {{name}}",
+    "qrLabel": "QR Code of {{name}}",
     "linkNote": "This link never changes, so printed QR codes keep working.",
-    "preview": "Preview picture",
-    "previewLabel": "Link preview picture of {{name}}",
-    "saveImage": "Save the preview picture",
+    "preview": "Preview Picture",
+    "previewLabel": "Link Preview Picture of {{name}}",
+    "saveImage": "Save the Preview Picture",
     "imageSaved": "Preview picture saved.",
     "imageAt": "Saved {{date}}. Save it again when the UAT name or dates change.",
     "imageNone": "Not saved yet; the link uses the website's picture.",
-    "badge": "UAT · Testing together",
-    "notFoundTitle": "Link not found",
+    "badge": "UAT · Testing Together",
+    "notFoundTitle": "Link Not Found",
     "notFound": "This UAT does not exist or is not open to the public."
   },
   "eventDocs": {
-    "minutesTitle": "UAT official minutes (Berita Acara)",
+    "minutesTitle": "UAT Official Minutes (Berita Acara)",
     "minutesIntro": "Fill in the number, place, date, conclusion and signers. The test results and problems are counted from this UAT.",
     "number": "Number",
     "place": "Place",
@@ -3828,7 +3856,7 @@
     "conclusion": "Conclusion",
     "conclusionHint": "E.g. ready to use, ready with notes, or needs another test.",
     "notes": "Notes",
-    "letterhead": "Print the Ministry heading",
+    "letterhead": "Print the Ministry Heading",
     "letterheadHint": "Switch off when printing on letterhead paper.",
     "signers": "Signers",
     "signersHint": "Up to 6 people. Roles such as Testers, Developers or Acknowledged by.",
@@ -3836,16 +3864,16 @@
       "role": "Role",
       "name": "Name",
       "position": "Position",
-      "nip": "Staff number (NIP)"
+      "nip": "Staff Number (NIP)"
     },
-    "addSigner": "Add a signer",
-    "removeSigner": "Remove signer {{n}}",
+    "addSigner": "Add a Signer",
+    "removeSigner": "Remove Signer {{n}}",
     "save": "Save",
     "saved": "Minutes saved.",
-    "printMinutes": "Print the minutes",
-    "attendanceTitle": "Attendance list",
+    "printMinutes": "Print the Minutes",
+    "attendanceTitle": "Attendance List",
     "attendanceIntro": "The UAT's people by group with a column to sign, plus 10 empty rows for people who were not listed. No certificates.",
-    "printAttendance": "Print the attendance list",
+    "printAttendance": "Print the Attendance List",
     "signerN": "Signer {{n}}",
     "remove": "Remove"
   },
@@ -3868,7 +3896,7 @@
     "scenarios": "Scenarios",
     "total": "Total",
     "problems": "Problems found.",
-    "problemsBody": "{{total}} problems were found ({{open}} still open): Critical {{critical}}, Severe {{high}}, Moderate {{medium}}, Minor {{low}}, Info only {{info}}.",
+    "problemsBody": "{{total}} problems were found ({{open}} still open): Critical {{critical}}, Severe {{high}}, Moderate {{medium}}, Minor {{low}}, Info Only {{info}}.",
     "conclusion": "Conclusion.",
     "notes": "Notes.",
     "closing": "These minutes are made truthfully, to be used as needed.",
@@ -3877,12 +3905,12 @@
   "attendanceDoc": {
     "title": "Attendance List",
     "printHint": "Print on A4 paper; empty rows are for people who were not listed.",
-    "day": "Day, date",
+    "day": "Day, Date",
     "place": "Place",
     "project": "Project",
     "name": "Name",
     "group": "Group",
-    "unit": "Unit / organisation",
+    "unit": "Unit / Organisation",
     "signature": "Signature"
   }
 }

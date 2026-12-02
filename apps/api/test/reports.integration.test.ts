@@ -171,8 +171,8 @@ describe('report export (TB-REPORT-001)', () => {
     expect(lines).toHaveLength(4)
     // Plain words, the same as in the app.
     expect(text).toContain('Sesuai')
-    expect(text).toContain('Tidak bisa dicoba')
-    expect(text).toContain('Belum dicoba')
+    expect(text).toContain('Tidak Bisa Dicoba')
+    expect(text).toContain('Belum Dicoba')
     // Latest attempt of the login case is PASSED; the failed attempt's text is not "latest".
     expect(text).not.toContain('HYPERLINK')
   })
@@ -181,7 +181,7 @@ describe('report export (TB-REPORT-001)', () => {
     const res = await lead.raw(`${P()}/reports/export?dataset=attempts&locale=en`)
     const text = res.bytes.toString('utf8')
     expect(text).toContain(`"'=HYPERLINK(""http://evil.example"",""klik"")"`)
-    expect(text).toMatch(/,Retest after a fix,As expected,/)
+    expect(text).toMatch(/,Retest After a Fix,As Expected,/)
     expect(text).toMatch(/BUG-[A-Z0-9]+-0001/)
     expect(text.slice(1).split('\r\n')[0]).toMatch(/^Test sheet code,Feature,Scenario code/)
   })
@@ -199,7 +199,7 @@ describe('report export (TB-REPORT-001)', () => {
     expect(sheet.rows[0]?.slice(0, 3)).toEqual(['Kode masalah', 'Judul', 'Tingkat dampak'])
     expect(sheet.rows).toHaveLength(3)
     expect(sheet.rows.flat()).toEqual(
-      expect.arrayContaining(['Berat', 'Ringan', 'Baru dilaporkan']),
+      expect.arrayContaining(['Berat', 'Ringan', 'Baru Dilaporkan']),
     )
   })
 

@@ -1028,7 +1028,7 @@ describe('moving feature folders between Fase (ADR 0020)', () => {
       expect.objectContaining({ scenarios: 4, ready: 3 }),
     ])
 
-    // Out of every Fase ("Belum masuk Fase").
+    // Out of every Fase ("Belum Masuk Fase").
     expect(
       await source.transferPhaseFeatures(MAIN, {
         from_cycle_id: next.id,

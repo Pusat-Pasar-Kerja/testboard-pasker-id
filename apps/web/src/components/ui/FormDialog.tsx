@@ -2,6 +2,7 @@ import { useId, useRef, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useFocusTrap } from '../../hooks/use-focus-trap'
+import { useExitRef } from './exit'
 import { Button } from './Button'
 
 /** Modal with a small form (create/edit). Portalled like ConfirmDialog; Esc cancels. */
@@ -31,13 +32,17 @@ export function FormDialog({
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   useFocusTrap(open, ref, busy ? () => {} : onCancel, 'input, textarea, select')
+  const exitRef = useExitRef<HTMLDivElement>()
   if (!open) return null
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!busy) onSubmit()
   }
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-center">
+    <div
+      ref={exitRef}
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-center"
+    >
       <div
         aria-hidden="true"
         className="absolute inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"

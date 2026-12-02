@@ -27,13 +27,13 @@ describe('v1 admin console (ADR 0011)', () => {
     const { db, dataSource } = setup({ mutate: (d) => (d.projects = []) })
     const { router } = renderRoute('/projects', { dataSource })
 
-    expect(await screen.findByText('Belum ada proyek')).toBeInTheDocument()
-    await user.click(screen.getAllByRole('button', { name: 'Buat proyek' })[0] as HTMLElement)
-    const dialog = await screen.findByRole('dialog', { name: 'Buat proyek baru' })
-    await user.type(within(dialog).getByLabelText(/^Kode proyek/), 'karirhub')
-    await user.type(within(dialog).getByLabelText(/^Nama proyek/), 'Karirhub')
+    expect(await screen.findByText('Belum Ada Proyek')).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Buat Proyek' })[0] as HTMLElement)
+    const dialog = await screen.findByRole('dialog', { name: 'Buat Proyek Baru' })
+    await user.type(within(dialog).getByLabelText(/^Kode Proyek/), 'karirhub')
+    await user.type(within(dialog).getByLabelText(/^Nama Proyek/), 'Karirhub')
     await user.type(within(dialog).getByLabelText(/^Deskripsi/), 'UAT Fase 1 dan Fase 2')
-    await user.click(within(dialog).getByRole('button', { name: 'Buat proyek' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Buat Proyek' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/projects/KARIRHUB/dashboard'))
     expect(await screen.findByText('Proyek KARIRHUB dibuat.')).toBeInTheDocument()
@@ -45,11 +45,11 @@ describe('v1 admin console (ADR 0011)', () => {
     const user = userEvent.setup()
     const { dataSource } = setup()
     renderRoute('/admin/projects', { dataSource })
-    await user.click(await screen.findByRole('button', { name: 'Buat proyek' }))
+    await user.click(await screen.findByRole('button', { name: 'Buat Proyek' }))
     const dialog = await screen.findByRole('dialog')
-    await user.type(within(dialog).getByLabelText(/^Kode proyek/), 'DEMO-KARIR')
-    await user.type(within(dialog).getByLabelText(/^Nama proyek/), 'Lagi')
-    await user.click(within(dialog).getByRole('button', { name: 'Buat proyek' }))
+    await user.type(within(dialog).getByLabelText(/^Kode Proyek/), 'DEMO-KARIR')
+    await user.type(within(dialog).getByLabelText(/^Nama Proyek/), 'Lagi')
+    await user.click(within(dialog).getByRole('button', { name: 'Buat Proyek' }))
     expect(await within(dialog).findByText('Sudah dipakai')).toBeInTheDocument()
   })
 
@@ -73,16 +73,16 @@ describe('v1 admin console (ADR 0011)', () => {
     const user = userEvent.setup()
     const { dataSource } = setup()
     renderRoute('/admin/settings', { dataSource })
-    const hours = await screen.findByLabelText(/^Lama sesi masuk/)
+    const hours = await screen.findByLabelText(/^Lama Sesi Masuk/)
     await user.clear(hours)
     await user.type(hours, '0')
-    await user.click(screen.getByRole('button', { name: 'Simpan pengaturan' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }))
     expect(await screen.findByText('Periksa kembali isian yang ditandai.')).toBeInTheDocument()
 
     await user.clear(hours)
     await user.type(hours, '8')
     await user.type(screen.getByLabelText(/^Pengumuman/), 'UAT Fase 2 dimulai Senin.')
-    await user.click(screen.getByRole('button', { name: 'Simpan pengaturan' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }))
     expect(await screen.findByText('Pengaturan situs disimpan.')).toBeInTheDocument()
     expect(
       await screen.findByText('UAT Fase 2 dimulai Senin.', { selector: 'p' }),
@@ -94,10 +94,10 @@ describe('v1 admin console (ADR 0011)', () => {
     const { db, dataSource } = setup({ permanentAdmin: '1' })
     renderRoute('/admin/users', { dataSource })
     const owner = db.users.find((u) => u.id === '1')
-    const badge = await screen.findByText('Super Admin utama')
+    const badge = await screen.findByText('Super Admin Utama')
     const row = badge.closest('li') as HTMLElement
     expect(within(row).getByText(owner?.email as string)).toBeInTheDocument()
-    expect(within(row).getByLabelText(`Peran ${owner?.display_name} di situs`)).toBeDisabled()
+    expect(within(row).getByLabelText(`Peran ${owner?.display_name} di Situs`)).toBeDisabled()
     expect(within(row).getByRole('button', { name: 'Nonaktifkan' })).toBeDisabled()
   })
 
@@ -107,9 +107,9 @@ describe('v1 admin console (ADR 0011)', () => {
     await dataSource.updateSiteSettings({ 'site.support_contact': 'Tim SIPK' })
     renderRoute('/admin/audit', { dataSource })
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Log aktivitas situs' }),
+      await screen.findByRole('heading', { level: 1, name: 'Log Aktivitas Situs' }),
     ).toBeInTheDocument()
-    expect((await screen.findAllByText('Tingkat situs')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Tingkat Situs')).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('link', { name: 'DEMO-KARIR' }).length).toBeGreaterThan(0)
 
     await user.selectOptions(screen.getByLabelText('Proyek'), 'site')
@@ -128,7 +128,7 @@ describe('v1 admin console (ADR 0011)', () => {
     const other = setup({ superAdmin: false })
     renderRoute('/projects', { dataSource: other.dataSource })
     await screen.findAllByText('Demo Portal Karier')
-    expect(screen.queryByRole('button', { name: 'Buat proyek' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Buat Proyek' })).toBeNull()
     expect(screen.queryByText('Administrasi')).toBeNull()
   })
 })

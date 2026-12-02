@@ -1,6 +1,7 @@
 import { BookOpen, CircleHelp, Compass, Globe, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useExitRef } from '../ui/exit'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { HEADER_ICON } from '../../layout/header-styles'
@@ -16,6 +17,7 @@ export function PageHelp() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const exitRef = useExitRef<HTMLDivElement>()
   const key = helpKeyOf(pathname)
   // Arrays of steps live in the translation files (returnObjects).
   const tx = t as unknown as (k: string, options: { returnObjects: true }) => unknown
@@ -47,7 +49,7 @@ export function PageHelp() {
       </button>
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex justify-end">
+          <div ref={exitRef} className="fixed inset-0 z-50 flex justify-end">
             <button
               type="button"
               aria-label={t('help.close')}
@@ -58,7 +60,7 @@ export function PageHelp() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="bantuan-judul"
-              className="relative flex h-full w-full max-w-md animate-drawer-in flex-col overflow-y-auto bg-surface shadow-lg"
+              className="relative flex h-full w-full max-w-md animate-sheet-in flex-col overflow-y-auto bg-surface shadow-lg"
             >
               <div className="flex items-start justify-between gap-3 border-b border-line bg-gradient-to-br from-brand-50 to-teal-50 p-5">
                 <div>

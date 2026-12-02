@@ -41,11 +41,11 @@ describe('sign-in (real API mode)', () => {
     expect(screen.getAllByText('Wajib diisi')).toHaveLength(2)
 
     await user.type(screen.getByLabelText(/^Email/), 'admin@demo.invalid')
-    await user.type(screen.getByLabelText(/^Kata sandi/), 'salah')
+    await user.type(screen.getByLabelText(/^Kata Sandi/), 'salah')
     await user.click(screen.getByRole('button', { name: 'Masuk' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Email atau kata sandi salah.')
 
-    await user.type(screen.getByLabelText(/^Kata sandi/), 'benar-sekali-12')
+    await user.type(screen.getByLabelText(/^Kata Sandi/), 'benar-sekali-12')
     await user.click(screen.getByRole('button', { name: 'Masuk' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`${P}/test-cases`))
   })
@@ -55,14 +55,14 @@ describe('test case create / edit / archive (mock mode)', () => {
   it('validates required fields, then creates a case with a generated code', async () => {
     const user = userEvent.setup()
     const { router } = renderRoute(`${P}/test-cases/new`)
-    await screen.findByRole('heading', { level: 1, name: 'Buat skenario uji' })
+    await screen.findByRole('heading', { level: 1, name: 'Buat Skenario Uji' })
 
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
     expect(await screen.findByText('Periksa kembali isian yang ditandai.')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/^Judul/), 'Pengguna mengunggah foto profil')
     await user.selectOptions(screen.getByLabelText(/^Fitur/), 'PROFIL')
-    await user.type(screen.getByLabelText(/^Hasil yang diharapkan/), 'Foto tampil di profil')
+    await user.type(screen.getByLabelText(/^Hasil yang Diharapkan/), 'Foto tampil di profil')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     expect(await screen.findByText('Skenario uji UAT-PROFIL-007 dibuat.')).toBeInTheDocument()
@@ -80,10 +80,10 @@ describe('test case create / edit / archive (mock mode)', () => {
     renderRoute(`${P}/test-cases/${target?.id}/edit`, {
       dataSource: createMockDataSource({ latencyMs: 0, db }),
     })
-    const expected = await screen.findByLabelText(/^Hasil yang diharapkan/)
+    const expected = await screen.findByLabelText(/^Hasil yang Diharapkan/)
     await user.clear(expected)
     await user.type(expected, 'Pesan galat umum tampil')
-    await user.type(screen.getByLabelText(/^Alasan perubahan/), 'Review UAT')
+    await user.type(screen.getByLabelText(/^Alasan Perubahan/), 'Review UAT')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     const version = versionBefore + 1
@@ -103,10 +103,10 @@ describe('test case create / edit / archive (mock mode)', () => {
       dataSource: createMockDataSource({ latencyMs: 0, db, superAdmin: false }),
     })
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Halaman tidak ditemukan' }),
+      await screen.findByRole('heading', { level: 1, name: 'Halaman Tidak Ditemukan' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Buat skenario uji' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Buat Skenario Uji' })).not.toBeInTheDocument()
   })
 })
 
@@ -124,10 +124,10 @@ describe('team, profile and user administration', () => {
     renderRoute(`${P}/members`)
     await user.type(await screen.findByLabelText(/^Email/), 'warga.baru@demo.invalid')
     await user.click(screen.getByRole('button', { name: 'Tambah' }))
-    await user.type(await screen.findByLabelText(/^Nama lengkap/), 'Warga Baru')
+    await user.type(await screen.findByLabelText(/^Nama Lengkap/), 'Warga Baru')
     await user.click(screen.getByRole('button', { name: 'Tambah' }))
     expect(await screen.findByText('Warga Baru ditambahkan sebagai Pengguna.')).toBeInTheDocument()
-    expect(await screen.findByText('Belum aktif')).toBeInTheDocument()
+    expect(await screen.findByText('Belum Aktif')).toBeInTheDocument()
   })
 
   it('creates an account and shows the temporary password once', async () => {
@@ -135,9 +135,9 @@ describe('team, profile and user administration', () => {
     renderRoute('/admin/users')
     await user.type(await screen.findByLabelText(/^Email/), 'baru@demo.invalid')
     await user.type(screen.getByLabelText(/^Nama/), 'Pengguna Baru')
-    await user.click(screen.getByRole('button', { name: 'Buat akun' }))
+    await user.click(screen.getByRole('button', { name: 'Buat Akun' }))
     expect(
-      await screen.findByText('Kata sandi sementara untuk baru@demo.invalid'),
+      await screen.findByText('Kata Sandi Sementara untuk baru@demo.invalid'),
     ).toBeInTheDocument()
     expect(screen.getByText('Pengguna Baru')).toBeInTheDocument()
   })
@@ -152,10 +152,10 @@ describe('team, profile and user administration', () => {
   it('checks the new password confirmation before calling the API', async () => {
     const user = userEvent.setup()
     renderRoute('/profile')
-    await user.type(await screen.findByLabelText(/^Kata sandi saat ini/), 'lama-sekali-123')
-    await user.type(screen.getByLabelText(/^Kata sandi baru/), 'kata-sandi-baru-yang-panjang')
-    await user.type(screen.getByLabelText(/^Ulangi kata sandi baru/), 'beda')
-    await user.click(screen.getByRole('button', { name: 'Ganti kata sandi' }))
+    await user.type(await screen.findByLabelText(/^Kata Sandi Saat Ini/), 'lama-sekali-123')
+    await user.type(screen.getByLabelText(/^Kata Sandi Baru/), 'kata-sandi-baru-yang-panjang')
+    await user.type(screen.getByLabelText(/^Ulangi Kata Sandi Baru/), 'beda')
+    await user.click(screen.getByRole('button', { name: 'Ganti Kata Sandi' }))
     expect(
       await screen.findByText('Konfirmasi tidak sama dengan kata sandi baru.'),
     ).toBeInTheDocument()

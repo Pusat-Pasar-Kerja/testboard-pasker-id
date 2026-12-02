@@ -35,8 +35,8 @@ describe('translations (TB-I18N-001)', () => {
   // the same three answers as at the workshop tables.
   it('uses the plain status words everywhere', () => {
     expect(idKeys['codes.execution.PASSED']).toBe('Sesuai')
-    expect(idKeys['codes.execution.FAILED']).toBe('Tidak sesuai')
-    expect(idKeys['codes.execution.NOT_RUN']).toBe('Belum dicoba')
-    expect(enKeys['codes.defectStatus.READY_FOR_RETEST']).toBe('Ready to retest')
+    expect(idKeys['codes.execution.FAILED']).toBe('Tidak Sesuai')
+    expect(idKeys['codes.execution.NOT_RUN']).toBe('Belum Dicoba')
+    expect(enKeys['codes.defectStatus.READY_FOR_RETEST']).toBe('Ready to Retest')
   })
 })

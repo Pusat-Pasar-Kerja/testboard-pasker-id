@@ -32,11 +32,11 @@ describe('account recovery (ADR 0012)', () => {
     await user.click(await screen.findByRole('button', { name: 'Kirim ke Administrator' }))
     expect(await screen.findAllByText('Wajib diisi')).toHaveLength(2)
 
-    await user.type(screen.getByLabelText(/^Email akun/), 'qa.lead@demo.invalid')
+    await user.type(screen.getByLabelText(/^Email Akun/), 'qa.lead@demo.invalid')
     await user.type(screen.getByLabelText(/^Nama/), 'Demo QA Lead')
     await user.type(screen.getByLabelText(/^Kontak/), 'WA kantor')
     await user.click(screen.getByRole('button', { name: 'Kirim ke Administrator' }))
-    expect(await screen.findByText('Permintaan terkirim')).toBeInTheDocument()
+    expect(await screen.findByText('Permintaan Terkirim')).toBeInTheDocument()
 
     const open = await dataSource.listRecoveryRequests('OPEN')
     expect(open.find((r) => r.email === 'qa.lead@demo.invalid')).toMatchObject({
@@ -49,14 +49,14 @@ describe('account recovery (ADR 0012)', () => {
     const user = userEvent.setup()
     const { dataSource } = setup()
     renderRoute('/recover?type=email', { dataSource })
-    expect(await screen.findByRole('tab', { name: 'Lupa email', selected: true })).toBeVisible()
-    expect(screen.queryByLabelText(/^Email akun/)).not.toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Lupa Email', selected: true })).toBeVisible()
+    expect(screen.queryByLabelText(/^Email Akun/)).not.toBeInTheDocument()
     await user.type(screen.getByLabelText(/^Nama/), 'Orang Contoh')
     await user.click(screen.getByRole('button', { name: 'Kirim ke Administrator' }))
     expect(await screen.findByText('Wajib diisi')).toBeInTheDocument()
     await user.type(screen.getByLabelText(/^Kontak/), 'email lain: contoh@demo.invalid')
     await user.click(screen.getByRole('button', { name: 'Kirim ke Administrator' }))
-    expect(await screen.findByText('Permintaan terkirim')).toBeInTheDocument()
+    expect(await screen.findByText('Permintaan Terkirim')).toBeInTheDocument()
   })
 
   it('lets a Super Admin issue one time-limited link and replace it explicitly', async () => {
@@ -64,18 +64,18 @@ describe('account recovery (ADR 0012)', () => {
     const { dataSource } = setup()
     renderRoute('/admin/recovery', { dataSource })
 
-    const nav = await screen.findByRole('link', { name: /Pemulihan akun/ })
+    const nav = await screen.findByRole('link', { name: /Pemulihan Akun/ })
     expect(await within(nav).findByText('2')).toBeInTheDocument()
 
     const card = (await screen.findByText('penguji2@demo.invalid', { selector: 'dd' })).closest(
       'li',
     ) as HTMLElement
-    await user.click(within(card).getByRole('button', { name: 'Buat tautan reset' }))
-    const dialog = await screen.findByRole('dialog', { name: /Buat tautan reset untuk/ })
+    await user.click(within(card).getByRole('button', { name: 'Buat Tautan Reset' }))
+    const dialog = await screen.findByRole('dialog', { name: /Buat Tautan Reset untuk/ })
     expect(within(dialog).getByText(/berlaku 24 jam/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Buat tautan' }))
 
-    const issued = await screen.findByRole('dialog', { name: 'Tautan reset siap dikirim' })
+    const issued = await screen.findByRole('dialog', { name: 'Tautan Reset Siap Dikirim' })
     const url = (within(issued).getByLabelText(/^Tautan untuk/) as HTMLInputElement).value
     expect(url).toMatch(/\/reset-password#[\w-]{40,}$/)
     const bar = within(issued).getByRole('progressbar')
@@ -85,11 +85,11 @@ describe('account recovery (ADR 0012)', () => {
 
     // The account now has one active link; a second one is only possible by replacing it.
     await waitFor(async () => expect((await dataSource.listResetLinks()).length).toBe(1))
-    await user.click(await within(card).findByRole('button', { name: 'Buat tautan baru' }))
-    const again = await screen.findByRole('dialog', { name: /Buat tautan reset untuk/ })
+    await user.click(await within(card).findByRole('button', { name: 'Buat Tautan Baru' }))
+    const again = await screen.findByRole('dialog', { name: /Buat Tautan Reset untuk/ })
     expect(within(again).getByText(/sudah punya tautan aktif/)).toBeInTheDocument()
-    await user.click(within(again).getByRole('button', { name: 'Cabut & buat tautan baru' }))
-    const second = await screen.findByRole('dialog', { name: 'Tautan reset siap dikirim' })
+    await user.click(within(again).getByRole('button', { name: 'Cabut & Buat Tautan Baru' }))
+    const second = await screen.findByRole('dialog', { name: 'Tautan Reset Siap Dikirim' })
     const secondUrl = (within(second).getByLabelText(/^Tautan untuk/) as HTMLInputElement).value
     expect(secondUrl).not.toBe(url)
     expect(await dataSource.listResetLinks()).toHaveLength(1)
@@ -105,21 +105,21 @@ describe('account recovery (ADR 0012)', () => {
     const { router } = renderRoute(`/reset-password#${token}`, { dataSource })
 
     expect(await screen.findByText('penguji1@demo.invalid')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: 'Sisa masa berlaku tautan' })).toBeVisible()
+    expect(screen.getByRole('progressbar', { name: 'Sisa Masa Berlaku Tautan' })).toBeVisible()
     // The token is removed from the address bar.
     await waitFor(() => expect(router.state.location.hash).toBe(''))
 
-    await user.type(screen.getByLabelText(/^Kata sandi baru/), 'pendek')
-    await user.type(screen.getByLabelText(/^Ulangi kata sandi baru/), 'pendek')
-    await user.click(screen.getByRole('button', { name: 'Simpan kata sandi baru' }))
+    await user.type(screen.getByLabelText(/^Kata Sandi Baru/), 'pendek')
+    await user.type(screen.getByLabelText(/^Ulangi Kata Sandi Baru/), 'pendek')
+    await user.click(screen.getByRole('button', { name: 'Simpan Kata Sandi Baru' }))
     expect(await screen.findByText('Terlalu pendek (minimal 8 karakter)')).toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText(/^Kata sandi baru/))
-    await user.clear(screen.getByLabelText(/^Ulangi kata sandi baru/))
-    await user.type(screen.getByLabelText(/^Kata sandi baru/), 'Kalimat-Panjang-Aman-2026')
-    await user.type(screen.getByLabelText(/^Ulangi kata sandi baru/), 'Kalimat-Panjang-Aman-2026')
-    await user.click(screen.getByRole('button', { name: 'Simpan kata sandi baru' }))
-    expect(await screen.findByText('Kata sandi baru tersimpan')).toBeInTheDocument()
+    await user.clear(screen.getByLabelText(/^Kata Sandi Baru/))
+    await user.clear(screen.getByLabelText(/^Ulangi Kata Sandi Baru/))
+    await user.type(screen.getByLabelText(/^Kata Sandi Baru/), 'Kalimat-Panjang-Aman-2026')
+    await user.type(screen.getByLabelText(/^Ulangi Kata Sandi Baru/), 'Kalimat-Panjang-Aman-2026')
+    await user.click(screen.getByRole('button', { name: 'Simpan Kata Sandi Baru' }))
+    expect(await screen.findByText('Kata Sandi Baru Tersimpan')).toBeInTheDocument()
 
     await expect(dataSource.checkResetLink(token)).rejects.toMatchObject({
       details: [{ message: 'USED' }],
@@ -141,13 +141,13 @@ describe('account recovery (ADR 0012)', () => {
     const owner = (
       await screen.findByText('admin@demo.invalid', { selector: 'li > div > p' })
     ).closest('li') as HTMLElement
-    expect(within(owner).getByRole('button', { name: 'Tautan reset' })).toBeDisabled()
+    expect(within(owner).getByRole('button', { name: 'Tautan Reset' })).toBeDisabled()
     await expect(dataSource.issueResetLink(db.currentUserId)).rejects.toMatchObject({
       status: 403,
     })
 
     renderRoute('/admin/settings', { dataSource })
-    expect(await screen.findByLabelText(/^Masa berlaku tautan reset/)).toHaveValue(24)
+    expect(await screen.findByLabelText(/^Masa Berlaku Tautan Reset/)).toHaveValue(24)
   })
 })
 

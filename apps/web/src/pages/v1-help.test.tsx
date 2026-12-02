@@ -10,15 +10,15 @@ describe('help on every page', () => {
     const user = userEvent.setup()
     renderRoute('/projects/DEMO-KARIR/members')
     await user.click(await screen.findByRole('button', { name: 'Bantuan' }))
-    const panel = await screen.findByRole('dialog', { name: 'Anggota proyek' })
+    const panel = await screen.findByRole('dialog', { name: 'Anggota Proyek' })
     expect(within(panel).getByText(/Pengguna yang bisa membuka proyek ini/)).toBeInTheDocument()
-    expect(within(panel).getByRole('link', { name: /Buka panduan lengkap/ })).toHaveAttribute(
+    expect(within(panel).getByRole('link', { name: /Buka Panduan Lengkap/ })).toHaveAttribute(
       'href',
       '/panduan#peran',
     )
-    expect(within(panel).getByRole('button', { name: /Ulangi tur singkat/ })).toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: /Ulangi Tur Singkat/ })).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Anggota proyek' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Anggota Proyek' })).not.toBeInTheDocument()
   })
 
   it('knows which page is open', () => {
@@ -37,10 +37,10 @@ describe('help on every page', () => {
       await screen.findByRole('heading', { level: 1, name: 'Panduan TestBoard' }),
     ).toBeInTheDocument()
     // A reading page: no work panel next to it, a way back in the header.
-    expect(screen.queryByRole('navigation', { name: 'Navigasi utama' })).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'Navigasi Utama' })).toBeNull()
     expect(await screen.findByRole('link', { name: /Buka TestBoard/ })).toBeInTheDocument()
     // Each reader starts from their own role.
-    expect(screen.getByRole('link', { name: /^Peserta di meja/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Peserta di Meja/ })).toHaveAttribute(
       'href',
       '#peserta',
     )
@@ -52,8 +52,8 @@ describe('help on every page', () => {
       'Untuk Pengguna UAT',
       'Untuk Admin',
       'Bug Reporting',
-      'Peran dan hak akses',
-      'Kamus istilah',
+      'Peran dan Hak Akses',
+      'Kamus Istilah',
     ]) {
       expect(screen.getByRole('heading', { level: 2, name: title })).toBeInTheDocument()
     }

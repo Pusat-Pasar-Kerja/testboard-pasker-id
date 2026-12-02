@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
+import { useExitRef } from '../components/ui/exit'
 import { useTranslation } from 'react-i18next'
 import { TestBoardLogo } from '../components/brand/TestBoardLogo'
 import { useFocusTrap } from '../hooks/use-focus-trap'
@@ -20,10 +21,11 @@ export function MobileDrawer({
   const { t } = useTranslation()
   const panelRef = useRef<HTMLDivElement>(null)
   useFocusTrap(open, panelRef, onClose)
+  const exitRef = useExitRef<HTMLDivElement>()
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-40 lg:hidden">
+    <div ref={exitRef} className="fixed inset-0 z-40 lg:hidden">
       <div
         aria-hidden="true"
         className="absolute inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"

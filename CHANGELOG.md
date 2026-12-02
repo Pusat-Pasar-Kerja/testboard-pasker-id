@@ -2,6 +2,22 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.6.0] - 2026-12-02
+
+Label dengan huruf kapital yang rapi, menu Aksesibilitas yang lengkap, dan animasi tutup di semua panel. Tanpa migration.
+
+### Ditambahkan
+
+- **Bacakan** di menu Aksesibilitas: halaman (atau teks yang dipilih) dibacakan dengan suara bawaan perangkat, dalam bahasa antarmuka. Selama dibacakan, bilah kecil di bawah layar bisa menghentikannya; Escape dan pindah halaman juga menghentikannya.
+- **Filter Warna** (warna asli, abu-abu, lembut, tajam), **Pemandu Baca** (pita yang mengikuti penunjuk supaya mata tetap di satu baris), **Kursor Besar**, dan **Sembunyikan Gambar** (ikon, grafik, dan QR tetap tampil). Semua pilihan disimpan di perangkat dan berlaku sejak halaman dibuka.
+- **Animasi tutup** untuk dialog, panel samping, menu, notifikasi, tab, akordeon, dan perpindahan halaman. Semuanya diam saat "Kurangi Gerakan" aktif, dari menu maupun dari pengaturan perangkat (ADR 0025).
+
+### Diubah
+
+- **Label memakai Title Case (Inggris) dan kapitalisasi judul PUEBI (Indonesia)** lewat `titleCase()`: tombol, tab, menu, judul, label isian, lencana status, dan judul keadaan kosong, mis. "Simpan Gambar Pratinjau", "Hasil yang Diharapkan", "Make a Short Link". Kalimat tetap seperti biasa, dan nama tombol atau status yang disebut di dalam kalimat mengikuti labelnya. Tes memeriksa setiap label di kedua bahasa.
+- Label status di berkas unduhan (CSV dan Excel) ikut berubah; berkas lama tetap bisa diimpor.
+- Panel Bantuan dan menu Aksesibilitas masuk dari kanan, sesuai letaknya.
+
 ## [1.5.0] - 2026-12-02
 
 Alat untuk acara UAT: tautan pendek dengan QR dan gambar pratinjau, Berita Acara, dan Daftar hadir. Ada satu migration (`0019`) yang hanya menambah kolom.

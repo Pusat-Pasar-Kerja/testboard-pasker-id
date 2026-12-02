@@ -95,6 +95,14 @@
   --animate-drawer-in: drawer-in 280ms var(--ease-soft) both;
   --animate-pop-in: pop-in 180ms var(--ease-soft) both;
   --animate-soft-pulse: soft-pulse 1.8s ease-in-out infinite;
+  /* Panels opened from the right (accessibility, help). */
+  --animate-sheet-in: sheet-in 280ms var(--ease-soft) both;
+  /* Closing: a little faster than opening, accelerating away. Keep within EXIT_MS (180 ms,
+     components/ui/use-presence.ts), which keeps the closing element on screen meanwhile. */
+  --animate-fade-out: fade-out 170ms ease-in both;
+  --animate-pop-out: pop-out 160ms ease-in both;
+  --animate-drawer-out: drawer-out 180ms ease-in both;
+  --animate-sheet-out: sheet-out 180ms ease-in both;
 
   @keyframes page-in {
     from {
@@ -130,6 +138,48 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-out {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes drawer-out {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sheet-out {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(100%);
     }
   }
   @keyframes soft-pulse {
@@ -184,6 +234,31 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Closing copies (components/ui/exit.ts) and closing menus play their opening backwards. */
+[data-closing] {
+  pointer-events: none !important;
+}
+/* Accordions (<details>): the content appears softly and leaves the same way. */
+details:not([data-menu])[open] > :not(summary) {
+  animation: var(--animate-pop-in);
+}
+:is([data-closing].animate-fade-in, [data-closing] .animate-fade-in) {
+  animation: var(--animate-fade-out) !important;
+}
+:is([data-closing].animate-pop-in, [data-closing] .animate-pop-in),
+details[data-closing] > :not(summary) {
+  animation: var(--animate-pop-out) !important;
+}
+:is([data-closing].animate-drawer-in, [data-closing] .animate-drawer-in) {
+  animation: var(--animate-drawer-out) !important;
+}
+:is([data-closing].animate-sheet-in, [data-closing] .animate-sheet-in) {
+  animation: var(--animate-sheet-out) !important;
+}
+:is([data-closing].animate-page-in, [data-closing] .animate-page-in) {
+  animation: var(--animate-fade-out) !important;
 }
 
 /*
@@ -299,6 +374,85 @@ html[data-underline='on'] a {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+
+/* Colour filters for the whole page. On <html> a filter leaves fixed panels in place. */
+html[data-filter='grayscale'] {
+  filter: grayscale(1);
+}
+html[data-filter='soft'] {
+  filter: saturate(0.45);
+}
+html[data-filter='vivid'] {
+  filter: saturate(1.7);
+}
+
+/* Big cursor: arrow, hand and text cursor at 48 px (browsers allow up to 128 px). */
+html[data-big-cursor='on'],
+html[data-big-cursor='on'] * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5v17l4.2-3.9 2.8 6.2 2.9-1.3-2.7-6.1 5.8-.2z' fill='%23111827' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+      10 5,
+    auto !important;
+}
+html[data-big-cursor='on']
+  :is(
+    a,
+    button,
+    summary,
+    label,
+    select,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='radio'],
+    [role='checkbox'],
+    [role='menuitem'],
+    [role='option']
+  ),
+html[data-big-cursor='on']
+  :is(
+    a,
+    button,
+    summary,
+    label,
+    select,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='radio'],
+    [role='checkbox'],
+    [role='menuitem'],
+    [role='option']
+  )
+  * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5c-.9 0-1.6.7-1.6 1.6v8.6l-1.2-1.2c-.7-.7-1.8-.7-2.4 0-.6.6-.6 1.6 0 2.2l4.6 5.3c.9 1.1 2.2 1.7 3.6 1.7h3.3c2.6 0 4.7-2.1 4.7-4.7v-4.6c0-.9-.7-1.6-1.6-1.6-.4 0-.7.1-1 .4v-.3c0-.9-.7-1.6-1.6-1.6-.5 0-.9.2-1.2.5-.2-.7-.9-1.2-1.6-1.2-.4 0-.8.1-1 .4V4.1c0-.9-.7-1.6-1.6-1.6z' fill='%23fff' stroke='%23111827' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E")
+      18 5,
+    pointer !important;
+}
+html[data-big-cursor='on']
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='file']),
+    textarea,
+    [contenteditable='true']
+  ) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 3.5h7M8.5 20.5h7M12 3.5v17' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8.5 3.5h7M8.5 20.5h7M12 3.5v17' fill='none' stroke='%23111827' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+      24 24,
+    text !important;
+}
+html[data-big-cursor='on'] :is(:disabled, [aria-disabled='true']) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5v17l4.2-3.9 2.8 6.2 2.9-1.3-2.7-6.1 5.8-.2z' fill='%23111827' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+      10 5,
+    not-allowed !important;
+}
+
+/* Hidden images: photos and pictures keep their place but are not drawn; icons, charts and
+   QR codes stay, because they carry meaning. */
+html[data-hide-images='on'] :is(img, picture, video, canvas) {
+  visibility: hidden !important;
 }
 
 /* No movement, like the operating system's "reduce motion". */

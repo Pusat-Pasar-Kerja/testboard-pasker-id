@@ -19,6 +19,7 @@ import { useDataSource } from '../../services/use-data-source'
 import { SelectField, TextField } from '../ui/Form'
 import { useToast } from '../ui/toast-context'
 import { ImportDialog } from './ImportDialog'
+import { closeDetails } from '../ui/exit'
 
 export interface ExportItem {
   what: ExportWhat
@@ -120,7 +121,7 @@ export function DataMenu({
   const details = useRef<HTMLDetailsElement>(null)
   const [importing, setImporting] = useState<ImportItem | null>(null)
   const [choices, setChoices] = useState<Record<string, string>>({})
-  const close = () => details.current?.removeAttribute('open')
+  const close = () => closeDetails(details.current)
 
   // A click anywhere else, or Escape, closes the menu.
   useEffect(() => {
@@ -172,8 +173,15 @@ export function DataMenu({
 
   return (
     <>
-      <details ref={details} className="relative">
+      <details ref={details} data-menu className="relative">
         <summary
+          onClick={(event) => {
+            // An open menu closes with its animation.
+            if (details.current?.open) {
+              event.preventDefault()
+              close()
+            }
+          }}
           className="inline-flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink hover:bg-neutral-soft [&::-webkit-details-marker]:hidden"
           aria-busy={download.isPending || undefined}
         >

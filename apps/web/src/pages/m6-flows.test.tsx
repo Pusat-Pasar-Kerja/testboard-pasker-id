@@ -26,7 +26,7 @@ describe('import wizard (TB-IMP-001)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Impor dari Excel' })
 
     await user.upload(
-      screen.getByLabelText('Pilih file'),
+      screen.getByLabelText('Pilih File'),
       csvFile([
         'WIZ-001,WIZ,Wizard,,Isi formulir pendaftaran,,Must Have,Positif,,,1. Isi,Data tersimpan,id,,,',
         'WIZ-002,WIZ,Wizard,,Kirim tanpa isi,,,Negatif,,,1. Kirim,,id,,,',
@@ -41,20 +41,20 @@ describe('import wizard (TB-IMP-001)', () => {
     const preview = (await screen.findByRole('heading', { name: 'Pratinjau' })).closest(
       'section',
     ) as HTMLElement
-    expect(within(preview).getByText('Akan dibuat').nextSibling).toHaveTextContent('1')
+    expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('1')
     expect(within(preview).getByText('Tidak valid').nextSibling).toHaveTextContent('1')
-    expect(await screen.findByText(/Hasil yang diharapkan: wajib diisi/)).toBeInTheDocument()
+    expect(await screen.findByText(/Hasil yang Diharapkan: wajib diisi/)).toBeInTheDocument()
 
-    await user.click(within(preview).getByRole('button', { name: 'Terapkan impor' }))
+    await user.click(within(preview).getByRole('button', { name: 'Terapkan Impor' }))
     const dialog = await screen.findByRole('alertdialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Terapkan impor' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Terapkan Impor' }))
     expect(
       await screen.findByText('Impor selesai sebagian: baris bermasalah tidak ikut.'),
     ).toBeInTheDocument()
     expect(screen.getByText(/^1 dibuat/)).toBeInTheDocument()
     expect(db.cases.find((c) => c.case_code === 'WIZ-001')).toMatchObject({ case_status: 'DRAFT' })
     expect(db.cases.find((c) => c.case_code === 'WIZ-002')).toBeUndefined()
-    expect(screen.getByRole('link', { name: 'Lihat skenario uji' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Lihat Skenario Uji' })).toHaveAttribute(
       'href',
       `${P}/test-cases`,
     )
@@ -65,13 +65,13 @@ describe('import wizard (TB-IMP-001)', () => {
     const { db, dataSource } = withDb()
     renderRoute(`${P}/imports`, { dataSource })
     await user.upload(
-      await screen.findByLabelText('Pilih file'),
+      await screen.findByLabelText('Pilih File'),
       csvFile([
         'OLD-001,OLD,,,Login lama,,,,,,,Masuk,id,,Berhasil Diuji,Penguji Lama',
         'OLD-002,OLD,,,Logout lama,,,,,,,Keluar,id,,Closed,Penguji Lama',
       ]),
     )
-    await user.click(await screen.findByRole('checkbox', { name: /Pindahkan juga hasil UAT lama/ }))
+    await user.click(await screen.findByRole('checkbox', { name: /Pindahkan Juga Hasil UAT Lama/ }))
     await user.clear(screen.getByLabelText(/^Nama UAT/))
     await user.type(screen.getByLabelText(/^Nama UAT/), 'Migrasi UAT lama')
     await user.click(screen.getByRole('button', { name: 'Periksa' }))
@@ -80,10 +80,10 @@ describe('import wizard (TB-IMP-001)', () => {
     expect(closed).toHaveValue('')
     expect(screen.getByLabelText(/Status "Berhasil Diuji"/)).toHaveValue('PASSED')
 
-    await user.click(screen.getByRole('button', { name: 'Terapkan impor' }))
+    await user.click(screen.getByRole('button', { name: 'Terapkan Impor' }))
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', {
-        name: 'Terapkan impor',
+        name: 'Terapkan Impor',
       }),
     )
     expect(await screen.findByText(/UAT RUN-\d{8}-\d+: 1 hasil uji/)).toBeInTheDocument()
@@ -99,7 +99,7 @@ describe('import wizard (TB-IMP-001)', () => {
     const user = userEvent.setup()
     const { dataSource } = withDb()
     const view = renderRoute(`${P}/imports`, { dataSource })
-    await user.upload(await screen.findByLabelText('Pilih file'), new File(['PK'], 'uat.xlsx'))
+    await user.upload(await screen.findByLabelText('Pilih File'), new File(['PK'], 'uat.xlsx'))
     expect(
       await screen.findByText('Impor Excel butuh server; di mode demo gunakan CSV atau JSON.'),
     ).toBeInTheDocument()
@@ -110,6 +110,6 @@ describe('import wizard (TB-IMP-001)', () => {
     }, false)
     renderRoute(`${P}/imports`, { dataSource: tester.dataSource })
     expect(await screen.findByText('Impor hanya bisa dilakukan oleh Admin.')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Pilih file')).toBeNull()
+    expect(screen.queryByLabelText('Pilih File')).toBeNull()
   })
 })

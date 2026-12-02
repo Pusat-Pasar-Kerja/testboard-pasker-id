@@ -23,11 +23,11 @@ describe('one search for the whole project', () => {
     const { db, project, dataSource } = setup()
     const bug = db.defects.find((d) => d.projectId === project.id)!
     const { router } = renderRoute(`${P}/dashboard`, { dataSource })
-    const box = await screen.findByRole('searchbox', { name: 'Cari di proyek ini' })
+    const box = await screen.findByRole('searchbox', { name: 'Cari di Proyek Ini' })
     await user.type(box, `${bug.bug_code}{Enter}`)
     await waitFor(() => expect(router.state.location.pathname).toBe(`${P}/search`))
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cari di proyek ini' }),
+      await screen.findByRole('heading', { level: 1, name: 'Cari di Proyek Ini' }),
     ).toBeInTheDocument()
     const problems = (await screen.findByRole('heading', { name: /^Masalah/ })).closest(
       'section',
@@ -46,7 +46,7 @@ describe('one search for the whole project', () => {
     expect(
       await within(sheets).findByRole('link', { name: new RegExp(run.run_code) }),
     ).toHaveAttribute('href', `${P}/runs/${run.id}`)
-    expect(screen.getByRole('heading', { name: /^Skenario uji/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Skenario Uji/ })).toBeInTheDocument()
   })
 
   it('says so in plain words when nothing matches', async () => {

@@ -33,28 +33,28 @@ describe('evidence while testing (TB-FILE-001)', () => {
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db)
     renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
-    await screen.findByRole('heading', { name: 'Catat hasil' })
+    await screen.findByRole('heading', { name: 'Catat Hasil' })
 
-    const result = screen.getByRole('group', { name: 'Hasil uji' })
-    await user.click(within(result).getByRole('radio', { name: 'Tidak sesuai' }))
+    const result = screen.getByRole('group', { name: 'Hasil Uji' })
+    await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
     expect(
-      screen.getByText('Hasil Tidak sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
+      screen.getByText('Hasil Tidak Sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
     ).toBeInTheDocument()
 
-    await user.upload(screen.getByLabelText('Pilih file'), png('login-gagal.png'))
+    await user.upload(screen.getByLabelText('Pilih File'), png('login-gagal.png'))
     expect(await screen.findByText(/tanpa mengurangi ketajaman/)).toBeInTheDocument()
     expect(
-      screen.queryByText('Hasil Tidak sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
+      screen.queryByText('Hasil Tidak Sesuai sebaiknya disertai tangkapan layar sebagai bukti.'),
     ).toBeNull()
     await user.type(
       screen.getByLabelText('Keterangan untuk login-gagal.png'),
       'Tombol tidak merespons',
     )
     await user.selectOptions(screen.getByLabelText('Langkah untuk login-gagal.png'), 'Langkah 2')
-    await user.type(screen.getByLabelText(/^Hasil aktual/), 'Halaman tetap diam')
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Halaman tetap diam')
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
 
-    expect(await screen.findByText('Percobaan #1 tersimpan: Tidak sesuai.')).toBeInTheDocument()
+    expect(await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')).toBeInTheDocument()
     const saved = db.executions.find((e) => e.runCaseId === rc.id)
     expect(saved?.files).toEqual([
       { fileId: expect.any(String), caption: 'Tombol tidak merespons', step_number: 2 },
@@ -69,9 +69,9 @@ describe('evidence while testing (TB-FILE-001)', () => {
     const { db, dataSource } = withDb()
     const { run, rc } = freshCase(db)
     renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
-    await screen.findByRole('heading', { name: 'Catat hasil' })
+    await screen.findByRole('heading', { name: 'Catat Hasil' })
     await user.upload(
-      screen.getByLabelText('Pilih file'),
+      screen.getByLabelText('Pilih File'),
       new File(['bukan gambar'], 'palsu.png', { type: 'image/png' }),
     )
     expect(await screen.findByText('Ditolak: Isi file tidak sesuai jenisnya')).toBeInTheDocument()
@@ -150,8 +150,8 @@ describe('evidence on bugs and in the Evidence Center', () => {
         .members.find((m) => m.userId === '6')!.role = 'VIEWER'
     }, false)
     renderRoute(`${P}/evidence`, { dataSource })
-    await screen.findByRole('heading', { level: 1, name: 'Foto & bukti' })
-    expect(screen.queryByRole('heading', { name: 'Unggah file' })).toBeNull()
-    expect(screen.queryByLabelText('Pilih file')).toBeNull()
+    await screen.findByRole('heading', { level: 1, name: 'Foto & Bukti' })
+    expect(screen.queryByRole('heading', { name: 'Unggah File' })).toBeNull()
+    expect(screen.queryByLabelText('Pilih File')).toBeNull()
   })
 })

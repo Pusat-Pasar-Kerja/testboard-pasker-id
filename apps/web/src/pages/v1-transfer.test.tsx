@@ -7,7 +7,7 @@ import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
 
 /**
- * "Unduh / Impor" (ADR 0022) and "Data pribadi" (ADR 0023) in the demo data. Imports need the
+ * "Unduh / Impor" (ADR 0022) and "Data Pribadi" (ADR 0023) in the demo data. Imports need the
  * server, so their preview and apply are stubbed with what the server answers.
  */
 function setup() {
@@ -87,15 +87,15 @@ describe('Unduh / Impor', () => {
     renderRoute(`/projects/${project.project_code}/fase/${cycle.id}`, { dataSource })
 
     await user.click(await screen.findByText('Unduh / Impor'))
-    await user.click(screen.getByRole('button', { name: /Impor skenario/ }))
-    const dialog = await screen.findByRole('dialog', { name: 'Impor skenario' })
-    await user.click(within(dialog).getByRole('button', { name: 'Periksa berkas' }))
+    await user.click(screen.getByRole('button', { name: /Impor Skenario/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Impor Skenario' })
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Pilih berkasnya dulu.')
     await user.upload(
       within(dialog).getByLabelText(/Berkas \(\.xlsx/),
       new File(['x'], 'skenario.xlsx'),
     )
-    await user.click(within(dialog).getByRole('button', { name: 'Periksa berkas' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
 
     expect(await within(dialog).findByText('Ditambah: 1')).toBeInTheDocument()
     expect(within(dialog).getByText('Bermasalah: 1')).toBeInTheDocument()
@@ -103,7 +103,7 @@ describe('Unduh / Impor', () => {
     expect(within(dialog).getByText('Judul wajib diisi (minimal 3 huruf).')).toBeInTheDocument()
     // Unchanged rows stay out of the way until asked for.
     expect(within(dialog).queryByText('UAT-ADM-003')).not.toBeInTheDocument()
-    await user.click(within(dialog).getByLabelText('Tampilkan yang tidak berubah'))
+    await user.click(within(dialog).getByLabelText('Tampilkan yang Tidak Berubah'))
     expect(within(dialog).getByText('UAT-ADM-003')).toBeInTheDocument()
     expect(check).toHaveBeenCalledWith(
       project.project_code,
@@ -129,17 +129,17 @@ describe('Unduh / Impor', () => {
     renderRoute(`/projects/${project.project_code}/test-cases`, { dataSource })
 
     await user.click(await screen.findByText('Unduh / Impor'))
-    await user.click(screen.getByRole('button', { name: /Impor hasil uji/ }))
-    const dialog = await screen.findByRole('dialog', { name: 'Impor hasil uji' })
+    await user.click(screen.getByRole('button', { name: /Impor Hasil Uji/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Impor Hasil Uji' })
     await user.upload(
       within(dialog).getByLabelText(/Berkas \(\.xlsx/),
       new File(['x'], 'hasil.csv'),
     )
-    await user.click(within(dialog).getByLabelText(/UAT baru/))
-    await user.click(within(dialog).getByRole('button', { name: 'Periksa berkas' }))
+    await user.click(within(dialog).getByLabelText(/UAT Baru/))
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
     expect(check).not.toHaveBeenCalled()
-    await user.type(within(dialog).getByLabelText(/Nama UAT baru/), 'UAT Oktober')
-    await user.click(within(dialog).getByRole('button', { name: 'Periksa berkas' }))
+    await user.type(within(dialog).getByLabelText(/Nama UAT Baru/), 'UAT Oktober')
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
     await waitFor(() =>
       expect(check).toHaveBeenCalledWith(
         project.project_code,
@@ -157,16 +157,16 @@ describe('Unduh / Impor', () => {
     renderRoute(`/projects/${project.project_code}/bugs`, { dataSource })
 
     await user.click(await screen.findByText('Unduh / Impor'))
-    await user.click(screen.getByRole('button', { name: /Impor masalah/ }))
-    const dialog = await screen.findByRole('dialog', { name: 'Impor masalah' })
+    await user.click(screen.getByRole('button', { name: /Impor Masalah/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Impor Masalah' })
     await user.upload(within(dialog).getByLabelText(/Berkas \(\.xlsx/), new File(['x'], 'm.xlsx'))
-    await user.click(within(dialog).getByRole('button', { name: 'Periksa berkas' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
     // The demo has no server to read workbooks.
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Impor perlu server')
   })
 })
 
-describe('Data pribadi', () => {
+describe('Data Pribadi', () => {
   it('erases the personal data of one e-mail after a confirmation', async () => {
     const user = userEvent.setup()
     const { db, dataSource } = setup()
@@ -177,16 +177,16 @@ describe('Data pribadi', () => {
 
     await user.type(await screen.findByLabelText(/^Email/), 'warga@contoh.invalid')
     await user.click(screen.getByRole('button', { name: 'Cari' }))
-    const results = (await screen.findByText('Hasil uji sebagai pelapor')).closest('div')!
+    const results = (await screen.findByText('Hasil Uji sebagai Pelapor')).closest('div')!
     expect(results).toHaveTextContent('1')
-    await user.click(screen.getByRole('button', { name: 'Hapus data pribadi ini' }))
+    await user.click(screen.getByRole('button', { name: 'Hapus Data Pribadi Ini' }))
     const confirm = await screen.findByRole('alertdialog', {
       name: 'Hapus data pribadi warga@contoh.invalid?',
     })
     expect(confirm).toHaveTextContent('tidak bisa dibatalkan')
-    await user.click(within(confirm).getByRole('button', { name: 'Hapus data pribadi ini' }))
+    await user.click(within(confirm).getByRole('button', { name: 'Hapus Data Pribadi Ini' }))
 
-    expect(await screen.findByText('Data pribadi sudah dihapus')).toBeInTheDocument()
+    expect(await screen.findByText('Data Pribadi Sudah Dihapus')).toBeInTheDocument()
     expect(screen.getByText(/w\*\*\*@contoh\.invalid/)).toBeInTheDocument()
     expect(execution).toMatchObject({ reporterName: 'Data dihapus', reporterEmail: null })
   })

@@ -1,9 +1,20 @@
-import { CirclePersonArmsSpread, RotateCcw, X } from 'lucide-react'
+import { CirclePersonArmsSpread, RotateCcw, Square, Volume2, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { HEADER_ICON } from '../../layout/header-styles'
-import { TEXT_SIZES, THEMES, useA11y, type A11ySettings, type Theme } from '../../lib/a11y'
+import {
+  COLOR_FILTERS,
+  TEXT_SIZES,
+  THEMES,
+  useA11y,
+  type A11ySettings,
+  type ColorFilter,
+  type Theme,
+} from '../../lib/a11y'
+import { canSpeak, speak, stopSpeaking, textToRead, useSpeaking } from '../../lib/speech'
+import { usePresence } from '../ui/use-presence'
+import { A11yLayer } from './A11yLayer'
 import { LanguageChoice } from './LanguageChoice'
 
 /** Small picture of each theme so the choice can be made without reading. */
@@ -18,8 +29,26 @@ const THEME_SWATCH: Record<Theme, { bg: string; bar: string; text: string }> = {
   },
 }
 
-type Toggle = 'spacing' | 'readable' | 'underline' | 'reduceMotion'
-const TOGGLES: Toggle[] = ['spacing', 'readable', 'underline', 'reduceMotion']
+/** Each colour filter shown on the same four colours, so the effect is seen before choosing. */
+const FILTER_PREVIEW: Record<ColorFilter, string> = {
+  none: 'none',
+  grayscale: 'grayscale(1)',
+  soft: 'saturate(0.45)',
+  vivid: 'saturate(1.7)',
+}
+const PREVIEW_COLOURS = ['#1f6cbc', '#10a493', '#e0a100', '#d14343']
+
+type Toggle =
+  'spacing' | 'readable' | 'underline' | 'guide' | 'bigCursor' | 'hideImages' | 'reduceMotion'
+const TOGGLES: Toggle[] = [
+  'spacing',
+  'readable',
+  'underline',
+  'guide',
+  'bigCursor',
+  'hideImages',
+  'reduceMotion',
+]
 
 function Switch({
   checked,
@@ -67,15 +96,52 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+/** "Bacakan": reads the selected text, or the main part of the page, with the device's voice. */
+function ReadAloud({ selected, onStart }: { selected: string; onStart: () => void }) {
+  const { t, i18n } = useTranslation()
+  const speaking = useSpeaking()
+  const supported = canSpeak()
+  if (!supported) return <p className="text-sm text-ink-muted">{t('a11y.speech.unsupported')}</p>
+  return (
+    <div className="space-y-2">
+      {speaking ? (
+        <button
+          type="button"
+          onClick={stopSpeaking}
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-700 px-4 font-semibold text-brand-800 hover:bg-brand-50"
+        >
+          <Square aria-hidden="true" className="size-4" />
+          {t('a11y.speech.stop')}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            const language = i18n.resolvedLanguage === 'en' ? 'en' : 'id'
+            if (speak(textToRead(selected), language)) onStart()
+          }}
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
+        >
+          <Volume2 aria-hidden="true" className="size-5" />
+          {selected ? t('a11y.speech.selection') : t('a11y.speech.page')}
+        </button>
+      )}
+      <p className="text-sm text-ink-muted">{t('a11y.speech.hint')}</p>
+    </div>
+  )
+}
+
 /**
- * "Aksesibilitas" in the top bar: one place for the language, text size,
- * theme (light, dark, high contrast, follow the device), spacing, readable letters,
- * underlined links and less motion. Changes apply at once and stay on this device.
+ * "Aksesibilitas" in the top bar: one place for the language, text size, theme, colour filter,
+ * spacing, readable letters, underlined links, reading guide, big cursor, hidden images, less
+ * motion and reading aloud. Changes apply at once and stay on this device.
  */
 export function AccessibilityMenu() {
   const { t } = useTranslation()
   const { settings, update, reset, changed } = useA11y()
   const [open, setOpen] = useState(false)
+  const { mounted, closing } = usePresence(open)
+  const [selected, setSelected] = useState('')
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
 
@@ -96,7 +162,11 @@ export function AccessibilityMenu() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // Text selected before opening the menu is what "Bacakan" reads.
+          setSelected(window.getSelection()?.toString().trim() ?? '')
+          setOpen(true)
+        }}
         aria-expanded={open}
         aria-label={t('a11y.button')}
         data-tip={t('a11y.button')}
@@ -106,20 +176,22 @@ export function AccessibilityMenu() {
         {/* The universal access symbol (a person in a circle), not a wheelchair. */}
         <CirclePersonArmsSpread aria-hidden="true" className="size-5" />
       </button>
-      {open &&
+      <A11yLayer />
+      {mounted &&
         createPortal(
           <div className="fixed inset-0 z-50 flex justify-end">
             <button
               type="button"
               aria-label={t('a11y.close')}
+              tabIndex={closing ? -1 : undefined}
               onClick={() => setOpen(false)}
-              className="absolute inset-0 animate-fade-in bg-brand-900/40"
+              className={`absolute inset-0 bg-brand-900/40 ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}
             />
             <aside
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="relative flex h-full w-full max-w-md animate-drawer-in flex-col overflow-y-auto bg-surface text-ink shadow-lg"
+              className={`relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface text-ink shadow-lg ${closing ? 'animate-sheet-out' : 'animate-sheet-in'}`}
             >
               <div className="flex items-start justify-between gap-3 border-b border-line bg-gradient-to-br from-brand-50 to-teal-50 p-5">
                 <div>
@@ -142,6 +214,10 @@ export function AccessibilityMenu() {
               <div className="flex-1 space-y-6 p-5">
                 <Group title={t('language.title')}>
                   <LanguageChoice />
+                </Group>
+
+                <Group title={t('a11y.speech.title')}>
+                  <ReadAloud selected={selected} onStart={() => setOpen(false)} />
                 </Group>
 
                 <Group title={t('a11y.size.title')}>
@@ -218,6 +294,49 @@ export function AccessibilityMenu() {
                             />
                           </span>
                           <span className="font-semibold text-ink">{t(`a11y.theme.${theme}`)}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </Group>
+
+                <Group title={t('a11y.filter.title')}>
+                  <div
+                    role="radiogroup"
+                    aria-label={t('a11y.filter.title')}
+                    className="grid grid-cols-2 gap-2"
+                  >
+                    {COLOR_FILTERS.map((filter) => {
+                      const active = settings.filter === filter
+                      return (
+                        <button
+                          key={filter}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => update({ filter })}
+                          className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-2 text-left ${
+                            active
+                              ? 'border-brand-700 bg-brand-50'
+                              : 'border-line hover:bg-neutral-soft'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="grid size-10 shrink-0 grid-cols-2 gap-0.5 overflow-hidden rounded-lg border border-line-strong p-1"
+                            style={{ filter: FILTER_PREVIEW[filter] }}
+                          >
+                            {PREVIEW_COLOURS.map((colour) => (
+                              <span
+                                key={colour}
+                                className="rounded-sm"
+                                style={{ background: colour }}
+                              />
+                            ))}
+                          </span>
+                          <span className="font-semibold text-ink">
+                            {t(`a11y.filter.${filter}`)}
+                          </span>
                         </button>
                       )
                     })}

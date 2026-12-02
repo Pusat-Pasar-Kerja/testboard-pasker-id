@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck, X } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ToastContext, type ToastTone } from './toast-context'
+import { useExitRef } from './exit'
 
 interface ToastItem {
   id: number
@@ -14,6 +15,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [items, setItems] = useState<ToastItem[]>([])
   const nextId = useRef(1)
+  const exitRef = useExitRef<HTMLDivElement>()
 
   const dismiss = useCallback((id: number) => {
     setItems((current) => current.filter((item) => item.id !== id))
@@ -39,6 +41,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
+            ref={exitRef}
             role={item.tone === 'error' ? 'alert' : 'status'}
             className="pointer-events-auto flex w-full max-w-sm animate-pop-in items-start gap-3 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg"
           >

@@ -42,10 +42,10 @@ describe('reports (S09, TB-REPORT-001)', () => {
     const { dataSource } = withDb()
     const { router } = renderRoute(`${P}/reports`, { dataSource })
     expect(await screen.findByRole('heading', { level: 1, name: 'Laporan' })).toBeInTheDocument()
-    expect(await screen.findByText('Skenario uji dalam UAT')).toBeInTheDocument()
-    expect(screen.getByText('Cara menghitung')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Per fitur' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Per penguji' })).toBeInTheDocument()
+    expect(await screen.findByText('Skenario Uji dalam UAT')).toBeInTheDocument()
+    expect(screen.getByText('Cara Menghitung')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Per Fitur' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Per Penguji' })).toBeInTheDocument()
 
     const moduleFilter = screen.getByLabelText('Fitur')
     const firstModule = within(moduleFilter).getAllByRole('option')[1] as HTMLOptionElement
@@ -53,13 +53,13 @@ describe('reports (S09, TB-REPORT-001)', () => {
     await waitFor(() =>
       expect(router.state.location.search).toContain(`module=${firstModule.value}`),
     )
-    const table = (await screen.findByRole('heading', { name: 'Per fitur' })).closest(
+    const table = (await screen.findByRole('heading', { name: 'Per Fitur' })).closest(
       'section',
     ) as HTMLElement
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2))
 
-    await user.type(screen.getByLabelText('Dari tanggal'), '2026-08-10')
-    await user.type(screen.getByLabelText('Sampai tanggal'), '2026-08-01')
+    await user.type(screen.getByLabelText('Dari Tanggal'), '2026-08-10')
+    await user.type(screen.getByLabelText('Sampai Tanggal'), '2026-08-01')
     expect(
       await screen.findByText(/Tanggal akhir lebih awal dari tanggal awal/),
     ).toBeInTheDocument()
@@ -71,9 +71,9 @@ describe('reports (S09, TB-REPORT-001)', () => {
     const { dataSource } = withDb()
     renderRoute(`${P}/reports`, { dataSource })
 
-    await user.click(await screen.findByRole('radio', { name: /Daftar masalah/ }))
+    await user.click(await screen.findByRole('radio', { name: /Daftar Masalah/ }))
     await user.click(screen.getByRole('radio', { name: 'CSV' }))
-    await user.selectOptions(screen.getByLabelText('Bahasa label'), 'en')
+    await user.selectOptions(screen.getByLabelText('Bahasa Label'), 'en')
     await user.click(screen.getByRole('button', { name: 'Unduh' }))
 
     expect(
@@ -86,19 +86,19 @@ describe('reports (S09, TB-REPORT-001)', () => {
     expect(text.charCodeAt(0)).toBe(0xfeff)
     expect(text.slice(1).split('\r\n')[0]).toMatch(/^Problem code,Title,Impact,Priority,Status/)
 
-    await user.click(screen.getByRole('tab', { name: 'Log aktivitas' }))
-    const log = (await screen.findByRole('heading', { name: 'Log aktivitas' })).closest(
+    await user.click(screen.getByRole('tab', { name: 'Log Aktivitas' }))
+    const log = (await screen.findByRole('heading', { name: 'Log Aktivitas' })).closest(
       'section',
     ) as HTMLElement
     expect(
-      await within(log).findByText('Diunduh sebagai berkas', { selector: 'span' }),
+      await within(log).findByText('Diunduh sebagai Berkas', { selector: 'span' }),
     ).toBeInTheDocument()
-    await user.selectOptions(within(log).getByLabelText('Jenis data'), 'report')
+    await user.selectOptions(within(log).getByLabelText('Jenis Data'), 'report')
     await waitFor(() =>
       expect(
         within(log)
           .getAllByRole('listitem')
-          .every((li) => /Unduhan laporan/.test(li.textContent ?? '')),
+          .every((li) => /Unduhan Laporan/.test(li.textContent ?? '')),
       ).toBe(true),
     )
   })
@@ -121,10 +121,10 @@ describe('reports (S09, TB-REPORT-001)', () => {
     }, false)
     renderRoute(`${P}/reports`, { dataSource })
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Halaman tidak ditemukan' }),
+      await screen.findByRole('heading', { level: 1, name: 'Halaman Tidak Ditemukan' }),
     ).toBeInTheDocument()
-    expect(screen.queryByText('Skenario uji dalam UAT')).toBeNull()
+    expect(screen.queryByText('Skenario Uji dalam UAT')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Unduh' })).toBeNull()
-    expect(screen.queryByRole('tab', { name: 'Log aktivitas' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Log Aktivitas' })).toBeNull()
   })
 })

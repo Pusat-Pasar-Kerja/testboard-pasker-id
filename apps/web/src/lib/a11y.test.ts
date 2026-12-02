@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   A11Y_STORAGE_KEY,
+  COLOR_FILTERS,
   DEFAULT_A11Y,
   TEXT_SIZES,
   THEMES,
@@ -23,9 +24,13 @@ describe('accessibility settings', () => {
     setA11y({
       size: 4,
       theme: 'contrast',
+      filter: 'grayscale',
       spacing: true,
       readable: true,
       underline: true,
+      guide: true,
+      bigCursor: true,
+      hideImages: true,
       reduceMotion: true,
     })
     expect(root.style.fontSize).toBe('140%')
@@ -34,12 +39,23 @@ describe('accessibility settings', () => {
     expect(root.dataset.readable).toBe('on')
     expect(root.dataset.underline).toBe('on')
     expect(root.getAttribute('data-reduce-motion')).toBe('on')
-    expect(readA11y()).toMatchObject({ size: 4, theme: 'contrast', readable: true })
+    expect(root.getAttribute('data-filter')).toBe('grayscale')
+    expect(root.getAttribute('data-big-cursor')).toBe('on')
+    expect(root.getAttribute('data-hide-images')).toBe('on')
+    expect(readA11y()).toMatchObject({
+      size: 4,
+      theme: 'contrast',
+      filter: 'grayscale',
+      readable: true,
+      guide: true,
+    })
 
     setA11y({ ...DEFAULT_A11Y })
     expect(root.style.fontSize).toBe('')
     expect(root.dataset.theme).toBe('light')
     expect(root.dataset.spacing).toBeUndefined()
+    expect(root.dataset.filter).toBeUndefined()
+    expect(root.dataset.bigCursor).toBeUndefined()
   })
 
   it('takes over the size chosen with the old A-/A/A+ buttons', () => {
@@ -48,7 +64,7 @@ describe('accessibility settings', () => {
   })
 
   it('ignores damaged stored values', () => {
-    window.localStorage.setItem(A11Y_STORAGE_KEY, '{"size":99,"theme":"neon"}')
+    window.localStorage.setItem(A11Y_STORAGE_KEY, '{"size":99,"theme":"neon","filter":"sepia"}')
     expect(readA11y()).toEqual(DEFAULT_A11Y)
   })
 
@@ -57,7 +73,18 @@ describe('accessibility settings', () => {
     expect(boot).toContain(`'${A11Y_STORAGE_KEY}'`)
     expect(boot).toContain(`[${TEXT_SIZES.join(', ')}]`)
     for (const theme of THEMES) expect(boot).toContain(`'${theme}'`)
-    for (const flag of ['spacing', 'readable', 'underline', 'reduce-motion']) {
+    for (const filter of COLOR_FILTERS.filter((f) => f !== 'none')) {
+      expect(boot).toContain(`'${filter}'`)
+    }
+    for (const flag of [
+      'filter',
+      'spacing',
+      'readable',
+      'underline',
+      'big-cursor',
+      'hide-images',
+      'reduce-motion',
+    ]) {
       expect(boot).toContain(`data-${flag}`)
     }
   })

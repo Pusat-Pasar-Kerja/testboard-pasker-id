@@ -18,6 +18,7 @@ import { SidebarNav } from './SidebarNav'
 import { SiteFooter } from './SiteFooter'
 import { TopBar } from './TopBar'
 import { UserMenu } from './UserMenu'
+import { useExitRef } from '../components/ui/exit'
 
 /** The search field in the top bar (wide screens; smaller screens get the search icon). */
 function TopbarSearch({ projectCode }: { projectCode: string }) {
@@ -97,6 +98,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
   const { projectCode } = useParams()
   const { pathname, search } = useLocation()
+  // The page that is left fades out over the new one.
+  const pageRef = useExitRef<HTMLDivElement>({ overlay: true })
   // "Buka TestBoard" on the guide and the public pages comes back to this very page.
   useEffect(() => rememberPage('app', pathname + search), [pathname, search])
   const me = useCurrentUser()
@@ -171,7 +174,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             tabIndex={-1}
             className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
           >
-            <div key={pathname} className="animate-page-in">
+            <div key={pathname} ref={pageRef} className="animate-page-in">
               {children ?? <Outlet />}
             </div>
           </main>

@@ -1,4 +1,5 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useExitRef } from './exit'
 
 export interface TabItem {
   id: string
@@ -24,6 +25,7 @@ export function Tabs({
 }) {
   const baseId = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const panelRef = useExitRef<HTMLDivElement>({ overlay: true })
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0]
 
   function onKeyDown(event: KeyboardEvent, index: number) {
@@ -92,6 +94,7 @@ export function Tabs({
       </div>
       <div
         key={current.id}
+        ref={panelRef}
         role="tabpanel"
         id={`${baseId}-panel-${current.id}`}
         aria-labelledby={`${baseId}-tab-${current.id}`}

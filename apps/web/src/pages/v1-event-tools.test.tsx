@@ -66,14 +66,14 @@ describe('Bagikan UAT', () => {
     drawableCanvas()
     renderRoute(`/projects/DEMO-KARIR/uat/${uat.id}?tab=publik`, { dataSource })
 
-    await user.click(await screen.findByRole('button', { name: 'Buat tautan pendek' }))
+    await user.click(await screen.findByRole('button', { name: 'Buat Tautan Pendek' }))
     expect(await screen.findByText(/\/u\/[A-HJ-KM-NP-Z2-9]{6}$/)).toHaveTextContent(
       `/u/${uat.shareCode}`,
     )
-    expect(screen.getByRole('img', { name: `QR tautan ${uat.name}` })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: `QR Tautan ${uat.name}` })).toBeInTheDocument()
     expect(screen.getByText(/^Belum disimpan/)).toBeInTheDocument()
 
-    const save = screen.getByRole('button', { name: 'Simpan gambar pratinjau' })
+    const save = screen.getByRole('button', { name: 'Simpan Gambar Pratinjau' })
     await waitFor(() => expect(save).toBeEnabled())
     await user.click(save)
     expect(await screen.findByText('Gambar pratinjau disimpan.')).toBeInTheDocument()
@@ -89,11 +89,11 @@ describe('Bagikan UAT', () => {
 
     uat.is_public = false
     renderRoute('/u/ABCD23', { dataSource })
-    expect(await screen.findByText('Tautan tidak ditemukan')).toBeInTheDocument()
+    expect(await screen.findByText('Tautan Tidak Ditemukan')).toBeInTheDocument()
   })
 })
 
-describe('Dokumen acara', () => {
+describe('Dokumen Acara', () => {
   it('keeps the Berita Acara fields typed by the Admin', async () => {
     const user = userEvent.setup()
     const { dataSource, uat } = setup()
@@ -103,11 +103,11 @@ describe('Dokumen acara', () => {
     await user.type(within(form).getByLabelText(/^Nomor/), MINUTES.number)
     await user.type(within(form).getByLabelText(/^Tempat/), MINUTES.place)
     await user.type(within(form).getByLabelText(/^Kesimpulan/), MINUTES.conclusion)
-    await user.click(within(form).getByRole('button', { name: 'Tambah penanda tangan' }))
+    await user.click(within(form).getByRole('button', { name: 'Tambah Penanda Tangan' }))
     await user.type(within(form).getByLabelText(/^Peran/), 'Pihak Penguji')
     await user.type(within(form).getByLabelText(/^Nama/), 'Rina Penguji')
     // A signer without a name is left out when saving.
-    await user.click(within(form).getByRole('button', { name: 'Tambah penanda tangan' }))
+    await user.click(within(form).getByRole('button', { name: 'Tambah Penanda Tangan' }))
     await user.click(within(form).getByRole('button', { name: 'Simpan' }))
 
     expect(await screen.findByText('Berita Acara disimpan.')).toBeInTheDocument()
@@ -122,7 +122,7 @@ describe('Dokumen acara', () => {
       'href',
       `/cetak/berita-acara/DEMO-KARIR/${uat.id}`,
     )
-    expect(screen.getByRole('link', { name: 'Cetak daftar hadir' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Cetak Daftar Hadir' })).toHaveAttribute(
       'href',
       `/cetak/daftar-hadir/DEMO-KARIR/${uat.id}`,
     )
@@ -175,7 +175,7 @@ describe('Dokumen acara', () => {
     expect(await screen.findByRole('heading', { name: 'Daftar Hadir' })).toBeInTheDocument()
     expect(screen.getByText(': Rabu, 2 Desember 2026')).toBeInTheDocument()
     expect(screen.getByText('Bu Sri').closest('tr')).toHaveTextContent('Meja 1')
-    const table = screen.getByRole('columnheader', { name: 'Tanda tangan' }).closest('table')!
+    const table = screen.getByRole('columnheader', { name: 'Tanda Tangan' }).closest('table')!
     const people = db.participants.filter((p) => p.runId === uat.id).length
     expect(within(table).getAllByRole('row')).toHaveLength(1 + people + 2)
   })

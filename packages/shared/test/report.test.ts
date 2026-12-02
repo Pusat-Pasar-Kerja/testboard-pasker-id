@@ -156,7 +156,7 @@ describe('report helpers', () => {
       'UAT-1',
       'Login',
       2,
-      'Uji ulang setelah perbaikan',
+      'Uji Ulang Setelah Perbaikan',
       'Sesuai',
       '2026-07-30 10:00',
       'Penguji A',
@@ -168,6 +168,6 @@ describe('report helpers', () => {
       1,
       'BUG-1, BUG-2',
     ])
-    expect(reportTable('attempts', [record], 'en').rows[0]?.[6]).toBe('As expected')
+    expect(reportTable('attempts', [record], 'en').rows[0]?.[6]).toBe('As Expected')
   })
 })

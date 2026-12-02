@@ -35,10 +35,10 @@ describe('results on the scenario page', () => {
     expect(
       await screen.findByText('Belum ada yang mengisi hasil skenario ini.'),
     ).toBeInTheDocument()
-    await user.click(screen.getAllByRole('button', { name: 'Catat hasil' })[0]!)
+    await user.click(screen.getAllByRole('button', { name: 'Catat Hasil' })[0]!)
 
     // The usual result form, inside the scenario's own "Tanpa UAT" place.
-    const back = await screen.findByRole('link', { name: 'Kembali ke skenario' })
+    const back = await screen.findByRole('link', { name: 'Kembali ke Skenario' })
     expect(back).toHaveAttribute(
       'href',
       `/projects/${project.project_code}/test-cases/${fresh.id}?tab=results`,
@@ -48,11 +48,11 @@ describe('results on the scenario page', () => {
     expect(screen.getByText('Demo Admin · admin@demo.invalid')).toBeInTheDocument()
 
     await user.click(
-      within(screen.getByRole('group', { name: 'Hasil uji' })).getByRole('radio', {
+      within(screen.getByRole('group', { name: 'Hasil Uji' })).getByRole('radio', {
         name: 'Sesuai',
       }),
     )
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(
@@ -81,26 +81,26 @@ describe('results on the scenario page', () => {
     )
 
     await user.click(await screen.findByText('Dilaporkan oleh'))
-    const name = screen.getByLabelText(/^Nama pelapor/)
+    const name = screen.getByLabelText(/^Nama Pelapor/)
     expect(name).toHaveValue('Demo Admin')
-    expect(screen.getByLabelText(/^Email pelapor/)).toHaveValue('admin@demo.invalid')
+    expect(screen.getByLabelText(/^Email Pelapor/)).toHaveValue('admin@demo.invalid')
     await user.clear(name)
     await user.click(
-      within(screen.getByRole('group', { name: 'Hasil uji' })).getByRole('radio', {
+      within(screen.getByRole('group', { name: 'Hasil Uji' })).getByRole('radio', {
         name: 'Sesuai',
       }),
     )
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Tulis satu nama pelapor.')).toBeInTheDocument()
 
     await user.type(name, 'Pak Joko')
     // Another person's name: the account's e-mail is not theirs.
-    expect(screen.getByLabelText(/^Email pelapor/)).toHaveValue('')
-    await user.type(screen.getByLabelText(/^Email pelapor/), 'joko@contoh')
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    expect(screen.getByLabelText(/^Email Pelapor/)).toHaveValue('')
+    await user.type(screen.getByLabelText(/^Email Pelapor/), 'joko@contoh')
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
     expect(await screen.findByText('Format email tidak valid.')).toBeInTheDocument()
-    await user.type(screen.getByLabelText(/^Email pelapor/), '.invalid')
-    await user.click(screen.getByRole('button', { name: 'Simpan hasil' }))
+    await user.type(screen.getByLabelText(/^Email Pelapor/), '.invalid')
+    await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
 
     await waitFor(() => expect(db.executions.at(-1)).toMatchObject({ reporterName: 'Pak Joko' }))
     expect(db.executions.at(-1)).toMatchObject({
@@ -125,7 +125,7 @@ describe('results on the scenario page', () => {
 
     renderRoute(`/projects/${project.project_code}/test-cases/${fresh.id}`, { dataSource })
     // The scenario's header says it has been filled in, and how it went.
-    expect(await screen.findAllByText('Tidak sesuai')).not.toHaveLength(0)
+    expect(await screen.findAllByText('Tidak Sesuai')).not.toHaveLength(0)
   })
 })
 
@@ -137,17 +137,17 @@ describe('the e-mail of a person at a table', () => {
 
     await user.click(await screen.findByRole('radio', { name: /Bu Sri/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Email untuk Bu Sri' })
-    await user.click(within(dialog).getByRole('button', { name: 'Simpan email' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Tulis email yang benar')
     await user.type(within(dialog).getByLabelText(/^Email/), 'sri@contoh.invalid')
-    await user.click(within(dialog).getByRole('button', { name: 'Simpan email' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Centang persetujuan dulu.')
     expect(within(dialog).getByRole('link', { name: 'Baca Kebijakan Privasi' })).toHaveAttribute(
       'href',
       '/privasi',
     )
     await user.click(within(dialog).getByRole('checkbox', { name: /Saya setuju/ }))
-    await user.click(within(dialog).getByRole('button', { name: 'Simpan email' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
 
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Email untuk Bu Sri' })).not.toBeInTheDocument(),
@@ -179,7 +179,7 @@ describe('the e-mail of a person at a table', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Email untuk Bu Sri' })
     await user.type(within(dialog).getByLabelText(/^Email/), 'sri@contoh.invalid')
     await user.click(within(dialog).getByRole('checkbox', { name: /Saya setuju/ }))
-    await user.click(within(dialog).getByRole('button', { name: 'Simpan email' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sesuai' })).toBeEnabled())
   })
 })
@@ -212,18 +212,18 @@ describe('privacy', () => {
     db.bugReporting.find((b) => b.projectId === project.id)!.accept_reports = true
     renderRoute(`/publik/masalah/${project.project_code}`, { dataSource })
 
-    await user.type(await screen.findByLabelText(/Judul singkat/), 'Tombol lamar tidak merespons')
+    await user.type(await screen.findByLabelText(/Judul Singkat/), 'Tombol lamar tidak merespons')
     await user.type(
       screen.getByLabelText(/Apa yang terjadi/),
       'Setelah menekan Lamar, tidak terjadi apa-apa.',
     )
-    await user.click(screen.getByRole('button', { name: 'Kirim laporan' }))
+    await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(
       await screen.findByText('Centang persetujuan ini untuk mengirim laporan.'),
     ).toBeInTheDocument()
     const before = db.defects.length
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
-    await user.click(screen.getByRole('button', { name: 'Kirim laporan' }))
+    await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     expect(db.defects.length).toBe(before + 1)
   })

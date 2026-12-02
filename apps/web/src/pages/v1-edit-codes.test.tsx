@@ -20,7 +20,7 @@ describe('changing codes after creation', () => {
     const card = (await screen.findByText('Demo Portal Karier')).closest('li') as HTMLElement
     await user.click(within(card).getByRole('button', { name: 'Ubah' }))
     const dialog = await screen.findByRole('dialog')
-    const field = within(dialog).getByLabelText(/^Kode proyek/)
+    const field = within(dialog).getByLabelText(/^Kode Proyek/)
     expect(within(dialog).getByText(/link lama tidak bisa dibuka lagi/)).toBeInTheDocument()
 
     await user.clear(field)
@@ -44,9 +44,9 @@ describe('changing codes after creation', () => {
     const caseCode = authCase.case_code
     renderRoute('/projects/DEMO-KARIR/settings', { dataSource })
 
-    await user.click(await screen.findByRole('button', { name: 'Ubah fitur AUTH' }))
+    await user.click(await screen.findByRole('button', { name: 'Ubah Fitur AUTH' }))
     const dialog = await screen.findByRole('dialog')
-    const field = within(dialog).getByLabelText(/^Kode fitur/)
+    const field = within(dialog).getByLabelText(/^Kode Fitur/)
     await user.clear(field)
     await user.type(field, 'LOKER')
     await user.click(within(dialog).getByRole('button', { name: 'Simpan' }))
@@ -73,7 +73,7 @@ describe('changing codes after creation', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Ubah Fase' }))
     const dialog = await screen.findByRole('dialog', { name: `Ubah Fase ${cycle.title}` })
-    const code = within(dialog).getByLabelText(/^Kode singkat/)
+    const code = within(dialog).getByLabelText(/^Kode Singkat/)
     await user.clear(code)
     await user.type(code, 'FASE-2')
     await user.click(within(dialog).getByRole('button', { name: 'Simpan' }))
