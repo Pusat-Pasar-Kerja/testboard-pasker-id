@@ -35,7 +35,7 @@ async function listCycles(db: Db, projectId: string, cycleId?: string): Promise<
     is_public: number
   }>(
     db,
-    `SELECT c.*, (SELECT COUNT(*) FROM test_runs r WHERE r.cycle_id = c.id) AS run_count
+    `SELECT c.*, (SELECT COUNT(*) FROM test_runs r WHERE r.cycle_id = c.id AND r.run_kind = 'UAT') AS run_count
        FROM test_cycles c
       WHERE c.project_id = ? AND (? IS NULL OR c.id = ?)
       ORDER BY c.starts_on DESC, c.id DESC`,

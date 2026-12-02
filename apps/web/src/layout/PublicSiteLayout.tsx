@@ -7,6 +7,7 @@ import { AccessibilityMenu } from '../components/a11y/AccessibilityMenu'
 import { useCurrentUser, usePublicSettings } from '../hooks/queries'
 import { HEADER_PILL } from './header-styles'
 import { lastPage } from './return-path'
+import { ScrollToTop } from './ScrollToTop'
 import { SiteFooter } from './SiteFooter'
 import { TopBar } from './TopBar'
 
@@ -88,6 +89,7 @@ export function PublicSiteLayout({
         {children}
       </main>
       <SiteFooter width={width} />
+      <ScrollToTop />
     </div>
   )
 }

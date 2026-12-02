@@ -378,6 +378,7 @@ describe('Bug Reporting (public switch and public report form)', () => {
     feature: 'Lapor Loker',
     reporter_name: 'Warga',
     contact: 'warga@contoh.invalid',
+    consent: true,
   }
   const send = (client: Client, body: unknown, ip = '198.51.100.7') =>
     client.request('POST', `/public/projects/${project.code}/reports`, body, {
@@ -431,6 +432,8 @@ describe('Bug Reporting (public switch and public report form)', () => {
     ).toBe(true)
 
     expect((await send(anonymous, { ...report, title: 'abc' })).status).toBe(422)
+    // Not sent without the privacy policy tick (ADR 0021).
+    expect((await send(anonymous, { ...report, consent: false })).status).toBe(422)
     expect((await send(anonymous, report)).status).toBe(201)
     expect((await anonymous.get(`/public/projects/${project.code}/bugs`)).json.total).toBe(0)
     const waiting = (await lead.get(`${P()}/bug-reporting/reports`)).json
@@ -481,7 +484,7 @@ describe('Bug Reporting (public switch and public report form)', () => {
       (
         await send(
           anonymous,
-          { title: 'Coba coba saja', description: 'Hanya mencoba formulir.' },
+          { title: 'Coba coba saja', description: 'Hanya mencoba formulir.', consent: true },
           ip,
         )
       ).status,
@@ -492,14 +495,18 @@ describe('Bug Reporting (public switch and public report form)', () => {
     for (let i = 1; i <= 4; i++) {
       const res = await send(
         anonymous,
-        { title: `Laporan nomor ${i}`, description: 'Isi laporan yang cukup panjang.' },
+        {
+          title: `Laporan nomor ${i}`,
+          description: 'Isi laporan yang cukup panjang.',
+          consent: true,
+        },
         ip,
       )
       expect(res.status).toBe(201)
     }
     const flood = await send(
       anonymous,
-      { title: 'Laporan keenam', description: 'Isi laporan yang cukup panjang.' },
+      { title: 'Laporan keenam', description: 'Isi laporan yang cukup panjang.', consent: true },
       ip,
     )
     expect(flood.status).toBe(429)
@@ -508,7 +515,11 @@ describe('Bug Reporting (public switch and public report form)', () => {
       (
         await send(
           anonymous,
-          { title: 'Dari perangkat lain', description: 'Isi laporan yang cukup panjang.' },
+          {
+            title: 'Dari perangkat lain',
+            description: 'Isi laporan yang cukup panjang.',
+            consent: true,
+          },
           '203.0.113.10',
         )
       ).status,

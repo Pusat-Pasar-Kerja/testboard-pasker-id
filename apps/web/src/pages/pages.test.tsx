@@ -110,6 +110,8 @@ describe('test cases', () => {
 
     overview.focus()
     await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: /^Hasil/ })).toHaveAttribute('aria-selected', 'true')
+    await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('tab', { name: /Dipakai di UAT/ })).toHaveAttribute(
       'aria-selected',
       'true',

@@ -395,7 +395,8 @@
     "severityHint": "How badly users are affected. Critical: the service cannot be used at all.",
     "priorityHint": "How soon it must be fixed. It can differ from the impact.",
     "phase": "Phase",
-    "feature": "Feature"
+    "feature": "Feature",
+    "latestResult": "Latest result"
   },
   "pages": {
     "login": {
@@ -453,7 +454,7 @@
     },
     "cases": {
       "title": "Test scenarios",
-      "subtitle": "The steps to try and the expected result. Results are recorded in a UAT.",
+      "subtitle": "The steps to try and the expected result. Record results right on a scenario or in a UAT.",
       "searchPlaceholder": "Search code or title…",
       "empty": "No test scenarios in this project yet.",
       "emptyFiltered": "No test scenarios match the filters.",
@@ -473,7 +474,17 @@
       "restored": "{{code}} restored as Draft.",
       "cloned": "Duplicate {{code}} created as Draft.",
       "archivedNotice": "This test scenario is archived. Restore it before editing.",
-      "files": "Reference documents"
+      "files": "Reference documents",
+      "tabResults": "Results",
+      "record": "Record result",
+      "recordHint": "Record a test result right here, no UAT needed. Results from UATs show in this list too.",
+      "noResults": "Nobody has recorded a result for this scenario yet.",
+      "latest": "Latest result",
+      "withoutUat": "Without a UAT",
+      "attempt": "Attempt {{n}}",
+      "evidence_one": "{{count}} piece of evidence",
+      "evidence_other": "{{count}} pieces of evidence",
+      "resultsCapped": "Showing the 100 newest results."
     },
     "runs": {
       "title": "UATs",
@@ -787,7 +798,9 @@
       "bugsHint": "A \"Not as expected\" result does not become a problem report by itself. Report a new problem or link an existing one.",
       "bugsNeedAttempt": "Record a test result first to report or link a problem.",
       "evidenceHeading": "Evidence (screenshots, documents, logs)",
-      "stepLegend": "Mark each step (optional):"
+      "stepLegend": "Mark each step (optional):",
+      "routineTitle": "Record result",
+      "backToScenario": "Back to the scenario"
     },
     "bugForm": {
       "newTitle": "Report a problem",
@@ -1718,7 +1731,10 @@
       "thanks": "Thank you, the report was received.",
       "thanksBody": "The team will review it. Once reviewed, it may appear in the problem list.",
       "another": "Send another report",
-      "tooMany": "Too many reports from this device. Please try again in a few minutes."
+      "tooMany": "Too many reports from this device. Please try again in a few minutes.",
+      "consent": "I agree that this report, including my name and contact if I filled them in, is kept and used by the team to follow it up.",
+      "consentRequired": "Tick this box to send the report.",
+      "privacyLink": "Read the Privacy Policy"
     }
   },
   "easy": {
@@ -1812,9 +1828,9 @@
       "expected": "What should happen",
       "answered": "Answered: {{result}}",
       "change": "Change the answer",
-      "whoHint": "Tip: choose who is answering on the table page first, so the name is recorded.",
       "question": "After trying it, was the result as expected?",
-      "queued": "Waiting to be sent: {{result}}"
+      "queued": "Waiting to be sent: {{result}}",
+      "whoFirst": "Choose your name first, then answer."
     },
     "result": {
       "PASSED": "As expected",
@@ -1916,6 +1932,17 @@
       "doneTitle": "Your account is active",
       "doneBody": "You can now sign in with the e-mail {{email}} and that password, through User account on the sign-in page.",
       "doneNote": "You can keep testing at this table as usual."
+    },
+    "email": {
+      "title": "Email for {{name}}",
+      "intro": "Only once. The team uses this email if they need to ask about your test results. It is never shown on the table screen or on public pages.",
+      "label": "Email",
+      "consent": "I agree that this email is kept for this test.",
+      "privacyLink": "Read the Privacy Policy",
+      "save": "Save email",
+      "invalid": "Enter a valid email, e.g. name@example.com.",
+      "consentRequired": "Please tick the agreement first.",
+      "needed": "Email needed"
     }
   },
   "workshop": {
@@ -2432,6 +2459,7 @@
       ],
       "tips": [
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
+        "Results can be recorded without a UAT event too: open the scenario and press \"Record result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size and theme."
       ]
@@ -2630,7 +2658,8 @@
           "body": "Manage projects, users, account requests and site settings."
         }
       }
-    }
+    },
+    "privacyFull": "Read the full Privacy Policy"
   },
   "signIn": {
     "tabsLabel": "How to sign in",
@@ -3434,7 +3463,8 @@
       "added_other": "{{count}} participants added.",
       "empty": "Write at least one name.",
       "duplicate": "Line {{row}}: this name or e-mail is already in the list.",
-      "invalidRow": "Line {{row}} is not right yet. Check the name and e-mail."
+      "invalidRow": "Line {{row}} is not right yet. Check the name and e-mail.",
+      "typedAtTable": "Typed at the table"
     },
     "public": {
       "bugsElsewhere": "The problem list is shown through Bug Reporting, with its own ON/OFF switch.",
@@ -3499,6 +3529,100 @@
   },
   "footer": {
     "publicHome": "Public home",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "privacy": "Privacy"
+  },
+  "reporter": {
+    "heading": "Reported by",
+    "name": "Reporter's name",
+    "email": "Reporter's email",
+    "fromAccount": "Filled in from your account. Change it if someone else reported this result.",
+    "emailHint": "So the team can ask if needed. Only Admins see it.",
+    "nameRequired": "Enter one reporter name.",
+    "invalidEmail": "That email address is not valid.",
+    "reportedBy": "Reported by {{name}}",
+    "recordedBy": "recorded by {{name}}"
+  },
+  "privacy": {
+    "eyebrow": "Privacy",
+    "title": "Privacy Policy",
+    "updated": "In effect since 2 December 2026",
+    "intro": "TestBoard Pasker ID is a tool of Pusat Pasar Kerja, the Ministry of Manpower's labour market centre, for testing services and recording the problems found. This page explains which personal data is kept, what it is used for, who can see it and what your rights are. It follows Indonesia's Personal Data Protection Law (Law No. 27 of 2022).",
+    "toc": "On this page",
+    "sections": {
+      "data": {
+        "title": "Data we keep",
+        "points": [
+          "Accounts: name, email, role in the project, and the password in scrambled form (a hash) that nobody can read, Admins included.",
+          "UAT participants and table members: name, and the email an Admin entered or that you typed yourself on the table screen.",
+          "Test results: the result of each scenario, notes, photos or evidence files, and the reporter's name and email.",
+          "Problem reports: the report and its evidence, and your name and contact if you filled them in.",
+          "Security records: IP address and browser type when signing in or recovering an account, and an activity log of every data change."
+        ]
+      },
+      "use": {
+        "title": "What the data is used for",
+        "points": [
+          "Running tests: recording who did what and how it went.",
+          "Contacting you when the team needs more detail about your test result or report.",
+          "Preparing progress reports for leaders. These reports contain numbers, not emails.",
+          "Keeping accounts safe and preventing misuse."
+        ],
+        "note": "Your data is not used for advertising, is never sold, and is not used for automated decisions about you."
+      },
+      "basis": {
+        "title": "Legal basis",
+        "body": "Data is processed with your consent (for example when you tick the agreement on the problem report form or on the table screen) and to carry out Pusat Pasar Kerja's task of testing public services, under Article 20 of Law No. 27 of 2022."
+      },
+      "access": {
+        "title": "Who can see it",
+        "points": [
+          "Emails and contacts can only be seen by the project's Admins and Super Admins. The table screen only shows masked emails.",
+          "Public pages never show emails or contacts. Names only appear on public pages when an Admin switches them on.",
+          "Data is not given to anyone outside the Ministry of Manpower unless the law requires it."
+        ]
+      },
+      "retention": {
+        "title": "How long it is kept",
+        "body": "Data is kept while the test project runs and is still needed for reports. Files that were uploaded but never used are deleted automatically. You can ask for your data to be deleted earlier through the contact below."
+      },
+      "rights": {
+        "title": "Your rights",
+        "points": [
+          "To be told which data is kept and what it is used for.",
+          "To correct or complete data that is wrong.",
+          "To see your data and ask for a copy.",
+          "To ask for processing to stop and your data to be deleted.",
+          "To withdraw consent you gave earlier."
+        ],
+        "note": "These rights are set out in Articles 5 to 13 of Law No. 27 of 2022. Send your request through the contact below; every request is recorded and answered."
+      },
+      "security": {
+        "title": "Security",
+        "points": [
+          "Connections to this site always use https.",
+          "People can only open the projects they are members of, according to their role.",
+          "Photos and files can only be opened by project members, except those an Admin switches on for public pages.",
+          "Every data change is recorded in the activity log."
+        ]
+      },
+      "cookies": {
+        "title": "Cookies and browser storage",
+        "points": [
+          "This site only uses the cookies needed to keep you signed in and safe from forged requests. There are no advertising or tracking cookies.",
+          "Your language, accessibility settings and table answers not yet sent are stored in your own browser."
+        ]
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "For questions or requests about your data, contact:",
+        "fallback": "Your project's Admin at Pusat Pasar Kerja, Ministry of Manpower."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "If this policy changes, this page and the date at the top are updated before the change takes effect."
+      }
+    },
+    "source": "Source: Law No. 27 of 2022 on Personal Data Protection (JDIH BPK, in Indonesian)"
   }
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { evidenceRefSchema, UPLOAD_LIMITS } from './files.js'
-import { codeSchema } from './schemas.js'
+import { codeSchema, emailSchema } from './schemas.js'
 import { CYCLE_STATUSES, RUN_STATUSES, type ExecutionStatus, type RunStatus } from './enums.js'
 
 /**
@@ -107,6 +107,9 @@ export const executionCreateSchema = z
     browser_name: optionalText(100),
     device_name: optionalText(100),
     operating_system: optionalText(100),
+    /** "Dilaporkan oleh"; the API fills in the signed-in account when these are left out. */
+    reporter_name: optionalText(200),
+    reporter_email: emailSchema.nullable().optional(),
     step_results: z
       .array(
         z.object({

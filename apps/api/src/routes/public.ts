@@ -60,7 +60,7 @@ async function publicUats(db: Db, runId?: string): Promise<PublicUatRow[]> {
   return select<PublicUatRow>(
     db,
     `${PUBLIC_UAT_SELECT}
-      WHERE r.is_public = 1 AND p.is_archived = 0 AND (? IS NULL OR r.id = ?)
+      WHERE r.is_public = 1 AND r.run_kind = 'UAT' AND p.is_archived = 0 AND (? IS NULL OR r.id = ?)
       ORDER BY FIELD(r.status_code, 'ACTIVE', 'PLANNED', 'COMPLETED', 'LOCKED'),
                r.starts_at DESC, r.id DESC`,
     [runId ?? null, runId ?? null],
@@ -95,7 +95,11 @@ async function resolveUat(
     if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
     return { row, fields: uatPublicFields(row) }
   }
-  const row = await selectOne<PublicUatRow>(db, `${PUBLIC_UAT_SELECT} WHERE r.id = ?`, [runId])
+  const row = await selectOne<PublicUatRow>(
+    db,
+    `${PUBLIC_UAT_SELECT} WHERE r.id = ? AND r.run_kind = 'UAT'`,
+    [runId],
+  )
   if (!row || !(await isLeadOf(db, c, String(row.project_id)))) {
     throw new AppError(404, 'NOT_FOUND', 'Not found.')
   }
@@ -275,7 +279,7 @@ export function publicRoutes(pool: Pool, files: FileService) {
     const row = await selectOne<{ id: string }>(
       pool,
       `SELECT r.id FROM test_runs r JOIN projects p ON p.id = r.project_id
-        WHERE r.cycle_id = ? AND r.is_public = 1 AND p.is_archived = 0
+        WHERE r.cycle_id = ? AND r.is_public = 1 AND r.run_kind = 'UAT' AND p.is_archived = 0
         ORDER BY r.starts_at DESC, r.id DESC LIMIT 1`,
       [idParam(c, 'cycleId')],
     )

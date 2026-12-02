@@ -8,6 +8,8 @@ import {
   type ExecutionKind,
   type ExecutionStatus,
   type RunCaseDetail,
+  type ReporterDto,
+  type RunKind,
   type RunStatus,
 } from '@testboard/shared'
 import type { Context } from 'hono'
@@ -31,7 +33,7 @@ import { AppError } from '../lib/errors.js'
 import { IdempotencyStore } from '../lib/idempotency.js'
 import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
-import { assertParticipantCase, assertRunCaseAccess } from '../uat/service.js'
+import { assertParticipantCase, assertRunCaseAccess, managesProject } from '../uat/service.js'
 
 interface RunCaseRow {
   run_case_id: string
@@ -46,6 +48,7 @@ interface RunCaseRow {
   run_code: string
   run_name: string
   run_status: RunStatus
+  run_kind: RunKind
   environment_name: string | null
   build_version: string | null
   environment_url: string | null
@@ -59,7 +62,7 @@ async function loadRunCase(db: Db, projectId: string, runCaseId: string) {
     db,
     `SELECT trc.id AS run_case_id, trc.test_case_id, trc.case_version, tc.current_version,
             trc.case_snapshot_json, trc.assigned_to, u.display_name AS assignee_name, trc.sort_order,
-            r.id AS run_id, r.run_code, r.name AS run_name, r.status_code AS run_status,
+            r.id AS run_id, r.run_code, r.name AS run_name, r.status_code AS run_status, r.run_kind,
             r.environment_name, r.build_version, r.environment_url,
             tc.case_code, tc.title, tc.expected_result
        FROM test_run_cases trc
@@ -92,7 +95,11 @@ function snapshotFor(row: RunCaseRow): CaseSnapshot {
   }
 }
 
-export async function listExecutions(db: Db, runCaseId: string): Promise<ExecutionDto[]> {
+export async function listExecutions(
+  db: Db,
+  runCaseId: string,
+  options: { showEmail: boolean },
+): Promise<ExecutionDto[]> {
   const rows = await select<{
     id: string
     attempt_number: number
@@ -102,14 +109,17 @@ export async function listExecutions(db: Db, runCaseId: string): Promise<Executi
     notes: string | null
     tester_id: string | null
     tester_name: string | null
+    tester_email: string | null
     legacy_tester_name: string | null
+    reporter_name: string | null
+    reporter_email: string | null
     tested_at: Date | null
     browser_name: string | null
     device_name: string | null
     operating_system: string | null
   }>(
     db,
-    `SELECT e.*, u.display_name AS tester_name
+    `SELECT e.*, u.display_name AS tester_name, u.email AS tester_email
        FROM test_executions e LEFT JOIN users u ON u.id = e.tester_id
       WHERE e.run_case_id = ? ORDER BY e.attempt_number DESC`,
     [runCaseId],
@@ -145,6 +155,7 @@ export async function listExecutions(db: Db, runCaseId: string): Promise<Executi
       ? { id: String(row.tester_id), display_name: row.tester_name ?? '' }
       : null,
     legacy_tester_name: row.legacy_tester_name,
+    reporter: reporterOf(row, options.showEmail),
     tested_at: iso(row.tested_at),
     browser_name: row.browser_name,
     device_name: row.device_name,
@@ -160,12 +171,39 @@ export async function listExecutions(db: Db, runCaseId: string): Promise<Executi
   }))
 }
 
+/**
+ * "Dilaporkan oleh" (ADR 0021). Results saved before v1.3.0 have no reporter columns: their
+ * name is the table member or the account, and the account e-mail when an account saved it.
+ */
+export function reporterOf(
+  row: {
+    reporter_name: string | null
+    reporter_email: string | null
+    legacy_tester_name: string | null
+    tester_name: string | null
+    tester_email: string | null
+  },
+  showEmail: boolean,
+): ReporterDto | null {
+  const name = row.reporter_name ?? row.legacy_tester_name ?? row.tester_name
+  if (!name) return null
+  const email = row.reporter_name
+    ? row.reporter_email
+    : row.legacy_tester_name
+      ? null
+      : row.tester_email
+  return { name, email: showEmail ? email : null }
+}
+
 export interface ExecutionActor {
   userId: string | null
   /** Leads (and workshop tables for their own features) may record any case of the run. */
   anyCase: boolean
   /** Name typed on a workshop table device (text only, never an account). */
   testerName?: string | null
+  /** "Dilaporkan oleh" when the request leaves it out: the account, or the table member. */
+  reporterName?: string | null
+  reporterEmail?: string | null
 }
 
 /**
@@ -212,8 +250,9 @@ export async function recordExecution(
   const result = await execute(
     conn,
     `INSERT INTO test_executions (run_case_id, attempt_number, execution_kind, result_status, actual_result,
-                                  notes, tester_id, legacy_tester_name, tested_at, browser_name, device_name, operating_system)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), ?, ?, ?)`,
+                                  notes, tester_id, legacy_tester_name, reporter_name, reporter_email,
+                                  tested_at, browser_name, device_name, operating_system)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), ?, ?, ?)`,
     [
       runCaseId,
       attempt,
@@ -223,6 +262,10 @@ export async function recordExecution(
       input.notes ?? null,
       actor.userId,
       actor.testerName ?? null,
+      input.reporter_name ?? actor.reporterName ?? null,
+      input.reporter_name
+        ? (input.reporter_email ?? null)
+        : (input.reporter_email ?? actor.reporterEmail ?? null),
       input.browser_name ?? null,
       input.device_name ?? null,
       input.operating_system ?? null,
@@ -275,7 +318,7 @@ export function runCaseRoutes(pool: Pool) {
     await assertRunCaseAccess(c, pool, idParam(c, 'runCaseId'))
     const row = await loadRunCase(pool, project.id, idParam(c, 'runCaseId'))
     const [attempts, defects, siblings] = await Promise.all([
-      listExecutions(pool, row.run_case_id),
+      listExecutions(pool, row.run_case_id, { showEmail: managesProject(project) }),
       select<{
         id: string
         bug_code: string
@@ -310,6 +353,7 @@ export function runCaseRoutes(pool: Pool) {
         environment_name: row.environment_name,
         build_version: row.build_version,
         environment_url: row.environment_url,
+        run_kind: row.run_kind,
       },
       case_version: Number(row.case_version),
       current_case_version: Number(row.current_version),
@@ -330,7 +374,9 @@ export function runCaseRoutes(pool: Pool) {
   routes.get('/:runCaseId/executions', requirePermission('project.read'), async (c) => {
     await assertRunCaseAccess(c, pool, idParam(c, 'runCaseId'))
     const row = await loadRunCase(pool, c.get('project').id, idParam(c, 'runCaseId'))
-    return c.json(await listExecutions(pool, row.run_case_id))
+    return c.json(
+      await listExecutions(pool, row.run_case_id, { showEmail: managesProject(c.get('project')) }),
+    )
   })
 
   /**
@@ -354,13 +400,25 @@ export function runCaseRoutes(pool: Pool) {
     // A Pengguna answers the scenarios of their own UAT and group (ADR 0019); the old
     // per-scenario assignment no longer limits them.
     await assertParticipantCase(c, pool, runCaseId)
+    // "Dilaporkan oleh" defaults to the signed-in account (ADR 0021).
+    const me = auth?.userId
+      ? await selectOne<{ display_name: string; email: string }>(
+          pool,
+          'SELECT display_name, email FROM users WHERE id = ?',
+          [auth.userId],
+        )
+      : null
     const executionId = await withTransaction(pool, (conn) =>
       recordExecution(conn, c, project, runCaseId, input, {
         userId: auth?.userId ?? null,
         anyCase: true,
+        reporterName: me?.display_name ?? null,
+        reporterEmail: me?.email ?? null,
       }),
     )
-    const created = (await listExecutions(pool, runCaseId)).find((e) => e.id === executionId)
+    const created = (
+      await listExecutions(pool, runCaseId, { showEmail: managesProject(project) })
+    ).find((e) => e.id === executionId)
     if (idemKey) idempotency.set(idemKey, 201, created)
     return c.json(created, 201)
   })

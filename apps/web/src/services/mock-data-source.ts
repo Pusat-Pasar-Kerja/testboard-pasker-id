@@ -98,6 +98,8 @@ import {
   type CaseSnapshot,
   type CycleDto,
   type ExecutionDto,
+  type ReporterDto,
+  type RoutineRunCase,
   type RunCaseDetail,
   testCaseCreateSchema,
   testCaseUpdateSchema,
@@ -308,6 +310,16 @@ export function createMockDataSource(
     current_version: c.current_version,
     updated_at: c.updated_at,
     updated_by: userRef(c.updatedBy),
+    latest_result: (() => {
+      const runCaseIds = new Set(db.runCases.filter((rc) => rc.caseId === c.id).map((rc) => rc.id))
+      const newest = db.executions
+        .filter((e) => runCaseIds.has(e.runCaseId))
+        .sort(
+          (a, b) =>
+            (b.tested_at ?? '').localeCompare(a.tested_at ?? '') || Number(b.id) - Number(a.id),
+        )[0]
+      return newest ? { result_status: newest.result_status, tested_at: newest.tested_at } : null
+    })(),
   })
 
   const defectListItem = (d: MockDefect): DefectListItem => ({
@@ -343,7 +355,7 @@ export function createMockDataSource(
     counts: {
       test_cases: db.cases.filter((c) => c.projectId === p.id && c.case_status !== 'ARCHIVED')
         .length,
-      runs: db.runs.filter((r) => r.projectId === p.id).length,
+      runs: db.runs.filter((r) => r.projectId === p.id && r.kind !== 'ROUTINE').length,
       open_defects: db.defects.filter((d) => d.projectId === p.id && isOpenDefect(d.status_code))
         .length,
     },
@@ -1261,9 +1273,22 @@ export function createMockDataSource(
     status_code: cy.status_code ?? 'ACTIVE',
     starts_on: cy.starts_on ?? null,
     ends_on: cy.ends_on ?? null,
-    run_count: db.runs.filter((r) => r.cycleId === cy.id).length,
+    run_count: db.runs.filter((r) => r.cycleId === cy.id && r.kind !== 'ROUTINE').length,
     is_public: Boolean(cy.is_public),
   })
+  const reporterOf = (e: MockExecution): ReporterDto | null => {
+    const tester = db.users.find((u) => u.id === e.testerId)
+    const name = e.reporterName ?? e.legacyTester ?? tester?.display_name ?? null
+    if (!name) return null
+    const email = e.reporterName
+      ? (e.reporterEmail ?? null)
+      : e.legacyTester
+        ? null
+        : (tester?.email ?? null)
+    const rc = db.runCases.find((x) => x.id === e.runCaseId)
+    const run = rc ? db.runs.find((r) => r.id === rc.runId) : undefined
+    return { name, email: run && isLeadIn(run.projectId) ? email : null }
+  }
   const executionDto = (e: MockDb['executions'][number]): ExecutionDto => ({
     id: e.id,
     attempt_number: e.attempt_number,
@@ -1273,6 +1298,7 @@ export function createMockDataSource(
     notes: e.notes ?? null,
     tester: userRef(e.testerId),
     legacy_tester_name: e.legacyTester ?? null,
+    reporter: reporterOf(e),
     tested_at: e.tested_at,
     browser_name: e.browser_name ?? null,
     device_name: e.device_name ?? null,
@@ -1707,6 +1733,64 @@ export function createMockDataSource(
         return caseListItem(copyCase(p.id, source, { cycleId: source.cycleId }))
       }),
 
+    // One routine run per Fase holds the results recorded without a UAT (ADR 0021).
+    recordWithoutUat: (code, caseId) =>
+      delay((): RoutineRunCase => {
+        const p = project(code)
+        requireRole(p.id, 'run.write')
+        const c = caseIn(p.id, caseId)
+        if (c.case_status === 'ARCHIVED') conflict('An archived scenario cannot be tested.')
+        const cycleId = c.cycleId ?? ''
+        let run = db.runs.find(
+          (r) => r.projectId === p.id && r.kind === 'ROUTINE' && r.cycleId === cycleId,
+        )
+        if (!run) {
+          const cycleCode = db.cycles.find((cy) => cy.id === cycleId)?.cycle_code
+          const base = cycleCode ? `RUTIN-${cycleCode}` : 'RUTIN'
+          let runCode = base
+          for (
+            let n = 2;
+            db.runs.some((r) => r.projectId === p.id && r.run_code === runCode);
+            n++
+          ) {
+            runCode = `${base}-${n}`
+          }
+          run = {
+            id: newId(),
+            projectId: p.id,
+            cycleId,
+            run_code: runCode,
+            name: 'Tanpa UAT',
+            environment_name: '',
+            build_version: '',
+            environment_url: '',
+            status_code: 'ACTIVE',
+            starts_at: now(),
+            ends_at: null,
+            kind: 'ROUTINE',
+          }
+          db.runs.push(run)
+        }
+        const runId = run.id
+        let rc = db.runCases.find((x) => x.runId === runId && x.caseId === c.id)
+        if (!rc) {
+          rc = {
+            id: newId(),
+            runId,
+            caseId: c.id,
+            assignedTo: null,
+            case_version: c.current_version,
+            sort_order: db.runCases.filter((x) => x.runId === runId).length + 1,
+            snapshot: snapshotOfCase(c),
+          }
+          db.runCases.push(rc)
+        } else if (rc.case_version !== c.current_version) {
+          rc.case_version = c.current_version
+          rc.snapshot = snapshotOfCase(c)
+        }
+        return { run_id: runId, run_case_id: rc.id }
+      }),
+
     listUsers: (q) =>
       delay(() => {
         const needle = q?.trim().toLowerCase()
@@ -1886,12 +1970,35 @@ export function createMockDataSource(
                 run_id: run.id,
                 run_code: run.run_code,
                 run_name: run.name,
+                run_kind: run.kind ?? 'UAT',
                 run_case_id: rc.id,
                 case_version: rc.case_version,
                 latest_status: latestStatus(attempts),
                 attempts: attempts.length,
               }
             }),
+          results: db.runCases
+            .filter((rc) => rc.caseId === c.id)
+            .flatMap((rc) => {
+              const run = db.runs.find((r) => r.id === rc.runId) as MockRun
+              return attemptsOf(rc.id).map((e) => ({
+                execution_id: e.id,
+                run_id: run.id,
+                run_case_id: rc.id,
+                run_name: run.name,
+                run_kind: run.kind ?? ('UAT' as const),
+                attempt_number: e.attempt_number,
+                result_status: e.result_status,
+                tested_at: e.tested_at,
+                reporter: reporterOf(e),
+                files: (e.files ?? []).length,
+              }))
+            })
+            .sort(
+              (a, b) =>
+                (b.tested_at ?? '').localeCompare(a.tested_at ?? '') ||
+                Number(b.execution_id) - Number(a.execution_id),
+            ),
           files: attachedDtos(c.files),
           merged_into: (() => {
             const target = db.cases.find((x) => x.id === c.mergedInto)
@@ -2167,6 +2274,7 @@ export function createMockDataSource(
             environment_name: run.environment_name || null,
             build_version: run.build_version || null,
             environment_url: run.environment_url || null,
+            run_kind: run.kind ?? 'UAT',
           },
           case_version: rc.case_version,
           current_case_version: testCase.current_version,
@@ -2223,6 +2331,15 @@ export function createMockDataSource(
           notes: data.notes ?? null,
           testerId: db.currentUserId,
           tested_at: now(),
+          reporterName:
+            data.reporter_name ??
+            db.users.find((u) => u.id === db.currentUserId)?.display_name ??
+            null,
+          reporterEmail: data.reporter_name
+            ? (data.reporter_email ?? null)
+            : (data.reporter_email ??
+              db.users.find((u) => u.id === db.currentUserId)?.email ??
+              null),
           browser_name: data.browser_name ?? null,
           device_name: data.device_name ?? null,
           operating_system: data.operating_system ?? null,

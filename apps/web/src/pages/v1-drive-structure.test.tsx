@@ -126,6 +126,7 @@ describe('Bug Reporting', () => {
       title: 'Halaman lowongan lambat dibuka',
       description: 'Butuh lebih dari 30 detik untuk tampil.',
       reporter_name: 'Warga',
+      consent: true,
     })
     const report = db.defects.at(-1)!
     renderRoute('/projects/DEMO-KARIR/bugs?tab=laporan', { dataSource })

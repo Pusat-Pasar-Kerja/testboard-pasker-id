@@ -169,7 +169,16 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{person.name}</p>
                   <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                    {person.email ?? t('uat.people.noEmail')}
+                    {person.email ??
+                      (person.contact_email ? (
+                        // Typed by the person at their table: a contact, not an account.
+                        <>
+                          {person.contact_email}
+                          <Badge tone="muted" label={t('uat.people.typedAtTable')} />
+                        </>
+                      ) : (
+                        t('uat.people.noEmail')
+                      ))}
                     {person.account === 'ACTIVE' && (
                       <Badge tone="success" label={t('workshop.tables.accountActive')} />
                     )}

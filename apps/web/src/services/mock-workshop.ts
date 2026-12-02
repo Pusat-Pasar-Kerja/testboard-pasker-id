@@ -14,6 +14,7 @@ import {
   workshopBugSchema,
   workshopConfirmSchema,
   workshopJoinSchema,
+  workshopMemberContactSchema,
   workshopMembersSchema,
   workshopResultSchema,
   type ApiErrorCode,
@@ -77,6 +78,7 @@ type WorkshopMethods = Pick<
   | 'getWorkshopSession'
   | 'updateWorkshopMembers'
   | 'activateTableMember'
+  | 'setTableMemberContact'
   | 'joinWorkshopAsMember'
   | 'getMyTasks'
   | 'listWorkshopCases'
@@ -285,18 +287,33 @@ export function createMockWorkshop(deps: WorkshopDeps) {
     id: p.id,
     name: p.name,
     email: emailOf(p),
+    contact_email: p.contactEmail ?? null,
     user_id: p.userId,
     account: memberAccount(p),
   })
   /** For the table itself: only a masked e-mail. */
   const sessionMember = (p: MockParticipant): TableSessionMember => {
-    const email = emailOf(p)
+    const email = emailOf(p) ?? p.contactEmail ?? null
     return {
       id: p.id,
       name: p.name,
       account: memberAccount(p),
       email_hint: email ? maskEmail(email) : null,
+      needs_email: !email,
     }
+  }
+  /** "Dilaporkan oleh" at a table: the picked person and their e-mail, asked once (ADR 0021). */
+  const tableReporter = (
+    t: MockTable,
+    testerName: string | null | undefined,
+  ): { name: string | null; email: string | null } => {
+    if (!testerName) return { name: null, email: null }
+    const key = testerName.toLocaleLowerCase('id')
+    const member = membersOf(t).find((p) => p.name.toLocaleLowerCase('id') === key)
+    if (!member) return { name: testerName, email: null }
+    const email = emailOf(member) ?? member.contactEmail ?? null
+    if (!email) return problem(422, 'VALIDATION_ERROR', 'tester_name', 'EMAIL_REQUIRED')
+    return { name: testerName, email }
   }
 
   // ---- groups (meja) -------------------------------------------------------------------------
@@ -639,6 +656,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
       moduleId: values.moduleId ?? null,
       cycleId: t.cycleId,
       legacyReporterName: values.testerName,
+      reporterContact: values.reporterContact ?? null,
       bug_code: deps.nextBugCode(project),
       title: values.title,
       description: '',
@@ -1044,18 +1062,34 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           taken.add(key)
           fresh.push(name.trim().slice(0, 100))
         }
-        removeParticipants(db, (p) => p.tableId === t.id && p.userId === null)
-        const start = kept.reduce((max, p) => Math.max(max, p.sortOrder + 1), 0)
-        fresh.forEach((name, index) => {
+        // A name that stays keeps its row: its typed e-mail and features stay (ADR 0021).
+        const keyOf = (name: string) => name.trim().toLocaleLowerCase('id')
+        const wanted = new Set(fresh.map(keyOf))
+        removeParticipants(
+          db,
+          (p) => p.tableId === t.id && p.userId === null && !wanted.has(keyOf(p.name)),
+        )
+        let next = db.participants
+          .filter((p) => p.tableId === t.id)
+          .reduce((max, p) => Math.max(max, p.sortOrder + 1), 0)
+        for (const name of fresh) {
+          const existing = db.participants.find(
+            (p) => p.tableId === t.id && p.userId === null && keyOf(p.name) === keyOf(name),
+          )
+          if (existing) {
+            existing.name = name
+            continue
+          }
           db.participants.push({
             id: newId(),
             runId: t.runId,
             tableId: t.id,
-            sortOrder: start + index,
+            sortOrder: next,
             name,
             userId: null,
           })
-        })
+          next += 1
+        }
         return sessionDto()
       }),
 
@@ -1081,6 +1115,18 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         }
         deps.people.activate(userId)
         return sessionDto()
+      }),
+
+    setTableMemberContact: (memberId, input) =>
+      delay(() => {
+        const { t } = ctx()
+        const parsed = workshopMemberContactSchema.safeParse(input)
+        if (!parsed.success) return invalid(parsed.error.issues)
+        const member =
+          db.participants.find((p) => p.id === memberId && p.tableId === t.id) ?? notFound()
+        // A member with an account already has its e-mail; an e-mail never links an account.
+        if (member.userId === null) member.contactEmail = parsed.data.email
+        return sessionMember(member)
       }),
 
     joinWorkshopAsMember: (tableId) =>
@@ -1201,6 +1247,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           ? cycleDefect(project.id, t.cycleId, data.same_as_defect_id)
           : null
         const files = assertFiles(project.id, data.evidence)
+        const reporter = tableReporter(t, data.tester_name)
         const attempt = db.executions.filter((e) => e.runCaseId === rc.id).length + 1
         const execution: MockExecution = {
           id: newId(),
@@ -1221,6 +1268,8 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           testerId: t.userId,
           tested_at: now(),
           legacyTester: data.tester_name ?? null,
+          reporterName: reporter.name,
+          reporterEmail: reporter.email,
           files,
         }
         db.executions.push(execution)
@@ -1236,6 +1285,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
             const created = newDefect(project, t, {
               title: `${view?.case_code ?? c.case_code} - ${view?.title ?? c.title}`.slice(0, 500),
               testerName: data.tester_name ?? null,
+              reporterContact: reporter.email,
               moduleId: c.moduleId || null,
               actual_behavior: data.note ?? '',
               expected_behavior: view?.expected_result ?? c.expected_result,
@@ -1291,12 +1341,14 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           problem(422, 'VALIDATION_ERROR', 'module_id', 'Not a feature of this table')
         }
         const firstLine = data.note.split('\n')[0]?.trim() ?? ''
+        const reporter = tableReporter(t, data.tester_name)
         const created = newDefect(project, t, {
           title:
             (data.title ??
               (firstLine.length > 120 ? `${firstLine.slice(0, 117)}...` : firstLine)) ||
             'Masalah',
           testerName: data.tester_name ?? null,
+          reporterContact: reporter.email,
           moduleId: data.module_id,
           actual_behavior: data.note,
           files: assertFiles(project.id, data.evidence),

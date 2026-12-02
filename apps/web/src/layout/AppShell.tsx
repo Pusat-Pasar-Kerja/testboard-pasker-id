@@ -13,6 +13,7 @@ import { HEADER_FIELD, HEADER_ICON } from './header-styles'
 import { MobileDrawer } from './MobileDrawer'
 import { ProjectSwitcher } from './ProjectSwitcher'
 import { rememberPage } from './return-path'
+import { ScrollToTop } from './ScrollToTop'
 import { SidebarNav } from './SidebarNav'
 import { SiteFooter } from './SiteFooter'
 import { TopBar } from './TopBar'
@@ -175,6 +176,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             </div>
           </main>
           <SiteFooter frame="app" />
+          <ScrollToTop />
         </div>
       </div>
 

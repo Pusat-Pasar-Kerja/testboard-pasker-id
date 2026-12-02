@@ -57,6 +57,7 @@ const pages: RouteObject[] = [
     ...page(async () => (await import('./pages/PublicUatPage')).PublicCycleRedirect),
   },
   { path: '/panduan', ...page(async () => (await import('./pages/GuidePage')).GuidePage) },
+  { path: '/privasi', ...page(async () => (await import('./pages/PrivacyPage')).PrivacyPage) },
   // One sign-in page with two ways in. Printed QR cards point to /meja.
   { path: '/masuk', element: <SignInPage /> },
   { path: '/meja', element: <SignInPage way="meja" /> },

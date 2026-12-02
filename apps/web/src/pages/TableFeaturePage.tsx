@@ -26,6 +26,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { PhotoPicker } from '../components/workshop/PhotoPicker'
 import { usePhotoUploads } from '../components/workshop/use-photo-uploads'
 import { ProgressMeter } from '../components/workshop/ProgressMeter'
+import { MemberChips } from '../components/workshop/TesterPicker'
 import { useTesterName } from '../components/workshop/use-tester-name'
 import { useWorkshopBugs, useWorkshopCases } from '../hooks/workshop-queries'
 import { useTableSession } from '../layout/table-session'
@@ -437,6 +438,8 @@ function ScenarioScreen({
     save.error instanceof ApiClientError && save.error.details[0]?.message === 'RUN_NOT_ACTIVE'
 
   const showButtons = runOpen && mode === 'choose' && !saved && (!(answered || queued) || changing)
+  // A table with names: say who is answering first, so the result shows who reported it.
+  const needsName = showButtons && !tester.name && session.table.members.length > 0
 
   return (
     <div className="space-y-6">
@@ -481,8 +484,17 @@ function ScenarioScreen({
           {t('easy.home.runClosed')}
         </p>
       )}
-      {!tester.name && session.table.member_names.length > 0 && showButtons && (
-        <p className="rounded-2xl bg-info-soft p-4 text-info">{t('easy.case.whoHint')}</p>
+      {needsName && (
+        <section
+          aria-labelledby="siapa-mengisi"
+          className="rounded-2xl border-2 border-brand-200 bg-surface p-5"
+        >
+          <h2 id="siapa-mengisi" className="text-lg font-semibold">
+            {t('easy.tester.title')}
+          </h2>
+          <p className="text-ink-muted">{t('easy.case.whoFirst')}</p>
+          <MemberChips members={session.table.members} tester={tester} labelledBy="siapa-mengisi" />
+        </section>
       )}
 
       {showButtons && (
@@ -495,7 +507,7 @@ function ScenarioScreen({
                 <button
                   key={status}
                   type="button"
-                  disabled={save.isPending}
+                  disabled={save.isPending || needsName}
                   onClick={() => (status === 'PASSED' ? save.mutate({ status }) : setMode(status))}
                   className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl px-4 text-xl font-bold shadow-sm disabled:opacity-60 ${RESULT_STYLE[status]}`}
                 >

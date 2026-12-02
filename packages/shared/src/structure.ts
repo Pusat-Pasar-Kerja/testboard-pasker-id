@@ -119,6 +119,8 @@ export interface UatParticipantDto {
   name: string
   /** Full e-mail, for Admins only. */
   email: string | null
+  /** Typed by the member at the table: a contact, not an account (ADR 0021). */
+  contact_email: string | null
   user_id: IdString | null
   account: TableMemberAccount
   group: { id: IdString; name: string; table_number: number | null } | null
@@ -287,6 +289,8 @@ export const publicBugReportSchema = z.object({
   feature: optionalText(200),
   reporter_name: optionalText(100),
   contact: optionalText(200),
+  /** The privacy policy tick (/privasi); the form is not sent without it. */
+  consent: z.literal(true),
   website: z.string().max(200).optional(),
 })
 export type PublicBugReportInput = z.input<typeof publicBugReportSchema>

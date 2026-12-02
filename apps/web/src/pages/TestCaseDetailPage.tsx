@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { AttachmentsPanel } from '../components/evidence/AttachmentsPanel'
+import { RecordResultButton, ScenarioResults } from '../components/scenario/ScenarioResults'
 import { CaseStatusBadge, ExecutionStatusBadge } from '../components/status/StatusBadges'
 import { Badge } from '../components/ui/Badge'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -38,6 +39,8 @@ export function TestCaseDetailPage() {
     )
   }
   const c = testCase.data
+  // "Dipakai di UAT" lists UATs only; results without a UAT are under "Hasil" (ADR 0021).
+  const uats = c.used_in_runs.filter((usage) => usage.run_kind === 'UAT')
 
   return (
     <>
@@ -52,10 +55,16 @@ export function TestCaseDetailPage() {
           <>
             <span className="text-sm font-semibold text-brand-700">{c.case_code}</span>
             <CaseStatusBadge status={c.case_status} />
+            <ExecutionStatusBadge status={c.latest_result?.result_status ?? 'NOT_RUN'} />
             <Badge tone="muted" label={`${t('fields.version')} ${c.current_version}`} />
           </>
         }
-        actions={<TestCaseActions code={code} testCase={c} />}
+        actions={
+          <>
+            <RecordResultButton code={code} testCase={c} />
+            <TestCaseActions code={code} testCase={c} />
+          </>
+        }
       />
 
       {c.case_status === 'ARCHIVED' && !c.merged_into && (
@@ -155,15 +164,21 @@ export function TestCaseDetailPage() {
             ),
           },
           {
+            id: 'results',
+            label: t('pages.caseDetail.tabResults'),
+            count: c.results.length,
+            content: <ScenarioResults code={code} testCase={c} />,
+          },
+          {
             id: 'runs',
             label: t('pages.caseDetail.tabRuns'),
-            count: c.used_in_runs.length,
+            count: uats.length,
             content:
-              c.used_in_runs.length === 0 ? (
+              uats.length === 0 ? (
                 <EmptyState description={t('pages.caseDetail.notUsed')} />
               ) : (
                 <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-                  {c.used_in_runs.map((usage) => (
+                  {uats.map((usage) => (
                     <li key={usage.run_case_id}>
                       <Link
                         to={projectPath(code, `runs/${usage.run_id}`)}

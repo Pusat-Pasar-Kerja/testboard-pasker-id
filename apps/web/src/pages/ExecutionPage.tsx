@@ -66,7 +66,9 @@ import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
 
 type StepState = Record<number, { status: StepResult; actual: string }>
-type FieldErrors = Partial<Record<'result_status' | 'actual_result' | 'notes', string>>
+type FieldErrors = Partial<
+  Record<'result_status' | 'actual_result' | 'notes' | 'reporter_name' | 'reporter_email', string>
+>
 
 function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning'; children: ReactNode }) {
   const cls =
@@ -111,8 +113,18 @@ function AttemptCard({
         <ExecutionStatusBadge status={attempt.result_status} />
       </header>
       <p className="mt-1 text-xs text-ink-muted">
-        {[attempt.tester?.display_name, attempt.legacy_tester_name].filter(Boolean).join(' · ') ||
-          t('fields.none')}
+        {attempt.reporter ? (
+          <>
+            {t('reporter.reportedBy', { name: attempt.reporter.name })}
+            {attempt.reporter.email && <> ({attempt.reporter.email})</>}
+            {attempt.tester && attempt.tester.display_name !== attempt.reporter.name && (
+              <> · {t('reporter.recordedBy', { name: attempt.tester.display_name })}</>
+            )}
+          </>
+        ) : (
+          [attempt.tester?.display_name, attempt.legacy_tester_name].filter(Boolean).join(' · ') ||
+          t('fields.none')
+        )}
         {attempt.tested_at && <> · {formatDateTime(attempt.tested_at, locale)}</>}
         {env && <> · {env}</>}
       </p>
@@ -385,6 +397,11 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   const last = detail.attempts[0] ?? null
   const runPath = projectPath(code, `runs/${detail.run.id}`)
   const casePath = (id: string) => `${runPath}/cases/${id}`
+  // "Catat hasil" without a UAT (ADR 0021): it comes from the scenario and goes back there.
+  const routine = detail.run.run_kind === 'ROUTINE'
+  const scenarioPath = projectPath(code, `test-cases/${detail.test_case_id}`)
+  const previousId = routine ? null : detail.previous_run_case_id
+  const nextId = routine ? null : detail.next_run_case_id
 
   const [result, setResult] = useState<RecordableResult | ''>('')
   const [actual, setActual] = useState('')
@@ -399,6 +416,22 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [tab, setTab] = useState('scenario')
+  // "Dilaporkan oleh": the signed-in account, until someone types another person's name.
+  const [reporterEdit, setReporterEdit] = useState<{ name: string; email: string } | null>(null)
+  const [reporterOpen, setReporterOpen] = useState(false)
+  const accountReporter = { name: me.data?.display_name ?? '', email: me.data?.email ?? '' }
+  const reporter = reporterEdit ?? accountReporter
+  const changeReporter = (patch: Partial<typeof reporter>) =>
+    setReporterEdit((current) => {
+      const base = current ?? accountReporter
+      const next = { ...base, ...patch }
+      // Someone else's name: the account's e-mail is not theirs.
+      const otherPerson = next.name.trim() !== accountReporter.name
+      if (patch.name !== undefined && otherPerson && base.email === accountReporter.email) {
+        next.email = ''
+      }
+      return next
+    })
   const idempotencyKey = useRef(newIdempotencyKey())
   const uploads = useEvidenceUploads(code)
   const allowLeave = useRef(false)
@@ -440,6 +473,9 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
     onSuccess: async (attempt, { next }) => {
       allowLeave.current = true
       await invalidateRunData(queryClient, code, detail.run.id)
+      // The scenario page and the Fase lists show the newest result (ADR 0021).
+      await queryClient.invalidateQueries({ queryKey: ['test-case', code, detail.test_case_id] })
+      await queryClient.invalidateQueries({ queryKey: ['test-cases', code] })
       toast.show(
         t('pages.execution.saved', {
           n: attempt.attempt_number,
@@ -447,8 +483,12 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
         }),
       )
       uploads.clear()
-      if (next && detail.next_run_case_id) {
-        navigate(casePath(detail.next_run_case_id))
+      if (routine) {
+        navigate(`${scenarioPath}?tab=results`)
+        return
+      }
+      if (next && nextId) {
+        navigate(casePath(nextId))
         return
       }
       // Stay for another look: clear the result, keep the environment for the next attempt.
@@ -465,7 +505,10 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
       setErrors({
         actual_result: fields.actual_result ? t('form.required') : undefined,
         notes: fields.notes ? t('form.required') : undefined,
+        reporter_name: fields.reporter_name ? t('reporter.nameRequired') : undefined,
+        reporter_email: fields.reporter_email ? t('reporter.invalidEmail') : undefined,
       })
+      if (fields.reporter_name || fields.reporter_email) setReporterOpen(true)
       setFormError(
         error instanceof ApiClientError && error.status === 422
           ? t('form.invalid')
@@ -506,18 +549,29 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
       operating_system: env.operating_system.trim() || null,
       ...(stepResults.length > 0 ? { step_results: stepResults } : {}),
       ...(uploads.refs.length > 0 ? { evidence: uploads.refs } : {}),
+      // Left out while it is the account: the server fills in the account's name and e-mail.
+      ...(reporterEdit
+        ? {
+            reporter_name: reporterEdit.name.trim() || null,
+            reporter_email: reporterEdit.email.trim() || null,
+          }
+        : {}),
     }
     const parsed = executionCreateSchema.safeParse(input)
-    if (!parsed.success) {
+    const noReporter = reporterEdit !== null && !reporterEdit.name.trim()
+    if (!parsed.success || noReporter) {
       const next: FieldErrors = {}
-      for (const issue of parsed.error.issues) {
+      if (noReporter) next.reporter_name = t('reporter.nameRequired')
+      for (const issue of parsed.success ? [] : parsed.error.issues) {
         const key = String(issue.path[0] ?? '')
         if (key === 'result_status') next.result_status = t('pages.execution.chooseResult')
         if (key === 'actual_result') next.actual_result = t('form.required')
         if (key === 'notes') next.notes = t('form.required')
+        if (key === 'reporter_email') next.reporter_email = t('reporter.invalidEmail')
       }
       setErrors(next)
       setFormError(t('form.invalid'))
+      if (next.reporter_name || next.reporter_email) setReporterOpen(true)
       if (!desktop) setTab('result')
       return
     }
@@ -708,6 +762,51 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
               }))}
             />
           )}
+          <details
+            className="group rounded-lg border border-line"
+            open={reporterOpen}
+            onToggle={(event) => setReporterOpen(event.currentTarget.open)}
+          >
+            <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-sm font-medium">
+              <span className="shrink-0">{t('reporter.heading')}</span>
+              <span className="min-w-0 truncate text-xs font-normal text-ink-muted">
+                {[reporter.name, reporter.email].filter(Boolean).join(' · ')}
+              </span>
+            </summary>
+            <div className="space-y-3 border-t border-line p-3">
+              {reporterEdit === null && (
+                <p className="text-xs text-ink-muted">{t('reporter.fromAccount')}</p>
+              )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+                <TextField
+                  label={t('reporter.name')}
+                  required
+                  value={reporter.name}
+                  maxLength={200}
+                  autoComplete="off"
+                  onChange={(e) => {
+                    changeReporter({ name: e.target.value })
+                    setErrors((x) => ({ ...x, reporter_name: undefined }))
+                  }}
+                  error={errors.reporter_name}
+                />
+                <TextField
+                  label={t('reporter.email')}
+                  type="email"
+                  inputMode="email"
+                  value={reporter.email}
+                  maxLength={254}
+                  autoComplete="off"
+                  hint={t('reporter.emailHint')}
+                  onChange={(e) => {
+                    changeReporter({ email: e.target.value })
+                    setErrors((x) => ({ ...x, reporter_email: undefined }))
+                  }}
+                  error={errors.reporter_email}
+                />
+              </div>
+            </div>
+          </details>
           <details className="group rounded-lg border border-line">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-sm font-medium">
               {t('pages.execution.envHeading')}
@@ -757,13 +856,13 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
             <Button
               type="submit"
               icon={Save}
-              variant={detail.next_run_case_id ? 'secondary' : 'primary'}
+              variant={nextId ? 'secondary' : 'primary'}
               loading={save.isPending && !savingNext}
               disabled={save.isPending}
             >
               {t('pages.execution.save')}
             </Button>
-            {detail.next_run_case_id && (
+            {nextId && (
               <Button
                 icon={ArrowRight}
                 loading={savingNext}
@@ -810,33 +909,54 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
     <>
       <PageHeader
         title={snap.title}
-        crumbs={[
-          { label: code, to: projectPath(code) },
-          { label: t('nav.uat'), to: projectPath(code, 'uat') },
-          { label: detail.run.name, to: projectPath(code, `uat/${detail.run.id}`) },
-          { label: t('uat.scenarios'), to: runPath },
-          { label: snap.case_code },
-        ]}
+        crumbs={
+          routine
+            ? [
+                { label: code, to: projectPath(code) },
+                { label: t('pages.cases.title'), to: projectPath(code, 'test-cases') },
+                { label: snap.case_code, to: scenarioPath },
+                { label: t('pages.execution.routineTitle') },
+              ]
+            : [
+                { label: code, to: projectPath(code) },
+                { label: t('nav.uat'), to: projectPath(code, 'uat') },
+                { label: detail.run.name, to: projectPath(code, `uat/${detail.run.id}`) },
+                { label: t('uat.scenarios'), to: runPath },
+                { label: snap.case_code },
+              ]
+        }
         badges={
           <>
             <span className="text-sm font-semibold text-brand-700">{snap.case_code}</span>
-            <ExecutionStatusBadge status={detail.latest_status} />
-            <Badge
-              tone="muted"
-              label={t('pages.execution.snapshotVersion', { version: detail.case_version })}
-            />
+            {/* "Tanpa UAT" always uses the scenario as it is now; its results live on the scenario. */}
+            {!routine && <ExecutionStatusBadge status={detail.latest_status} />}
+            {!routine && (
+              <Badge
+                tone="muted"
+                label={t('pages.execution.snapshotVersion', { version: detail.case_version })}
+              />
+            )}
           </>
         }
-        subtitle={[
-          detail.run.name,
-          detail.run.environment_name,
-          detail.run.build_version && `${t('fields.build')} ${detail.run.build_version}`,
-          `${t('fields.assignee')}: ${detail.assigned_to?.display_name ?? t('pages.runDetail.unassigned')}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+        subtitle={
+          routine
+            ? t('pages.caseDetail.withoutUat')
+            : [
+                detail.run.name,
+                detail.run.environment_name,
+                detail.run.build_version && `${t('fields.build')} ${detail.run.build_version}`,
+                `${t('fields.assignee')}: ${detail.assigned_to?.display_name ?? t('pages.runDetail.unassigned')}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+        }
         actions={
           <>
+            {routine && (
+              <ButtonLink to={`${scenarioPath}?tab=results`} variant="secondary" icon={ChevronLeft}>
+                {t('pages.execution.backToScenario')}
+              </ButtonLink>
+            )}
             {detail.run.environment_url && (
               <a
                 href={detail.run.environment_url}
@@ -848,21 +968,13 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
                 {t('pages.execution.openEnvironment')}
               </a>
             )}
-            {detail.previous_run_case_id && (
-              <ButtonLink
-                to={casePath(detail.previous_run_case_id)}
-                variant="secondary"
-                icon={ChevronLeft}
-              >
+            {previousId && (
+              <ButtonLink to={casePath(previousId)} variant="secondary" icon={ChevronLeft}>
                 <span className="sr-only sm:not-sr-only">{t('pages.execution.prev')}</span>
               </ButtonLink>
             )}
-            {detail.next_run_case_id && (
-              <ButtonLink
-                to={casePath(detail.next_run_case_id)}
-                variant="secondary"
-                icon={ChevronRight}
-              >
+            {nextId && (
+              <ButtonLink to={casePath(nextId)} variant="secondary" icon={ChevronRight}>
                 <span className="sr-only sm:not-sr-only">{t('pages.execution.next')}</span>
               </ButtonLink>
             )}

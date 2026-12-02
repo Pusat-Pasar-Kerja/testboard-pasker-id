@@ -187,6 +187,16 @@ export const workshopJoinSchema = z.object({
 /** From the table itself: the names without an account (members with one stay as they are). */
 export const workshopMembersSchema = z.object({ member_names: memberNamesSchema })
 
+/**
+ * A member's own e-mail, typed once at the table so their results carry it. Stored as a
+ * contact only: it never creates or links an account (ADR 0021). Needs the privacy consent.
+ */
+export const workshopMemberContactSchema = z.object({
+  email: emailSchema,
+  consent: z.literal(true),
+})
+export type WorkshopMemberContactInput = z.input<typeof workshopMemberContactSchema>
+
 /** "Aktifkan akun saya" at the table: a listed member without a password chooses one. */
 export const workshopActivateSchema = z.object({ password: passwordSchema })
 
@@ -310,6 +320,8 @@ export interface TableMemberDto {
   id: IdString
   name: string
   email: string | null
+  /** Typed by the member at the table: a contact, not an account (ADR 0021). */
+  contact_email: string | null
   user_id: IdString | null
   account: TableMemberAccount
 }
@@ -321,6 +333,8 @@ export interface TableSessionMember {
   account: TableMemberAccount
   /** Masked e-mail ("b***@gmail.com") so a member recognises their own account. */
   email_hint: string | null
+  /** No e-mail yet: asked once, the first time this member is picked (ADR 0021). */
+  needs_email: boolean
 }
 
 export interface WorkshopTableDto {

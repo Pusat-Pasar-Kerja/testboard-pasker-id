@@ -512,6 +512,15 @@ function GuideContent() {
               </li>
             ))}
           </ul>
+          <p className="mt-4">
+            <Link
+              to="/privasi"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-brand-700 hover:underline"
+            >
+              <LockKeyhole aria-hidden="true" className="size-4" />
+              {t('guide.privacyFull')}
+            </Link>
+          </p>
           <p className="mt-6 text-ink-muted">{t('guide.help')}</p>
         </Section>
       </div>

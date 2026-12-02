@@ -69,7 +69,7 @@ async function projectRows(
     `SELECT p.id, p.project_code, p.name, p.description, p.is_archived, m.role_code,
             (SELECT COUNT(*) FROM test_cases tc
               WHERE tc.project_id = p.id AND tc.case_status <> 'ARCHIVED') AS test_cases,
-            (SELECT COUNT(*) FROM test_runs r WHERE r.project_id = p.id) AS runs,
+            (SELECT COUNT(*) FROM test_runs r WHERE r.project_id = p.id AND r.run_kind = 'UAT') AS runs,
             (SELECT COUNT(*) FROM defects d
               WHERE d.project_id = p.id AND d.status_code IN (${OPEN_LIST})) AS open_defects
        FROM projects p

@@ -471,6 +471,15 @@ describe('UAT', () => {
     await source.joinWorkshop('246810')
     const feature = (await source.getWorkshopSession()).features[0]!
     const scenario = (await source.listWorkshopCases(feature.module.id))[0]!
+    // A named answer needs the person's e-mail, typed once at the table (ADR 0021).
+    await expect(
+      source.saveWorkshopResult(scenario.run_case_id, {
+        result_status: 'PASSED',
+        tester_name: 'Bu Sri',
+      }),
+    ).rejects.toMatchObject({ status: 422, details: [{ message: 'EMAIL_REQUIRED' }] })
+    const sri = (await source.getWorkshopSession()).table.members.find((m) => m.name === 'Bu Sri')!
+    await source.setTableMemberContact(sri.id, { email: 'sri@contoh.invalid', consent: true })
     const saved = await source.saveWorkshopResult(scenario.run_case_id, {
       result_status: 'FAILED',
       note: 'Muncul pesan error merah',
@@ -634,6 +643,7 @@ describe('public pages', () => {
       feature: 'Lowongan Kerja',
       reporter_name: 'Warga',
       contact: 'warga@contoh.invalid',
+      consent: true as const,
     }
     await expect(source.sendPublicBugReport(MAIN, report)).rejects.toMatchObject({ status: 404 })
     const settings = await source.updateBugReporting(MAIN, {
@@ -651,6 +661,10 @@ describe('public pages', () => {
     expect(await source.getBugReporting(MAIN)).toEqual(settings)
     await expect(
       source.sendPublicBugReport(MAIN, { ...report, title: 'abc' }),
+    ).rejects.toMatchObject({ status: 422 })
+    // Without the tick on the privacy notice nothing is sent.
+    await expect(
+      source.sendPublicBugReport(MAIN, { ...report, consent: false } as unknown as typeof report),
     ).rejects.toMatchObject({ status: 422 })
     const before = (await source.listPublicBugs(MAIN)).total
     expect(await source.sendPublicBugReport(MAIN, report)).toEqual({ received: true })
@@ -682,6 +696,7 @@ describe('public pages', () => {
     await source.sendPublicBugReport(MAIN, {
       title: 'Coba coba saja',
       description: 'Hanya mencoba formulir.',
+      consent: true,
     })
     const [test] = await source.listPublicReports(MAIN)
     await source.deletePublicReport(MAIN, test!.id)
@@ -701,12 +716,14 @@ describe('public pages', () => {
       await source.sendPublicBugReport(MAIN, {
         title: `Laporan nomor ${i}`,
         description: 'Isi laporan yang cukup panjang.',
+        consent: true,
       })
     }
     await expect(
       source.sendPublicBugReport(MAIN, {
         title: 'Laporan keenam',
         description: 'Isi laporan yang cukup panjang.',
+        consent: true,
       }),
     ).rejects.toMatchObject({ status: 429, code: 'RATE_LIMITED' })
   })

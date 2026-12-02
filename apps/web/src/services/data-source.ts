@@ -29,6 +29,9 @@ import type {
   WorkshopResultInput,
   WorkshopResultSaved,
   WorkshopSessionDto,
+  RoutineRunCase,
+  TableSessionMember,
+  WorkshopMemberContactInput,
   WorkshopTableDto,
   WorkshopTableInput,
   WorkshopTableUpdate,
@@ -339,6 +342,8 @@ export interface DataSource {
   /** Keep one case; the others are archived and point to it. */
   mergeTestCases(projectCode: string, input: TestCaseMergeInput): Promise<TestCaseMergeResult>
   cloneTestCase(projectCode: string, caseId: string): Promise<TestCaseListItem>
+  /** "Catat Hasil" without a UAT: where the result is recorded (ADR 0021). */
+  recordWithoutUat(projectCode: string, caseId: string): Promise<RoutineRunCase>
 
   // Cycles, runs and executions (Milestone 3)
   getDashboard(projectCode: string, filter?: { run_id?: string }): Promise<DashboardSummary>
@@ -524,6 +529,11 @@ export interface DataSource {
   updateWorkshopMembers(memberNames: string[]): Promise<WorkshopSessionDto>
   /** "Aktifkan akun saya" at the table (ADR 0018). */
   activateTableMember(memberId: string, password: string): Promise<WorkshopSessionDto>
+  /** A member's own e-mail, typed once at the table (contact only, ADR 0021). */
+  setTableMemberContact(
+    memberId: string,
+    input: WorkshopMemberContactInput,
+  ): Promise<TableSessionMember>
   /** A signed-in User opens the table they are listed at, from "Tugas saya". */
   joinWorkshopAsMember(
     tableId: string,
@@ -716,6 +726,7 @@ export function createHttpDataSource(client: ApiClient): DataSource {
       client.get(`${p(code)}/test-cases/similar${toQueryString({ module: moduleCode })}`),
     mergeTestCases: (code, input) => client.post(`${p(code)}/test-cases/merge`, input),
     cloneTestCase: (code, id) => client.post(`${p(code)}/test-cases/${seg(id)}/clone`, {}),
+    recordWithoutUat: (code, id) => client.post(`${p(code)}/test-cases/${seg(id)}/routine`, {}),
 
     getDashboard: (code, filter) =>
       client.get(`${p(code)}/reports/summary${toQueryString(filter)}`),
@@ -865,6 +876,8 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     updateWorkshopMembers: (names) => client.put('/workshop/members', { member_names: names }),
     activateTableMember: (memberId, password) =>
       client.post(`/workshop/members/${seg(memberId)}/activate`, { password }),
+    setTableMemberContact: (memberId, input) =>
+      client.put(`/workshop/members/${seg(memberId)}/contact`, input),
     joinWorkshopAsMember: (tableId) => client.post('/workshop/join-member', { table_id: tableId }),
     getMyTasks: () => client.get('/me/tasks'),
     listWorkshopCases: (moduleId) => client.get(`/workshop/features/${seg(moduleId)}/cases`),

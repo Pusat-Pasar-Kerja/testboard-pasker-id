@@ -33,10 +33,22 @@ async function newTable(name: string, moduleCodes: string[], members: string[] =
   return res.json as { id: string; access_code: string; name: string }
 }
 
-async function joined(code: string) {
+/** Every member gives an e-mail once at the table (ADR 0021), unless the test wants to. */
+async function joined(code: string, { emails = true } = {}) {
   const client = new Client(h)
   const res = await client.post('/workshop/join', { code })
   expect(res.status).toBe(200)
+  if (emails) {
+    const members = res.json.table.members as { id: string; name: string; needs_email: boolean }[]
+    for (const member of members.filter((m) => m.needs_email)) {
+      const email = `${member.name.toLowerCase().replace(/[^a-z]+/g, '.')}@contoh.invalid`
+      const saved = await client.put(`/workshop/members/${member.id}/contact`, {
+        email,
+        consent: true,
+      })
+      expect(saved.status).toBe(200)
+    }
+  }
   return { client, session: res.json }
 }
 
@@ -570,5 +582,57 @@ describe('preview of the public page (before publishing)', () => {
     await tester.login(user.email)
     expect((await tester.get(`/public/uats/${runId}?preview=1`)).status).toBe(404)
     expect((await tester.get(`/public/projects/${project.code}/bugs?preview=1`)).status).toBe(404)
+  })
+})
+
+describe('the e-mail of each person at a table (ADR 0021)', () => {
+  it('asks once, never makes an account, and travels with every answer', async () => {
+    const card = await newTable('Meja Email', ['LOKER'], ['Bu Wati'])
+    const table = await joined(card.access_code, { emails: false })
+    const wati = (table.session.table as { members: { id: string; name: string }[] }).members[0]!
+    expect(wati).toMatchObject({ name: 'Bu Wati', needs_email: true, email_hint: null })
+
+    const answer = () =>
+      table.client.post(`/workshop/cases/${runCaseOf('LOKER', 2)}/result`, {
+        result_status: 'PASSED',
+        tester_name: 'Bu Wati',
+      })
+    const refused = await answer()
+    expect(refused.status).toBe(422)
+    expect(refused.json.error.details[0].message).toBe('EMAIL_REQUIRED')
+
+    const contact = `/workshop/members/${wati.id}/contact`
+    const noConsent = await table.client.put(contact, { email: 'wati@contoh.invalid' })
+    expect(noConsent.status).toBe(422)
+    const saved = await table.client.put(contact, { email: 'Wati@Contoh.invalid', consent: true })
+    expect(saved.status).toBe(200)
+    expect(saved.json).toMatchObject({ needs_email: false, account: 'NONE' })
+    expect(saved.json.email_hint).toMatch(/^w\*+@contoh\.invalid$/)
+    // A contact only: still no account behind the name.
+    const accounts = await h.pool.query(
+      "SELECT COUNT(*) AS n FROM users WHERE email = 'wati@contoh.invalid'",
+    )
+    expect(Number((accounts[0] as { n: number }[])[0]!.n)).toBe(0)
+
+    expect((await answer()).status).toBe(201)
+    const attempts = (await lead.get(`${P()}/run-cases/${runCaseOf('LOKER', 2)}/executions`))
+      .json as { reporter: { name: string; email: string | null } | null }[]
+    expect(attempts[0]!.reporter).toEqual({ name: 'Bu Wati', email: 'wati@contoh.invalid' })
+
+    // The table adds a name later: Bu Wati keeps her row and the e-mail she typed.
+    const edited = await table.client.put('/workshop/members', {
+      member_names: ['bu wati', 'Pak Darto'],
+    })
+    expect(edited.status).toBe(200)
+    const members = edited.json.table.members as {
+      id: string
+      name: string
+      needs_email: boolean
+    }[]
+    expect(members.map((m) => [m.name, m.needs_email])).toEqual([
+      ['bu wati', false],
+      ['Pak Darto', true],
+    ])
+    expect(members[0]!.id).toBe(wati.id)
   })
 })

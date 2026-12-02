@@ -2,6 +2,29 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.3.0] - 2026-12-02
+
+Hasil uji kini bisa dicatat tanpa UAT, setiap hasil mencatat siapa pelapornya, dan ada halaman Kebijakan Privasi. Ada satu migration (`0018`) yang hanya menambah kolom.
+
+### Ditambahkan
+
+- **Catat hasil tanpa UAT.** Admin menekan "Catat hasil" di halaman skenario, lalu mengisi hasil, foto, dan masalah seperti di UAT. Hasilnya tersimpan di tempat yang sama dengan hasil UAT dan tidak pernah tampil sebagai UAT (ADR 0021).
+- **Tab "Hasil" di halaman skenario**: semua percobaan, dari UAT mana pun maupun "Tanpa UAT", dari yang terbaru, lengkap dengan pelapor dan jumlah bukti. Hasil terakhir juga tampil di kepala halaman skenario dan sebagai kolom "Hasil terakhir" di daftar skenario (Fase › Fitur), sehingga langsung terlihat mana yang sudah diisi.
+- **Dilaporkan oleh** (nama dan email) di setiap hasil. Bila masuk dengan akun, keduanya terisi otomatis dan bisa diganti saat mencatat untuk orang lain. Email hanya terlihat oleh Admin.
+- **Email peserta meja.** Di Mode Mudah, saat sebuah nama dipilih untuk pertama kali, peserta mengetik emailnya sekali dan mencentang persetujuan. Email ini hanya kontak dan tidak membuat akun. Bila meja punya daftar nama, layar skenario meminta memilih nama dulu sebelum menjawab.
+- **Kebijakan Privasi** (`/privasi`, Indonesia dan Inggris), disusun mengikuti UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Tautannya ada di kaki halaman, di Panduan, dan di setiap isian data pribadi. Kontak di halaman itu memakai "Kontak bantuan" di Pengaturan.
+- Formulir lapor masalah untuk publik meminta centang persetujuan sebelum laporan dikirim.
+
+### Diubah
+
+- Halaman baru selalu dibuka dari atas. Berganti tab atau filter di halaman yang sama tetap di posisi yang sama.
+- Daftar peserta UAT menampilkan email yang diketik peserta di meja, dengan tanda "Diisi di meja".
+- Di halaman skenario, "Catat hasil" menjadi tombol utama; "Ubah" dan "Duplikat" tampil lebih tenang. Tab "Dipakai di UAT" hanya berisi UAT.
+
+### Diperbaiki
+
+- Mengubah daftar nama dari layar meja tidak lagi membuat ulang nama yang tetap ada, sehingga email dan penugasan fitur orang itu tidak hilang.
+
 ## [1.2.0] - 2026-12-02
 
 Nama resmi menjadi **TestBoard Pasker ID**, dan gambar pratinjau tautan sekarang JPEG. Ada satu migration kecil (`0017`).

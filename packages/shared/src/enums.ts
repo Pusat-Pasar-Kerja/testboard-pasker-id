@@ -31,6 +31,13 @@ export type CycleStatus = (typeof CYCLE_STATUSES)[number]
 export const RUN_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED', 'LOCKED'] as const
 export type RunStatus = (typeof RUN_STATUSES)[number]
 
+/**
+ * UAT = an event with groups and participants; ROUTINE = the one run per Fase that holds
+ * results recorded without a UAT (ADR 0021). A ROUTINE run never shows up as a UAT.
+ */
+export const RUN_KINDS = ['UAT', 'ROUTINE'] as const
+export type RunKind = (typeof RUN_KINDS)[number]
+
 export const EXECUTION_STATUSES = [
   'NOT_RUN',
   'IN_PROGRESS',

@@ -160,6 +160,7 @@ export interface TableMemberRow {
   display_name: string
   user_id: string | null
   email: string | null
+  contact_email: string | null
   has_password: number | null
 }
 
@@ -171,7 +172,7 @@ export async function tableMemberRows(
   if (tableIds.length === 0) return out
   const rows = await select<TableMemberRow>(
     db,
-    `SELECT m.id, m.table_id, m.sort_order, m.display_name, m.user_id, u.email,
+    `SELECT m.id, m.table_id, m.sort_order, m.display_name, m.user_id, u.email, m.contact_email,
             u.password_hash IS NOT NULL AS has_password
        FROM workshop_table_members m LEFT JOIN users u ON u.id = m.user_id
       WHERE m.table_id IN (${placeholders(tableIds.length)})
@@ -197,6 +198,7 @@ export const adminMemberDto = (row: TableMemberRow): TableMemberDto => ({
   id: String(row.id),
   name: row.display_name,
   email: row.email,
+  contact_email: row.contact_email,
   user_id: row.user_id === null ? null : String(row.user_id),
   account: memberAccount(row),
 })
@@ -206,8 +208,38 @@ export const sessionMemberDto = (row: TableMemberRow): TableSessionMember => ({
   id: String(row.id),
   name: row.display_name,
   account: memberAccount(row),
-  email_hint: row.email ? maskEmail(row.email) : null,
+  email_hint:
+    (row.email ?? row.contact_email) ? maskEmail(row.email ?? row.contact_email ?? '') : null,
+  needs_email: !row.email && !row.contact_email,
 })
+
+/**
+ * "Dilaporkan oleh" for an answer from a table (ADR 0021): the picked member and their
+ * e-mail (account first, then the one typed at the table). A member without any e-mail must
+ * give one first; tables without names keep answering as the table.
+ */
+export async function tableReporter(
+  db: Db,
+  tableId: string,
+  testerName: string | null | undefined,
+): Promise<{ name: string | null; email: string | null }> {
+  if (!testerName) return { name: null, email: null }
+  const member = await selectOne<{ email: string | null; contact_email: string | null }>(
+    db,
+    `SELECT u.email, m.contact_email
+       FROM workshop_table_members m LEFT JOIN users u ON u.id = m.user_id
+      WHERE m.table_id = ? AND m.display_name = ?`,
+    [tableId, testerName],
+  )
+  if (!member) return { name: testerName, email: null }
+  const email = member.email ?? member.contact_email
+  if (!email) {
+    throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+      { field: 'tester_name', message: 'EMAIL_REQUIRED' },
+    ])
+  }
+  return { name: testerName, email }
+}
 
 /**
  * Replace a table's people (Admin). An e-mail becomes the person's User account (created
@@ -244,7 +276,8 @@ export async function saveTableMembers(
 
 /**
  * Names typed at the table itself: only people without an account change; people an Admin
- * listed with an e-mail always stay (participants never change e-mails).
+ * listed with an e-mail always stay (participants never change e-mails). A name that stays
+ * keeps its row, so the e-mail typed at the table and its features stay with it (ADR 0021).
  */
 export async function saveTableNamesFromTable(
   conn: PoolConnection,
@@ -252,31 +285,53 @@ export async function saveTableNamesFromTable(
   names: string[],
 ): Promise<void> {
   const rows = (await tableMemberRows(conn, [tableId])).get(tableId) ?? []
-  const kept = rows.filter((row) => row.user_id !== null)
-  const taken = new Set(kept.map((row) => row.display_name.toLocaleLowerCase('id')))
-  const fresh: string[] = []
+  const keyOf = (name: string) => name.trim().toLocaleLowerCase('id')
+  const taken = new Set(
+    rows.filter((row) => row.user_id !== null).map((row) => keyOf(row.display_name)),
+  )
+  const wanted: string[] = []
   for (const name of names) {
-    const key = name.trim().toLocaleLowerCase('id')
+    const key = keyOf(name)
     if (!key || taken.has(key)) continue
     taken.add(key)
-    fresh.push(name.trim().slice(0, 100))
+    wanted.push(name.trim().slice(0, 100))
   }
-  await execute(conn, 'DELETE FROM workshop_table_members WHERE table_id = ? AND user_id IS NULL', [
-    tableId,
-  ])
+  const nameOnly = new Map(
+    rows.filter((row) => row.user_id === null).map((row) => [keyOf(row.display_name), row]),
+  )
+  const wantedKeys = new Set(wanted.map(keyOf))
+  const gone = [...nameOnly.values()].filter((row) => !wantedKeys.has(keyOf(row.display_name)))
+  if (gone.length > 0) {
+    await execute(
+      conn,
+      `DELETE FROM workshop_table_members WHERE id IN (${placeholders(gone.length)})`,
+      gone.map((row) => row.id),
+    )
+  }
   const table = await selectOne<{ run_id: string | null }>(
     conn,
     'SELECT run_id FROM workshop_tables WHERE id = ?',
     [tableId],
   )
-  const start = kept.reduce((max, row) => Math.max(max, Number(row.sort_order) + 1), 0)
-  for (const [index, name] of fresh.entries()) {
+  let next = rows.reduce((max, row) => Math.max(max, Number(row.sort_order) + 1), 0)
+  for (const name of wanted) {
+    const row = nameOnly.get(keyOf(name))
+    if (row) {
+      if (row.display_name !== name) {
+        await execute(conn, 'UPDATE workshop_table_members SET display_name = ? WHERE id = ?', [
+          name,
+          row.id,
+        ])
+      }
+      continue
+    }
     await execute(
       conn,
       `INSERT INTO workshop_table_members (run_id, table_id, sort_order, display_name)
        VALUES (?, ?, ?, ?)`,
-      [table?.run_id ?? null, tableId, start + index, name],
+      [table?.run_id ?? null, tableId, next, name],
     )
+    next += 1
   }
 }
 

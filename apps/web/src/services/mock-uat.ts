@@ -118,7 +118,9 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
   const staffUat = (code: string, uatId: string) => {
     const project = deps.project(code)
     deps.requireRole(project.id, 'run.write')
-    const run = db.runs.find((r) => r.id === uatId && r.projectId === project.id) ?? notFound()
+    const run =
+      db.runs.find((r) => r.id === uatId && r.projectId === project.id && r.kind !== 'ROUTINE') ??
+      notFound()
     return { project, run }
   }
 
@@ -145,7 +147,7 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
   // ---- Fase > Fitur > Skenario -------------------------------------------------------------
   const phaseTree = (projectId: string): PhaseTreeDto => {
     const cases = db.cases.filter((c) => c.projectId === projectId && c.case_status !== 'ARCHIVED')
-    const runs = db.runs.filter((r) => r.projectId === projectId)
+    const runs = db.runs.filter((r) => r.projectId === projectId && r.kind !== 'ROUTINE')
     const phase = (
       id: string | null,
       info: Pick<PhaseDto, 'cycle_code' | 'title' | 'status_code' | 'starts_on' | 'ends_on'>,
@@ -215,7 +217,8 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
    */
   const syncUatCases = (runId: string): number => {
     const run = db.runs.find((r) => r.id === runId)
-    if (!run || !run.cycleId || !OPEN_RUN_STATUSES.includes(run.status_code)) return 0
+    if (!run || run.kind === 'ROUTINE') return 0
+    if (!run.cycleId || !OPEN_RUN_STATUSES.includes(run.status_code)) return 0
     const features = new Set(db.uatFeatures.filter((f) => f.runId === runId).map((f) => f.moduleId))
     const inRun = new Set(db.runCases.filter((rc) => rc.runId === runId).map((rc) => rc.caseId))
     const moduleName = (c: MockCase) => core.moduleRef(c.moduleId)?.name ?? ''
@@ -384,6 +387,7 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
       id: p.id,
       name: p.name,
       email: p.userId ? deps.people.emailOf(p.userId) : null,
+      contact_email: p.contactEmail ?? null,
       user_id: p.userId,
       account: core.memberAccount(p),
       group: group ? { id: group.id, name: group.name, table_number: group.tableNumber } : null,
@@ -635,7 +639,12 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
         deps.requireRole(project.id, 'project.read')
         const viewer = viewerIn(project.id)
         return db.runs
-          .filter((r) => r.projectId === project.id && (!viewer || takesPart(db, r.id, viewer)))
+          .filter(
+            (r) =>
+              r.projectId === project.id &&
+              r.kind !== 'ROUTINE' &&
+              (!viewer || takesPart(db, r.id, viewer)),
+          )
           .sort(uatOrder)
           .map((run) => summaryOf(run, viewer))
       }),
@@ -645,7 +654,9 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
         const project = deps.project(code)
         deps.requireRole(project.id, 'project.read')
         const viewer = viewerIn(project.id)
-        const run = db.runs.find((r) => r.id === uatId && r.projectId === project.id)
+        const run = db.runs.find(
+          (r) => r.id === uatId && r.projectId === project.id && r.kind !== 'ROUTINE',
+        )
         // Someone else's UAT answers like a missing one (no existence leak).
         if (!run || (viewer && !takesPart(db, run.id, viewer))) return notFound()
         return detailOf(run, viewer)

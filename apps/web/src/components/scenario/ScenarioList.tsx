@@ -13,7 +13,7 @@ import { oneOf, projectPath, useUrlFilters } from '../../hooks/route-state'
 import { useRowSelection } from '../../hooks/use-row-selection'
 import { formatShortDateTime, toLocale } from '../../lib/format'
 import { CaseBulkActions } from '../bulk/CaseBulkActions'
-import { CaseStatusBadge } from '../status/StatusBadges'
+import { CaseStatusBadge, ExecutionStatusBadge } from '../status/StatusBadges'
 import { BulkBar, BulkReport } from '../ui/BulkBar'
 import { ChipFilter } from '../ui/ChipFilter'
 import { FilterBar, SearchField, SelectFilter } from '../ui/Filters'
@@ -169,6 +169,7 @@ export function ScenarioList({
               primary={(row) => ({ code: row.case_code, title: row.title })}
               cardFields={(row) => (
                 <>
+                  <ExecutionStatusBadge status={row.latest_result?.result_status ?? 'NOT_RUN'} />
                   <CaseStatusBadge status={row.case_status} />
                   <span className="text-xs text-ink-muted">
                     {[
@@ -189,6 +190,15 @@ export function ScenarioList({
                   className: 'whitespace-nowrap',
                 },
                 { key: 'title', header: t('fields.title'), render: (row) => row.title },
+                {
+                  // Filled in or not, from a UAT or without one (ADR 0021).
+                  key: 'result',
+                  header: t('fields.latestResult'),
+                  render: (row) => (
+                    <ExecutionStatusBadge status={row.latest_result?.result_status ?? 'NOT_RUN'} />
+                  ),
+                  className: 'whitespace-nowrap',
+                },
                 ...(fixedCycle
                   ? []
                   : [

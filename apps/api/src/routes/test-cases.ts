@@ -17,6 +17,7 @@ import {
   type TestCaseMergeResult,
   type ExecutionStatus,
   type Locale,
+  type RunKind,
   type Paginated,
   type TestCaseDetail,
   type TestCaseListItem,
@@ -44,7 +45,9 @@ import {
   type Db,
 } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
-import { syncPhaseUats } from '../uat/service.js'
+import { ensureRoutineRunCase } from '../uat/routine.js'
+import { managesProject, syncPhaseUats } from '../uat/service.js'
+import { reporterOf } from './run-cases.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, pageParams, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
@@ -82,12 +85,22 @@ export interface CaseRow {
   cycle_id: string | null
   cycle_code: string | null
   cycle_title: string | null
+  latest_result_status: ExecutionStatus | null
+  latest_result_at: Date | null
 }
+
+/** The newest attempt on a scenario, in any UAT or "Tanpa UAT" (ADR 0021). */
+const LATEST_ATTEMPT = (column: string) => `(
+    SELECT ${column} FROM test_executions e JOIN test_run_cases lr ON lr.id = e.run_case_id
+     WHERE lr.test_case_id = tc.id
+     ORDER BY COALESCE(e.tested_at, e.created_at) DESC, e.id DESC LIMIT 1)`
 
 const CASE_SELECT = `
   SELECT tc.*, m.module_code, m.name AS module_name, s.name AS suite_name,
          cu.display_name AS created_by_name, uu.display_name AS updated_by_name,
-         cy.cycle_code, cy.title AS cycle_title
+         cy.cycle_code, cy.title AS cycle_title,
+         ${LATEST_ATTEMPT('e.result_status')} AS latest_result_status,
+         ${LATEST_ATTEMPT('COALESCE(e.tested_at, e.created_at)')} AS latest_result_at
     FROM test_cases tc
     LEFT JOIN modules m ON m.id = tc.module_id
     LEFT JOIN test_cycles cy ON cy.id = tc.cycle_id
@@ -120,6 +133,9 @@ function toListItem(row: CaseRow): TestCaseListItem {
     current_version: Number(row.current_version),
     updated_at: iso(row.updated_at) as string,
     updated_by: ref(row.updated_by, row.updated_by_name),
+    latest_result: row.latest_result_status
+      ? { result_status: row.latest_result_status, tested_at: iso(row.latest_result_at) }
+      : null,
   }
 }
 
@@ -592,13 +608,14 @@ export function testCaseRoutes(pool: Pool) {
         run_id: string
         run_code: string
         run_name: string
+        run_kind: RunKind
         run_case_id: string
         case_version: number
         latest_status: ExecutionStatus
         attempts: number
       }>(
         pool,
-        `SELECT r.id AS run_id, r.run_code, r.name AS run_name, trc.id AS run_case_id,
+        `SELECT r.id AS run_id, r.run_code, r.name AS run_name, r.run_kind, trc.id AS run_case_id,
                 trc.case_version, v.latest_status,
                 (SELECT COUNT(*) FROM test_executions e WHERE e.run_case_id = trc.id) AS attempts
            FROM test_run_cases trc
@@ -610,6 +627,41 @@ export function testCaseRoutes(pool: Pool) {
       ),
       attachedFiles(pool, 'test_case', [String(row.id)]),
     ])
+    // Every attempt, from every UAT and from "Tanpa UAT", newest first (ADR 0021).
+    const results = await select<{
+      execution_id: string
+      run_id: string
+      run_case_id: string
+      run_name: string
+      run_kind: RunKind
+      attempt_number: number
+      result_status: ExecutionStatus
+      tested_at: Date | null
+      reporter_name: string | null
+      reporter_email: string | null
+      legacy_tester_name: string | null
+      tester_name: string | null
+      tester_email: string | null
+      files: number
+    }>(
+      pool,
+      `SELECT e.id AS execution_id, r.id AS run_id, trc.id AS run_case_id, r.name AS run_name,
+              r.run_kind, e.attempt_number, e.result_status, e.tested_at, e.reporter_name,
+              e.reporter_email, e.legacy_tester_name, u.display_name AS tester_name,
+              u.email AS tester_email,
+              (SELECT COUNT(*) FROM execution_files l
+                 JOIN file_objects f ON f.id = l.file_object_id
+                WHERE l.execution_id = e.id AND f.deleted_at IS NULL) AS files
+         FROM test_executions e
+         JOIN test_run_cases trc ON trc.id = e.run_case_id
+         JOIN test_runs r ON r.id = trc.test_run_id
+         LEFT JOIN users u ON u.id = e.tester_id
+        WHERE trc.test_case_id = ? AND r.project_id = ?
+        ORDER BY COALESCE(e.tested_at, e.created_at) DESC, e.id DESC
+        LIMIT 100`,
+      [row.id, project.id],
+    )
+    const showEmail = managesProject(project)
     const [mergedInto, mergedFrom] = await Promise.all([
       row.merged_into_id
         ? selectOne<{ id: string; case_code: string }>(
@@ -652,6 +704,18 @@ export function testCaseRoutes(pool: Pool) {
         run_case_id: String(u.run_case_id),
         case_version: Number(u.case_version),
         attempts: Number(u.attempts),
+      })),
+      results: results.map((r) => ({
+        execution_id: String(r.execution_id),
+        run_id: String(r.run_id),
+        run_case_id: String(r.run_case_id),
+        run_name: r.run_name,
+        run_kind: r.run_kind,
+        attempt_number: Number(r.attempt_number),
+        result_status: r.result_status,
+        tested_at: iso(r.tested_at),
+        reporter: reporterOf(r, showEmail),
+        files: Number(r.files),
       })),
       files: files.get(String(row.id)) ?? [],
       merged_into: mergedInto
@@ -885,6 +949,19 @@ export function testCaseRoutes(pool: Pool) {
       }
     })
     return c.json(result)
+  })
+
+  /**
+   * "Catat Hasil" without a UAT (ADR 0021): the scenario joins its Fase's routine run, and
+   * the client opens the usual result page for that run case.
+   */
+  routes.post('/:caseId/routine', requirePermission('run.write'), async (c) => {
+    const project = c.get('project')
+    const caseId = idParam(c, 'caseId')
+    const target = await withTransaction(pool, (conn) =>
+      ensureRoutineRunCase(conn, project.id, caseId, c.get('auth')?.userId ?? null),
+    )
+    return c.json(target)
   })
 
   routes.post('/:caseId/clone', requirePermission('case.write'), async (c) => {

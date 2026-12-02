@@ -78,16 +78,15 @@ export function TestCaseActions({ code, testCase }: { code: string; testCase: Te
           {t('actions.restore')}
         </Button>
       ) : (
-        <ButtonLink to={projectPath(code, `test-cases/${testCase.id}/edit`)} icon={Pencil}>
+        <ButtonLink
+          to={projectPath(code, `test-cases/${testCase.id}/edit`)}
+          icon={Pencil}
+          variant="secondary"
+        >
           {t('actions.edit')}
         </ButtonLink>
       )}
-      <Button
-        variant="secondary"
-        icon={Copy}
-        loading={clone.isPending}
-        onClick={() => clone.mutate()}
-      >
+      <Button variant="ghost" icon={Copy} loading={clone.isPending} onClick={() => clone.mutate()}>
         {t('actions.clone')}
       </Button>
       {!archived && can('case.archive') && (

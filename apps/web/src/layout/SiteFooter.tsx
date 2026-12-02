@@ -40,6 +40,12 @@ export function SiteFooter({
             </li>
             <li aria-hidden="true">·</li>
             <li>
+              <Link to="/privasi" className={link}>
+                {t('footer.privacy')}
+              </Link>
+            </li>
+            <li aria-hidden="true">·</li>
+            <li>
               <Link to="/publik" className={link}>
                 {t('footer.publicHome')}
               </Link>

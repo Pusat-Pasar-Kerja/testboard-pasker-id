@@ -314,7 +314,7 @@ export function adminRoutes(pool: Pool, settings: SettingsService) {
               (SELECT COUNT(*) FROM project_members m WHERE m.project_id = p.id) AS member_count,
               (SELECT COUNT(*) FROM test_cases tc
                 WHERE tc.project_id = p.id AND tc.case_status <> 'ARCHIVED') AS test_cases,
-              (SELECT COUNT(*) FROM test_runs r WHERE r.project_id = p.id) AS runs,
+              (SELECT COUNT(*) FROM test_runs r WHERE r.project_id = p.id AND r.run_kind = 'UAT') AS runs,
               (SELECT COUNT(*) FROM defects d WHERE d.project_id = p.id
                   AND d.status_code IN (${OPEN_DEFECT_STATUSES.map(() => '?').join(', ')})) AS open_defects
          FROM projects p LEFT JOIN users u ON u.id = p.created_by

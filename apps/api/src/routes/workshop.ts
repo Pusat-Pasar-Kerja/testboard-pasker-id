@@ -10,6 +10,7 @@ import {
   workshopActivateSchema,
   workshopJoinAsMemberSchema,
   workshopJoinSchema,
+  workshopMemberContactSchema,
   workshopMembersSchema,
   workshopResultSchema,
   type ExecutionStatus,
@@ -42,6 +43,7 @@ import {
   saveTableNamesFromTable,
   sessionMemberDto,
   tableMemberRows,
+  tableReporter,
   tableModules,
   toWorkshopBugs,
   type TableRow,
@@ -384,6 +386,37 @@ export function workshopRoutes(
     return c.json(await sessionDto(pool, await tableContext(pool, c)))
   })
 
+  // ---- A member's own e-mail, typed once at the table (contact only, ADR 0021) ----------
+  routes.put('/members/:memberId/contact', async (c) => {
+    const ctx = await tableContext(pool, c)
+    const memberId = idParam(c, 'memberId')
+    const input = await parseBody(c, workshopMemberContactSchema)
+    const member = await selectOne<{ id: string; user_id: string | null }>(
+      pool,
+      'SELECT id, user_id FROM workshop_table_members WHERE id = ? AND table_id = ?',
+      [memberId, ctx.table.id],
+    )
+    if (!member) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    // A member with an account already has its e-mail; an e-mail never links an account.
+    if (member.user_id === null) {
+      await execute(pool, 'UPDATE workshop_table_members SET contact_email = ? WHERE id = ?', [
+        input.email,
+        memberId,
+      ])
+      await writeAudit(pool, c, {
+        projectId: ctx.project.id,
+        entityType: 'workshop_table',
+        entityId: String(ctx.table.id),
+        action: 'UPDATE',
+        newValues: { member_contact: 'saved', member_id: memberId },
+      })
+    }
+    const rows = await tableMemberRows(pool, [String(ctx.table.id)])
+    const row = (rows.get(String(ctx.table.id)) ?? []).find((m) => String(m.id) === memberId)
+    if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    return c.json(sessionMemberDto(row))
+  })
+
   // ---- "Aktifkan akun saya": a listed member chooses a password at their table -----------
   routes.post('/members/:memberId/activate', async (c) => {
     const ctx = await tableContext(pool, c)
@@ -463,6 +496,7 @@ export function workshopRoutes(
         )?.bug_code ?? '')
       : ''
     const evidence = input.evidence ?? []
+    const reporter = await tableReporter(pool, String(ctx.table.id), input.tester_name)
 
     const saved = await withTransaction(pool, async (conn) => {
       const executionInput = executionCreateSchema.parse({
@@ -482,6 +516,8 @@ export function workshopRoutes(
         userId: String(ctx.table.user_id),
         anyCase: true,
         testerName: input.tester_name ?? null,
+        reporterName: reporter.name,
+        reporterEmail: reporter.email,
       })
       let defect: WorkshopResultSaved['defect'] = null
       if (input.result_status === 'FAILED') {
@@ -510,6 +546,7 @@ export function workshopRoutes(
           })
           const id = await insertDefect(conn, c, ctx.project, String(ctx.table.user_id), body, {
             reporterName: input.tester_name ?? null,
+            reporterContact: reporter.email,
           })
           const code = await selectOne<{ bug_code: string }>(
             conn,
@@ -581,6 +618,7 @@ export function workshopRoutes(
       ])
     }
     const firstLine = input.note.split('\n')[0]?.trim() ?? ''
+    const reporter = await tableReporter(pool, String(ctx.table.id), input.tester_name)
     const created = await withTransaction(pool, async (conn) => {
       const body = defectCreateSchema.parse({
         title:
@@ -593,6 +631,7 @@ export function workshopRoutes(
       })
       const id = await insertDefect(conn, c, ctx.project, String(ctx.table.user_id), body, {
         reporterName: input.tester_name ?? null,
+        reporterContact: reporter.email,
       })
       const row = await selectOne<{ bug_code: string }>(
         conn,

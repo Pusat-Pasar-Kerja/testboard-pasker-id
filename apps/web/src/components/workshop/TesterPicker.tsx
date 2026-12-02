@@ -1,8 +1,9 @@
-import type { TableSessionMember } from '@testboard/shared'
+import { emailSchema, type TableSessionMember, type WorkshopSessionDto } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, KeyRound, LockKeyhole, Pencil, Plus, Trash2, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { useTesterName } from './use-tester-name'
 import { useDataSource } from '../../services/use-data-source'
 import { ApiClientError } from '../../services/api-client'
@@ -242,6 +243,154 @@ function ActivateDialog({
   )
 }
 
+/**
+ * A member's own e-mail, asked once the first time their name is picked (ADR 0021). It is a
+ * contact for the team, never an account, and it is never shown in full on the table.
+ */
+function EmailDialog({
+  member,
+  onClose,
+  onSaved,
+}: {
+  member: TableSessionMember
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const { t } = useTranslation()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
+  const [email, setEmail] = useState('')
+  const [consent, setConsent] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const save = useMutation({
+    mutationFn: () => ds.setTableMemberContact(member.id, { email: email.trim(), consent: true }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<WorkshopSessionDto>(['workshop', 'session'], (session) =>
+        session
+          ? {
+              ...session,
+              table: {
+                ...session.table,
+                members: session.table.members.map((m) => (m.id === updated.id ? updated : m)),
+              },
+            }
+          : session,
+      )
+      onSaved()
+    },
+    onError: (error) => setProblem(apiErrorText(t, error)),
+  })
+  return (
+    <FormDialog
+      open
+      title={t('easy.email.title', { name: member.name })}
+      description={t('easy.email.intro')}
+      submitLabel={t('easy.email.save')}
+      busy={save.isPending}
+      onSubmit={() => {
+        setProblem(null)
+        if (!emailSchema.safeParse(email.trim()).success) return setProblem(t('easy.email.invalid'))
+        if (!consent) return setProblem(t('easy.email.consentRequired'))
+        save.mutate()
+      }}
+      onCancel={onClose}
+    >
+      <label className="block">
+        <span className="block text-lg font-semibold">{t('easy.email.label')}</span>
+        <input
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          maxLength={254}
+          placeholder="nama@contoh.go.id"
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-1 block min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3 text-lg"
+        />
+      </label>
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-line p-3 text-lg">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-1 size-6 shrink-0 cursor-pointer accent-brand-700"
+        />
+        <span>{t('easy.email.consent')}</span>
+      </label>
+      <Link
+        to="/privasi"
+        target="_blank"
+        className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline hover:text-brand-800"
+      >
+        {t('easy.email.privacyLink')}
+      </Link>
+      <FormAlert message={problem} />
+    </FormDialog>
+  )
+}
+
+/**
+ * The table's names as big buttons. A name without an e-mail asks for it once before it is
+ * chosen, so every answer says who reported it and how the team can reach them.
+ */
+export function MemberChips({
+  members,
+  tester,
+  labelledBy,
+}: {
+  members: TableSessionMember[]
+  tester: ReturnType<typeof useTesterName>
+  labelledBy: string
+}) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState<TableSessionMember | null>(null)
+  return (
+    <>
+      <div role="radiogroup" aria-labelledby={labelledBy} className="mt-3 flex flex-wrap gap-2">
+        {members.map((member) => {
+          const active = tester.name === member.name
+          return (
+            <button
+              key={member.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() =>
+                active
+                  ? tester.choose(null)
+                  : member.needs_email
+                    ? setAsking(member)
+                    : tester.choose(member.name)
+              }
+              className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-semibold transition-colors ${
+                active
+                  ? 'bg-brand-700 text-white shadow-sm'
+                  : 'border border-line-strong bg-surface text-ink hover:bg-neutral-soft'
+              }`}
+            >
+              {active && <Check aria-hidden="true" className="size-5" />}
+              {member.name}
+              {!active && member.needs_email && (
+                <span className="sr-only">({t('easy.email.needed')})</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {asking && (
+        <EmailDialog
+          member={asking}
+          onClose={() => setAsking(null)}
+          onSaved={() => {
+            tester.choose(asking.name)
+            setAsking(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
 /** Big name buttons: tap who is answering on this device; edit the table's members. */
 export function TesterPicker({
   members,
@@ -276,28 +425,7 @@ export function TesterPicker({
       {members.length === 0 ? (
         <p className="mt-2 text-ink-muted">{t('easy.tester.noMembers')}</p>
       ) : (
-        <div role="radiogroup" aria-labelledby="yang-mengisi" className="mt-3 flex flex-wrap gap-2">
-          {members.map(({ id, name }) => {
-            const active = tester.name === name
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => tester.choose(active ? null : name)}
-                className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-semibold transition-colors ${
-                  active
-                    ? 'bg-brand-700 text-white shadow-sm'
-                    : 'border border-line-strong bg-surface text-ink hover:bg-neutral-soft'
-                }`}
-              >
-                {active && <Check aria-hidden="true" className="size-5" />}
-                {name}
-              </button>
-            )
-          })}
-        </div>
+        <MemberChips members={members} tester={tester} labelledBy="yang-mengisi" />
       )}
       {canActivate && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">

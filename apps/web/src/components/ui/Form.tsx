@@ -146,20 +146,23 @@ export function SelectField({
 export function CheckboxField({
   label,
   hint,
+  error,
   className = '',
   ...input
-}: { label: ReactNode; hint?: ReactNode; className?: string } & Omit<
+}: { label: ReactNode; hint?: ReactNode; error?: string; className?: string } & Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'type'
 >) {
   const id = useId()
   const hintId = hint ? `${id}-hint` : undefined
+  const errorId = error ? `${id}-error` : undefined
   return (
     <div className={`flex items-start gap-3 ${className}`}>
       <input
         id={id}
         type="checkbox"
-        aria-describedby={hintId}
+        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={error ? true : undefined}
         className="mt-0.5 size-5 shrink-0 cursor-pointer accent-brand-700"
         {...input}
       />
@@ -170,6 +173,12 @@ export function CheckboxField({
         {hint && (
           <p id={hintId} className="mt-0.5 text-xs text-ink-muted">
             {hint}
+          </p>
+        )}
+        {error && (
+          <p id={errorId} className="mt-1 flex items-center gap-1 text-xs font-medium text-danger">
+            <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+            {error}
           </p>
         )}
       </div>

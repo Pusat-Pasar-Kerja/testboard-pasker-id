@@ -15,6 +15,7 @@ import type {
   ExecutionStatus,
   Locale,
   MemberRole,
+  RunKind,
   RunStatus,
   TestCasePriority,
   TestCaseSourceKind,
@@ -138,6 +139,8 @@ export interface TestCaseListItem {
   current_version: number
   updated_at: string
   updated_by: UserRef | null
+  /** The newest result from a UAT or "Tanpa UAT"; null = nobody has filled it in (ADR 0021). */
+  latest_result: { result_status: ExecutionStatus; tested_at: string | null } | null
 }
 
 export interface TestCaseStepDto {
@@ -157,10 +160,37 @@ export interface TestCaseRunUsage {
   run_id: IdString
   run_code: string
   run_name: string
+  run_kind: RunKind
   run_case_id: IdString
   case_version: number
   latest_status: ExecutionStatus
   attempts: number
+}
+
+/** "Dilaporkan oleh": who recorded a result. The e-mail is shown to Admins only. */
+export interface ReporterDto {
+  name: string
+  email: string | null
+}
+
+/** One attempt on a scenario, wherever it was recorded. */
+export interface TestCaseResult {
+  execution_id: IdString
+  run_id: IdString
+  run_case_id: IdString
+  run_name: string
+  run_kind: RunKind
+  attempt_number: number
+  result_status: ExecutionStatus
+  tested_at: string | null
+  reporter: ReporterDto | null
+  files: number
+}
+
+/** Where a result without a UAT is recorded: the scenario inside its Fase's routine run. */
+export interface RoutineRunCase {
+  run_id: IdString
+  run_case_id: IdString
 }
 
 export interface TestCaseDetail extends TestCaseListItem {
@@ -177,6 +207,8 @@ export interface TestCaseDetail extends TestCaseListItem {
   steps: TestCaseStepDto[]
   revisions: TestCaseRevisionDto[]
   used_in_runs: TestCaseRunUsage[]
+  /** Every attempt from every run (UAT or "Tanpa UAT"), newest first (ADR 0021). */
+  results: TestCaseResult[]
   /** Reference documents/screenshots for the case definition. */
   files: AttachedFileDto[]
   /** Archived because it was merged into this case (ADR 0013). */
@@ -250,6 +282,7 @@ export interface ExecutionDto {
   notes: string | null
   tester: UserRef | null
   legacy_tester_name: string | null
+  reporter: ReporterDto | null
   tested_at: string | null
   browser_name: string | null
   device_name: string | null
@@ -281,7 +314,7 @@ export interface RunCaseDetail {
   run: Pick<
     TestRunSummary,
     'id' | 'run_code' | 'name' | 'status_code' | 'environment_name' | 'build_version'
-  > & { environment_url: string | null }
+  > & { environment_url: string | null; run_kind: RunKind }
   case_version: number
   current_case_version: number
   snapshot: CaseSnapshot

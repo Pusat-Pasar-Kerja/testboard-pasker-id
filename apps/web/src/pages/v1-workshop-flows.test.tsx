@@ -87,6 +87,7 @@ describe('public front page, public UAT and public Bug Reporting', () => {
       'Setelah menekan Lamar, tidak terjadi apa-apa.',
     )
     await user.type(screen.getByLabelText(/Nama Anda/), 'Warga')
+    await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
     await user.click(screen.getByRole('button', { name: 'Kirim laporan' }))
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     const report = db.defects.at(-1)!
@@ -116,7 +117,15 @@ describe('table card and Mode Mudah', () => {
       await screen.findByRole('heading', { name: 'Selamat datang, Meja 1' }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/meja/kerja')
-    await user.click(screen.getByRole('radio', { name: 'Bu Sri' }))
+    // The first time Bu Sri is chosen, she gives her e-mail (ADR 0021).
+    await user.click(screen.getByRole('radio', { name: /Bu Sri/ }))
+    const emailDialog = await screen.findByRole('dialog', { name: 'Email untuk Bu Sri' })
+    await user.type(within(emailDialog).getByLabelText(/^Email/), 'sri@contoh.invalid')
+    await user.click(within(emailDialog).getByRole('checkbox', { name: /Saya setuju/ }))
+    await user.click(within(emailDialog).getByRole('button', { name: 'Simpan email' }))
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: /Bu Sri/ })).toHaveAttribute('aria-checked', 'true'),
+    )
     const firstFeature = screen.getAllByRole('link', {
       name: /Mulai menguji|Lanjutkan|Lihat lagi/,
     })[0]!
@@ -127,7 +136,12 @@ describe('table card and Mode Mudah', () => {
     await user.click(screen.getByRole('button', { name: 'Sesuai' }))
     expect(await screen.findByText('Tersimpan. Terima kasih!')).toBeInTheDocument()
     const passed = db.executions.at(-1)!
-    expect(passed).toMatchObject({ result_status: 'PASSED', legacyTester: 'Bu Sri' })
+    expect(passed).toMatchObject({
+      result_status: 'PASSED',
+      legacyTester: 'Bu Sri',
+      reporterName: 'Bu Sri',
+      reporterEmail: 'sri@contoh.invalid',
+    })
 
     await user.click(screen.getByRole('button', { name: /Lanjut ke skenario berikutnya/ }))
     await user.click(await screen.findByRole('button', { name: 'Tidak sesuai' }))
@@ -316,10 +330,16 @@ describe('answers kept on the device when the internet drops', () => {
       },
     }
     await dataSource.joinWorkshop('246810')
+    const sri = (await dataSource.getWorkshopSession()).table.members.find(
+      (m) => m.name === 'Bu Sri',
+    )!
+    await dataSource.setTableMemberContact(sri.id, { email: 'sri@contoh.invalid', consent: true })
     renderRoute('/meja/kerja', { dataSource: flaky })
     await user.click(
       (await screen.findAllByRole('link', { name: /Mulai menguji|Lanjutkan|Lihat lagi/ }))[0]!,
     )
+    // Who is answering, asked right on the scenario.
+    await user.click(await screen.findByRole('radio', { name: 'Bu Sri' }))
     const before = db.executions.length
     await user.click(await screen.findByRole('button', { name: 'Sesuai' }))
     expect(await screen.findByText('Disimpan di perangkat ini')).toBeInTheDocument()

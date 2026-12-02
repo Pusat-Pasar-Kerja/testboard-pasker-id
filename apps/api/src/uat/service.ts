@@ -57,10 +57,11 @@ const UAT_SELECT = `
     FROM test_runs r LEFT JOIN test_cycles c ON c.id = r.cycle_id`
 
 export async function loadUat(db: Db, projectId: string, runId: string): Promise<UatRow> {
-  const row = await selectOne<UatRow>(db, `${UAT_SELECT} WHERE r.id = ? AND r.project_id = ?`, [
-    runId,
-    projectId,
-  ])
+  const row = await selectOne<UatRow>(
+    db,
+    `${UAT_SELECT} WHERE r.id = ? AND r.project_id = ? AND r.run_kind = 'UAT'`,
+    [runId, projectId],
+  )
   if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
   return row
 }
@@ -99,7 +100,7 @@ const TAKES_PART = `(
 export async function myUatIds(db: Db, projectId: string, userId: string): Promise<Set<string>> {
   const rows = await select<{ id: string }>(
     db,
-    `SELECT r.id FROM test_runs r WHERE r.project_id = ? AND ${TAKES_PART}`,
+    `SELECT r.id FROM test_runs r WHERE r.project_id = ? AND r.run_kind = 'UAT' AND ${TAKES_PART}`,
     [projectId, userId, userId],
   )
   return new Set(rows.map((r) => String(r.id)))
@@ -290,7 +291,8 @@ export async function syncPhaseUats(
   const runs = await select<{ id: string }>(
     conn,
     `SELECT id FROM test_runs
-      WHERE project_id = ? AND cycle_id = ? AND status_code IN ('PLANNED', 'ACTIVE')`,
+      WHERE project_id = ? AND cycle_id = ? AND run_kind = 'UAT'
+        AND status_code IN ('PLANNED', 'ACTIVE')`,
     [projectId, cycleId],
   )
   for (const run of runs) await syncUatCases(conn, String(run.id))
@@ -365,7 +367,7 @@ export async function uatSummaries(
     await select<UatRow>(
       db,
       `${UAT_SELECT}
-        WHERE r.project_id = ? AND (? IS NULL OR r.id = ?)
+        WHERE r.project_id = ? AND r.run_kind = 'UAT' AND (? IS NULL OR r.id = ?)
         ORDER BY FIELD(r.status_code, 'ACTIVE', 'PLANNED', 'COMPLETED', 'LOCKED'),
                  r.starts_at DESC, r.id DESC`,
       [projectId, options.runId ?? null, options.runId ?? null],
@@ -483,6 +485,7 @@ interface ParticipantRow {
   display_name: string
   user_id: string | null
   email: string | null
+  contact_email: string | null
   has_password: number | null
   group_name: string | null
   table_number: number | null
@@ -492,7 +495,7 @@ export async function participantRows(db: Db, runId: string): Promise<Participan
   return select<ParticipantRow>(
     db,
     `SELECT m.id, m.run_id, m.table_id, m.sort_order, m.display_name, m.user_id, u.email,
-            u.password_hash IS NOT NULL AS has_password,
+            m.contact_email, u.password_hash IS NOT NULL AS has_password,
             t.name AS group_name, t.table_number
        FROM workshop_table_members m
        LEFT JOIN users u ON u.id = m.user_id
@@ -508,6 +511,7 @@ export function participantDto(row: ParticipantRow): UatParticipantDto {
     id: String(row.id),
     name: row.display_name,
     email: row.email,
+    contact_email: row.contact_email,
     user_id: row.user_id === null ? null : String(row.user_id),
     account: memberAccount({ ...row, table_id: row.table_id ?? '' }),
     group: row.table_id

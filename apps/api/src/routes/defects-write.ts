@@ -318,7 +318,7 @@ export async function insertDefect(
   project: { id: string; code: string },
   userId: string,
   body: DefectCreateBody,
-  extra: { reporterName?: string | null } = {},
+  extra: { reporterName?: string | null; reporterContact?: string | null } = {},
 ): Promise<string> {
   const executionIds = [...new Set(body.execution_ids ?? [])]
   await assertModule(conn, project.id, body.module_id)
@@ -348,8 +348,8 @@ export async function insertDefect(
          (project_id, module_id, cycle_id, bug_code, title, description, steps_to_reproduce,
           expected_behavior, actual_behavior, severity_code, priority_code, status_code,
           source_kind, environment_name, build_version, browser_name, reported_by,
-          legacy_reporter_name, assigned_to, fixed_in_version)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?)`,
+          legacy_reporter_name, reporter_contact, assigned_to, fixed_in_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         project.id,
         body.module_id ?? null,
@@ -368,6 +368,7 @@ export async function insertDefect(
         body.browser_name ?? null,
         userId,
         extra.reporterName ?? null,
+        extra.reporterContact ?? null,
         body.assigned_to ?? null,
         body.fixed_in_version ?? null,
       ],

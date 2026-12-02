@@ -14,6 +14,7 @@ import { useDataSource } from '../services/use-data-source'
 import { HEADER_ICON, HEADER_PILL_QUIET } from './header-styles'
 import { OutboxProvider } from './outbox-context'
 import { rememberPage } from './return-path'
+import { ScrollToTop } from './ScrollToTop'
 import { SiteFooter } from './SiteFooter'
 import { SessionContext } from './table-session'
 import { TopBar } from './TopBar'
@@ -140,6 +141,7 @@ export function EasyLayout({ children }: { children?: ReactNode }) {
           </main>
         </OutboxProvider>
         <SiteFooter width="max-w-4xl" />
+        <ScrollToTop />
         <ConfirmDialog
           open={confirmLeave}
           title={t('easy.leaveTitle', { name: data.table.name })}

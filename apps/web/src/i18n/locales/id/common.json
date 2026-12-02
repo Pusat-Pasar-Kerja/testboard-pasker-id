@@ -395,7 +395,8 @@
     "severityHint": "Seberapa besar akibatnya bagi pengguna. Kritis: layanan tidak bisa dipakai sama sekali.",
     "priorityHint": "Seberapa cepat perlu diperbaiki. Bisa berbeda dari tingkat dampak.",
     "phase": "Fase",
-    "feature": "Fitur"
+    "feature": "Fitur",
+    "latestResult": "Hasil terakhir"
   },
   "pages": {
     "login": {
@@ -453,7 +454,7 @@
     },
     "cases": {
       "title": "Skenario uji",
-      "subtitle": "Daftar langkah yang harus dicoba beserta hasil yang diharapkan. Hasil percobaan dicatat di UAT.",
+      "subtitle": "Daftar langkah yang harus dicoba beserta hasil yang diharapkan. Hasilnya bisa dicatat langsung di skenario atau lewat UAT.",
       "searchPlaceholder": "Cari kode atau judul…",
       "empty": "Belum ada skenario uji di proyek ini.",
       "emptyFiltered": "Tidak ada skenario uji yang cocok dengan filter.",
@@ -473,7 +474,17 @@
       "restored": "{{code}} dipulihkan sebagai Draf.",
       "cloned": "Duplikat {{code}} dibuat sebagai Draf.",
       "archivedNotice": "Skenario uji ini diarsipkan. Pulihkan dulu sebelum mengubahnya.",
-      "files": "Dokumen acuan"
+      "files": "Dokumen acuan",
+      "tabResults": "Hasil",
+      "record": "Catat hasil",
+      "recordHint": "Catat hasil uji langsung dari sini, tanpa perlu UAT. Hasil dari UAT juga tampil di daftar ini.",
+      "noResults": "Belum ada yang mengisi hasil skenario ini.",
+      "latest": "Hasil terakhir",
+      "withoutUat": "Tanpa UAT",
+      "attempt": "Percobaan {{n}}",
+      "evidence_one": "{{count}} bukti",
+      "evidence_other": "{{count}} bukti",
+      "resultsCapped": "Menampilkan 100 hasil terbaru."
     },
     "runs": {
       "title": "UAT",
@@ -787,7 +798,9 @@
       "bugsHint": "Hasil Tidak sesuai tidak otomatis menjadi laporan masalah. Laporkan masalah baru atau tautkan masalah yang sudah ada.",
       "bugsNeedAttempt": "Catat hasil uji dulu untuk melaporkan atau menautkan masalah.",
       "evidenceHeading": "Bukti (tangkapan layar, dokumen, log)",
-      "stepLegend": "Tandai tiap langkah (tidak wajib):"
+      "stepLegend": "Tandai tiap langkah (tidak wajib):",
+      "routineTitle": "Catat hasil",
+      "backToScenario": "Kembali ke skenario"
     },
     "bugForm": {
       "newTitle": "Laporkan masalah",
@@ -1718,7 +1731,10 @@
       "thanks": "Terima kasih, laporan diterima.",
       "thanksBody": "Tim akan meninjaunya. Setelah ditinjau, laporan bisa muncul di daftar masalah.",
       "another": "Kirim laporan lain",
-      "tooMany": "Terlalu banyak laporan dari perangkat ini. Coba lagi beberapa menit lagi."
+      "tooMany": "Terlalu banyak laporan dari perangkat ini. Coba lagi beberapa menit lagi.",
+      "consent": "Saya setuju laporan ini, termasuk nama dan kontak bila saya isi, disimpan dan dipakai tim untuk menindaklanjutinya.",
+      "consentRequired": "Centang persetujuan ini untuk mengirim laporan.",
+      "privacyLink": "Baca Kebijakan Privasi"
     }
   },
   "easy": {
@@ -1812,9 +1828,9 @@
       "expected": "Yang seharusnya terjadi",
       "answered": "Sudah dijawab: {{result}}",
       "change": "Ubah jawaban",
-      "whoHint": "Tip: pilih dulu siapa yang mengisi di halaman awal meja, supaya namanya tercatat.",
       "question": "Setelah mencoba, apakah hasilnya sesuai?",
-      "queued": "Menunggu dikirim: {{result}}"
+      "queued": "Menunggu dikirim: {{result}}",
+      "whoFirst": "Pilih nama Anda dulu, lalu jawab."
     },
     "result": {
       "PASSED": "Sesuai",
@@ -1916,6 +1932,17 @@
       "doneTitle": "Akun Anda sudah aktif",
       "doneBody": "Sekarang Anda bisa masuk dengan email {{email}} dan kata sandi tadi, lewat pilihan Akun Pengguna di halaman masuk.",
       "doneNote": "Anda tetap bisa melanjutkan pengujian di meja ini seperti biasa."
+    },
+    "email": {
+      "title": "Email untuk {{name}}",
+      "intro": "Cukup sekali. Tim memakai email ini bila perlu bertanya tentang hasil uji Anda. Email tidak tampil di layar meja maupun halaman publik.",
+      "label": "Email",
+      "consent": "Saya setuju email ini disimpan untuk keperluan uji ini.",
+      "privacyLink": "Baca Kebijakan Privasi",
+      "save": "Simpan email",
+      "invalid": "Tulis email yang benar, mis. nama@contoh.go.id.",
+      "consentRequired": "Centang persetujuan dulu.",
+      "needed": "Perlu email"
     }
   },
   "workshop": {
@@ -2432,6 +2459,7 @@
       ],
       "tips": [
         "Satu Fase boleh punya beberapa UAT, dan satu orang boleh ikut UAT 1 dan UAT 2 bila ditambahkan.",
+        "Tanpa acara UAT pun hasil bisa dicatat: buka skenarionya, lalu tekan \"Catat hasil\". Semua hasil, dari UAT maupun tanpa UAT, terkumpul di tab Hasil skenario itu.",
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, dan tema."
       ]
@@ -2630,7 +2658,8 @@
           "body": "Kelola proyek, pengguna, permintaan akun, dan pengaturan situs."
         }
       }
-    }
+    },
+    "privacyFull": "Baca Kebijakan Privasi lengkap"
   },
   "signIn": {
     "tabsLabel": "Cara masuk",
@@ -3443,7 +3472,8 @@
       "added_other": "{{count}} peserta ditambahkan.",
       "empty": "Tulis minimal satu nama.",
       "duplicate": "Baris {{row}}: nama atau e-mail ini sudah ada di daftar.",
-      "invalidRow": "Baris {{row}} belum benar. Periksa nama dan e-mail."
+      "invalidRow": "Baris {{row}} belum benar. Periksa nama dan e-mail.",
+      "typedAtTable": "Diisi di meja"
     },
     "public": {
       "bugsElsewhere": "Daftar masalah tampil lewat Bug Reporting, dengan saklar ON/OFF sendiri.",
@@ -3508,6 +3538,100 @@
   },
   "footer": {
     "publicHome": "Beranda publik",
-    "version": "Versi {{version}}"
+    "version": "Versi {{version}}",
+    "privacy": "Privasi"
+  },
+  "reporter": {
+    "heading": "Dilaporkan oleh",
+    "name": "Nama pelapor",
+    "email": "Email pelapor",
+    "fromAccount": "Terisi dari akun Anda. Ubah bila hasil ini dilaporkan orang lain.",
+    "emailHint": "Agar tim bisa bertanya bila perlu. Hanya Admin yang melihatnya.",
+    "nameRequired": "Tulis satu nama pelapor.",
+    "invalidEmail": "Format email tidak valid.",
+    "reportedBy": "Dilaporkan oleh {{name}}",
+    "recordedBy": "dicatat oleh {{name}}"
+  },
+  "privacy": {
+    "eyebrow": "Privasi",
+    "title": "Kebijakan Privasi",
+    "updated": "Berlaku sejak 2 Desember 2026",
+    "intro": "TestBoard Pasker ID adalah alat Pusat Pasar Kerja, Kementerian Ketenagakerjaan, untuk menguji layanan dan mencatat masalah yang ditemukan. Halaman ini menjelaskan data pribadi apa yang disimpan, untuk apa, siapa yang bisa melihatnya, dan apa hak Anda. Kebijakan ini mengikuti Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.",
+    "toc": "Isi halaman",
+    "sections": {
+      "data": {
+        "title": "Data yang disimpan",
+        "points": [
+          "Akun: nama, email, peran di proyek, dan kata sandi dalam bentuk acak (hash) yang tidak bisa dibaca siapa pun, termasuk Admin.",
+          "Peserta UAT dan anggota meja: nama, serta email yang diisi Admin atau yang Anda ketik sendiri di layar meja.",
+          "Hasil uji: hasil tiap skenario, catatan, foto atau berkas bukti, serta nama dan email pelapor.",
+          "Laporan masalah: isi laporan dan buktinya, juga nama dan kontak Anda bila Anda mengisinya.",
+          "Catatan keamanan: alamat IP dan jenis browser saat masuk atau memulihkan akun, serta log aktivitas setiap perubahan data."
+        ]
+      },
+      "use": {
+        "title": "Untuk apa data dipakai",
+        "points": [
+          "Menjalankan uji: mencatat siapa mengerjakan apa dan bagaimana hasilnya.",
+          "Menghubungi Anda bila tim perlu penjelasan tentang hasil uji atau laporan Anda.",
+          "Menyusun laporan kemajuan untuk pimpinan. Laporan ini berisi angka, bukan email.",
+          "Menjaga keamanan akun dan mencegah penyalahgunaan."
+        ],
+        "note": "Data Anda tidak dipakai untuk iklan, tidak dijual, dan tidak dipakai untuk keputusan otomatis tentang diri Anda."
+      },
+      "basis": {
+        "title": "Dasar pemrosesan",
+        "body": "Data diproses atas persetujuan Anda (misalnya saat Anda mencentang persetujuan di formulir lapor masalah atau di layar meja) dan untuk pelaksanaan tugas Pusat Pasar Kerja dalam menguji layanan publik, sesuai Pasal 20 UU 27/2022."
+      },
+      "access": {
+        "title": "Siapa yang bisa melihat",
+        "points": [
+          "Email dan kontak hanya bisa dilihat Admin dan Super Admin proyek. Layar meja hanya menampilkan email yang disamarkan.",
+          "Halaman publik tidak pernah menampilkan email atau kontak. Nama hanya tampil di halaman publik bila Admin menyalakannya.",
+          "Data tidak diberikan kepada pihak di luar Kementerian Ketenagakerjaan, kecuali diwajibkan peraturan perundang-undangan."
+        ]
+      },
+      "retention": {
+        "title": "Berapa lama disimpan",
+        "body": "Data disimpan selama proyek uji berjalan dan masih dibutuhkan untuk laporan. Berkas yang diunggah tetapi tidak dipakai dihapus otomatis. Anda bisa meminta data Anda dihapus lebih awal lewat kontak di bawah."
+      },
+      "rights": {
+        "title": "Hak Anda",
+        "points": [
+          "Mendapat penjelasan tentang data yang disimpan dan untuk apa dipakai.",
+          "Memperbaiki atau melengkapi data yang salah.",
+          "Melihat dan meminta salinan data Anda.",
+          "Meminta pemrosesan dihentikan dan data Anda dihapus.",
+          "Menarik kembali persetujuan yang pernah Anda berikan."
+        ],
+        "note": "Hak ini diatur dalam Pasal 5 sampai Pasal 13 UU 27/2022. Sampaikan permintaan Anda lewat kontak di bawah; setiap permintaan dicatat dan ditanggapi."
+      },
+      "security": {
+        "title": "Keamanan",
+        "points": [
+          "Koneksi ke situs ini selalu memakai https.",
+          "Setiap orang hanya bisa membuka proyek tempat ia menjadi anggota, sesuai perannya.",
+          "Foto dan berkas hanya bisa dibuka anggota proyek, kecuali yang dinyalakan Admin untuk halaman publik.",
+          "Setiap perubahan data tercatat di log aktivitas."
+        ]
+      },
+      "cookies": {
+        "title": "Cookie dan penyimpanan di browser",
+        "points": [
+          "Situs ini hanya memakai cookie yang diperlukan agar Anda tetap masuk dan aman dari permintaan palsu. Tidak ada cookie iklan atau pelacak.",
+          "Pilihan bahasa, pengaturan aksesibilitas, dan jawaban meja yang belum terkirim disimpan di browser Anda sendiri."
+        ]
+      },
+      "contact": {
+        "title": "Kontak",
+        "body": "Untuk pertanyaan atau permintaan tentang data Anda, hubungi:",
+        "fallback": "Admin proyek Anda di Pusat Pasar Kerja, Kementerian Ketenagakerjaan."
+      },
+      "changes": {
+        "title": "Perubahan kebijakan",
+        "body": "Bila kebijakan ini berubah, halaman ini dan tanggal di atasnya diperbarui sebelum perubahan berlaku."
+      }
+    },
+    "source": "Sumber: Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (JDIH BPK)"
   }
 }

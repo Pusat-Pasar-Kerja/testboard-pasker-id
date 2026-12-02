@@ -101,6 +101,8 @@ export interface MockRun {
   status_code: RunStatus
   starts_at: string | null
   ends_at: string | null
+  /** ROUTINE = the per-Fase run for results without a UAT (ADR 0021); absent = a UAT. */
+  kind?: 'UAT' | 'ROUTINE'
   /** The UAT's own public view (ADR 0019): on the front page, field by field. */
   is_public?: boolean
   public_fields?: string[]
@@ -168,6 +170,8 @@ export interface MockParticipant {
   name: string
   /** Their User account (an Admin entered an e-mail); null = a name only. */
   userId: string | null
+  /** E-mail typed at the table: a contact, never an account (ADR 0021). */
+  contactEmail?: string | null
 }
 
 /**
@@ -217,6 +221,9 @@ export interface MockExecution {
   files?: MockFileLink[]
   /** Imported legacy result: tester name as text, never an account (ADR 0009). */
   legacyTester?: string | null
+  /** "Dilaporkan oleh" (ADR 0021). */
+  reporterName?: string | null
+  reporterEmail?: string | null
 }
 
 /** Demo evidence: kept in memory only (object URLs), never sent anywhere. */

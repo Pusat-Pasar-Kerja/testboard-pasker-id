@@ -80,7 +80,8 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
     ),
     select<{ cycle_id: string | null; n: number }>(
       db,
-      'SELECT cycle_id, COUNT(*) AS n FROM test_runs WHERE project_id = ? GROUP BY cycle_id',
+      `SELECT cycle_id, COUNT(*) AS n FROM test_runs
+        WHERE project_id = ? AND run_kind = 'UAT' GROUP BY cycle_id`,
       [projectId],
     ),
   ])
