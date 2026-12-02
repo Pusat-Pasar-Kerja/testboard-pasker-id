@@ -10,6 +10,7 @@ import { formatDateTime, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
 import { ExecutionStatusBadge } from '../status/StatusBadges'
 import { Button } from '../ui/Button'
+import { DataMenu } from '../transfer/DataMenu'
 import { EmptyState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
 
@@ -57,9 +58,32 @@ export function ScenarioResults({ code, testCase }: { code: string; testCase: Te
   }
   return (
     <div className="space-y-3">
-      {can('run.write') && testCase.case_status !== 'ARCHIVED' && (
-        <p className="text-sm text-ink-muted">{t('pages.caseDetail.recordHint')}</p>
-      )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {can('run.write') && testCase.case_status !== 'ARCHIVED' ? (
+          <p className="text-sm text-ink-muted">{t('pages.caseDetail.recordHint')}</p>
+        ) : (
+          <span />
+        )}
+        {can('report.export') && (
+          <DataMenu
+            code={code}
+            exports={[
+              {
+                what: 'results',
+                format: 'xlsx',
+                label: t('transfer.items.resultsOne'),
+                query: { case: testCase.id },
+              },
+              {
+                what: 'results',
+                format: 'zip',
+                label: t('transfer.items.resultsOneZip'),
+                query: { case: testCase.id },
+              },
+            ]}
+          />
+        )}
+      </div>
       <ol className="divide-y divide-line rounded-xl border border-line bg-surface">
         {results.map((r) => (
           <li key={r.execution_id}>

@@ -453,6 +453,73 @@ export async function applyCaseUpdate(
   return true
 }
 
+type CaseCreateInput = z.output<typeof testCaseCreateSchema>
+
+/**
+ * Create one scenario inside the caller's transaction: version 1, its first revision, the
+ * audit entry and its Fase folder. Returns the new id.
+ */
+export async function createCase(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  input: CaseCreateInput,
+  reason = 'Created',
+): Promise<string> {
+  const project = c.get('project')
+  const moduleId = (await resolveModule(conn, project.id, input.module_code)) ?? null
+  await assertSuite(conn, project.id, input.suite_id)
+  await assertCycle(conn, project.id, input.cycle_id)
+  const code = input.case_code ?? (await nextCaseCode(conn, project.id, input.module_code ?? null))
+  let id: string
+  try {
+    const result = await execute(
+      conn,
+      `INSERT INTO test_cases
+         (project_id, module_id, cycle_id, suite_id, case_code, sequence_number, category,
+          title, requirement_refs, priority_code, test_type_code, actor_label, preconditions,
+          test_steps_text, expected_result, source_locale, case_status, source_kind,
+          current_version, created_by, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'MANUAL', 1, ?, ?)`,
+      [
+        project.id,
+        moduleId,
+        input.cycle_id ?? null,
+        input.suite_id ?? null,
+        code,
+        input.sequence_number ?? null,
+        input.category ?? null,
+        input.title,
+        input.requirement_refs ?? null,
+        input.priority_code,
+        input.test_type_code,
+        input.actor_label ?? null,
+        input.preconditions ?? null,
+        input.test_steps_text ?? null,
+        input.expected_result,
+        input.source_locale,
+        input.case_status,
+        userIdOf(c),
+        userIdOf(c),
+      ],
+    )
+    id = insertedId(result)
+  } catch (error) {
+    if (isDuplicateKey(error)) throw duplicateCode()
+    throw error
+  }
+  const created = await loadCase(conn, project.id, id)
+  await insertRevision(conn, created, userIdOf(c), reason)
+  await writeAudit(conn, c, {
+    projectId: project.id,
+    entityType: 'test_case',
+    entityId: id,
+    action: 'CREATE',
+    newValues: snapshot(created),
+  })
+  await followPhase(conn, project.id, created)
+  return id
+}
+
 /** Archive one test case (a new version + revision); false when already archived. */
 async function applyCaseArchive(
   conn: PoolConnection,
@@ -758,61 +825,7 @@ export function testCaseRoutes(pool: Pool) {
   routes.post('/', requirePermission('case.write'), async (c) => {
     const project = c.get('project')
     const input = await parseBody(c, testCaseCreateSchema)
-    const caseId = await withTransaction(pool, async (conn) => {
-      const moduleId = (await resolveModule(conn, project.id, input.module_code)) ?? null
-      await assertSuite(conn, project.id, input.suite_id)
-      await assertCycle(conn, project.id, input.cycle_id)
-      const code =
-        input.case_code ?? (await nextCaseCode(conn, project.id, input.module_code ?? null))
-      let id: string
-      try {
-        const result = await execute(
-          conn,
-          `INSERT INTO test_cases
-             (project_id, module_id, cycle_id, suite_id, case_code, sequence_number, category,
-              title, requirement_refs, priority_code, test_type_code, actor_label, preconditions,
-              test_steps_text, expected_result, source_locale, case_status, source_kind,
-              current_version, created_by, updated_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'MANUAL', 1, ?, ?)`,
-          [
-            project.id,
-            moduleId,
-            input.cycle_id ?? null,
-            input.suite_id ?? null,
-            code,
-            input.sequence_number ?? null,
-            input.category ?? null,
-            input.title,
-            input.requirement_refs ?? null,
-            input.priority_code,
-            input.test_type_code,
-            input.actor_label ?? null,
-            input.preconditions ?? null,
-            input.test_steps_text ?? null,
-            input.expected_result,
-            input.source_locale,
-            input.case_status,
-            userIdOf(c),
-            userIdOf(c),
-          ],
-        )
-        id = insertedId(result)
-      } catch (error) {
-        if (isDuplicateKey(error)) throw duplicateCode()
-        throw error
-      }
-      const created = await loadCase(conn, project.id, id)
-      await insertRevision(conn, created, userIdOf(c), 'Created')
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_case',
-        entityId: id,
-        action: 'CREATE',
-        newValues: snapshot(created),
-      })
-      await followPhase(conn, project.id, created)
-      return id
-    })
+    const caseId = await withTransaction(pool, (conn) => createCase(conn, c, input))
     return c.json(toListItem(await loadCase(pool, project.id, caseId)), 201)
   })
 

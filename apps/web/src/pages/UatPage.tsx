@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { RunStatusBadge } from '../components/status/StatusBadges'
 import { ParticipantsTab } from '../components/uat/ParticipantsTab'
+import { DataMenu } from '../components/transfer/DataMenu'
 import { Badge } from '../components/ui/Badge'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
@@ -341,6 +342,28 @@ export function UatPage() {
         manager ? (
           <div className="flex flex-wrap gap-2">
             <StatusActions code={code} uat={data} />
+            <DataMenu
+              code={code}
+              exports={[
+                {
+                  what: 'uat',
+                  format: 'xlsx',
+                  label: t('transfer.items.uat'),
+                  query: { uat: data.id },
+                },
+                {
+                  what: 'uat',
+                  format: 'zip',
+                  label: t('transfer.items.uatZip'),
+                  query: { uat: data.id },
+                },
+              ]}
+              imports={
+                data.status_code === 'LOCKED'
+                  ? []
+                  : [{ kind: 'uat', label: t('transfer.importTitle.uat'), uat: data.id }]
+              }
+            />
             <ButtonLink
               to={projectPath(code, `runs/${data.id}`)}
               icon={ListChecks}

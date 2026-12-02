@@ -4,6 +4,7 @@ import { Check, Copy, Link2, LockKeyhole, ShieldCheck, UserPlus } from 'lucide-r
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ResetLinkDialog } from '../components/recovery/ResetLinkDialog'
+import { AccountsMenu } from '../components/transfer/AccountsMenu'
 import { ValidityBar } from '../components/recovery/ValidityBar'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -323,7 +324,11 @@ export function AdminUsersPage() {
   if (!isSuperAdmin) return <NotFoundPage reason="item" />
   return (
     <>
-      <PageHeader title={t('pages.adminUsers.title')} subtitle={t('pages.adminUsers.subtitle')} />
+      <PageHeader
+        title={t('pages.adminUsers.title')}
+        subtitle={t('pages.adminUsers.subtitle')}
+        actions={<AccountsMenu />}
+      />
       <div className="space-y-6">
         <Section title={t('pages.adminUsers.create')}>
           <CreateUserForm />

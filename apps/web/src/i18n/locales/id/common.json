@@ -79,7 +79,8 @@
     "youArePengguna": "Anda Pengguna di proyek ini",
     "phaseCount": "Fase",
     "phaseFolders": "Folder Fase",
-    "uatList": "Daftar UAT"
+    "uatList": "Daftar UAT",
+    "adminPrivacy": "Data pribadi"
   },
   "shell": {
     "skipToContent": "Lewati ke konten utama",
@@ -2460,6 +2461,7 @@
       "tips": [
         "Satu Fase boleh punya beberapa UAT, dan satu orang boleh ikut UAT 1 dan UAT 2 bila ditambahkan.",
         "Tanpa acara UAT pun hasil bisa dicatat: buka skenarionya, lalu tekan \"Catat hasil\". Semua hasil, dari UAT maupun tanpa UAT, terkumpul di tab Hasil skenario itu.",
+        "Setiap halaman data punya tombol \"Unduh / Impor\": unduh ke Excel (atau ZIP beserta foto), ubah, lalu impor lagi. Impor selalu menampilkan pratinjau dulu, dan \"Unduh semua\" di Beranda proyek menyimpan seluruh proyek dalam satu ZIP.",
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, dan tema."
       ]
@@ -2516,7 +2518,7 @@
       "steps": [
         {
           "title": "Pengguna",
-          "body": "Buat akun dan pilih perannya: Pengguna, Admin, atau Super Admin. Perubahan peran selalu meminta konfirmasi."
+          "body": "Buat akun dan pilih perannya: Pengguna, Admin, atau Super Admin. Perubahan peran selalu meminta konfirmasi. Akun juga bisa diunduh dan diimpor dari halaman Pengguna, tanpa kata sandi."
         },
         {
           "title": "Pemulihan akun",
@@ -2529,6 +2531,10 @@
         {
           "title": "Log aktivitas",
           "body": "Catatan siapa melakukan apa dan kapan, di seluruh situs."
+        },
+        {
+          "title": "Data pribadi",
+          "body": "Bila seseorang meminta datanya dihapus, cari emailnya di sini, periksa apa saja yang tersimpan, lalu hapus. Hasil uji tetap ada; nama dan emailnya disamarkan."
         }
       ]
     },
@@ -3633,5 +3639,169 @@
       }
     },
     "source": "Sumber: Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (JDIH BPK)"
+  },
+  "transfer": {
+    "menu": "Unduh / Impor",
+    "download": "Unduh",
+    "downloading": "Menyiapkan berkas",
+    "downloaded": "{{name}} sudah diunduh.",
+    "hintXlsx": "Bisa diubah lalu diimpor lagi.",
+    "hintZip": "Beserta berkasnya, untuk arsip atau proyek lain.",
+    "hintImport": "Ada pratinjau dulu sebelum disimpan.",
+    "personalNote": "Berkas unduhan berisi data pribadi (nama dan email). Simpan dengan aman.",
+    "import": "Impor",
+    "items": {
+      "scenarios": "Skenario (Excel)",
+      "scenariosZip": "Skenario + dokumen acuan (ZIP)",
+      "results": "Hasil uji (Excel)",
+      "resultsZip": "Hasil uji + foto bukti (ZIP)",
+      "resultsOne": "Hasil skenario ini (Excel)",
+      "resultsOneZip": "Hasil skenario ini + foto bukti (ZIP)",
+      "bugs": "Masalah (Excel)",
+      "bugsZip": "Masalah + lampiran (ZIP)",
+      "uat": "Peserta, kelompok, dan hasil (Excel)",
+      "uatZip": "Peserta, kelompok, hasil + foto bukti (ZIP)",
+      "accounts": "Akun (Excel)"
+    },
+    "all": "Unduh semua (ZIP)",
+    "allHint": "Skenario, hasil, masalah, setiap UAT, dan semua berkasnya dalam satu ZIP.",
+    "importTitle": {
+      "scenarios": "Impor skenario",
+      "results": "Impor hasil uji",
+      "bugs": "Impor masalah",
+      "uat": "Impor peserta dan kelompok",
+      "accounts": "Impor akun"
+    },
+    "importIntro": {
+      "scenarios": "Pakai berkas dari Unduh (Excel atau ZIP). Kode skenario yang sama diperbarui sebagai versi baru, kode baru ditambahkan, dan fitur yang belum ada dibuat otomatis.",
+      "results": "Setiap baris menjadi satu percobaan baru. Foto ditautkan dari link TestBoard atau dibaca dari ZIP. Percobaan yang sudah ada dilewati.",
+      "bugs": "Kode masalah yang sama diperbarui, kode baru ditambahkan. Perubahan status mengikuti alur status yang sah.",
+      "uat": "Dari lembar Peserta dan Kelompok. Peserta dan kelompok ditambah atau diperbarui, tidak ada yang dihapus. Kode kartu meja tidak pernah ikut diunduh atau diimpor.",
+      "accounts": "Akun baru dibuat tanpa kata sandi dan diaktifkan dengan tautan dari Super Admin. Peran yang bisa diatur hanya Admin atau Pengguna; Super Admin tidak pernah diubah dari berkas."
+    },
+    "chooseFile": "Berkas (.xlsx, .csv, atau .zip)",
+    "chooseFirst": "Pilih berkasnya dulu.",
+    "check": "Periksa berkas",
+    "checking": "Memeriksa",
+    "uploading": "Mengunggah {{percent}}%",
+    "apply": "Terapkan",
+    "applying": "Menerapkan",
+    "another": "Pilih berkas lain",
+    "previewNote": "Belum ada yang disimpan. Periksa daftar ini, lalu tekan Terapkan.",
+    "summary": "Ringkasan",
+    "counts": {
+      "CREATE": "Ditambah",
+      "UPDATE": "Diperbarui",
+      "UNCHANGED": "Tidak berubah",
+      "SKIP": "Dilewati",
+      "ERROR": "Bermasalah"
+    },
+    "files": "Berkas: {{linked}} dari link TestBoard, {{uploaded}} dari ZIP, {{missing}} tidak ditemukan.",
+    "showUnchanged": "Tampilkan yang tidak berubah",
+    "row": "Baris {{row}}",
+    "firstRows": "Menampilkan {{count}} baris pertama; angka di atas mencakup semuanya.",
+    "nothing": "Tidak ada yang perlu ditambah atau diperbarui.",
+    "done": "Impor selesai",
+    "doneBody": "{{create}} ditambah, {{update}} diperbarui, {{error}} gagal.",
+    "options": {
+      "phase": "Skenario baru masuk ke",
+      "phaseFromFile": "Fase sesuai kolom Fase di berkas",
+      "phaseNone": "Belum masuk Fase",
+      "destination": "Simpan hasil sebagai",
+      "routine": "Tanpa UAT: catatan biasa di skenario",
+      "newUat": "UAT baru: untuk data acara lama",
+      "uatName": "Nama UAT baru"
+    },
+    "errors": {
+      "NOT_RECOGNIZED": "Berkas ini bukan format TestBoard untuk data ini. Unduh dulu lewat Unduh / Impor, ubah isinya, lalu impor. Untuk Excel lama, pakai menu Impor (penuntun).",
+      "TYPE_NOT_ALLOWED": "Pilih berkas .xlsx, .csv, atau .zip.",
+      "CORRUPT": "Berkas tidak bisa dibaca. Coba simpan ulang di Excel.",
+      "NO_WORKBOOK": "ZIP ini tidak berisi berkas Excel.",
+      "TOO_LARGE": "Berkas terlalu besar.",
+      "EMPTY": "Berkas kosong.",
+      "SIGNATURE_MISMATCH": "Isi berkas tidak sesuai jenisnya.",
+      "TOO_MANY_FILES": "ZIP berisi terlalu banyak berkas.",
+      "ARCHIVE_BOMB": "ZIP terlalu besar setelah dibuka.",
+      "DEMO_IMPORT": "Impor perlu server. Di mode demo hanya bisa mengunduh.",
+      "EXPIRED": "Waktu pratinjau habis. Pilih berkasnya lagi."
+    },
+    "messages": {
+      "NEW_FEATURE": "Fitur baru akan dibuat: {{value}}",
+      "PHASE_NOT_FOUND": "Fase \"{{value}}\" tidak ditemukan; skenario masuk Belum masuk Fase.",
+      "UNKNOWN_PRIORITY": "Prioritas \"{{value}}\" tidak dikenal; tidak diubah.",
+      "UNKNOWN_TYPE": "Jenis \"{{value}}\" tidak dikenal; tidak diubah.",
+      "UNKNOWN_STATUS": "Status \"{{value}}\" tidak dikenal; tidak diubah.",
+      "STATUS_IGNORED": "Mengarsipkan dilakukan di aplikasi; status tidak diubah.",
+      "ARCHIVED": "Skenario ini diarsipkan; pulihkan dulu di aplikasi.",
+      "TITLE_REQUIRED": "Judul wajib diisi (minimal 3 huruf).",
+      "EXPECTED_REQUIRED": "Hasil yang diharapkan wajib diisi.",
+      "FEATURE_REQUIRED": "Kode fitur wajib diisi.",
+      "INVALID_CODE": "Kode \"{{value}}\" tidak bisa dipakai (hanya huruf, angka, titik, dan garis).",
+      "INVALID_FEATURE": "Kode fitur \"{{value}}\" tidak bisa dipakai.",
+      "INVALID": "Isian {{value}} tidak sesuai.",
+      "DUPLICATE_IN_FILE": "Sudah muncul di baris sebelumnya.",
+      "FILES_MISSING": "{{value}} berkas tidak ditemukan.",
+      "UNKNOWN_SCENARIO": "Skenario {{value}} tidak ada di proyek ini.",
+      "NO_PHASE": "Skenario ini belum masuk Fase, jadi tidak bisa masuk UAT.",
+      "NOT_RECORDABLE": "Hasil \"{{value}}\" tidak bisa dicatat; pakai Sesuai, Tidak sesuai, Tidak bisa dicoba, atau Dilewati.",
+      "UNKNOWN_RESULT": "Hasil \"{{value}}\" tidak dikenal.",
+      "BAD_TIME": "Waktu uji tidak terbaca; dipakai waktu impor.",
+      "TIME_MISSING": "Waktu uji kosong; dipakai waktu impor.",
+      "ACTUAL_MISSING": "Hasil aktual kosong; diisi dari catatan.",
+      "REASON_MISSING": "Alasan kosong; diisi dari hasil aktual.",
+      "INVALID_EMAIL": "Email \"{{value}}\" tidak valid dan tidak disimpan.",
+      "ALREADY_THERE": "Percobaan ini sudah ada.",
+      "UNKNOWN_SEVERITY": "Tingkat dampak \"{{value}}\" tidak dikenal; tidak diubah.",
+      "STATUS_NOT_ALLOWED": "Perubahan status {{value}} tidak sesuai alur; status tidak diubah.",
+      "NAME_REQUIRED": "Nama wajib diisi.",
+      "BAD_NUMBER": "Nomor meja \"{{value}}\" tidak sesuai (1 sampai 999).",
+      "FEATURE_NOT_IN_UAT": "Fitur \"{{value}}\" tidak ada di UAT ini.",
+      "GROUP_NOT_FOUND": "Kelompok \"{{value}}\" tidak ditemukan; peserta tanpa kelompok.",
+      "ACCOUNT_LINKED": "Akun {{value}} akan ditautkan ke peserta ini.",
+      "UNKNOWN_ROLE": "Peran \"{{value}}\" tidak dikenal; tidak diubah.",
+      "NOT_A_PERSON": "Email ini milik kartu meja, bukan orang.",
+      "SUPER_ADMIN_MANUAL": "Peran Super Admin hanya diatur di aplikasi.",
+      "SUPER_ADMIN": "Super Admin tidak diubah dari berkas."
+    }
+  },
+  "personalData": {
+    "nav": "Data pribadi",
+    "title": "Data pribadi",
+    "subtitle": "Cari apa saja yang tersimpan tentang satu email, lalu hapus bila pemiliknya meminta (UU 27/2022 Pasal 8).",
+    "email": "Email",
+    "search": "Cari",
+    "nothing": "Tidak ada data yang tersimpan untuk email ini.",
+    "account": "Akun",
+    "accountNone": "Tidak ada akun dengan email ini.",
+    "accountPermanent": "Ini akun Super Admin pemilik; akunnya tidak dihapus di sini.",
+    "participations": "Ikut di {{count}} UAT",
+    "counts": {
+      "results": "Hasil uji sebagai pelapor",
+      "table_contacts": "Email yang diketik di meja",
+      "bug_contacts": "Laporan masalah dengan kontak ini",
+      "recovery_requests": "Permintaan lupa email atau kata sandi",
+      "login_records": "Catatan masuk (untuk keamanan)",
+      "activity_mentions": "Catatan aktivitas yang menyebut email ini"
+    },
+    "erase": "Hapus data pribadi ini",
+    "eraseTitle": "Hapus data pribadi {{email}}?",
+    "eraseBody": "Hasil uji dan masalah tetap ada, tetapi nama dan email pelapornya diganti \"Data dihapus\". Akun (bila ada) dinonaktifkan dan disamarkan, dan email di catatan aktivitas disamarkan. Tindakan ini tidak bisa dibatalkan.",
+    "erased": "Data pribadi sudah dihapus",
+    "erasedSummary": "Data pribadi {{email}} di TestBoard Pasker ID sudah dihapus: {{results}} hasil uji, {{contacts}} kontak, dan {{logs}} catatan aktivitas disamarkan.",
+    "accountState": {
+      "ANONYMISED": "Akunnya dinonaktifkan dan disamarkan.",
+      "KEPT": "Akun Super Admin pemilik tetap ada.",
+      "NONE": "Tidak ada akun dengan email ini."
+    },
+    "notify": "Beri tahu pemiliknya bahwa datanya sudah dihapus (UU 27/2022 Pasal 45). Ringkasan di atas bisa disalin.",
+    "copy": "Salin ringkasan",
+    "copied": "Ringkasan disalin.",
+    "searchAgain": "Cari email lain"
+  },
+  "fileView": {
+    "title": "Berkas",
+    "download": "Unduh berkas",
+    "notReady": "Berkas ini belum siap atau tidak bisa dibuka.",
+    "uploaded": "Diunggah {{date}} oleh {{name}}"
   }
 }

@@ -79,7 +79,8 @@
     "youArePengguna": "You are a User in this project",
     "phaseCount": "phases",
     "phaseFolders": "Phase folders",
-    "uatList": "UAT list"
+    "uatList": "UAT list",
+    "adminPrivacy": "Personal data"
   },
   "shell": {
     "skipToContent": "Skip to main content",
@@ -2460,6 +2461,7 @@
       "tips": [
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
         "Results can be recorded without a UAT event too: open the scenario and press \"Record result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
+        "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download everything\" on the project home keeps the whole project in one ZIP.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size and theme."
       ]
@@ -2516,7 +2518,7 @@
       "steps": [
         {
           "title": "Users",
-          "body": "Create accounts and choose their role: User, Admin or Super Admin. Role changes always ask for confirmation."
+          "body": "Create accounts and choose their role: User, Admin or Super Admin. Role changes always ask for confirmation. Accounts can also be downloaded and imported from the Users page, without passwords."
         },
         {
           "title": "Account recovery",
@@ -2529,6 +2531,10 @@
         {
           "title": "Activity log",
           "body": "A record of who did what and when, across the website."
+        },
+        {
+          "title": "Personal data",
+          "body": "When someone asks for their data to be erased, look up their email here, check what is kept, then erase it. Test results stay; the name and email are anonymised."
         }
       ]
     },
@@ -3624,5 +3630,169 @@
       }
     },
     "source": "Source: Law No. 27 of 2022 on Personal Data Protection (JDIH BPK, in Indonesian)"
+  },
+  "transfer": {
+    "menu": "Download / Import",
+    "download": "Download",
+    "downloading": "Preparing the file",
+    "downloaded": "{{name}} downloaded.",
+    "hintXlsx": "Edit it and import it again.",
+    "hintZip": "With its files, as an archive or for another project.",
+    "hintImport": "Shows a preview before anything is saved.",
+    "personalNote": "Downloads hold personal data (names and emails). Keep them safe.",
+    "import": "Import",
+    "items": {
+      "scenarios": "Scenarios (Excel)",
+      "scenariosZip": "Scenarios + reference documents (ZIP)",
+      "results": "Test results (Excel)",
+      "resultsZip": "Test results + evidence photos (ZIP)",
+      "resultsOne": "This scenario's results (Excel)",
+      "resultsOneZip": "This scenario's results + evidence photos (ZIP)",
+      "bugs": "Problems (Excel)",
+      "bugsZip": "Problems + attachments (ZIP)",
+      "uat": "Participants, groups and results (Excel)",
+      "uatZip": "Participants, groups, results + evidence photos (ZIP)",
+      "accounts": "Accounts (Excel)"
+    },
+    "all": "Download everything (ZIP)",
+    "allHint": "Scenarios, results, problems, every UAT and all their files in one ZIP.",
+    "importTitle": {
+      "scenarios": "Import scenarios",
+      "results": "Import test results",
+      "bugs": "Import problems",
+      "uat": "Import participants and groups",
+      "accounts": "Import accounts"
+    },
+    "importIntro": {
+      "scenarios": "Use a file from Download (Excel or ZIP). Scenarios with the same code are updated as a new version, new codes are added, and new features are created.",
+      "results": "Each row becomes a new attempt. Photos are linked from their TestBoard link or read from the ZIP. Attempts that already exist are skipped.",
+      "bugs": "Problems with the same code are updated, new codes are added. Status changes follow the allowed status steps.",
+      "uat": "From the Participants and Groups sheets. Participants and groups are added or updated, nobody is removed. Table card codes are never downloaded or imported.",
+      "accounts": "New accounts are created without a password and activated with a link from a Super Admin. Only the Admin or User role can be set; Super Admins are never changed from a file."
+    },
+    "chooseFile": "File (.xlsx, .csv or .zip)",
+    "chooseFirst": "Choose the file first.",
+    "check": "Check the file",
+    "checking": "Checking",
+    "uploading": "Uploading {{percent}}%",
+    "apply": "Apply",
+    "applying": "Applying",
+    "another": "Choose another file",
+    "previewNote": "Nothing is saved yet. Check this list, then press Apply.",
+    "summary": "Summary",
+    "counts": {
+      "CREATE": "Added",
+      "UPDATE": "Updated",
+      "UNCHANGED": "Unchanged",
+      "SKIP": "Skipped",
+      "ERROR": "With problems"
+    },
+    "files": "Files: {{linked}} from TestBoard links, {{uploaded}} from the ZIP, {{missing}} not found.",
+    "showUnchanged": "Show unchanged rows",
+    "row": "Row {{row}}",
+    "firstRows": "Showing the first {{count}} rows; the numbers above cover all of them.",
+    "nothing": "Nothing to add or update.",
+    "done": "Import finished",
+    "doneBody": "{{create}} added, {{update}} updated, {{error}} failed.",
+    "options": {
+      "phase": "New scenarios go to",
+      "phaseFromFile": "The Phase named in the file",
+      "phaseNone": "Not in a Phase yet",
+      "destination": "Keep the results as",
+      "routine": "Without a UAT: a normal record on the scenario",
+      "newUat": "A new UAT: for an earlier event",
+      "uatName": "Name of the new UAT"
+    },
+    "errors": {
+      "NOT_RECOGNIZED": "This is not a TestBoard file for this data. Download one with Download / Import, change it, then import it. For older Excel files, use the Import wizard.",
+      "TYPE_NOT_ALLOWED": "Choose an .xlsx, .csv or .zip file.",
+      "CORRUPT": "The file cannot be read. Try saving it again in Excel.",
+      "NO_WORKBOOK": "This ZIP has no Excel file in it.",
+      "TOO_LARGE": "The file is too large.",
+      "EMPTY": "The file is empty.",
+      "SIGNATURE_MISMATCH": "The file content does not match its type.",
+      "TOO_MANY_FILES": "The ZIP holds too many files.",
+      "ARCHIVE_BOMB": "The ZIP is too large once opened.",
+      "DEMO_IMPORT": "Importing needs the server. The demo can only download.",
+      "EXPIRED": "The preview timed out. Choose the file again."
+    },
+    "messages": {
+      "NEW_FEATURE": "A new feature will be created: {{value}}",
+      "PHASE_NOT_FOUND": "Phase \"{{value}}\" not found; the scenario goes to Not in a Phase yet.",
+      "UNKNOWN_PRIORITY": "Unknown priority \"{{value}}\"; left as it is.",
+      "UNKNOWN_TYPE": "Unknown test type \"{{value}}\"; left as it is.",
+      "UNKNOWN_STATUS": "Unknown status \"{{value}}\"; left as it is.",
+      "STATUS_IGNORED": "Archiving is done in the app; the status is left as it is.",
+      "ARCHIVED": "This scenario is archived; restore it in the app first.",
+      "TITLE_REQUIRED": "A title is required (at least 3 letters).",
+      "EXPECTED_REQUIRED": "The expected result is required.",
+      "FEATURE_REQUIRED": "A feature code is required.",
+      "INVALID_CODE": "Code \"{{value}}\" cannot be used (letters, digits, dots and dashes only).",
+      "INVALID_FEATURE": "Feature code \"{{value}}\" cannot be used.",
+      "INVALID": "The {{value}} value does not fit.",
+      "DUPLICATE_IN_FILE": "Already in an earlier row.",
+      "FILES_MISSING": "{{value}} file(s) not found.",
+      "UNKNOWN_SCENARIO": "Scenario {{value}} is not in this project.",
+      "NO_PHASE": "This scenario is not in a Phase, so it cannot be in a UAT.",
+      "NOT_RECORDABLE": "Result \"{{value}}\" cannot be recorded; use As expected, Not as expected, Could not try or Skipped.",
+      "UNKNOWN_RESULT": "Unknown result \"{{value}}\".",
+      "BAD_TIME": "The test time cannot be read; the import time is used.",
+      "TIME_MISSING": "No test time; the import time is used.",
+      "ACTUAL_MISSING": "No actual result; taken from the notes.",
+      "REASON_MISSING": "No reason; taken from the actual result.",
+      "INVALID_EMAIL": "Email \"{{value}}\" is not valid and is not kept.",
+      "ALREADY_THERE": "This attempt already exists.",
+      "UNKNOWN_SEVERITY": "Unknown impact \"{{value}}\"; left as it is.",
+      "STATUS_NOT_ALLOWED": "The status change {{value}} does not follow the status steps; left as it is.",
+      "NAME_REQUIRED": "A name is required.",
+      "BAD_NUMBER": "Table number \"{{value}}\" does not fit (1 to 999).",
+      "FEATURE_NOT_IN_UAT": "Feature \"{{value}}\" is not in this UAT.",
+      "GROUP_NOT_FOUND": "Group \"{{value}}\" not found; the participant has no group.",
+      "ACCOUNT_LINKED": "Account {{value}} will be linked to this participant.",
+      "UNKNOWN_ROLE": "Unknown role \"{{value}}\"; left as it is.",
+      "NOT_A_PERSON": "This email belongs to a table card, not a person.",
+      "SUPER_ADMIN_MANUAL": "The Super Admin role is only set in the app.",
+      "SUPER_ADMIN": "Super Admins are not changed from a file."
+    }
+  },
+  "personalData": {
+    "nav": "Personal data",
+    "title": "Personal data",
+    "subtitle": "Look up what is kept about one email, then erase it when its owner asks (Law No. 27 of 2022, Article 8).",
+    "email": "Email",
+    "search": "Search",
+    "nothing": "Nothing is kept about this email.",
+    "account": "Account",
+    "accountNone": "No account uses this email.",
+    "accountPermanent": "This is the owner's Super Admin account; it is not erased here.",
+    "participations": "Takes part in {{count}} UAT(s)",
+    "counts": {
+      "results": "Test results as reporter",
+      "table_contacts": "Emails typed at a table",
+      "bug_contacts": "Problem reports with this contact",
+      "recovery_requests": "Forgotten email or password requests",
+      "login_records": "Sign-in records (for security)",
+      "activity_mentions": "Activity log entries naming this email"
+    },
+    "erase": "Erase this personal data",
+    "eraseTitle": "Erase the personal data of {{email}}?",
+    "eraseBody": "Test results and problems stay, but the reporter's name and email become \"Data dihapus\". The account (if any) is deactivated and anonymised, and the email in the activity log is masked. This cannot be undone.",
+    "erased": "Personal data erased",
+    "erasedSummary": "The personal data of {{email}} in TestBoard Pasker ID has been erased: {{results}} test results, {{contacts}} contacts and {{logs}} activity log entries anonymised.",
+    "accountState": {
+      "ANONYMISED": "The account was deactivated and anonymised.",
+      "KEPT": "The owner's Super Admin account stays.",
+      "NONE": "No account uses this email."
+    },
+    "notify": "Tell the owner that their data has been erased (Law No. 27 of 2022, Article 45). You can copy the summary above.",
+    "copy": "Copy the summary",
+    "copied": "Summary copied.",
+    "searchAgain": "Look up another email"
+  },
+  "fileView": {
+    "title": "File",
+    "download": "Download the file",
+    "notReady": "This file is not ready or cannot be opened.",
+    "uploaded": "Uploaded {{date}} by {{name}}"
   }
 }

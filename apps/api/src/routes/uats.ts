@@ -19,6 +19,7 @@ import {
   type WorkshopBoardDto,
   type WorkshopInboxItem,
 } from '@testboard/shared'
+import type { Context } from 'hono'
 import { Hono } from 'hono'
 import type { Pool, PoolConnection } from 'mysql2/promise'
 import { randomBytes } from 'node:crypto'
@@ -105,6 +106,70 @@ const duplicateName = () =>
 function phaseOf(uat: UatRow): string {
   if (!uat.cycle_id) throw invalid('cycle_id', 'This UAT has no Fase')
   return String(uat.cycle_id)
+}
+
+/**
+ * A new group of a UAT with its own table card (ADR 0016, 0019): a WORKSHOP account without a
+ * password, a free 6-digit code and the features it works on. Returns the group id.
+ */
+export async function insertGroup(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  uat: UatRow,
+  input: {
+    name: string
+    table_number?: number | null
+    valid_from?: string | null
+    valid_until: string
+  },
+  moduleIds: string[],
+): Promise<string> {
+  const cycleId = phaseOf(uat)
+  const runId = String(uat.id)
+  // The group signs in as its own account: no password, no e-mail login (ADR 0016).
+  const user = await execute(
+    conn,
+    `INSERT INTO users (display_name, email, password_hash, auth_provider, preferred_locale)
+     VALUES (?, ?, NULL, 'WORKSHOP', 'id')`,
+    [input.name, `meja-${randomBytes(9).toString('hex')}@meja.invalid`],
+  )
+  let id = ''
+  for (let attempt = 0; attempt < 5 && !id; attempt += 1) {
+    try {
+      const result = await execute(
+        conn,
+        `INSERT INTO workshop_tables
+           (project_id, cycle_id, run_id, user_id, name, table_number, access_code,
+            valid_from, valid_until, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          projectId,
+          cycleId,
+          runId,
+          insertedId(user),
+          input.name,
+          input.table_number ?? null,
+          await freeAccessCode(conn),
+          input.valid_from ? new Date(input.valid_from) : null,
+          new Date(input.valid_until),
+          c.get('auth')?.userId ?? null,
+        ],
+      )
+      id = insertedId(result)
+    } catch (error) {
+      if (!isDuplicateKey(error)) throw error
+      const sameName = await selectOne(
+        conn,
+        'SELECT 1 FROM workshop_tables WHERE run_id = ? AND name = ?',
+        [runId, input.name],
+      )
+      if (sameName) throw duplicateName()
+    }
+  }
+  if (!id) throw new AppError(503, 'SERVICE_UNAVAILABLE', 'Could not create the table card.')
+  await setTableModules(conn, id, moduleIds)
+  return id
 }
 
 /** Problems that belong to a UAT: reported by its groups, or found in its scenarios. */
@@ -524,53 +589,11 @@ export function uatRoutes(pool: Pool) {
   routes.post('/:runId/groups', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
-    const cycleId = phaseOf(uat)
     const runId = String(uat.id)
     const input = await parseBody(c, workshopTableCreateSchema)
     const moduleIds = await assertModules(pool, project.id, input.module_ids)
     const tableId = await withTransaction(pool, async (conn) => {
-      // The group signs in as its own account: no password, no e-mail login (ADR 0016).
-      const user = await execute(
-        conn,
-        `INSERT INTO users (display_name, email, password_hash, auth_provider, preferred_locale)
-         VALUES (?, ?, NULL, 'WORKSHOP', 'id')`,
-        [input.name, `meja-${randomBytes(9).toString('hex')}@meja.invalid`],
-      )
-      let id = ''
-      for (let attempt = 0; attempt < 5 && !id; attempt += 1) {
-        try {
-          const result = await execute(
-            conn,
-            `INSERT INTO workshop_tables
-               (project_id, cycle_id, run_id, user_id, name, table_number, access_code,
-                valid_from, valid_until, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              project.id,
-              cycleId,
-              runId,
-              insertedId(user),
-              input.name,
-              input.table_number ?? null,
-              await freeAccessCode(conn),
-              input.valid_from ? new Date(input.valid_from) : null,
-              new Date(input.valid_until),
-              c.get('auth')?.userId ?? null,
-            ],
-          )
-          id = insertedId(result)
-        } catch (error) {
-          if (!isDuplicateKey(error)) throw error
-          const sameName = await selectOne(
-            conn,
-            'SELECT 1 FROM workshop_tables WHERE run_id = ? AND name = ?',
-            [runId, input.name],
-          )
-          if (sameName) throw duplicateName()
-        }
-      }
-      if (!id) throw new AppError(503, 'SERVICE_UNAVAILABLE', 'Could not create the table card.')
-      await setTableModules(conn, id, moduleIds)
+      const id = await insertGroup(conn, c, project.id, uat, input, moduleIds)
       // People with an e-mail become User accounts right here (ADR 0018).
       await saveGroupMembers(conn, c, project.id, runId, id, input.members)
       await writeAudit(conn, c, {

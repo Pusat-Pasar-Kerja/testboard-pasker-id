@@ -11,6 +11,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { StartHere, TaskIntro } from '../components/project/StartHere'
+import { DownloadAllButton } from '../components/transfer/DownloadAllButton'
 import { useCurrentUser, useCycles, useDashboard, useProject } from '../hooks/queries'
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { formatNumber, formatPercent, formatShortDateTime, toLocale } from '../lib/format'
@@ -36,6 +37,7 @@ export function DashboardPage() {
         title={t('pages.dashboard.title')}
         subtitle={project.data?.name}
         crumbs={[{ label: code }]}
+        actions={manages && <DownloadAllButton code={code} />}
       />
 
       {project.data && data && manages && (

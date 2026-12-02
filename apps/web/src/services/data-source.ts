@@ -113,7 +113,18 @@ import type {
   UatFeatureAssigneesInput,
   UatFeatureAssignmentDto,
 } from '@testboard/shared'
+import type {
+  ExportQueryInput,
+  PersonalDataErased,
+  PersonalDataReport,
+  TransferKind,
+  TransferOutcome,
+  TransferPreview,
+} from '@testboard/shared'
 import type { ApiClient } from './api-client'
+
+/** What "Unduh" can give: one page's data, one UAT, or the whole project as a ZIP. */
+export type ExportWhat = TransferKind | 'all'
 
 export interface PageQuery {
   page?: number
@@ -431,6 +442,36 @@ export interface DataSource {
 
   // Import (Milestone 6, ADR 0009)
   uploadImport(projectCode: string, file: File, options?: UploadOptions): Promise<ImportJobDto>
+
+  // ADR 0022: a project's data as TestBoard files, and back
+  /** "Unduh": Excel, or a ZIP with the files it lists. */
+  exportProjectData(
+    projectCode: string,
+    what: ExportWhat,
+    query: ExportQueryInput,
+  ): Promise<{ blob: Blob; filename: string }>
+  /** "Impor": checks the file and says what would change; nothing is written yet. */
+  previewImport(
+    projectCode: string,
+    kind: TransferKind,
+    file: File,
+    options: Record<string, string>,
+    upload?: UploadOptions,
+  ): Promise<TransferPreview>
+  /** "Terapkan": writes what the preview showed, re-checked against the current data. */
+  applyImport(
+    projectCode: string,
+    kind: TransferKind,
+    token: string,
+    options: Record<string, string>,
+  ): Promise<TransferOutcome>
+  /** Website accounts (Super Admin). */
+  exportAccounts(locale: 'id' | 'en'): Promise<{ blob: Blob; filename: string }>
+  previewAccountImport(file: File, upload?: UploadOptions): Promise<TransferPreview>
+  applyAccountImport(token: string): Promise<TransferOutcome>
+  // ADR 0023: "Data pribadi" (Super Admin)
+  searchPersonalData(email: string): Promise<PersonalDataReport>
+  erasePersonalData(email: string): Promise<PersonalDataErased>
   listImports(projectCode: string, query?: PageQuery): Promise<Paginated<ImportJobDto>>
   getImport(projectCode: string, jobId: string): Promise<ImportJobDto>
   configureImport(
@@ -795,6 +836,36 @@ export function createHttpDataSource(client: ApiClient): DataSource {
       const target = options?.target === 'DEFECTS' ? '?target=DEFECTS' : ''
       return client.upload(`${p(code)}/imports${target}`, form, options)
     },
+    exportProjectData: async (code, what, query) => {
+      const file = await client.download(
+        `${p(code)}/transfer/export/${what}${toQueryString(query as Record<string, string>)}`,
+      )
+      return { blob: file.blob, filename: file.filename ?? `testboard-${code}-${what}.xlsx` }
+    },
+    previewImport: (code, kind, file, options, upload) => {
+      const form = new FormData()
+      form.append('file', file, file.name)
+      return client.upload(
+        `${p(code)}/transfer/import/${kind}/preview${toQueryString(options)}`,
+        form,
+        upload,
+      )
+    },
+    applyImport: (code, kind, token, options) =>
+      client.post(`${p(code)}/transfer/import/${kind}/apply`, { token, options }),
+    exportAccounts: async (locale) => {
+      const file = await client.download(`/admin/transfer/export/accounts?locale=${locale}`)
+      return { blob: file.blob, filename: file.filename ?? 'testboard-akun.xlsx' }
+    },
+    previewAccountImport: (file, upload) => {
+      const form = new FormData()
+      form.append('file', file, file.name)
+      return client.upload('/admin/transfer/import/accounts/preview', form, upload)
+    },
+    applyAccountImport: (token) =>
+      client.post('/admin/transfer/import/accounts/apply', { token, options: {} }),
+    searchPersonalData: (email) => client.get(`/admin/privacy${toQueryString({ email })}`),
+    erasePersonalData: (email) => client.post('/admin/privacy/erase', { email, confirm: true }),
     listImports: (code, query) => client.get(`${p(code)}/imports${toQueryString(query)}`),
     getImport: (code, id) => client.get(`${p(code)}/imports/${seg(id)}`),
     configureImport: (code, id, config) =>

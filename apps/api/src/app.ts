@@ -23,6 +23,7 @@ import {
 } from './lib/errors.js'
 import { createFileService, type FileService } from './files/pipeline.js'
 import { ImportStore } from './imports/analyze.js'
+import { ImportStaging } from './transfer/staging.js'
 import { readAppVersion } from './lib/version.js'
 import { taskRoutes } from './routes/tasks.js'
 import { createSettingsService, type SettingsService } from './settings/service.js'
@@ -32,6 +33,8 @@ import { healthRoutes } from './routes/health.js'
 import { projectRoutes } from './routes/projects.js'
 import { publicRoutes } from './routes/public.js'
 import { recoveryAdminRoutes, recoveryPublicRoutes } from './routes/recovery.js'
+import { privacyRoutes } from './routes/privacy.js'
+import { adminTransferRoutes } from './routes/transfer.js'
 import { workshopRoutes } from './routes/workshop.js'
 import type { AppEnv } from './types.js'
 
@@ -55,7 +58,8 @@ function publicSettings(all: SiteSettings): PublicSiteSettings {
   ) as PublicSiteSettings
 }
 
-const UPLOAD_PATH = /(\/projects\/[^/]+\/(files|imports)|\/workshop\/files)\/?$/
+const UPLOAD_PATH =
+  /(\/projects\/[^/]+\/(files|imports|transfer\/import\/[a-z]+\/preview)|\/workshop\/files|\/admin\/transfer\/import\/accounts\/preview)\/?$/
 
 /** What a workshop table card may reach: Mode Mudah, the public pages and its own session. */
 const TABLE_ALLOWED =
@@ -113,7 +117,13 @@ export function createApp({
     api.route('/public', publicRoutes(pool, fileService))
     api.route('/workshop', workshopRoutes(pool, config, settings, fileService))
     api.route('/', recoveryPublicRoutes(pool))
-    api.route('/', projectRoutes(pool, fileService, new ImportStore(config.storageDir), settings))
+    const staging = new ImportStaging(config.storageDir)
+    api.route(
+      '/',
+      projectRoutes(pool, fileService, new ImportStore(config.storageDir), settings, staging),
+    )
+    api.route('/admin', adminTransferRoutes(pool, fileService, staging))
+    api.route('/admin', privacyRoutes(pool))
     api.route('/admin', adminRoutes(pool, settings))
     api.route('/admin', recoveryAdminRoutes(pool, settings))
   } else {

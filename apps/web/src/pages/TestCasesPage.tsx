@@ -1,6 +1,7 @@
 import { CopyCheck, FolderKanban, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ScenarioList } from '../components/scenario/ScenarioList'
+import { DataMenu } from '../components/transfer/DataMenu'
 import { ButtonLink } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
 import { useCan } from '../hooks/permissions'
@@ -28,6 +29,21 @@ export function TestCasesPage() {
         ]}
         actions={
           <>
+            {can('report.export') && (
+              <DataMenu
+                code={code}
+                exports={[
+                  { what: 'scenarios', format: 'xlsx', label: t('transfer.items.scenarios') },
+                  { what: 'scenarios', format: 'zip', label: t('transfer.items.scenariosZip') },
+                  { what: 'results', format: 'xlsx', label: t('transfer.items.results') },
+                  { what: 'results', format: 'zip', label: t('transfer.items.resultsZip') },
+                ]}
+                imports={[
+                  { kind: 'scenarios', label: t('transfer.importTitle.scenarios') },
+                  { kind: 'results', label: t('transfer.importTitle.results') },
+                ]}
+              />
+            )}
             <ButtonLink to={projectPath(code, 'fase')} icon={FolderKanban} variant="secondary">
               {t('phases.openFolders')}
             </ButtonLink>

@@ -142,6 +142,7 @@ import {
 } from './mock-reports'
 import { createMockRecovery } from './mock-recovery'
 import { createMockUat, mayAnswer, takesPart } from './mock-uat'
+import { createMockTransfer } from './mock-transfer'
 import { createMockWorkshop, removeWhere, type WorkshopDeps } from './mock-workshop'
 import type {
   AddRunCasesResult,
@@ -1423,6 +1424,14 @@ export function createMockDataSource(
   const workshop = createMockWorkshop(workshopDeps)
   /** Fase > Fitur > Skenario and the UATs (ADR 0019); shares the workshop helpers. */
   const uat = createMockUat(workshopDeps, workshop.core)
+  /** "Unduh" and "Data pribadi" (ADR 0022, 0023). */
+  const transfer = createMockTransfer({
+    db,
+    delay,
+    project,
+    requireRole,
+    isSuperAdmin: () => superAdmins.has(db.currentUserId),
+  })
   /** A Pengguna reaches only the UATs (runs) they take part in; managers reach every one. */
   const reachesRun = (projectId: string, runId: string) =>
     isLeadIn(projectId) || takesPart(db, runId, db.currentUserId)
@@ -3140,6 +3149,7 @@ export function createMockDataSource(
     ...recovery.methods,
     ...workshop.methods,
     ...uat.methods,
+    ...transfer,
 
     // ---- Bulk actions (ADR 0013): each item through the single-item rules -----------
     bulkDefects: async (code, input) => {

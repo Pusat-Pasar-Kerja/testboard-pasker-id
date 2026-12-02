@@ -204,6 +204,8 @@ export interface ExecutionActor {
   /** "Dilaporkan oleh" when the request leaves it out: the account, or the table member. */
   reporterName?: string | null
   reporterEmail?: string | null
+  /** Imports only: when the result was recorded (the server's clock otherwise). */
+  testedAt?: string | null
 }
 
 /**
@@ -252,7 +254,7 @@ export async function recordExecution(
     `INSERT INTO test_executions (run_case_id, attempt_number, execution_kind, result_status, actual_result,
                                   notes, tester_id, legacy_tester_name, reporter_name, reporter_email,
                                   tested_at, browser_name, device_name, operating_system)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, UTC_TIMESTAMP(3)), ?, ?, ?)`,
     [
       runCaseId,
       attempt,
@@ -266,6 +268,7 @@ export async function recordExecution(
       input.reporter_name
         ? (input.reporter_email ?? null)
         : (input.reporter_email ?? actor.reporterEmail ?? null),
+      actor.testedAt ? new Date(actor.testedAt) : null,
       input.browser_name ?? null,
       input.device_name ?? null,
       input.operating_system ?? null,

@@ -2,6 +2,28 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.4.0] - 2026-12-02
+
+Ekspor dan impor di semua fitur, "Unduh semua" per proyek, dan alat hapus data pribadi. Tanpa migration.
+
+### Ditambahkan
+
+- **Unduh / Impor di setiap halaman data** (ADR 0022): Fase, Fitur, Semua skenario, Bug Reporting, UAT, dan tab Hasil skenario. Unduhan berupa Excel, atau ZIP beserta berkasnya (dokumen acuan, foto bukti, lampiran masalah). Judul kolom mengikuti bahasa pengunduh, dan berkasnya bisa diubah lalu diimpor lagi.
+- **Link ke setiap foto** di dalam Excel. Link membuka halaman berkas di TestBoard bagi anggota proyek yang sudah masuk. Saat berkas diimpor lagi, foto ditautkan ulang dari link itu tanpa diunggah ulang; pada ZIP, foto dibaca dari dalam ZIP sehingga bisa dipindah ke proyek lain.
+- **Impor dengan pratinjau.** Sebelum apa pun disimpan, terlihat baris mana yang ditambah, diperbarui, tidak berubah, dilewati, atau bermasalah, beserta alasannya. "Terapkan" memeriksa ulang berkas yang sama terhadap data terbaru.
+  - Skenario: kode yang sama diperbarui sebagai versi baru, kode baru ditambahkan ke Fase yang dipilih, fitur yang belum ada dibuat otomatis.
+  - Hasil uji: setiap baris menjadi satu percobaan, dimasukkan ke "Tanpa UAT" atau ke UAT baru (untuk data acara lama). Percobaan yang sudah ada dilewati, sehingga berkas yang sama aman diimpor dua kali.
+  - Masalah: kode yang sama diperbarui, perubahan status mengikuti alur yang sah.
+  - UAT: peserta, kelompok dengan nomor meja, dan fitur yang ditugaskan; ditambah atau diperbarui, tidak pernah dihapus. Kode kartu meja tidak pernah ikut diunduh.
+- **Unduh semua** di Beranda proyek: satu ZIP berisi skenario, hasil, masalah, setiap UAT, dan semua berkasnya. ZIP dikirim sambil disusun, sehingga server tetap ringan.
+- **Akun** (Super Admin): unduh dan impor di halaman Pengguna, tanpa kata sandi. Akun baru belum aktif dan diaktifkan dengan tautan; peran Super Admin tidak pernah diubah dari berkas.
+- **Data pribadi** (Super Admin, ADR 0023): cari satu email, lihat apa saja yang tersimpan, lalu hapus bila pemiliknya meminta. Hasil uji dan masalah tetap ada, tetapi nama dan email pelapornya disamarkan; akunnya (bila ada) dinonaktifkan dan disamarkan; email di log aktivitas disamarkan. Ringkasannya bisa disalin untuk memberi tahu pemiliknya.
+
+### Diubah
+
+- Setiap unduhan dan impor tercatat di log aktivitas.
+- Panduan menjelaskan Unduh / Impor dan Data pribadi.
+
 ## [1.3.0] - 2026-12-02
 
 Hasil uji kini bisa dicatat tanpa UAT, setiap hasil mencatat siapa pelapornya, dan ada halaman Kebijakan Privasi. Ada satu migration (`0018`) yang hanya menambah kolom.

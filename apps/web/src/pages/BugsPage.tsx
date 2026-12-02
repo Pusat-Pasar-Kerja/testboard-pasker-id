@@ -16,6 +16,7 @@ import { Badge } from '../components/ui/Badge'
 import { Tabs } from '../components/ui/Tabs'
 import { useBugReporting, usePublicReports } from '../hooks/structure-queries'
 import { BugBulkActions } from '../components/bulk/BugBulkActions'
+import { DataMenu } from '../components/transfer/DataMenu'
 import { BulkBar, BulkReport } from '../components/ui/BulkBar'
 import {
   DefectPriorityBadge,
@@ -327,6 +328,16 @@ export function BugsPage() {
         }
         actions={
           <>
+            {can('report.export') && (
+              <DataMenu
+                code={code}
+                exports={[
+                  { what: 'bugs', format: 'xlsx', label: t('transfer.items.bugs') },
+                  { what: 'bugs', format: 'zip', label: t('transfer.items.bugsZip') },
+                ]}
+                imports={[{ kind: 'bugs', label: t('transfer.importTitle.bugs') }]}
+              />
+            )}
             {isPublic && (
               <Link
                 to={`/publik/masalah/${encodeURIComponent(code)}`}

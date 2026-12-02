@@ -121,6 +121,10 @@ const pages: RouteObject[] = [
         ...page(async () => (await import('./pages/AdminAuditPage')).AdminAuditPage),
       },
       {
+        path: '/admin/privacy',
+        ...page(async () => (await import('./pages/AdminPrivacyPage')).AdminPrivacyPage),
+      },
+      {
         path: '/projects/:projectCode',
         element: <ProjectGate />,
         children: [
@@ -128,6 +132,10 @@ const pages: RouteObject[] = [
           {
             path: 'dashboard',
             ...page(async () => (await import('./pages/DashboardPage')).DashboardPage),
+          },
+          {
+            path: 'berkas/:fileId',
+            ...page(async () => (await import('./pages/FileViewPage')).FileViewPage),
           },
           {
             path: 'search',

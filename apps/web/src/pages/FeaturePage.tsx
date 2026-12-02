@@ -2,6 +2,7 @@ import { FileUp, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { ScenarioList } from '../components/scenario/ScenarioList'
+import { DataMenu } from '../components/transfer/DataMenu'
 import { ButtonLink } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
@@ -55,6 +56,56 @@ export function FeaturePage() {
         actions={
           can('case.write') && (
             <>
+              <DataMenu
+                code={code}
+                exports={[
+                  {
+                    what: 'scenarios',
+                    format: 'xlsx',
+                    label: t('transfer.items.scenarios'),
+                    query: {
+                      cycle: unassigned ? 'none' : cycleId,
+                      module: feature.module.module_code,
+                    },
+                  },
+                  {
+                    what: 'scenarios',
+                    format: 'zip',
+                    label: t('transfer.items.scenariosZip'),
+                    query: {
+                      cycle: unassigned ? 'none' : cycleId,
+                      module: feature.module.module_code,
+                    },
+                  },
+                  {
+                    what: 'results',
+                    format: 'xlsx',
+                    label: t('transfer.items.results'),
+                    query: {
+                      cycle: unassigned ? 'none' : cycleId,
+                      module: feature.module.module_code,
+                    },
+                  },
+                  {
+                    what: 'results',
+                    format: 'zip',
+                    label: t('transfer.items.resultsZip'),
+                    query: {
+                      cycle: unassigned ? 'none' : cycleId,
+                      module: feature.module.module_code,
+                    },
+                  },
+                ]}
+                imports={[
+                  {
+                    kind: 'scenarios',
+                    label: t('transfer.importTitle.scenarios'),
+                    cycle: unassigned ? 'none' : cycleId,
+                    module: feature.module.module_code,
+                  },
+                  { kind: 'results', label: t('transfer.importTitle.results') },
+                ]}
+              />
               <ButtonLink to={projectPath(code, 'imports')} icon={FileUp} variant="secondary">
                 {t('phases.import')}
               </ButtonLink>

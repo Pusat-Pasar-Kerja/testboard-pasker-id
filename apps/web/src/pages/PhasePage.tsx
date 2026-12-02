@@ -20,6 +20,7 @@ import { FeatureTransferDialog } from '../components/phase/FeatureTransferDialog
 import { PhaseFormDialog } from '../components/phase/PhaseFormDialog'
 import { CycleStatusBadge } from '../components/status/StatusBadges'
 import { UatCard } from '../components/uat/UatCard'
+import { DataMenu } from '../components/transfer/DataMenu'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { SelectField } from '../components/ui/Form'
@@ -281,6 +282,45 @@ export function PhasePage() {
         badges={phase.status_code ? <CycleStatusBadge status={phase.status_code} /> : undefined}
         actions={
           <>
+            {can('report.export') && (
+              <DataMenu
+                code={code}
+                exports={[
+                  {
+                    what: 'scenarios',
+                    format: 'xlsx',
+                    label: t('transfer.items.scenarios'),
+                    query: { cycle: unassigned ? 'none' : cycleId },
+                  },
+                  {
+                    what: 'scenarios',
+                    format: 'zip',
+                    label: t('transfer.items.scenariosZip'),
+                    query: { cycle: unassigned ? 'none' : cycleId },
+                  },
+                  {
+                    what: 'results',
+                    format: 'xlsx',
+                    label: t('transfer.items.results'),
+                    query: { cycle: unassigned ? 'none' : cycleId },
+                  },
+                  {
+                    what: 'results',
+                    format: 'zip',
+                    label: t('transfer.items.resultsZip'),
+                    query: { cycle: unassigned ? 'none' : cycleId },
+                  },
+                ]}
+                imports={[
+                  {
+                    kind: 'scenarios',
+                    label: t('transfer.importTitle.scenarios'),
+                    cycle: unassigned ? 'none' : cycleId,
+                  },
+                  { kind: 'results', label: t('transfer.importTitle.results') },
+                ]}
+              />
+            )}
             <ButtonLink to={listPath} icon={ListChecks} variant="secondary">
               {t('phases.listScenarios')}
             </ButtonLink>

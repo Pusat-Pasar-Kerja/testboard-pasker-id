@@ -155,12 +155,16 @@ async function jobDto(row: JobRow, store: ImportStore, full: boolean): Promise<I
 }
 
 /** Receive one source file (multipart field "file") into quarantine. */
-async function receiveSource(c: Context<AppEnv>, files: FileService) {
+export async function receiveSource(
+  c: Context<AppEnv>,
+  files: FileService,
+  maxBytes: number = IMPORT_LIMITS.fileBytes,
+) {
   const contentType = c.req.header('Content-Type') ?? ''
   if (!/^multipart\/form-data/i.test(contentType)) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Use multipart/form-data with a "file".')
   }
-  if (Number(c.req.header('Content-Length') ?? '0') > IMPORT_LIMITS.fileBytes + 64 * 1024) {
+  if (Number(c.req.header('Content-Length') ?? '0') > maxBytes + 64 * 1024) {
     throw new AppError(413, 'PAYLOAD_TOO_LARGE', 'The file is larger than allowed.')
   }
   const body = c.req.raw.body
@@ -170,7 +174,7 @@ async function receiveSource(c: Context<AppEnv>, files: FileService) {
   await new Promise<void>((resolve, reject) => {
     const parser = busboy({
       headers: { 'content-type': contentType },
-      limits: { files: 1, fileSize: IMPORT_LIMITS.fileBytes, fields: 5, parts: 6 },
+      limits: { files: 1, fileSize: maxBytes, fields: 5, parts: 6 },
     })
     parser.on('file', (_field, stream, info) => {
       const path = files.storage.tempPath()

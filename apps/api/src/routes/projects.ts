@@ -42,6 +42,8 @@ import { testCaseRoutes } from './test-cases.js'
 import { bugReportingRoutes } from './bug-reporting.js'
 import { phaseRoutes } from './phases.js'
 import { uatRoutes } from './uats.js'
+import { transferRoutes } from './transfer.js'
+import type { ImportStaging } from '../transfer/staging.js'
 
 interface ProjectRow {
   id: string
@@ -98,6 +100,7 @@ export function projectRoutes(
   files: FileService,
   imports: ImportStore,
   settings: SettingsService,
+  staging: ImportStaging,
 ) {
   const routes = new Hono<AppEnv>()
 
@@ -204,6 +207,7 @@ export function projectRoutes(
   scoped.route('/files', fileRoutes(pool, files))
   scoped.route('/executions', executionRoutes(pool))
   scoped.route('/imports', importRoutes(pool, files, imports))
+  scoped.route('/transfer', transferRoutes(pool, files, staging))
 
   routes.route('/projects/:projectCode', scoped)
   return routes

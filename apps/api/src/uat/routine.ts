@@ -8,7 +8,7 @@ import { snapshotOf } from '../routes/runs-write.js'
  * scenario history, reports and evidence keep a single place for every result.
  */
 
-interface RoutineCaseRow {
+export interface RoutineCaseRow {
   id: string
   cycle_id: string | null
   cycle_code: string | null
@@ -28,7 +28,7 @@ interface RoutineCaseRow {
 }
 
 /** A run code nobody uses yet in this project: RUTIN-SIKLUS-1, then RUTIN-SIKLUS-1-2, ... */
-async function freeRunCode(db: Db, projectId: string, base: string): Promise<string> {
+export async function freeRunCode(db: Db, projectId: string, base: string): Promise<string> {
   const taken = new Set(
     (
       await select<{ run_code: string }>(
@@ -93,11 +93,43 @@ export async function ensureRoutineRunCase(
     run = { id: String(insertedId(created)) }
   }
 
+  return placeInRun(conn, String(run.id), row)
+}
+
+/** The scenario as a run needs it (for its frozen copy), or null when it is not in the project. */
+export async function caseForRun(
+  conn: Db,
+  projectId: string,
+  caseId: string,
+): Promise<RoutineCaseRow | null> {
+  return selectOne<RoutineCaseRow>(
+    conn,
+    `SELECT tc.id, tc.cycle_id, c.cycle_code, tc.case_code, tc.title, m.module_code, tc.category,
+            tc.priority_code, tc.test_type_code, tc.actor_label, tc.preconditions,
+            tc.test_steps_text, tc.expected_result, tc.source_locale, tc.case_status,
+            tc.current_version
+       FROM test_cases tc
+       LEFT JOIN modules m ON m.id = tc.module_id
+       LEFT JOIN test_cycles c ON c.id = tc.cycle_id
+      WHERE tc.id = ? AND tc.project_id = ?`,
+    [caseId, projectId],
+  )
+}
+
+/**
+ * Put a scenario in a run with a copy of its current version (or bring an older copy up to
+ * date) and return where to record its result.
+ */
+export async function placeInRun(
+  conn: Db,
+  runId: string,
+  row: RoutineCaseRow,
+): Promise<RoutineRunCase> {
   const snapshot = JSON.stringify(snapshotOf(row))
   const existing = await selectOne<{ id: string; case_version: number }>(
     conn,
     'SELECT id, case_version FROM test_run_cases WHERE test_run_id = ? AND test_case_id = ? FOR UPDATE',
-    [run.id, row.id],
+    [runId, row.id],
   )
   if (existing) {
     if (Number(existing.case_version) !== Number(row.current_version)) {
@@ -107,18 +139,18 @@ export async function ensureRoutineRunCase(
         [row.current_version, snapshot, existing.id],
       )
     }
-    return { run_id: String(run.id), run_case_id: String(existing.id) }
+    return { run_id: runId, run_case_id: String(existing.id) }
   }
   const last = await selectOne<{ m: number | null }>(
     conn,
     'SELECT MAX(sort_order) AS m FROM test_run_cases WHERE test_run_id = ?',
-    [run.id],
+    [runId],
   )
   const added = await execute(
     conn,
     `INSERT INTO test_run_cases (test_run_id, test_case_id, assigned_to, case_version, case_snapshot_json, sort_order)
      VALUES (?, ?, NULL, ?, ?, ?)`,
-    [run.id, row.id, row.current_version, snapshot, Number(last?.m ?? 0) + 1],
+    [runId, row.id, row.current_version, snapshot, Number(last?.m ?? 0) + 1],
   )
-  return { run_id: String(run.id), run_case_id: String(insertedId(added)) }
+  return { run_id: runId, run_case_id: String(insertedId(added)) }
 }

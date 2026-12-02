@@ -181,7 +181,7 @@ type DefectUpdateBody = z.output<typeof defectUpdateSchema>
 type DefectStatusBody = z.output<typeof defectStatusSchema>
 
 /** Edit one bug (field rights per role). Validation happens before any write. */
-async function applyDefectUpdate(
+export async function applyDefectUpdate(
   conn: PoolConnection,
   c: Context<AppEnv>,
   defectId: string,

@@ -115,6 +115,29 @@ export const CODE_LABELS = {
 
 export type CodeGroup = keyof typeof CODE_LABELS
 
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+/**
+ * The code behind a label in either language, or the code itself ("Tidak sesuai", "Not as
+ * expected" and "FAILED" all give FAILED). Used to read downloaded files back in; null when
+ * nothing matches.
+ */
+export function codeFromLabel(group: CodeGroup, text: string | null | undefined): string | null {
+  if (!text?.trim()) return null
+  const wanted = plain(text)
+  for (const labels of Object.values(CODE_LABELS[group]) as Record<string, string>[]) {
+    for (const [code, label] of Object.entries(labels)) {
+      if (plain(label) === wanted || plain(code) === wanted) return code
+    }
+  }
+  return null
+}
+
 /** Label for a code; unknown codes are returned unchanged so data is never hidden. */
 export function codeLabel(
   group: CodeGroup,

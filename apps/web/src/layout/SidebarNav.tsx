@@ -22,6 +22,7 @@ import {
   Users,
   UsersRound,
   type LucideIcon,
+  UserX,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +43,7 @@ const ADMIN_ITEMS = [
   { key: 'adminRecovery', path: '/admin/recovery', icon: KeyRound },
   { key: 'adminSettings', path: '/admin/settings', icon: Settings2 },
   { key: 'adminAudit', path: '/admin/audit', icon: History },
+  { key: 'adminPrivacy', path: '/admin/privacy', icon: UserX },
 ] as const
 
 /** Project tools for the people who manage it, below the Drive-like tree. */

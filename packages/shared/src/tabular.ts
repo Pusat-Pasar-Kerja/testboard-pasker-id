@@ -163,72 +163,105 @@ export interface ZipOptions {
   date?: Date
 }
 
+/** DOS time and date fields of a ZIP entry (local time, 2-second steps). */
+export function zipDosTime(date: Date): { time: number; date: number } {
+  return {
+    time: (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1),
+    date:
+      ((Math.max(date.getFullYear(), 1980) - 1980) << 9) |
+      ((date.getMonth() + 1) << 5) |
+      date.getDate(),
+  }
+}
+
+export interface ZipEntryInfo {
+  /** UTF-8 bytes of the entry name. */
+  name: Uint8Array
+  crc: number
+  /** Original size and size as stored (compressed or not). */
+  size: number
+  storedSize: number
+  method: 0 | 8
+  dos: { time: number; date: number }
+  /** Where the local header starts. */
+  offset: number
+}
+
+/** Local header and central directory record of one entry (UTF-8 names, no ZIP64). */
+export function zipEntryHeaders(entry: ZipEntryInfo): { local: Uint8Array; central: Uint8Array } {
+  const { name } = entry
+  const local = new Uint8Array(30 + name.length)
+  const lv = new DataView(local.buffer)
+  lv.setUint32(0, 0x04034b50, true)
+  lv.setUint16(4, 20, true)
+  lv.setUint16(6, 0x0800, true) // UTF-8 names
+  lv.setUint16(8, entry.method, true)
+  lv.setUint16(10, entry.dos.time, true)
+  lv.setUint16(12, entry.dos.date, true)
+  lv.setUint32(14, entry.crc, true)
+  lv.setUint32(18, entry.storedSize, true)
+  lv.setUint32(22, entry.size, true)
+  lv.setUint16(26, name.length, true)
+  local.set(name, 30)
+
+  const central = new Uint8Array(46 + name.length)
+  const cv = new DataView(central.buffer)
+  cv.setUint32(0, 0x02014b50, true)
+  cv.setUint16(4, 20, true)
+  cv.setUint16(6, 20, true)
+  cv.setUint16(8, 0x0800, true)
+  cv.setUint16(10, entry.method, true)
+  cv.setUint16(12, entry.dos.time, true)
+  cv.setUint16(14, entry.dos.date, true)
+  cv.setUint32(16, entry.crc, true)
+  cv.setUint32(20, entry.storedSize, true)
+  cv.setUint32(24, entry.size, true)
+  cv.setUint16(28, name.length, true)
+  cv.setUint32(42, entry.offset, true)
+  central.set(name, 46)
+  return { local, central }
+}
+
+/** End of central directory record. */
+export function zipEndRecord(count: number, centralSize: number, centralOffset: number) {
+  const end = new Uint8Array(22)
+  const ev = new DataView(end.buffer)
+  ev.setUint32(0, 0x06054b50, true)
+  ev.setUint16(8, count, true)
+  ev.setUint16(10, count, true)
+  ev.setUint32(12, centralSize, true)
+  ev.setUint32(16, centralOffset, true)
+  return end
+}
+
 /** Minimal ZIP writer (stored or deflated entries, UTF-8 names, no ZIP64). */
 export function buildZip(
   entries: { name: string; data: Uint8Array }[],
   options: ZipOptions = {},
 ): Uint8Array<ArrayBuffer> {
-  const date = options.date ?? new Date()
-  const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1)
-  const dosDate =
-    ((Math.max(date.getFullYear(), 1980) - 1980) << 9) |
-    ((date.getMonth() + 1) << 5) |
-    date.getDate()
+  const dos = zipDosTime(options.date ?? new Date())
   const locals: Uint8Array[] = []
   const centrals: Uint8Array[] = []
   let offset = 0
   for (const entry of entries) {
-    const name = encoder.encode(entry.name)
-    const crc = crc32(entry.data)
     const compressed = options.deflate ? options.deflate(entry.data) : entry.data
     const deflated = options.deflate !== undefined && compressed.length < entry.data.length
     const body = deflated ? compressed : entry.data
-    const method = deflated ? 8 : 0
-
-    const local = new Uint8Array(30 + name.length)
-    const lv = new DataView(local.buffer)
-    lv.setUint32(0, 0x04034b50, true)
-    lv.setUint16(4, 20, true)
-    lv.setUint16(6, 0x0800, true) // UTF-8 names
-    lv.setUint16(8, method, true)
-    lv.setUint16(10, dosTime, true)
-    lv.setUint16(12, dosDate, true)
-    lv.setUint32(14, crc, true)
-    lv.setUint32(18, body.length, true)
-    lv.setUint32(22, entry.data.length, true)
-    lv.setUint16(26, name.length, true)
-    local.set(name, 30)
-
-    const central = new Uint8Array(46 + name.length)
-    const cv = new DataView(central.buffer)
-    cv.setUint32(0, 0x02014b50, true)
-    cv.setUint16(4, 20, true)
-    cv.setUint16(6, 20, true)
-    cv.setUint16(8, 0x0800, true)
-    cv.setUint16(10, method, true)
-    cv.setUint16(12, dosTime, true)
-    cv.setUint16(14, dosDate, true)
-    cv.setUint32(16, crc, true)
-    cv.setUint32(20, body.length, true)
-    cv.setUint32(24, entry.data.length, true)
-    cv.setUint16(28, name.length, true)
-    cv.setUint32(42, offset, true)
-    central.set(name, 46)
-
+    const { local, central } = zipEntryHeaders({
+      name: encoder.encode(entry.name),
+      crc: crc32(entry.data),
+      size: entry.data.length,
+      storedSize: body.length,
+      method: deflated ? 8 : 0,
+      dos,
+      offset,
+    })
     locals.push(local, body)
     centrals.push(central)
     offset += local.length + body.length
   }
   const centralSize = centrals.reduce((sum, c) => sum + c.length, 0)
-  const end = new Uint8Array(22)
-  const ev = new DataView(end.buffer)
-  ev.setUint32(0, 0x06054b50, true)
-  ev.setUint16(8, entries.length, true)
-  ev.setUint16(10, entries.length, true)
-  ev.setUint32(12, centralSize, true)
-  ev.setUint32(16, offset, true)
-
-  const parts = [...locals, ...centrals, end]
+  const parts = [...locals, ...centrals, zipEndRecord(entries.length, centralSize, offset)]
   const out = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0))
   let at = 0
   for (const part of parts) {
