@@ -69,7 +69,8 @@ function FeatureFolders({
   const toggle = (id: string) =>
     setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
   return (
-    <div className="space-y-3">
+    // The number of columns follows the room the folders really have, not the screen.
+    <div className="@container space-y-3">
       {canMove && chosen.length > 0 && (
         <div
           role="region"
@@ -99,7 +100,7 @@ function FeatureFolders({
       )}
       <ul
         aria-label={t('phases.featuresHeading')}
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-3"
       >
         {phase.features.map((feature) => {
           const id = feature.module.id

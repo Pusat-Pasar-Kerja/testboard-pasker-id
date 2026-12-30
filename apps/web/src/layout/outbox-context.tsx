@@ -118,7 +118,7 @@ function OutboxBanner({
             type="button"
             onClick={() => void onFlush()}
             disabled={flushing}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-warning px-4 font-semibold text-white disabled:opacity-60"
+            className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-warning px-4 font-semibold text-white disabled:opacity-60"
           >
             {flushing ? (
               <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />

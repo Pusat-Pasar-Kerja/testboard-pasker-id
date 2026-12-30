@@ -10,7 +10,7 @@ import type { TabularSheet, TabularValue } from './tabular.js'
  * are read back, so a downloaded file can be edited and imported again.
  */
 
-export const TRANSFER_KINDS = ['scenarios', 'results', 'bugs', 'uat'] as const
+export const TRANSFER_KINDS = ['scenarios', 'results', 'bugs', 'uat', 'devitems'] as const
 export type TransferKind = (typeof TRANSFER_KINDS)[number]
 /** What an import can bring in: a project's data, or the website's accounts (Super Admin). */
 export type TransferImportKind = TransferKind | 'accounts'
@@ -258,6 +258,42 @@ export const BUG_COLUMNS = [
   column('evidence_files', 'Berkas lampiran', 'Attachment files', 'lines', { zipOnly: true }),
 ] as const
 
+/**
+ * Pengembangan (ADR 0029): the columns of the team's progress workbook, with its own headers in
+ * Indonesian, plus the linked features. Values of Tahap, Status and Prioritas are written in the
+ * workbook's own words (DEV_WORKBOOK_TERMS).
+ */
+export const DEV_ITEM_COLUMNS = [
+  column('code', 'ID', 'ID', 'text', {
+    aliases: ['kode', 'kode pengembangan', 'id pengembangan', 'item code'],
+  }),
+  column('phase', 'Phase', 'Phase', 'text', { aliases: ['fase'] }),
+  column('title', 'Modul/Fitur', 'Module/Feature', 'text', {
+    aliases: ['modul', 'nama modul', 'judul', 'title', 'module'],
+  }),
+  column('release', 'Sprint/Rilis', 'Sprint/Release', 'text', {
+    aliases: ['sprint', 'rilis', 'release'],
+  }),
+  column('owner', 'Product Owner', 'Product Owner', 'text', { aliases: ['po', 'pemilik produk'] }),
+  column('priority', 'Prioritas', 'Priority'),
+  column('stage', 'Tahap Saat Ini', 'Current Stage', 'text', { aliases: ['tahap', 'stage'] }),
+  column('status', 'Status', 'Status'),
+  column('progress', '% Progress', '% Progress', 'number', {
+    aliases: ['progres', 'persen progress', 'persen progres'],
+  }),
+  column('target', 'Target Selesai', 'Target Date', 'text', { aliases: ['target'] }),
+  column('dev_pct', 'Dev %', 'Dev %', 'number', { aliases: ['persen dev'] }),
+  column('qa_pct', 'QA %', 'QA %', 'number', { aliases: ['persen qa'] }),
+  column('uat_pct', 'UAT %', 'UAT %', 'number', { aliases: ['persen uat'] }),
+  column('follow_up', 'Tindak Lanjut', 'Follow-Up', 'text', { aliases: ['follow up'] }),
+  column('updated_on', 'Update Terakhir', 'Last Updated', 'text', {
+    aliases: ['last update', 'terakhir diperbarui', 'tanggal update'],
+  }),
+  column('features', 'Fitur Terkait', 'Linked Features', 'lines', {
+    aliases: ['fitur testboard', 'kode fitur', 'linked feature codes'],
+  }),
+] as const
+
 export const PARTICIPANT_COLUMNS = [
   column('name', 'Nama', 'Name', 'text', { aliases: ['nama peserta', 'participant'] }),
   column('email', 'Email', 'Email', 'text', { aliases: ['e mail', 'email akun'] }),
@@ -295,6 +331,7 @@ type KeysOf<C extends readonly TransferColumn[]> = C[number]['key']
 export type ScenarioKey = KeysOf<typeof SCENARIO_COLUMNS>
 export type ResultKey = KeysOf<typeof RESULT_COLUMNS>
 export type BugKey = KeysOf<typeof BUG_COLUMNS>
+export type DevItemKey = KeysOf<typeof DEV_ITEM_COLUMNS>
 export type ParticipantKey = KeysOf<typeof PARTICIPANT_COLUMNS>
 export type GroupKey = KeysOf<typeof GROUP_COLUMNS>
 export type AccountKey = KeysOf<typeof ACCOUNT_COLUMNS>
@@ -303,6 +340,7 @@ export const TRANSFER_SHEETS = {
   scenarios: { id: 'Skenario', en: 'Scenarios' },
   results: { id: 'Hasil', en: 'Results' },
   bugs: { id: 'Masalah', en: 'Problems' },
+  devitems: { id: 'Pengembangan', en: 'Development' },
   participants: { id: 'Peserta', en: 'Participants' },
   groups: { id: 'Kelompok', en: 'Groups' },
   accounts: { id: 'Akun', en: 'Accounts' },
@@ -578,6 +616,7 @@ export const resultImportOptionsSchema = z
     message: 'Name the new UAT',
   })
 export const bugImportOptionsSchema = z.object({})
+export const devItemImportOptionsSchema = z.object({})
 export const uatImportOptionsSchema = z.object({})
 export const accountImportOptionsSchema = z.object({})
 

@@ -132,6 +132,9 @@ import type {
   TransferKind,
   TransferOutcome,
   TransferPreview,
+  DevItemCreateInput,
+  DevItemDto,
+  DevItemUpdateInput,
 } from '@testboard/shared'
 import type { ApiClient } from './api-client'
 
@@ -676,6 +679,14 @@ export interface DataSource {
 
   // Fase > Fitur > Skenario (ADR 0019) ------------------------------------------------
   getPhaseTree(projectCode: string): Promise<PhaseTreeDto>
+  // ---- Pengembangan (ADR 0029): rows of the progress workbook, heads of features -------
+  listDevItems(projectCode: string): Promise<DevItemDto[]>
+  getDevItem(projectCode: string, itemId: string): Promise<DevItemDto>
+  createDevItem(projectCode: string, input: DevItemCreateInput): Promise<DevItemDto>
+  updateDevItem(projectCode: string, itemId: string, input: DevItemUpdateInput): Promise<DevItemDto>
+  /** The features the row heads afterwards (the whole list). */
+  setDevItemFeatures(projectCode: string, itemId: string, moduleIds: string[]): Promise<DevItemDto>
+  deleteDevItem(projectCode: string, itemId: string): Promise<void>
   addPhaseFeature(
     projectCode: string,
     cycleId: string,
@@ -1100,6 +1111,13 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     workshopFileUrl: (id, kind) => client.url(`/workshop/files/${seg(id)}/${kind}`),
 
     getPhaseTree: (code) => client.get(`${p(code)}/phases`),
+    listDevItems: (code) => client.get(`${p(code)}/development`),
+    getDevItem: (code, id) => client.get(`${p(code)}/development/${seg(id)}`),
+    createDevItem: (code, input) => client.post(`${p(code)}/development`, input),
+    updateDevItem: (code, id, input) => client.patch(`${p(code)}/development/${seg(id)}`, input),
+    setDevItemFeatures: (code, id, moduleIds) =>
+      client.put(`${p(code)}/development/${seg(id)}/features`, { module_ids: moduleIds }),
+    deleteDevItem: (code, id) => client.delete(`${p(code)}/development/${seg(id)}`),
     addPhaseFeature: (code, cycleId, input) =>
       client.post(`${p(code)}/phases/${seg(cycleId)}/features`, input),
     transferPhaseFeatures: (code, input) => client.post(`${p(code)}/phases/transfer`, input),

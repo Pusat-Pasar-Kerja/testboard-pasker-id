@@ -34,7 +34,7 @@ function CardClosed({ reason }: { reason: string }) {
       <p className="text-lg text-ink-muted">{t(`easy.closed.${known}.body`)}</p>
       <Link
         to="/meja"
-        className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brand-700 px-6 text-lg font-semibold text-white"
+        className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-brand-700 px-6 text-lg font-semibold text-white"
       >
         <QrCode aria-hidden="true" className="size-6" />
         {t('easy.closed.again')}

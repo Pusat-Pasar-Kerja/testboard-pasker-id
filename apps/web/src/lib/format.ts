@@ -10,7 +10,15 @@ export function toLocale(language: string | undefined): Locale {
 }
 
 // Note: dateStyle/timeStyle cannot be combined with timeZoneName, so components are explicit.
-export function formatDateTime(iso: string, locale: Locale): string {
+/**
+ * Date, time and zone ("31 Des 2099, 23.59.00 WIB"). Seconds can be left out where people read
+ * a deadline rather than a record (a table card's validity: "23.59 WIB").
+ */
+export function formatDateTime(
+  iso: string,
+  locale: Locale,
+  { seconds = true }: { seconds?: boolean } = {},
+): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
@@ -19,7 +27,7 @@ export function formatDateTime(iso: string, locale: Locale): string {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
+    ...(seconds ? { second: '2-digit' as const } : {}),
     hour12: false,
     timeZone: DISPLAY_TIME_ZONE,
     timeZoneName: 'short',

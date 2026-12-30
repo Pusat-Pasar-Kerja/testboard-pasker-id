@@ -2,6 +2,9 @@ import {
   aboutSheet,
   ACCOUNT_COLUMNS,
   BUG_COLUMNS,
+  DEV_ITEM_COLUMNS,
+  DEV_WORKBOOK_TERMS,
+  devPercent,
   buildXlsx,
   buildZip,
   exportQuerySchema,
@@ -23,6 +26,7 @@ import {
 import type { MockDb, MockProject } from '../mocks/seed'
 import { ApiClientError } from './api-client'
 import type { DataSource } from './data-source'
+import { devItemDtos } from './mock-development'
 
 type TransferMethods = Pick<
   DataSource,
@@ -168,6 +172,29 @@ export function createMockTransfer(deps: TransferDeps): TransferMethods {
     )
   }
 
+  /** Pengembangan: the workbook's columns in its own words, plus the linked features. */
+  function devItemSheet(p: MockProject, locale: Locale) {
+    const records = devItemDtos(db, p.id).map((item) => ({
+      code: item.code,
+      phase: item.phase_label,
+      title: item.title,
+      release: item.release_label,
+      owner: item.product_owner,
+      priority: item.priority ? DEV_WORKBOOK_TERMS.priority[item.priority] : null,
+      stage: DEV_WORKBOOK_TERMS.stage[item.stage],
+      status: DEV_WORKBOOK_TERMS.status[item.status],
+      progress: item.progress_pct,
+      target: item.target_text,
+      dev_pct: item.dev_pct,
+      qa_pct: devPercent(item, 'qa').value,
+      uat_pct: devPercent(item, 'uat').value,
+      follow_up: item.follow_up,
+      updated_on: item.last_update_on,
+      features: item.features.map((f) => `${f.module.module_code} · ${f.module.name}`),
+    }))
+    return transferSheet(TRANSFER_SHEETS.devitems, DEV_ITEM_COLUMNS, records, locale)
+  }
+
   function participantSheet(runId: string, locale: Locale) {
     return transferSheet(
       TRANSFER_SHEETS.participants,
@@ -227,6 +254,13 @@ export function createMockTransfer(deps: TransferDeps): TransferMethods {
             filename: label('masalah'),
           }
         }
+        if (what === 'devitems') {
+          const sheet = devItemSheet(p, locale)
+          return {
+            blob: workbook([sheet, about(p, locale, sheet.name)]),
+            filename: label(locale === 'en' ? 'development' : 'pengembangan'),
+          }
+        }
         if (what === 'uat') {
           const run = db.runs.find((r) => r.id === q.uat && r.projectId === p.id)
           if (!run) throw new ApiClientError(404, 'NOT_FOUND', 'Not found', 'mock-request')
@@ -242,6 +276,7 @@ export function createMockTransfer(deps: TransferDeps): TransferMethods {
           { name: 'Skenario.xlsx', data: buildXlsx([scenarioSheet(p, locale)]) },
           { name: 'Hasil.xlsx', data: buildXlsx([resultSheet(p, locale, {})]) },
           { name: 'Masalah.xlsx', data: buildXlsx([bugSheet(p, locale)]) },
+          { name: 'Pengembangan.xlsx', data: buildXlsx([devItemSheet(p, locale)]) },
           {
             name: 'BACA-SAYA.txt',
             data: encoder.encode(

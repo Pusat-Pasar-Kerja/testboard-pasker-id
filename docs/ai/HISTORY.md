@@ -1,0 +1,130 @@
+# Riwayat / History - TestBoard Pasker ID
+
+Walkthrough proyek per rilis, urut dari yang paling lama (rilis baru ditambahkan di bawah).
+Rincian teknis ada di `CHANGELOG.md`; riwayat sebelum v1.0.0 diringkas.
+_The project's walkthrough by release, oldest first (new releases go at the bottom); details in
+CHANGELOG.md; history before v1.0.0 in short._
+
+---
+
+## v0.1.0 - v0.25.0 - 2026-11-19 sampai 2026-11-24
+
+- **Permintaan / Request:** alat UAT dan bug tracking untuk Pusat Pasar Kerja dengan blueprint
+  awal, lalu masukan Pemilik bertahap: konsol admin, mode workshop dengan kartu meja QR, struktur
+  seperti Google Drive, penugasan fitur, kepala dan kaki halaman yang simetris, pratinjau tautan.
+- **Perubahan / Change:** milestone M0-M7, perombakan v0.14-v0.20, Drive v0.22, penugasan v0.23,
+  kepala halaman v0.24, pratinjau tautan v0.25.
+- **Persetujuan / Approval:** lewat percakapan dengan Pemilik; ADR 0001-0020.
+
+## v1.0.0 - v1.1.0 - 2026-11-24
+
+- **Permintaan / Request:** menetapkan versi 1; kaki halaman yang ramping; Panduan tanpa sidebar; UX
+  per peran.
+- **Perubahan / Change:** v1.0.0 (kaki ramping, Panduan halaman baca, kembali ke halaman terakhir),
+  v1.1.0 (Pengguna mulai di Tugas saya, daftar menyesuaikan ruang, Saring lebih lanjut, legenda
+  langkah, nama tidak terpotong).
+- **Persetujuan / Approval:** Pemilik menetapkan v1.0.0 dan menyerahkan keputusan UX.
+
+## v1.2.0 - 2026-12-02
+
+- **Permintaan / Request:** pelajari mind bank; semua harus terasa disusun manusia; nama resmi
+  "TestBoard Pasker ID"; export-import di semua fitur; hasil dan bukti tanpa UAT; Reported By
+  (nama + email); audit kebutuhan.
+- **Persetujuan / Approval:** tiga putaran pertanyaan, semua tercatat di `DECISIONS.md`.
+- **Rencana / Plan:** v1.2.0 jejak AI + nama + pratinjau JPEG; v1.3.0 hasil tanpa UAT + Reported By;
+  v1.4.0 export-import; v1.5.0 alat acara UAT; v1.6.0 Title Case, aksesibilitas, privasi, animasi.
+
+## v1.3.0 - 2026-12-02
+
+- **Permintaan / Request:** skenario dan bukti bisa dikerjakan tanpa UAT; satu tempat data; "Reported
+  By" satu nama + email (tidak perlu diisi bila sudah masuk).
+- **Perubahan / Change:** migrasi 0018; run rutin per Fase; tab Hasil + kolom "Hasil terakhir";
+  "Dilaporkan oleh" di halaman catat hasil; email peserta meja sekali dengan persetujuan; halaman
+  `/privasi` mengikuti UU 27/2022; centang persetujuan di lapor publik; halaman baru mulai dari atas;
+  nama meja yang tetap tidak dibuat ulang (email dan penugasan tidak hilang).
+- **Persetujuan / Approval:** pilihan Pemilik di putaran pertanyaan 2026-12-02 (lihat DECISIONS.md).
+
+## v1.4.0 - 2026-12-02
+
+- **Permintaan / Request:** ekspor-impor di semua fitur; link foto di Excel yang mengacu ke TestBoard.
+- **Perubahan / Change:** Unduh / Impor (Excel atau ZIP) di Fase, Fitur, Semua skenario, Bug Reporting,
+  UAT, tab Hasil; Unduh semua (ZIP streaming); impor skenario, hasil (Tanpa UAT atau UAT baru), masalah,
+  UAT, akun; halaman berkas untuk link foto; Data pribadi (ADR 0023). Tanpa migrasi.
+- **Persetujuan / Approval:** putaran pertanyaan v1.4.0 (email utuh, tujuan hasil dipilih saat impor,
+  impor UAT lengkap, alat hapus data pribadi).
+
+## v1.5.0 - 2026-12-02
+
+- **Permintaan / Request:** putaran roadmap 2026-12-02: pratinjau JPEG + QR + tautan pendek per UAT,
+  Berita Acara UAT (penanda tangan diketik Admin per UAT), Daftar hadir tanpa sertifikat; Pemilik
+  meminta semuanya dikerjakan sekaligus (v1.5.0 dan v1.6.0 dikerjakan berurutan).
+- **Perubahan / Change:** migrasi 0019 (3 kolom NULL di `test_runs`), route `uat-event.ts`
+  (Berita Acara, tautan, gambar 1200x630 dicek sharp, halaman og), aturan `.htaccess` untuk `/u/`,
+  kartu Bagikan UAT, tab Dokumen acara, halaman cetak Berita Acara dan Daftar hadir (Arial, angka
+  sejajar, tanggal WIB, tanggal ID ditulis lengkap).
+- **Persetujuan / Approval:** isi roadmap disetujui Pemilik pada 2026-12-02; detail UX diserahkan.
+
+## v1.6.0 - 2026-12-02
+
+- **Permintaan / Request:** roadmap 2026-12-02 bagian terakhir: Title Case (EN) / PUEBI (ID) lewat
+  `titleCase()`, menu aksesibilitas lengkap, animasi tutup; dikerjakan langsung setelah v1.5.0.
+- **Perubahan / Change:** `titleCase()` di shared, 766 label ID dan 808 label EN ditulis ulang,
+  tes locale; nama tombol/status di kalimat disamakan; Bacakan (Web Speech API), Filter Warna,
+  Pemandu Baca, Kursor Besar, Sembunyikan Gambar; animasi tutup untuk dialog, laci, menu,
+  notifikasi, tab, akordeon, halaman. Tanpa migrasi.
+- **Persetujuan / Approval:** isi roadmap disetujui Pemilik; keputusan UX diserahkan (aturan label,
+  pilihan filter, cara animasi).
+
+## v1.7.0 - 2026-12-02
+
+- **Permintaan / Request:** UAT perlu bisa dihapus, dan semua tautan yang dibagikan memakai versi
+  pendek, sependek mungkin.
+- **Perubahan / Change:** migrasi 0020 (`short_links`); tautan 4 karakter untuk UAT, Bug Reporting,
+  kartu meja, link berkas Excel/ZIP; aktivasi/reset 10 karakter setelah `#`; pengaturan Alamat
+  Tautan Pendek; Hapus UAT dengan hasil pindah ke Tanpa UAT; aturan Apache untuk `/K7QM`.
+- **Persetujuan / Approval:** putaran pertanyaan 2026-12-02: hasil pindah ke Tanpa UAT, Admin &
+  Super Admin, bentuk `…/testboard/K7QM`.
+
+## v1.8.0 - 2026-12-02
+
+- **Permintaan / Request:** "Laporkan Masalah" perlu bisa melampirkan foto atau berkas sebagai bukti,
+  dan itu wajib di semua fitur.
+- **Perubahan / Change:** unggahan foto/berkas di formulir publik (bukti HMAC per berkas, batas per
+  IP); minimal satu bukti untuk setiap masalah baru dan setiap hasil Tidak Sesuai (tim, Mode Mudah,
+  publik); Mode Mudah menerima dokumen; alasan penolakan berkas ditampilkan; tombol kamera hanya di
+  perangkat sentuh; Panduan dan Bantuan menyebut "wajib". Tanpa migrasi.
+- **Persetujuan / Approval:** putaran pertanyaan 2026-12-02: "Masalah + hasil Tidak Sesuai",
+  "Foto + dokumen".
+
+## v1.9.0 - 2026-12-02
+
+- **Permintaan / Request:** Fitur belum bisa diubah dari halamannya; semua hal (Skenario, Fase,
+  Fitur, Bug Reporting, UAT, akun, anggota) wajib bisa ditambah, diubah, dan dihapus di halaman
+  detailnya; asal fitur "Aduan user (Phase 1)" ditanyakan. Pemilik meminta keputusan UX diambil
+  developer lalu dilaporkan.
+- **Perubahan / Change:** Ubah/Hapus di halaman Fitur, Fase, Skenario, Masalah, Proyek; baris
+  Peserta, Akun, Kelompok Skenario, Komentar, Hasil Uji; fitur tanpa Fase di Belum Masuk Fase;
+  saringan Fitur di Bug Reporting; migrasi 0021 (`users.deleted_at`).
+- **Persetujuan / Approval:** Pemilik menyerahkan keputusan ("sesuaikan dengan UX yang paling
+  benar, lalu report").
+
+## v1.10.0 - 2026-12-30
+
+- **Permintaan / Request:** memasang mind bank lebih dulu; menjadikan workbook "Update Progress
+  Pengembangan Ekosistem Aplikasi Karirhub" bagian baru, karena workbook itu "HEAD dari FITUR yang
+  berkaitan dengan FASE tetapi tidak mengikat", dengan submenu di panel kiri proyek di atas Fase;
+  Panduan yang detail dengan tangkapan layar dan bahasa sehari-hari; serah terima yang bisa dipakai
+  developer dengan atau tanpa AI; panduan memakai AI untuk yang sudah login, di TestBoard dan di
+  mind bank; semuanya satu rilis ("KURANGI BANYAKNYA VERSION").
+- **Perubahan / Change:** `AGENTS.md` dan `docs/ai/` (mind bank v4.6.0, lalu v4.7.0); bagian Pengembangan
+  (migrasi 0022, ADR 0029): menu per Phase, halaman daftar dan modul, Atur Fitur, QA % dan UAT %
+  otomatis dari hasil uji, impor workbook dan unduhan Excel; Panduan dengan 16 gambar per bahasa
+  dari mode demo (`npm run guide:screenshots`), bagian Pengembangan, dan bagian Memakai AI dengan
+  empat contoh perintah; label formulir masalah yang awam; perbaikan tampilan (dialog panjang bisa
+  digulir, angka sejajar, menu tidak terpotong, baris akun, tanpa kata yatim);
+  `npm run version:set`.
+- **Persetujuan / Approval:** Pemilik memilih "Induk Fitur", "Per Phase", "Impor Lalu Diubah", dan
+  "Pengguna Biasa" (2026-12-30) serta satu rilis untuk seluruh putaran. Rincian tampilan diputuskan
+  developer dan dilaporkan (`DECISIONS.md`).
+- **Catatan / Notes:** live setelah Pemilik menjalankan `./update.sh` (migrasi 0022), lalu Admin
+  mengimpor workbook di Pengembangan.

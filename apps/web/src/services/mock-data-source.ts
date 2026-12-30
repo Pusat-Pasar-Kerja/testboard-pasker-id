@@ -147,6 +147,7 @@ import {
 } from './mock-reports'
 import { createMockRecovery } from './mock-recovery'
 import { createMockUat, mayAnswer, takesPart } from './mock-uat'
+import { createMockDevelopment } from './mock-development'
 import { createMockTransfer } from './mock-transfer'
 import { createMockWorkshop, removeWhere, type WorkshopDeps } from './mock-workshop'
 import type {
@@ -209,6 +210,8 @@ export function createMockDataSource(
     /** The demo user is a website Admin (ADR 0017) instead of the Super Admin. */
     siteAdmin?: boolean
     permanentAdmin?: string
+    /** The demo user's interface language at the start (the browser's last choice). */
+    locale?: Locale
   } = {},
 ): DataSource {
   const latencyMs = options.latencyMs ?? 200
@@ -368,7 +371,7 @@ export function createMockDataSource(
   })
 
   // ---- Demo-only mutable state (in memory; resets on reload) ----------------------
-  const profile: { locale: Locale } = { locale: 'id' }
+  const profile: { locale: Locale } = { locale: options.locale ?? 'id' }
   // The demo user is shown as Super Admin so every screen of the prototype can be explored.
   const superAdmins = new Set<string>(
     options.superAdmin === false || options.siteAdmin ? [] : [db.currentUserId],
@@ -1573,6 +1576,8 @@ export function createMockDataSource(
     requireRole,
     isSuperAdmin: () => superAdmins.has(db.currentUserId),
   })
+  /** Pengembangan (ADR 0029). */
+  const development = createMockDevelopment({ db, delay, project, requireRole, newId })
   /** A Pengguna reaches only the UATs (runs) they take part in; managers reach every one. */
   const reachesRun = (projectId: string, runId: string) =>
     isLeadIn(projectId) || takesPart(db, runId, db.currentUserId)
@@ -3407,6 +3412,7 @@ export function createMockDataSource(
           keep(db.uatFeatures, (f) => f.moduleId !== feature.id)
           keep(db.featurePeople, (f) => f.moduleId !== feature.id)
           for (const t of db.tables) t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
+          keep(db.devItemFeatures, (l) => l.moduleId !== feature.id)
           keep(db.modules, (m) => m.id !== feature.id)
           out.feature_removed = true
         }
@@ -3652,6 +3658,9 @@ export function createMockDataSource(
         keep(db.files, (f) => f.projectId !== p.id)
         keep(db.bugReporting, (b) => b.projectId !== p.id)
         keep(db.shortLinks, (l) => l.projectId !== p.id)
+        const rows = new Set(db.devItems.filter((d) => d.projectId === p.id).map((d) => d.id))
+        keep(db.devItemFeatures, (l) => !rows.has(l.itemId))
+        keep(db.devItems, (d) => d.projectId !== p.id)
         keep(suites, (s) => s.projectId !== p.id)
         keep(db.projects, (x) => x.id !== p.id)
       }),
@@ -3660,6 +3669,7 @@ export function createMockDataSource(
     ...workshop.methods,
     ...uat.methods,
     ...transfer,
+    ...development,
 
     // ---- Bulk actions (ADR 0013): each item through the single-item rules -----------
     bulkDefects: async (code, input) => {

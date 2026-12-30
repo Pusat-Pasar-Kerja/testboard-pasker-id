@@ -154,7 +154,7 @@ function TableCardForm() {
       <button
         type="submit"
         disabled={code.length !== 6 || join.isPending}
-        className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
+        className="inline-flex min-h-14 py-2 w-full items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
       >
         {join.isPending ? (
           <LoaderCircle aria-hidden="true" className="size-6 animate-spin" />
@@ -188,7 +188,7 @@ function DemoLogin() {
       )}
       <Link
         to="/projects"
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
+        className="flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
       >
         <LogIn aria-hidden="true" className="size-4" />
         {t('actions.signInDemo')}

@@ -199,8 +199,11 @@
     scroll-behavior: smooth;
   }
 
+  /* No word left alone on the last line of a text or heading. (Not "balance": it can split
+     a phrase such as "Selamat / Datang, Meja 1".) */
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    text-wrap: pretty;
   }
 
   /* Gentle, consistent feedback on every interactive element. */

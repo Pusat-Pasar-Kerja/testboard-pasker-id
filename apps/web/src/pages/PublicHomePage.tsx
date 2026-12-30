@@ -61,7 +61,7 @@ function UatCard({ uat }: { uat: PublicUatSummary }) {
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <Link
           to={`/publik/uat/${uat.id}`}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-base font-semibold text-white hover:bg-brand-800 sm:w-auto"
+          className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-base font-semibold text-white hover:bg-brand-800 sm:w-auto"
         >
           {t('public.openUat')}
           <ArrowRight aria-hidden="true" className="size-5" />
@@ -69,7 +69,7 @@ function UatCard({ uat }: { uat: PublicUatSummary }) {
         {uat.bug_reporting_public && (
           <Link
             to={`/publik/masalah/${encodeURIComponent(uat.project.code)}`}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong px-5 text-base font-semibold text-ink hover:bg-neutral-soft sm:w-auto"
+            className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl border border-line-strong px-5 text-base font-semibold text-ink hover:bg-neutral-soft sm:w-auto"
           >
             <Bug aria-hidden="true" className="size-5" />
             {t('public.openBugs')}
@@ -103,7 +103,7 @@ function BugReportingCard({ item }: { item: PublicBugReportingDto }) {
         {item.fields.includes('bugs.list') && (
           <Link
             to={path}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong px-5 text-base font-semibold text-ink hover:bg-neutral-soft sm:w-auto"
+            className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl border border-line-strong px-5 text-base font-semibold text-ink hover:bg-neutral-soft sm:w-auto"
           >
             <Bug aria-hidden="true" className="size-5" />
             {t('public.openBugs')}
@@ -112,7 +112,7 @@ function BugReportingCard({ item }: { item: PublicBugReportingDto }) {
         {item.accept_reports && (
           <Link
             to={`${path}#lapor`}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-base font-semibold text-white hover:bg-brand-800 sm:w-auto"
+            className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-base font-semibold text-white hover:bg-brand-800 sm:w-auto"
           >
             <MessageSquarePlus aria-hidden="true" className="size-5" />
             {t('public.report.open')}
@@ -245,14 +245,14 @@ export function PublicHomePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/meja"
-            className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800"
+            className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800"
           >
             <QrCode aria-hidden="true" className="size-6" />
             {t('public.tableSignIn')}
           </Link>
           <Link
             to="/panduan"
-            className="inline-flex min-h-14 items-center gap-2 rounded-xl border border-line-strong bg-surface px-6 text-lg font-semibold text-ink hover:bg-neutral-soft"
+            className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl border border-line-strong bg-surface px-6 text-lg font-semibold text-ink hover:bg-neutral-soft"
           >
             <BookOpen aria-hidden="true" className="size-6" />
             {t('public.howTo')}

@@ -78,9 +78,7 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
       await screen.findByText(/^Masalah ini akan ditautkan ke RUN-S2-20261109/),
     ).toBeInTheDocument()
     expect(screen.getByLabelText(/^Judul/)).toHaveValue('Halaman putih setelah klik Kirim')
-    expect(screen.getByLabelText(/^Perilaku Aktual/)).toHaveValue(
-      'Halaman putih setelah klik Kirim',
-    )
+    expect(screen.getByLabelText(/^Yang Terjadi/)).toHaveValue('Halaman putih setelah klik Kirim')
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     expect(await screen.findByText(/^Masalah BUG-DKR-\d{4} dibuat\.$/)).toBeInTheDocument()

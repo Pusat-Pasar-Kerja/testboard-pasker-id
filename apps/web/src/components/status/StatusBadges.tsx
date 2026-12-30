@@ -3,6 +3,9 @@ import type {
   DefectPriority,
   DefectSeverity,
   DefectStatus,
+  DevPriority,
+  DevStage,
+  DevStatus,
   ExecutionStatus,
   RunStatus,
   TestCaseStatus,
@@ -11,6 +14,7 @@ import {
   Archive,
   Ban,
   BadgeCheck,
+  Bug,
   CalendarClock,
   ChevronDown,
   ChevronsUp,
@@ -18,18 +22,23 @@ import {
   Circle,
   CircleCheck,
   CircleDot,
+  CirclePause,
   CircleSlash,
   CircleX,
   Equal,
   Hammer,
+  Inbox,
   Info,
   LoaderCircle,
   Lock,
   PencilLine,
   Play,
+  Rocket,
   RotateCcw,
+  SearchCheck,
   SkipForward,
   CheckCheck,
+  UsersRound,
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
@@ -90,6 +99,47 @@ const CYCLE_STATUS: Record<CycleStatus, Style> = {
   PLANNED: { tone: 'neutral', icon: CalendarClock },
   ACTIVE: { tone: 'info', icon: Play },
   COMPLETED: { tone: 'success', icon: CheckCheck },
+}
+
+/** Pengembangan (ADR 0029): the workbook's stage, status and priority. */
+const DEV_STAGE: Record<DevStage, Style> = {
+  BACKLOG: { tone: 'neutral', icon: Inbox },
+  DEVELOPMENT: { tone: 'info', icon: Hammer },
+  PRODUCTION: { tone: 'success', icon: Rocket },
+}
+
+const DEV_STATUS: Record<DevStatus, Style> = {
+  TODO: { tone: 'neutral', icon: Circle },
+  ON_PROGRESS: { tone: 'brand', icon: Hammer },
+  DONE_DEV: { tone: 'info', icon: CircleCheck },
+  QA: { tone: 'info', icon: SearchCheck },
+  UAT: { tone: 'info', icon: UsersRound },
+  WAITING_RELEASE: { tone: 'info', icon: CalendarClock },
+  ON_HOLD: { tone: 'warning', icon: CirclePause },
+  BUG_FIXING: { tone: 'danger', icon: Bug },
+  PRODUCTION: { tone: 'success', icon: Rocket },
+}
+
+const DEV_PRIORITY: Record<DevPriority, Style> = {
+  CRITICAL: { tone: 'danger', icon: ChevronsUp },
+  HIGH: { tone: 'warning', icon: ChevronUp },
+  MEDIUM: { tone: 'neutral', icon: Equal },
+  LOW: { tone: 'muted', icon: ChevronDown },
+}
+
+export function DevStageBadge({ stage }: { stage: DevStage }) {
+  const { t } = useTranslation()
+  return <Badge {...DEV_STAGE[stage]} label={t(`codes.devStage.${stage}`)} />
+}
+
+export function DevStatusBadge({ status }: { status: DevStatus }) {
+  const { t } = useTranslation()
+  return <Badge {...DEV_STATUS[status]} label={t(`codes.devStatus.${status}`)} />
+}
+
+export function DevPriorityBadge({ priority }: { priority: DevPriority }) {
+  const { t } = useTranslation()
+  return <Badge {...DEV_PRIORITY[priority]} label={t(`codes.devPriority.${priority}`)} />
 }
 
 export function CycleStatusBadge({ status }: { status: CycleStatus }) {

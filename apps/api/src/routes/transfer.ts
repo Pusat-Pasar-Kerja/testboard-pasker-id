@@ -57,9 +57,10 @@ import type { ImportStaging } from '../transfer/staging.js'
 import { zipStream, type ZipSource } from '../transfer/zip-stream.js'
 import type { AppEnv } from '../types.js'
 import { loadUat } from '../uat/service.js'
+import { applyDevItem, devItemSheet, planDevItems } from '../transfer/import-development.js'
 import { receiveSource } from './imports.js'
 
-const PROJECT_KINDS = ['scenarios', 'results', 'bugs', 'uat'] as const
+const PROJECT_KINDS = ['scenarios', 'results', 'bugs', 'uat', 'devitems'] as const
 type ProjectKind = (typeof PROJECT_KINDS)[number]
 
 function queryOf(query: Record<string, string>): Record<string, string> {
@@ -77,6 +78,7 @@ const LABELS: Record<Locale, Record<string, string>> = {
     results: 'hasil',
     bugs: 'masalah',
     uat: 'uat',
+    devitems: 'pengembangan',
     all: 'semua',
     accounts: 'akun',
   },
@@ -85,6 +87,7 @@ const LABELS: Record<Locale, Record<string, string>> = {
     results: 'results',
     bugs: 'problems',
     uat: 'uat',
+    devitems: 'development',
     all: 'everything',
     accounts: 'accounts',
   },
@@ -99,6 +102,7 @@ const README: Record<Locale, (project: ExportProject) => string> = {
       '- Skenario.xlsx: semua skenario per Fase dan Fitur.',
       '- Hasil.xlsx: setiap percobaan, dari UAT maupun Tanpa UAT, dengan pelapornya.',
       '- Masalah.xlsx: semua masalah di Bug Reporting.',
+      '- Pengembangan.xlsx: baris workbook progres pengembangan dengan fitur terkaitnya.',
       '- UAT/: satu berkas per UAT (peserta, kelompok, fitur, hasil).',
       '- Bukti/, Dokumen acuan/, Lampiran masalah/: berkas yang disebut di kolom "Berkas" setiap Excel.',
       '',
@@ -114,6 +118,7 @@ const README: Record<Locale, (project: ExportProject) => string> = {
       '- Scenarios.xlsx: every scenario by Phase and Feature.',
       '- Results.xlsx: every attempt, from a UAT or without one, with its reporter.',
       '- Problems.xlsx: every problem in Bug Reporting.',
+      '- Development.xlsx: the rows of the development progress workbook with their linked features.',
       '- UAT/: one file per UAT (participants, groups, features, results).',
       '- Evidence/, Reference documents/, Problem attachments/: the files named in the "files" columns.',
       '',
@@ -252,6 +257,17 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
       ])
     }
 
+    if (what === 'devitems') {
+      const built = await devItemSheet(pool, project, query.locale)
+      const sheets = [built.sheet, about(project, query.locale, built.sheet.name, by)]
+      await audit(built.count, 0)
+      return xlsxResponse(
+        c,
+        transferFileName(project.code, labels.devitems ?? what, 'xlsx'),
+        sheets,
+      )
+    }
+
     if (what === 'uat') {
       if (!query.uat) {
         throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
@@ -277,10 +293,11 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
 
     if (what === 'all') {
       const all = { ...query, cycle: undefined, module: undefined, case: undefined, uat: undefined }
-      const [scenarios, results, bugs] = [
+      const [scenarios, results, bugs, development] = [
         await scenarioSheet(pool, project, all, true),
         await resultSheet(pool, project, all, true),
         await bugSheet(pool, project, all, true),
+        await devItemSheet(pool, project, query.locale),
       ]
       const uats = await select<{ id: string; name: string }>(
         pool,
@@ -305,6 +322,10 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
           bugs.sheet,
           about(project, query.locale, bugs.sheet.name, by),
         ]),
+        workbookSource(`${development.sheet.name}.xlsx`, [
+          development.sheet,
+          about(project, query.locale, development.sheet.name, by),
+        ]),
       ]
       for (const uat of uats) {
         const people = await uatSheets(pool, String(uat.id), query.locale)
@@ -318,7 +339,7 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
         )
       }
       const listed = [...scenarios.files, ...results.files, ...bugs.files]
-      await audit(scenarios.count + results.count + bugs.count, listed.length)
+      await audit(scenarios.count + results.count + bugs.count + development.count, listed.length)
       return zipResponse(c, transferFileName(project.code, labels.all ?? 'all', 'zip'), [
         ...sources,
         ...fileSources(files.storage, listed),
@@ -377,6 +398,7 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
       return planResults(ctx, options as { destination: 'ROUTINE' | 'NEW_UAT' })
     }
     if (kind === 'bugs') return planBugs(ctx)
+    if (kind === 'devitems') return planDevItems(ctx)
     return planUat(pool, ctx.project, String((options as { uat?: string }).uat), ctx.source)
   }
 
@@ -452,6 +474,9 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
           : null
       counts = await applyRows(planned.rows, (row) => applyResult(ctx, row, uats))
       await uats?.finish()
+    } else if (kind === 'devitems') {
+      const planned = await planDevItems(ctx)
+      counts = await applyRows(planned.rows, (row) => applyDevItem(ctx, row))
     } else {
       const planned = await planBugs(ctx)
       counts = await applyRows(planned.rows, (row) => applyBug(ctx, row))

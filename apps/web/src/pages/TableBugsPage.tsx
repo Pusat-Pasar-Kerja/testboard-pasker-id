@@ -87,7 +87,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
           </span>
         )}
         {bug.confirmed_by_me ? (
-          <span className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-success-soft px-4 font-semibold text-success">
+          <span className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-success-soft px-4 font-semibold text-success">
             <Check aria-hidden="true" className="size-5" />
             {t('easy.bugs.mine')}
           </span>
@@ -96,7 +96,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
+              className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
             >
               <ThumbsUp aria-hidden="true" className="size-5" />
               {t('easy.bugs.metoo')}
@@ -123,7 +123,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
               type="button"
               disabled={confirm.isPending || uploads.busy}
               onClick={() => confirm.mutate()}
-              className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-brand-700 px-5 text-lg font-semibold text-white disabled:opacity-50"
+              className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 text-lg font-semibold text-white disabled:opacity-50"
             >
               {confirm.isPending && (
                 <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
@@ -133,7 +133,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex min-h-14 items-center gap-2 rounded-xl border border-line-strong px-5 text-lg font-semibold"
+              className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl border border-line-strong px-5 text-lg font-semibold"
             >
               <X aria-hidden="true" className="size-5" />
               {t('easy.cancel')}
@@ -197,7 +197,7 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
                 role="radio"
                 aria-checked={moduleId === f.module.id}
                 onClick={() => setModuleId(f.module.id)}
-                className={`min-h-12 rounded-xl px-4 text-lg font-semibold ${
+                className={`min-h-12 py-2 rounded-xl px-4 text-lg font-semibold ${
                   moduleId === f.module.id
                     ? 'bg-brand-700 text-white'
                     : 'border border-line-strong bg-surface hover:bg-neutral-soft'
@@ -237,7 +237,7 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
           setPhotoError(noPhoto)
           if (!noPhoto) report.mutate()
         }}
-        className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white disabled:opacity-50"
+        className="inline-flex min-h-16 py-3 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white disabled:opacity-50"
       >
         {report.isPending && <LoaderCircle aria-hidden="true" className="size-6 animate-spin" />}
         {t('easy.failed.send')}
@@ -270,7 +270,7 @@ export function TableBugsPage() {
     <div className="space-y-5">
       <Link
         to="/meja/kerja"
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl px-3 text-lg font-semibold text-brand-700 hover:bg-brand-50"
+        className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl px-3 text-lg font-semibold text-brand-700 hover:bg-brand-50"
       >
         <ArrowLeft aria-hidden="true" className="size-5" />
         {t('easy.feature.back')}
@@ -284,7 +284,7 @@ export function TableBugsPage() {
           <button
             type="button"
             onClick={() => setParams({ baru: '1' })}
-            className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-danger px-5 text-lg font-semibold text-white"
+            className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-danger px-5 text-lg font-semibold text-white"
           >
             <Plus aria-hidden="true" className="size-6" />
             {t('easy.home.reportOther')}

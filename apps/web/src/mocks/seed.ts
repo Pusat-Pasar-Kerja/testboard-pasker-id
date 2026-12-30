@@ -11,6 +11,9 @@ import type {
   DefectSeverity,
   DefectSourceKind,
   DefectStatus,
+  DevPriority,
+  DevStage,
+  DevStatus,
   ExecutionKind,
   ExecutionStatus,
   ExecutionStepResultDto,
@@ -320,6 +323,28 @@ export interface MockDefect {
   reporterContact?: string | null
 }
 
+/** A row of the progress workbook (Pengembangan, ADR 0029). */
+export interface MockDevItem {
+  id: string
+  projectId: string
+  code: string
+  phase_label: string | null
+  title: string
+  release_label: string | null
+  product_owner: string | null
+  priority: DevPriority | null
+  stage: DevStage
+  status: DevStatus
+  progress_pct: number | null
+  dev_pct: number | null
+  qa_pct: number | null
+  uat_pct: number | null
+  target_text: string | null
+  follow_up: string | null
+  last_update_on: string | null
+  updated_at: string
+}
+
 export interface MockDb {
   currentUserId: string
   users: MockUser[]
@@ -341,6 +366,9 @@ export interface MockDb {
   featurePeople: MockFeaturePerson[]
   bugReporting: MockBugReporting[]
   shortLinks: MockShortLink[]
+  /** ADR 0029: rows of the progress workbook and the features they head. */
+  devItems: MockDevItem[]
+  devItemFeatures: { itemId: string; moduleId: string }[]
 }
 
 /** Small deterministic PRNG (mulberry32). */
@@ -1080,6 +1108,8 @@ export function createMockDb(seed = 20261120): MockDb {
     featurePeople: [],
     bugReporting: [],
     shortLinks: [],
+    devItems: [],
+    devItemFeatures: [],
   }
 
   PROJECTS.forEach((blueprint, projectIndex) => {
@@ -1452,5 +1482,219 @@ export function createMockDb(seed = 20261120): MockDb {
   })
 
   addStructure(db, id)
+  addDevelopment(db, id)
   return db
+}
+
+// ---- Pengembangan (ADR 0029) -----------------------------------------------------------------
+
+type DevSeed = [
+  code: string,
+  phase: string,
+  title: string,
+  release: string | null,
+  priority: DevPriority,
+  stage: DevStage,
+  status: DevStatus,
+  progress: number,
+  target: string | null,
+  dev: number,
+  followUp: string | null,
+  lastUpdate: string | null,
+  features: string[],
+]
+
+/** Fictitious rows for the main demo project, in the shape of the team's workbook. */
+const DEV_ROWS: DevSeed[] = [
+  [
+    'DEMO-DEV-001',
+    'Fase 1',
+    'Masuk dan Daftar Akun',
+    'Rilis Q3-2026',
+    'CRITICAL',
+    'PRODUCTION',
+    'PRODUCTION',
+    100,
+    '20 Juli 2026',
+    100,
+    null,
+    '2026-09-24',
+    ['AUTH'],
+  ],
+  [
+    'DEMO-DEV-002',
+    'Fase 1',
+    'Pencarian dan Lamaran Lowongan',
+    'Rilis Q3-2026',
+    'CRITICAL',
+    'PRODUCTION',
+    'BUG_FIXING',
+    85,
+    '20 Juli 2026',
+    100,
+    'Perbaikan setelah UAT',
+    '2026-11-20',
+    ['LOKER', 'LAMAR'],
+  ],
+  [
+    'DEMO-DEV-003',
+    'Fase 1',
+    'Profil Pencari Kerja',
+    'Rilis Q3-2026',
+    'HIGH',
+    'DEVELOPMENT',
+    'UAT',
+    70,
+    'Agustus 2026',
+    90,
+    null,
+    '2026-11-20',
+    ['PROFIL'],
+  ],
+  [
+    'DEMO-DEV-004',
+    'Fase 2',
+    'Konsol Admin Lowongan',
+    'Rilis Q4-2026',
+    'HIGH',
+    'DEVELOPMENT',
+    'QA',
+    60,
+    'Desember 2026',
+    80,
+    null,
+    '2026-11-25',
+    ['ADM'],
+  ],
+  [
+    'DEMO-DEV-005',
+    'Fase 2',
+    'Notifikasi Lamaran',
+    'Rilis Q4-2026',
+    'HIGH',
+    'DEVELOPMENT',
+    'ON_PROGRESS',
+    40,
+    'Desember 2026',
+    45,
+    null,
+    '2026-11-25',
+    [],
+  ],
+  [
+    'DEMO-DEV-006',
+    'Fase 2',
+    'Rekomendasi Lowongan',
+    'Rilis Q4-2026',
+    'MEDIUM',
+    'DEVELOPMENT',
+    'DONE_DEV',
+    90,
+    'Desember 2026',
+    100,
+    'Siap diuji tim QA',
+    '2026-11-28',
+    [],
+  ],
+  [
+    'DEMO-DEV-007',
+    'Fase 2',
+    'Lapor Lowongan Palsu',
+    'Rilis Q4-2026',
+    'HIGH',
+    'BACKLOG',
+    'TODO',
+    0,
+    'Desember 2026',
+    0,
+    null,
+    '2026-09-24',
+    [],
+  ],
+  [
+    'DEMO-DEV-008',
+    'Fase 2',
+    'Dasbor Publik Pasar Kerja',
+    'Rilis Q4-2026',
+    'MEDIUM',
+    'BACKLOG',
+    'ON_HOLD',
+    10,
+    'Desember 2026',
+    10,
+    'Menunggu data dari mitra',
+    '2026-09-24',
+    [],
+  ],
+  [
+    'DEMO-DEV-009',
+    'Fase 3',
+    'Beranda Baru',
+    null,
+    'HIGH',
+    'BACKLOG',
+    'TODO',
+    0,
+    null,
+    0,
+    null,
+    null,
+    [],
+  ],
+  [
+    'DEMO-DEV-010',
+    'Fase 3',
+    'Aplikasi Seluler',
+    null,
+    'MEDIUM',
+    'BACKLOG',
+    'TODO',
+    0,
+    null,
+    0,
+    null,
+    null,
+    [],
+  ],
+]
+
+/** The team's own QA % and UAT %, shown until the linked features have results of that kind. */
+const DEV_TYPED_TESTS: Record<string, [qa: number, uat: number]> = {
+  'DEMO-DEV-001': [100, 100],
+  'DEMO-DEV-002': [90, 60],
+  'DEMO-DEV-003': [100, 40],
+  'DEMO-DEV-004': [50, 0],
+}
+
+function addDevelopment(db: MockDb, id: () => string) {
+  const main = db.projects[0]
+  if (!main) return
+  for (const row of DEV_ROWS) {
+    const [code, phase, title, release, priority, stage, status, progress, target, dev] = row
+    const item: MockDevItem = {
+      id: id(),
+      projectId: main.id,
+      code,
+      phase_label: phase,
+      title,
+      release_label: release,
+      product_owner: 'Tim Produk',
+      priority,
+      stage,
+      status,
+      progress_pct: progress,
+      dev_pct: dev,
+      qa_pct: DEV_TYPED_TESTS[code]?.[0] ?? 0,
+      uat_pct: DEV_TYPED_TESTS[code]?.[1] ?? 0,
+      target_text: target,
+      follow_up: row[10],
+      last_update_on: row[11],
+      updated_at: `${row[11] ?? '2026-09-24'}T03:00:00.000Z`,
+    }
+    db.devItems.push(item)
+    for (const moduleCode of row[12]) {
+      const found = db.modules.find((m) => m.projectId === main.id && m.module_code === moduleCode)
+      if (found) db.devItemFeatures.push({ itemId: item.id, moduleId: found.id })
+    }
+  }
 }

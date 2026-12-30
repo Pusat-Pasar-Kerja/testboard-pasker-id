@@ -31,6 +31,7 @@ import { executionRoutes } from './executions.js'
 import { fileRoutes } from './files.js'
 import { importRoutes } from './imports.js'
 import { defectWriteRoutes } from './defects-write.js'
+import { developmentRoutes } from './development.js'
 import { memberRoutes } from './members.js'
 import { moduleRoutes } from './modules.js'
 import { auditRoutes, reportRoutes } from './reports.js'
@@ -191,6 +192,7 @@ export function projectRoutes(
   })
 
   scoped.route('/members', memberRoutes(pool, settings))
+  scoped.route('/development', developmentRoutes(pool))
   scoped.route('/modules', moduleRoutes(pool))
   scoped.route('/suites', suiteRoutes(pool))
   scoped.route('/test-cases', testCaseRoutes(pool))

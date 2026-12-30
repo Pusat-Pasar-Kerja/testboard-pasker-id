@@ -2,6 +2,50 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.10.0] - 2026-12-30
+
+Bagian baru Pengembangan untuk workbook progres tim, Panduan dengan gambar layar, dan bagian Memakai AI di Panduan untuk yang sudah masuk. Ada satu migration (`0022`) yang hanya menambah dua tabel.
+
+### Ditambahkan
+
+- **Pengembangan** (ADR 0029): setiap baris workbook "Update Progress Pengembangan" menjadi satu modul yang memayungi satu atau beberapa Fitur di Fase mana pun. Kolom Phase hanya label dan tidak mengikat Fase uji.
+  - Menu kiri proyek punya kelompok **Pengembangan** di atas Fase: Semua Modul dengan jumlahnya, lalu satu folder per Phase yang berisi modulnya, lengkap dengan titik status.
+  - Halaman Pengembangan: ringkasan (Jumlah Modul, Sudah Rilis, Dalam Pengembangan, Rata-Rata Progres), saringan Fase dan Status, pencarian ID atau nama modul, dan tabel progres.
+  - Halaman modul: Persentase, Keterangan, dan **Fitur Terkait** dengan tombol **Atur Fitur**, serta Ubah dan Hapus. Menghapus modul tidak menyentuh Fitur, skenario, dan hasil ujinya.
+  - **QA % dan UAT % dihitung otomatis** dari hasil uji Fitur terkait (hasil Tanpa UAT untuk QA, hasil di UAT untuk UAT): skenario yang hasil terakhirnya Sesuai dibagi semua skenarionya. Selama belum ada hasil, angka dari tim yang dipakai, dan halaman menandai mana yang Otomatis dan mana yang Diisi Tim. % Progres dan Dev % tetap diisi tim.
+  - **Impor Workbook Pengembangan** dan unduhan **Pengembangan (Excel)** di menu Unduh / Impor. Workbook dibaca apa adanya (judul kolom dan pilihan isiannya sendiri). Kolom ID mencocokkan barisnya, jadi impor ulang memperbarui, tidak menggandakan. Unduhan memakai kolom yang sama ditambah Fitur Terkait.
+  - Admin menambah, mengubah, menghapus, dan mengimpor; semua anggota proyek bisa melihat.
+- **Panduan dengan gambar layar**: 16 gambar per bahasa, tepat di bawah langkah yang dijelaskannya. Gambar bisa dibuka besar di tab baru. Semua gambar diambil dari mode demo (data contoh), tanpa data asli.
+- **Bagian Pengembangan di Panduan**: mengimpor workbook, menambah modul, menghubungkan Fitur, dan membaca persentasenya.
+- **Bagian Memakai AI di Panduan**, khusus untuk yang sudah masuk dengan akunnya sendiri (tidak untuk tamu dan kartu meja):
+  - aturan keselamatan lebih dulu: jangan menempelkan data pribadi, kata sandi, tautan rahasia, atau kode kartu meja;
+  - langkah memakai aplikasi AI chat, sampai menyimpan hasilnya sebagai berkas `.csv` untuk diimpor;
+  - empat contoh perintah dengan tombol **Salin Perintah**: menulis skenario untuk diimpor, merapikan laporan masalah, meringkas hasil UAT, dan mengisi workbook Pengembangan. Perintahnya disusun dari kolom impor TestBoard, jadi hasilnya langsung terbaca saat diimpor. Perintah skenario meminta status Draf, sehingga skenarionya belum bisa masuk UAT sebelum diperiksa.
+- Untuk developer:
+  - `npm run guide:screenshots` mengambil ulang gambar Panduan dari mode demo, tanpa jaringan;
+  - `npm run version:set -- X.Y.Z` mengubah nomor versi di keempat `package.json` dan lockfile sekaligus;
+  - `CONTRIBUTING.md` punya bagian **Melanjutkan pekerjaan** untuk developer berikutnya.
+
+### Diubah
+
+- Formulir masalah memakai kata sehari-hari: **Langkah untuk Mengulang**, **Yang Seharusnya Terjadi**, dan **Yang Terjadi**.
+- Mode Mudah menulis "Berperan sebagai: …" di setiap skenario, dan masa berlaku kartu meja ditulis sebagai kalimat tanpa detik ("Kartu meja berlaku sampai 31 Des 2099, 23.59 WIB."). Kartu meja yang dicetak juga tidak lagi menulis nomor meja dua kali bila namanya sudah "Meja 1".
+- Teks di seluruh aplikasi, termasuk judul, tidak lagi menyisakan satu kata sendirian di baris terakhir.
+- Kotak angka yang sebaris kini sejajar walaupun salah satu labelnya dua baris. Ringkasan UAT memakai enam kotak per baris hanya di layar yang sangat lebar.
+- Folder fitur di halaman Fase menyesuaikan ruang yang tersedia.
+- Menu Unduh / Impor terbuka ke sisi yang masih lega, sehingga tidak terpotong di tepi layar.
+- Di halaman Pengguna, tombol setiap akun pindah ke bawah namanya bila ruangnya sempit, tidak lagi terpecah ke dua baris.
+- Panduan memakai nama tombol yang sama dengan yang tampil di layar (mis. Beranda Proyek, Unduh Semua (ZIP)), dan semua judulnya memakai kapitalisasi judul. Penjelasan peran Pengguna tidak lagi diawali "Pengguna:".
+- Label bahasa Inggris yang panjang kini juga memakai kapitalisasi judul, sama seperti versi Indonesianya (mis. "I Am a Participant: Sign In with a Table Card" dan "Keep Me Signed In on This Device").
+- Tombol besar yang labelnya terlipat menjadi dua baris di HP kini tetap punya ruang di atas dan di bawah teksnya. Di halaman publik UAT, tombol "Saya Peserta: Masuk dengan Kartu Meja" dan "Lihat Daftar Masalah" sama lebar di HP.
+- Mode demo mengingat bahasa yang terakhir dipilih, juga setelah halaman dimuat ulang.
+
+### Diperbaiki
+
+- Dialog dan formulir yang panjang bisa digulir sampai ke judulnya di layar pendek; sebelumnya bagian atasnya bisa terpotong.
+- Folder Belum Masuk Fase juga tampil di halaman Fase bila isinya hanya fitur tanpa skenario.
+- Impor CSV menerima spasi sebelum tanda kutip pembuka, seperti `"A", "B"`.
+
 ## [1.9.0] - 2026-12-02
 
 Ubah dan Hapus untuk semua hal, di halaman masing-masing, tanpa ada bukti uji yang hilang. Ada satu migration (`0021`) yang hanya menambah kolom.

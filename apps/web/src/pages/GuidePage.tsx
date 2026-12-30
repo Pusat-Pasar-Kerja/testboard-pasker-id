@@ -1,6 +1,7 @@
 import {
   ArrowUp,
   BookOpen,
+  Boxes,
   Bug,
   CalendarRange,
   CircleCheckBig,
@@ -9,27 +10,35 @@ import {
   ClipboardCheck,
   FlaskConical,
   Globe,
+  Images,
   ListChecks,
   LockKeyhole,
   LogIn,
+  MessagesSquare,
   PlayCircle,
   Presentation,
   QrCode,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   UserCog,
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { guidePrompts } from '../components/guide/ai-prompts'
+import { PhoneShots, Shot } from '../components/guide/GuideShot'
+import { PromptCard } from '../components/guide/PromptCard'
 import {
   ReportIllustration,
   TableGroupIllustration,
 } from '../components/illustrations/GuideIllustrations'
 import { WelcomeIllustration } from '../components/illustrations/WelcomeIllustration'
+import { useCurrentUser } from '../hooks/queries'
 import { PublicSiteLayout } from '../layout/PublicSiteLayout'
+import { toLocale } from '../lib/format'
 
 type Item = { title: string; body: string }
 
@@ -50,20 +59,25 @@ type SectionId =
   | 'peserta'
   | 'penguji'
   | 'admin'
+  | 'pengembangan'
   | 'bug-reporting'
+  | 'memakai-ai'
   | 'peran'
   | 'publik'
   | 'super-admin'
   | 'istilah'
   | 'privasi'
 
+/** The parts of the guide in reading order; "Memakai AI" only for signed-in people. */
 const SECTIONS: { id: SectionId; icon: LucideIcon }[] = [
   { id: 'cara-kerja', icon: BookOpen },
   { id: 'masuk', icon: LogIn },
   { id: 'peserta', icon: QrCode },
   { id: 'penguji', icon: FlaskConical },
   { id: 'admin', icon: Presentation },
+  { id: 'pengembangan', icon: Boxes },
   { id: 'bug-reporting', icon: Bug },
+  { id: 'memakai-ai', icon: MessagesSquare },
   { id: 'peran', icon: ShieldCheck },
   { id: 'publik', icon: Globe },
   { id: 'super-admin', icon: UserCog },
@@ -142,18 +156,25 @@ function Section({
   )
 }
 
-function Steps({ items }: { items: Item[] }) {
+/**
+ * Numbered steps. `shots` puts pictures under a step (by its index): in line with the text on
+ * wider screens, the full width of the card on a phone.
+ */
+function Steps({ items, shots }: { items: Item[]; shots?: Partial<Record<number, ReactNode>> }) {
   return (
     <ol className="space-y-4">
       {items.map((item, index) => (
-        <li key={item.title} className="flex gap-4">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white">
-            {index + 1}
-          </span>
-          <div>
-            <p className="text-lg font-semibold">{item.title}</p>
-            <p className="text-ink-muted">{item.body}</p>
+        <li key={item.title}>
+          <div className="flex gap-4">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white">
+              {index + 1}
+            </span>
+            <div>
+              <p className="text-lg font-semibold">{item.title}</p>
+              <p className="text-ink-muted">{item.body}</p>
+            </div>
           </div>
+          {shots?.[index] && <div className="mt-3 mb-6 sm:pl-14">{shots[index]}</div>}
         </li>
       ))}
     </ol>
@@ -195,13 +216,20 @@ export function GuidePage() {
 
 /** The guide, arranged by role: how it works, then one part per role. */
 function GuideContent() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { hash } = useLocation()
-  // The page loads after the address: jump to the asked part once it is drawn.
+  const me = useCurrentUser()
+  // "Memakai AI" is for people signed in with their own account, not for table sessions.
+  const signedIn = Boolean(me.data && me.data.account_kind !== 'TABLE')
+  const sections = SECTIONS.filter((section) => section.id !== 'memakai-ai' || signedIn)
+  const locale = toLocale(i18n.resolvedLanguage)
+  const prompts = useMemo(() => (signedIn ? guidePrompts(t, locale) : []), [signedIn, t, locale])
+  // The page loads after the address: jump to the asked part once it is drawn (the signed-in
+  // part appears once the account is known).
   useEffect(() => {
     const id = decodeURIComponent(hash.replace(/^#/, ''))
     if (id) document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
-  }, [hash])
+  }, [hash, signedIn])
   // Arrays of steps / questions live in the translation files (returnObjects).
   const tx = t as unknown as (key: string, options: { returnObjects: true }) => unknown
   const list = <T,>(key: string) => tx(key, { returnObjects: true }) as T[]
@@ -252,7 +280,7 @@ function GuideContent() {
       >
         <p className="mb-3 text-center text-sm font-semibold text-ink-muted">{t('guide.toc')}</p>
         <ul className="flex flex-wrap justify-center gap-2">
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
@@ -264,6 +292,10 @@ function GuideContent() {
             </li>
           ))}
         </ul>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-ink-muted">
+          <Images aria-hidden="true" className="size-4 shrink-0 text-brand-700" />
+          {t('guide.shotsNote')}
+        </p>
       </nav>
 
       <div className="mt-8 space-y-8">
@@ -292,7 +324,11 @@ function GuideContent() {
               </li>
             ))}
           </ol>
-          <p className="mt-5 rounded-xl bg-info-soft p-4 text-info">{t('guide.flow.example')}</p>
+          <p className="mt-5 flex gap-3 rounded-xl border border-line bg-surface p-4">
+            <Boxes aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700" />
+            {t('guide.flow.development')}
+          </p>
+          <p className="mt-3 rounded-xl bg-info-soft p-4 text-info">{t('guide.flow.example')}</p>
         </Section>
 
         <Section
@@ -332,7 +368,7 @@ function GuideContent() {
           </div>
           <Link
             to="/masuk"
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+            className="mt-6 inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
           >
             <LogIn aria-hidden="true" className="size-5" />
             {t('public.signIn')}
@@ -346,7 +382,14 @@ function GuideContent() {
           intro={t('guide.participant.intro')}
           aside={<TableGroupIllustration className="w-full" />}
         >
-          <Steps items={list<Item>('guide.participant.steps')} />
+          <Steps
+            items={list<Item>('guide.participant.steps')}
+            shots={{
+              1: <Shot name="kartu-meja" className="max-w-md" />,
+              2: <PhoneShots names={['meja-kerja']} />,
+              3: <PhoneShots names={['meja-skenario', 'meja-jawab']} />,
+            }}
+          />
           <div
             className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
             aria-label={t('guide.participant.buttons')}
@@ -381,10 +424,10 @@ function GuideContent() {
           title={t('guide.sections.penguji')}
           intro={t('guide.tester.intro')}
         >
-          <Steps items={list<Item>('guide.tester.steps')} />
+          <Steps items={list<Item>('guide.tester.steps')} shots={{ 2: <Shot name="jalankan" /> }} />
           <Link
             to="/tugas"
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+            className="mt-6 inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
           >
             <ClipboardCheck aria-hidden="true" className="size-5" />
             {t('nav.myTasks')}
@@ -399,7 +442,14 @@ function GuideContent() {
         >
           {/* Old links to the facilitator part land here. */}
           <span id="fasilitator" className="block scroll-mt-24" />
-          <Steps items={list<Item>('guide.admin.steps')} />
+          <Steps
+            items={list<Item>('guide.admin.steps')}
+            shots={{
+              0: <Shot name="beranda-proyek" />,
+              2: <Shot name="fase" />,
+              5: <Shot name="uat" />,
+            }}
+          />
           <ul className="mt-6 space-y-2 rounded-2xl bg-pastel-butter p-5 text-pastel-butter-ink">
             {list<string>('guide.admin.tips').map((tip) => (
               <li key={tip} className="flex gap-2">
@@ -408,6 +458,28 @@ function GuideContent() {
               </li>
             ))}
           </ul>
+          <Shot name="unduh-impor" className="mt-6" />
+        </Section>
+
+        <Section
+          id="pengembangan"
+          icon={Boxes}
+          title={t('guide.sections.pengembangan')}
+          intro={t('guide.development.intro')}
+        >
+          <Steps
+            items={list<Item>('guide.development.steps')}
+            shots={{
+              0: <Shot name="pengembangan" />,
+              2: <Shot name="pengembangan-tambah" />,
+              3: <Shot name="pengembangan-fitur" />,
+              4: <Shot name="pengembangan-modul" />,
+            }}
+          />
+          <p className="mt-6 flex gap-3 rounded-xl bg-info-soft p-4 text-info">
+            <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+            {t('guide.development.note')}
+          </p>
         </Section>
 
         <Section
@@ -420,8 +492,40 @@ function GuideContent() {
           {/* Old links to the Developer and Pemantau parts land here. */}
           <span id="developer" className="block scroll-mt-24" />
           <span id="pemantau" className="block scroll-mt-24" />
-          <Steps items={list<Item>('guide.bugReporting.steps')} />
+          <Steps
+            items={list<Item>('guide.bugReporting.steps')}
+            shots={{ 0: <Shot name="masalah" /> }}
+          />
         </Section>
+
+        {signedIn && (
+          <Section
+            id="memakai-ai"
+            icon={MessagesSquare}
+            title={t('guide.sections.memakai-ai')}
+            intro={t('guide.ai.intro')}
+          >
+            <div className="rounded-2xl bg-warning-soft p-5 text-warning">
+              <h3 className="flex items-center gap-2 text-lg font-semibold">
+                <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
+                {t('guide.ai.safetyTitle')}
+              </h3>
+              <ul className="mt-3 list-disc space-y-2 pl-6">
+                {list<string>('guide.ai.safety').map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
+            </div>
+            <h3 className="mt-8 mb-3 text-xl font-semibold">{t('guide.ai.howTitle')}</h3>
+            <Steps items={list<Item>('guide.ai.how')} />
+            <h3 className="mt-8 mb-3 text-xl font-semibold">{t('guide.ai.promptsTitle')}</h3>
+            <div className="space-y-4">
+              {prompts.map((prompt) => (
+                <PromptCard key={prompt.id} prompt={prompt} />
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section
           id="peran"
@@ -465,7 +569,7 @@ function GuideContent() {
           title={t('guide.sections.publik')}
           intro={t('guide.publish.intro')}
         >
-          <Steps items={list<Item>('guide.publish.steps')} />
+          <Steps items={list<Item>('guide.publish.steps')} shots={{ 3: <Shot name="publik" /> }} />
           <p className="mt-5 rounded-xl bg-success-soft p-4 text-success">
             {t('guide.publish.sees')}
           </p>
@@ -477,7 +581,10 @@ function GuideContent() {
           title={t('guide.sections.super-admin')}
           intro={t('guide.superAdmin.intro')}
         >
-          <Steps items={list<Item>('guide.superAdmin.steps')} />
+          <Steps
+            items={list<Item>('guide.superAdmin.steps')}
+            shots={{ 0: <Shot name="pengguna" /> }}
+          />
         </Section>
 
         <Section

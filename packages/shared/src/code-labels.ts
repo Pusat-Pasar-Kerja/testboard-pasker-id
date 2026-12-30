@@ -10,6 +10,7 @@ import type {
   TestCaseStatus,
   TestType,
 } from './enums.js'
+import type { DevPriority, DevStage, DevStatus } from './development.js'
 
 /**
  * Human labels for codes in server-generated files (report exports). The web UI keeps its
@@ -111,6 +112,39 @@ export const CODE_LABELS = {
     id: { PLANNED: 'Direncanakan', ACTIVE: 'Berjalan', COMPLETED: 'Selesai', LOCKED: 'Dikunci' },
     en: { PLANNED: 'Planned', ACTIVE: 'Active', COMPLETED: 'Completed', LOCKED: 'Locked' },
   } satisfies Record<Locale, Record<RunStatus, string>>,
+  /** Pengembangan (ADR 0029); downloads write the workbook's own words instead. */
+  devStage: {
+    id: { BACKLOG: 'Daftar Tunggu', DEVELOPMENT: 'Dalam Pengembangan', PRODUCTION: 'Sudah Rilis' },
+    en: { BACKLOG: 'Backlog', DEVELOPMENT: 'In Development', PRODUCTION: 'Released' },
+  } satisfies Record<Locale, Record<DevStage, string>>,
+  devStatus: {
+    id: {
+      TODO: 'Belum Dimulai',
+      ON_PROGRESS: 'Sedang Dikerjakan',
+      DONE_DEV: 'Selesai Dikembangkan',
+      QA: 'Tahap QA',
+      UAT: 'Tahap UAT',
+      WAITING_RELEASE: 'Menunggu Rilis',
+      ON_HOLD: 'Ditunda',
+      BUG_FIXING: 'Perbaikan Bug',
+      PRODUCTION: 'Sudah Rilis',
+    },
+    en: {
+      TODO: 'Not Started',
+      ON_PROGRESS: 'In Progress',
+      DONE_DEV: 'Development Done',
+      QA: 'In QA',
+      UAT: 'In UAT',
+      WAITING_RELEASE: 'Waiting for Release',
+      ON_HOLD: 'On Hold',
+      BUG_FIXING: 'Bug Fixing',
+      PRODUCTION: 'Released',
+    },
+  } satisfies Record<Locale, Record<DevStatus, string>>,
+  devPriority: {
+    id: { CRITICAL: 'Kritis', HIGH: 'Tinggi', MEDIUM: 'Sedang', LOW: 'Rendah' },
+    en: { CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' },
+  } satisfies Record<Locale, Record<DevPriority, string>>,
 } as const
 
 export type CodeGroup = keyof typeof CODE_LABELS

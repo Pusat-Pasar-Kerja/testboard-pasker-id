@@ -72,7 +72,7 @@ function TableCard({ task }: { task: MyTableTask }) {
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+          className="inline-flex min-h-12 py-2 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
         >
           {t('tasks.openTable')}
           <ArrowRight aria-hidden="true" className="size-5" />
@@ -173,7 +173,7 @@ export function MyTasksPage() {
                       </div>
                       <Link
                         to={target}
-                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+                        className="inline-flex min-h-12 py-2 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
                       >
                         {task.next_run_case_id ? t('tasks.continue') : t('tasks.view')}
                         <ArrowRight aria-hidden="true" className="size-5" />

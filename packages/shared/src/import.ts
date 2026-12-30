@@ -333,8 +333,12 @@ export function parseCsv(text: string): string[][] {
       } else cell += ch
       continue
     }
-    if (ch === '"' && cell === '') quoted = true
-    else if (ch === delimiter) {
+    if (ch === '"' && cell.trim() === '') {
+      // `"a", "b"`: spaces before an opening quote (common in CSV written by hand or by a
+      // chat app) are not part of the cell.
+      quoted = true
+      cell = ''
+    } else if (ch === delimiter) {
       row.push(cell)
       cell = ''
     } else if (ch === '\n' || ch === '\r') {

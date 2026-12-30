@@ -102,6 +102,19 @@ function ImportChoices({
   return null
 }
 
+/** The menu's width (w-80), to open it towards the side with room. */
+const MENU_WIDTH = 320
+
+/**
+ * The side the menu opens to: from the button's left edge when it fits on screen, so a button
+ * on the left never covers the side panel; else from its right edge.
+ */
+function menuSide(button: HTMLElement): 'left' | 'right' {
+  return button.getBoundingClientRect().left + MENU_WIDTH <= window.innerWidth - 16
+    ? 'left'
+    : 'right'
+}
+
 /**
  * "Unduh / Impor" (ADR 0022): one menu per page. Downloads give the page's data as Excel, or a
  * ZIP with its files; imports read such a file back with a preview before anything changes.
@@ -123,6 +136,7 @@ export function DataMenu({
   const details = useRef<HTMLDetailsElement>(null)
   const [importing, setImporting] = useState<ImportItem | null>(null)
   const [choices, setChoices] = useState<Record<string, string>>({})
+  const [side, setSide] = useState<'left' | 'right'>('left')
   const close = () => closeDetails(details.current)
 
   // A click anywhere else, or Escape, closes the menu.
@@ -182,7 +196,9 @@ export function DataMenu({
             if (details.current?.open) {
               event.preventDefault()
               close()
+              return
             }
+            setSide(menuSide(event.currentTarget))
           }}
           className="inline-flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink hover:bg-neutral-soft [&::-webkit-details-marker]:hidden"
           aria-busy={download.isPending || undefined}
@@ -195,7 +211,11 @@ export function DataMenu({
           {download.isPending ? t('transfer.downloading') : t('transfer.menu')}
           <ChevronDown aria-hidden="true" className="size-4 text-ink-muted" />
         </summary>
-        <div className="absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right animate-pop-in rounded-xl border border-line bg-surface p-2 shadow-lg">
+        <div
+          className={`absolute z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] animate-pop-in rounded-xl border border-line bg-surface p-2 shadow-lg ${
+            side === 'left' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'
+          }`}
+        >
           <p className="px-3 pt-1 pb-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
             {t('transfer.download')}
           </p>

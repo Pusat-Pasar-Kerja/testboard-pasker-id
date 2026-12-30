@@ -198,7 +198,7 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
   })
 
   return (
-    <li className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between">
+    <li className="flex flex-col gap-3 py-3 @4xl:flex-row @4xl:items-center @4xl:justify-between">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {user.display_name}
@@ -236,7 +236,7 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
           </div>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 @4xl:shrink-0 @4xl:justify-end">
         <Button
           variant="secondary"
           icon={Link2}
@@ -350,7 +350,7 @@ export function AdminUsersPage() {
             <EmptyState filtered description={t('pages.adminUsers.empty')} />
           )}
           {users.isSuccess && users.data.length > 0 && (
-            <ul className="divide-y divide-line">
+            <ul className="@container divide-y divide-line">
               {users.data.map((user) => (
                 <UserRow key={user.id} user={user} isMe={user.id === me.data?.id} />
               ))}

@@ -1,4 +1,4 @@
-import type { WorkshopTableDto } from '@testboard/shared'
+import { LOCALES, type WorkshopTableDto } from '@testboard/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +20,7 @@ function PrintButton() {
       <button
         type="button"
         onClick={() => window.print()}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+        className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
       >
         <Printer aria-hidden="true" className="size-5" />
         {t('workshop.print.print')}
@@ -36,6 +36,15 @@ function PrintButton() {
 function TableCard({ table, link }: { table: WorkshopTableDto; link: string | null }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
+  const number = table.table_number
+  // A table named "Meja 1" (or "Table 1") says so once, not "MEJA 1" above "Meja 1".
+  const showNumber =
+    number !== null &&
+    !LOCALES.some(
+      (lng) =>
+        t('uat.groups.tableNumber', { number, lng }).toLowerCase() ===
+        table.name.trim().toLowerCase(),
+    )
   return (
     <article className="flex h-[136mm] break-inside-avoid flex-col overflow-hidden rounded-2xl border-2 border-ink/80 bg-white text-[#111827] print:rounded-none print:border-b-2 print:border-dashed">
       <header className="flex items-center justify-between gap-4 bg-brand-800 px-6 py-3 text-white">
@@ -46,9 +55,9 @@ function TableCard({ table, link }: { table: WorkshopTableDto; link: string | nu
       </header>
       <div className="flex flex-1 gap-6 px-6 py-4">
         <div className="flex min-w-0 flex-1 flex-col">
-          {table.table_number !== null && (
+          {showNumber && (
             <p className="text-lg font-bold tracking-wide uppercase">
-              {t('uat.groups.tableNumber', { number: table.table_number })}
+              {t('uat.groups.tableNumber', { number })}
             </p>
           )}
           <h2 className="text-5xl leading-none font-extrabold">{table.name}</h2>
@@ -93,8 +102,11 @@ function TableCard({ table, link }: { table: WorkshopTableDto; link: string | nu
           <p className="font-mono text-4xl font-extrabold tracking-[0.2em]">
             {spacedCode(table.access_code)}
           </p>
-          <p className="text-xs text-[#4b5563]">
-            {t('workshop.print.validUntil', { date: formatDateTime(table.valid_until, locale) })}
+          {/* Two even lines, never a lone "WIB" on the second. */}
+          <p className="text-xs text-balance text-[#4b5563]">
+            {t('workshop.print.validUntil', {
+              date: formatDateTime(table.valid_until, locale, { seconds: false }),
+            })}
           </p>
         </div>
       </div>

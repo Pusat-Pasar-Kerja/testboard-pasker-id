@@ -20,7 +20,7 @@ function PrintBar({ hint }: { hint: string }) {
       <button
         type="button"
         onClick={() => window.print()}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+        className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
       >
         <Printer aria-hidden="true" className="size-5" />
         {t('workshop.print.print')}

@@ -108,7 +108,7 @@ function MembersDialog({
         <button
           type="button"
           onClick={() => add()}
-          className="inline-flex min-h-12 items-center gap-1 rounded-xl border border-line-strong px-4 font-semibold hover:bg-neutral-soft"
+          className="inline-flex min-h-12 py-2 items-center gap-1 rounded-xl border border-line-strong px-4 font-semibold hover:bg-neutral-soft"
         >
           <Plus aria-hidden="true" className="size-5" />
           {t('easy.members.add')}
@@ -362,7 +362,7 @@ export function MemberChips({
                     ? setAsking(member)
                     : tester.choose(member.name)
               }
-              className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-lg font-semibold transition-colors ${
+              className={`inline-flex min-h-12 py-2 items-center gap-2 rounded-xl px-4 text-lg font-semibold transition-colors ${
                 active
                   ? 'bg-brand-700 text-white shadow-sm'
                   : 'border border-line-strong bg-surface text-ink hover:bg-neutral-soft'

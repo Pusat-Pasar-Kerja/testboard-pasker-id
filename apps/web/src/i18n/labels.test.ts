@@ -20,6 +20,17 @@ describe('label capitals', () => {
     expect(wrong).toEqual([])
   })
 
+  it('keeps a label a label in English, however long the translation gets', () => {
+    const english = new Map(localeTexts(en))
+    const wrong = localeTexts(id)
+      .filter(([path, value]) => isLabelText(path, value))
+      .map(([path]) => [path, english.get(path) ?? ''] as const)
+      .filter(([path, value]) => isLabelText(path, value, { maxWords: Infinity }))
+      .filter(([, value]) => titleCase(value, 'en') !== value)
+      .map(([path, value]) => `${path}: "${value}" -> "${titleCase(value, 'en')}"`)
+    expect(wrong).toEqual([])
+  })
+
   it('tells labels from sentences', () => {
     expect(isLabelText('share.create', 'Buat Tautan Pendek')).toBe(true)
     expect(isLabelText('share.copied', 'Tautan disalin.')).toBe(false)

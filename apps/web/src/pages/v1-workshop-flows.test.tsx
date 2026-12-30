@@ -319,6 +319,27 @@ describe('facilitator side', () => {
     expect(screen.getAllByText('Meja 1').length).toBeGreaterThan(0)
   })
 
+  it('says the table number once when the name already is that number, in either language', async () => {
+    const { db, dataSource, uat } = setup()
+    const second = db.tables.find((t) => t.runId === uat.id && t.name === 'Meja 2')!
+    second.name = 'Kelompok Lansia'
+    const view = renderRoute(`/cetak/kartu/DEMO-KARIR/${uat.id}`, { dataSource })
+    const card = (name: string) =>
+      screen.getByRole('heading', { name }).closest('article') as HTMLElement
+    await screen.findByRole('heading', { name: 'Meja 1' })
+    expect(within(card('Meja 1')).getAllByText('Meja 1')).toHaveLength(1)
+    // Another name keeps its number above it.
+    expect(within(card('Kelompok Lansia')).getByText('Meja 2')).toBeInTheDocument()
+    view.unmount()
+
+    // After sign-in the profile language decides.
+    await dataSource.updateProfile({ preferred_locale: 'en' })
+    renderRoute(`/cetak/kartu/DEMO-KARIR/${uat.id}`, { dataSource, locale: 'en' })
+    await screen.findByRole('heading', { name: 'Meja 1' })
+    expect(within(card('Meja 1')).queryByText('Table 1')).not.toBeInTheDocument()
+    expect(within(card('Kelompok Lansia')).getByText('Table 2')).toBeInTheDocument()
+  })
+
   it('shows every group on the big screen', async () => {
     const { dataSource, uat } = setup()
     renderRoute(`/layar/DEMO-KARIR/${uat.id}`, { dataSource })

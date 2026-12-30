@@ -157,6 +157,15 @@ const pages: RouteObject[] = [
             path: 'search',
             ...page(async () => (await import('./pages/SearchPage')).SearchPage),
           },
+          // Pengembangan: rows of the progress workbook that head features (ADR 0029).
+          {
+            path: 'pengembangan',
+            ...page(async () => (await import('./pages/DevelopmentPage')).DevelopmentPage),
+          },
+          {
+            path: 'pengembangan/:devItemId',
+            ...page(async () => (await import('./pages/DevItemPage')).DevItemPage),
+          },
           // Fase > Fitur > Skenario, like folders in Google Drive (ADR 0019).
           { path: 'fase', ...page(async () => (await import('./pages/PhasesPage')).PhasesPage) },
           {

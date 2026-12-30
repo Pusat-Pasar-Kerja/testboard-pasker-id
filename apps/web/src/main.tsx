@@ -26,8 +26,9 @@ const i18n = createI18n(readStoredLocale() ?? webEnv.defaultLocale)
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } },
 })
+// The demo keeps the language this browser chose last, also after a reload.
 const dataSource = webEnv.demoMode
-  ? createMockDataSource()
+  ? createMockDataSource({ locale: readStoredLocale() ?? undefined })
   : createHttpDataSource(createApiClient(webEnv.apiBaseUrl))
 const router = createAppRouter()
 

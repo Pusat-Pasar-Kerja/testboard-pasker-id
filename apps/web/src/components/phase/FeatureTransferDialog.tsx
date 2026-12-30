@@ -103,7 +103,7 @@ export function FeatureTransferDialog({
             return (
               <label
                 key={value}
-                className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-300 ${
+                className={`flex min-h-12 py-2 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-300 ${
                   mode === value
                     ? 'border-brand-700 bg-brand-700 text-white'
                     : 'border-line-strong bg-surface text-ink hover:bg-brand-50'

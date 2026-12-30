@@ -13,6 +13,7 @@ export function FormDialog({
   submitLabel,
   busy = false,
   hideCancel = false,
+  wide = false,
   onSubmit,
   onCancel,
   children,
@@ -24,6 +25,8 @@ export function FormDialog({
   busy?: boolean
   /** Only the submit button (e.g. a "Done" step that shows a result). */
   hideCancel?: boolean
+  /** Room for two columns of fields (a form with many fields). */
+  wide?: boolean
   onSubmit: () => void
   onCancel: () => void
   children: ReactNode
@@ -39,13 +42,10 @@ export function FormDialog({
     if (!busy) onSubmit()
   }
   return createPortal(
-    <div
-      ref={exitRef}
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-center"
-    >
+    <div ref={exitRef} className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-4">
       <div
         aria-hidden="true"
-        className="absolute inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"
+        className="fixed inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"
         onClick={busy ? undefined : onCancel}
       />
       <div
@@ -53,7 +53,7 @@ export function FormDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg animate-pop-in rounded-2xl bg-surface p-6 shadow-lg"
+        className={`relative mt-auto w-full sm:mb-auto ${wide ? 'max-w-2xl' : 'max-w-lg'} animate-pop-in rounded-2xl bg-surface p-6 shadow-lg`}
       >
         <h2 id={titleId} className="text-lg font-semibold">
           {title}

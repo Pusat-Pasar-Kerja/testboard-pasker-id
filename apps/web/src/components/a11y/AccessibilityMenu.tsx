@@ -108,7 +108,7 @@ function ReadAloud({ selected, onStart }: { selected: string; onStart: () => voi
         <button
           type="button"
           onClick={stopSpeaking}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-700 px-4 font-semibold text-brand-800 hover:bg-brand-50"
+          className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-700 px-4 font-semibold text-brand-800 hover:bg-brand-50"
         >
           <Square aria-hidden="true" className="size-4" />
           {t('a11y.speech.stop')}
@@ -120,7 +120,7 @@ function ReadAloud({ selected, onStart }: { selected: string; onStart: () => voi
             const language = i18n.resolvedLanguage === 'en' ? 'en' : 'id'
             if (speak(textToRead(selected), language)) onStart()
           }}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
+          className="inline-flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
         >
           <Volume2 aria-hidden="true" className="size-5" />
           {selected ? t('a11y.speech.selection') : t('a11y.speech.page')}

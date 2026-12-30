@@ -1,5 +1,12 @@
-import type { PhaseDto, UatSummaryDto } from '@testboard/shared'
 import {
+  devPhaseGroups,
+  type DevItemDto,
+  type PhaseDto,
+  type UatSummaryDto,
+} from '@testboard/shared'
+import {
+  Box,
+  Boxes,
   Bug,
   ChartColumn,
   ChevronDown,
@@ -30,11 +37,13 @@ import { Link, NavLink, useLocation, useParams } from 'react-router'
 import { isFeatureDrag, readFeatureDrag, type FeatureDrag } from '../components/phase/feature-drag'
 import { FeatureTransferDialog } from '../components/phase/FeatureTransferDialog'
 import { NO_PHASE } from '../components/phase/PhasePicker'
+import { useDevItems } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { useCurrentUser, useProject, useProjects, useRecoverySummary } from '../hooks/queries'
 import { projectPath } from '../hooks/route-state'
 import { usePhaseTree, usePublicReports, useUats } from '../hooks/structure-queries'
-import { groupLabel } from '../lib/uat'
+import { DEV_STATUS_DOT, devPhaseKey } from '../lib/development'
+import { groupLabel, hasPhaseContent } from '../lib/uat'
 
 /** Website administration (ADR 0011, 0017): an Admin sees the projects page only. */
 const ADMIN_ITEMS = [
@@ -318,6 +327,157 @@ function PhaseFolder({
   )
 }
 
+/** One Phase folder of Pengembangan: opens to its modules, each with its status dot. */
+function DevPhaseFolder({
+  code,
+  label,
+  items,
+  open,
+  active,
+  onToggle,
+  onNavigate,
+}: {
+  code: string
+  label: string | null
+  items: DevItemDto[]
+  open: boolean
+  active: boolean
+  onToggle: () => void
+  onNavigate?: () => void
+}) {
+  const { t } = useTranslation()
+  const key = devPhaseKey(label)
+  const name = label ?? t('nav.devNoPhase')
+  const listId = `dev-phase-${encodeURIComponent(key)}-items`
+  return (
+    <li>
+      <div className="flex items-center gap-1 rounded-lg">
+        <Link
+          to={`${projectPath(code, 'pengembangan')}?fase=${encodeURIComponent(key)}`}
+          aria-current={active ? 'page' : undefined}
+          className={`${childClass({ isActive: active })} min-w-0 flex-1`}
+          onClick={onNavigate}
+        >
+          {open ? (
+            <FolderOpen aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
+          ) : (
+            <Folder aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
+          )}
+          <span className="min-w-0 flex-1 truncate" title={name}>
+            {name}
+          </span>
+          <Count value={items.length} label={t('nav.moduleCount')} />
+        </Link>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-label={t(open ? 'nav.collapse' : 'nav.expand', { name })}
+          className={`${SLOT} text-ink-muted hover:bg-brand-50`}
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 transition-transform ${open ? '' : '-rotate-90'}`}
+          />
+        </button>
+      </div>
+      {open && (
+        <ul id={listId} aria-label={t('nav.devItemsOf', { name })} className={`${NESTED} mt-0.5`}>
+          {items.map((item) => (
+            <li key={item.id} className="flex items-center gap-1">
+              <NavLink
+                to={projectPath(code, `pengembangan/${item.id}`)}
+                className={(state) => `${childClass(state)} min-w-0 flex-1`}
+                onClick={onNavigate}
+              >
+                <Box aria-hidden="true" className="size-4 shrink-0 text-teal-600" />
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate" title={item.title}>
+                    {item.title}
+                  </span>
+                  <span className="block truncate text-[11px] font-normal text-ink-muted">
+                    {item.code}
+                  </span>
+                </span>
+                <span className="sr-only">{t(`codes.devStatus.${item.status}`)}</span>
+              </NavLink>
+              <span aria-hidden="true" className={SLOT}>
+                <span className={`size-2.5 rounded-full ${DEV_STATUS_DOT[item.status]}`} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+/**
+ * PENGEMBANGAN (ADR 0029), above FASE: the rows of the progress workbook by Phase. Every
+ * member reads it; a Pengguna sees the group only once there is something in it.
+ */
+function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () => void }) {
+  const { t } = useTranslation()
+  const { pathname, search } = useLocation()
+  const { devItemId } = useParams()
+  const can = useCan(code)
+  const writer = can('devitem.write')
+  const items = useDevItems(code)
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const list = items.data ?? []
+  if (!writer && list.length === 0) return null
+  const groups = devPhaseGroups(list)
+  const base = projectPath(code, 'pengembangan')
+  const onList = pathname === base
+  const fase = onList ? new URLSearchParams(search).get('fase') : null
+  const opened = list.find((i) => i.id === devItemId)
+  const current = opened ? devPhaseKey(opened.phase_label?.trim() || null) : fase
+  const isOpen = (key: string) => toggled[key] ?? key === current
+  return (
+    <div data-tour="group-development">
+      <GroupTitle
+        action={
+          writer ? (
+            <AddLink to={`${base}?baru=1`} label={t('development.new')} onNavigate={onNavigate} />
+          ) : undefined
+        }
+      >
+        {t('nav.development')}
+      </GroupTitle>
+      <Link
+        to={base}
+        aria-current={onList && !fase ? 'page' : undefined}
+        className={linkClass({ isActive: onList && !fase })}
+        onClick={onNavigate}
+      >
+        <Boxes aria-hidden="true" className="size-5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{t('nav.allModules')}</span>
+        {items.data && <Count value={list.length} label={t('nav.moduleCount')} />}
+      </Link>
+      {groups.length > 0 && (
+        <ul className={`${TREE} mt-0.5`} aria-label={t('nav.devPhaseFolders')}>
+          {groups.map((group) => {
+            const key = devPhaseKey(group.label)
+            return (
+              <DevPhaseFolder
+                key={key}
+                code={code}
+                label={group.label}
+                items={group.items}
+                open={isOpen(key)}
+                active={onList && fase === key}
+                onToggle={() => setToggled((prev) => ({ ...prev, [key]: !isOpen(key) }))}
+                onNavigate={onNavigate}
+              />
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function UatLink({
   code,
   uat,
@@ -360,7 +520,7 @@ function UatLink({
 }
 
 /**
- * Inside a project, laid out like Google Drive: Ringkasan, the Fase
+ * Inside a project, laid out like Google Drive: Ringkasan, Pengembangan, the Fase
  * folders with their feature folders, the UATs, Bug Reporting, and the tools to manage the
  * project. A Pengguna sees their own UATs and Bug Reporting (ADR 0019).
  */
@@ -380,7 +540,7 @@ function ProjectNav({ projectCode, onNavigate }: { projectCode: string; onNaviga
   const isOpen = (id: string) => toggled[id] ?? id === current
   const phases = [
     ...(tree.data?.phases ?? []),
-    ...(tree.data && tree.data.unassigned.scenarios > 0 ? [tree.data.unassigned] : []),
+    ...(tree.data && hasPhaseContent(tree.data.unassigned) ? [tree.data.unassigned] : []),
   ]
   return (
     <div data-tour="project-menu">
@@ -400,6 +560,8 @@ function ProjectNav({ projectCode, onNavigate }: { projectCode: string; onNaviga
           </NavLink>
         </li>
       </ul>
+
+      <DevelopmentNav code={projectCode} onNavigate={onNavigate} />
 
       {manager && (
         <div data-tour="group-phases">

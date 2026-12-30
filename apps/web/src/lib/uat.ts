@@ -29,3 +29,11 @@ export function parsePeople(text: string): { name: string; email: string | null 
       return { name: name || (email ?? ''), email }
     })
 }
+
+/**
+ * "Belum Masuk Fase" shows when it holds anything: scenarios, or features that are in no Fase
+ * yet (they can be linked from Pengembangan, ADR 0029).
+ */
+export function hasPhaseContent(phase: { scenarios: number; features: unknown[] } | undefined) {
+  return Boolean(phase && (phase.scenarios > 0 || phase.features.length > 0))
+}

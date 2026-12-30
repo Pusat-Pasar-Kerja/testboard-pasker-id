@@ -1,0 +1,220 @@
+# Keputusan / Decisions - TestBoard Pasker ID
+
+Keputusan yang sudah diambil, alasannya, dan siapa yang memutuskan. Keputusan lama yang lebih
+rinci ada di `docs/adr/`.
+_Decisions taken, why, and who decided; older detailed ones are in docs/adr/._
+
+Format: **Tanggal - Keputusan** · alasan · pemutus. / **Date - Decision** · reason · decided by.
+
+---
+
+## Arah / Direction
+
+- **2026-11-24 - Proyek tersusun seperti Google Drive: Fase › Fitur › Skenario, lalu UAT dan Bug
+  Reporting (ADR 0019, 0020).** · Tim lapangan lebih paham folder daripada istilah Jira · Pemilik.
+  _Drive-like project tree._
+- **2026-11-24 - Semua keputusan UX diserahkan ke developer, dengan prinsip pengguna di atas
+  segalanya.** · pengguna di atas segalanya, supaya mudah · Pemilik.
+  _UX decisions handed to the developer, users first._
+- **2026-12-02 - UAT dipakai untuk acara; skenario, bukti, dan Fase bisa dikerjakan tanpa UAT.** ·
+  Admin perlu mencatat hasil kapan saja · Pemilik.
+  _UAT is for events; scenarios, evidence and phases work without one._
+- **2026-12-02 - Hasil dan bukti tanpa UAT dicatat langsung di halaman skenario; satu tempat data, jadi
+  halaman skenario menunjukkan hasil terakhir dan pengisinya dari UAT maupun bukan.** · Pemilik.
+  _Results and evidence recorded on the scenario page; one store for all results._
+- **2026-12-02 - Export-import di semua fitur: Excel (.xlsx) untuk data, ZIP untuk foto bukti; impor
+  menambah dan memperbarui yang kodenya sama, selalu dengan pratinjau; plus "Unduh semua" (ZIP) per
+  proyek.** · Pemilik.
+  _Export/import everywhere: Excel + ZIP, update by code with a preview, plus a full download._
+- **2026-12-02 - Acara UAT mendapat pratinjau dan QR per UAT, Berita Acara UAT (penanda tangan diisi
+  Admin per UAT), dan daftar hadir peserta.** Sertifikat tidak. · Pemilik.
+  _Per-UAT preview and QR, a sign-off report, an attendance list; no certificates._
+
+## Akun dan Data / Accounts and Data
+
+- **2026-12-02 - "Reported By": satu nama wajib, terisi otomatis (nama akun; di Mode Mudah pilih nama
+  anggota), ditambah email. Orang yang masuk dengan akun tidak mengisi lagi. Peserta meja mengetik
+  email sekali per orang (terisi bila Admin sudah mencatatnya), lalu dipakai untuk semua hasil dan
+  fotonya.** · Pemilik.
+  _Reported By: a required name plus e-mail; signed-in people are filled from their account; table
+  members type their e-mail once._
+- **2026-12-02 - Akun pengguna ikut export-import, hanya oleh Super Admin, tanpa kata sandi; akun hasil
+  impor mendapat tautan aktivasi.** · UU PDP · Pemilik.
+  _Accounts export/import: Super Admin only, no passwords._
+- **2026-12-02 - Tidak memakai 2FA untuk saat ini.** · Pemilik tidak memilihnya.
+  _No 2FA for now._
+
+- **2026-12-02 - Berkas unduhan Admin memuat email utuh, dengan catatan "berisi data pribadi".** ·
+  Pemilik (putaran v1.4.0).
+  _Admin downloads carry full e-mails, marked as personal data._
+- **2026-12-02 - Impor hasil uji: dipilih saat impor, bawaan "Tanpa UAT", bisa "UAT baru". Excel
+  memuat kolom link ke setiap foto di TestBoard (terbuka bagi anggota proyek yang masuk), dan link
+  itu dipakai ulang saat diimpor.** · Pemilik.
+  _Result imports: chosen at import, default without a UAT; photo links in the sheet, reused on
+  import._
+- **2026-12-02 - Impor UAT: peserta, kelompok/nomor meja, dan fitur yang ditugaskan; ditambah atau
+  diperbarui setelah pratinjau.** · Pemilik.
+  _UAT import: participants, groups and assigned features, with a preview._
+- **2026-12-02 - Alat Super Admin untuk menghapus data pribadi seseorang atas permintaannya (hak
+  hapus UU 27/2022 Pasal 8), masuk v1.4.0, tercatat di log aktivitas.** · Pemilik.
+  _A Super Admin tool to erase a person's personal data on request, in v1.4.0._
+
+## Bahasa dan Tampilan / Language and Look
+
+- **2026-12-02 - Nama resmi "TestBoard Pasker ID" di semua teks; logo tetap "oleh PASKER ID"; nama
+  situs di server diganti lewat migrasi yang dijaga.** · Pemilik.
+  _Official name "TestBoard Pasker ID"; the logo keeps "oleh PASKER ID"._
+- **2026-12-02 - Ikut standar mind bank: Title Case/PUEBI untuk label, menu aksesibilitas lengkap,
+  kebijakan privasi dengan centang persetujuan.** · Pemilik.
+  _Title Case/PUEBI labels, the full accessibility menu, a privacy policy with consent._
+- **2026-11-24 - Satu kepala halaman satu baris dan satu kaki halaman ramping di semua halaman;
+  ikon Aksesibilitas = simbol akses universal, bukan kursi roda; bahasa ID/EN di dalam
+  Aksesibilitas.** · Pemilik.
+  _One-row header, slim footer, universal access icon, language inside Accessibility._
+
+## Cara Kerja / Way of Working
+
+- **2026-12-02 - Semua terasa disusun manusia: tanpa jejak AI di commit, kontributor, README,
+  CHANGELOG, dan website (mind bank v2.0.0); komentar kode tanpa kutipan percakapan.** · Pemilik.
+  Bagian "berkas AI hanya lokal" diganti keputusan 2026-12-30 di bawah.
+  _Everything feels made by people; the "AI files stay local" part was replaced on 2026-12-30._
+- **2026-12-30 - Mind bank v4.6.0 dipasang: `AGENTS.md` dan `docs/ai/` masuk repo, `CLAUDE.md`
+  tetap lokal lewat `.git/info/exclude`, salinan standar lama (`docs/standards/`) dilepas, dan
+  aturan yang relevan ditulis ringkas di `AGENTS.md` bagian 10. README tidak menautkannya;
+  `CONTRIBUTING.md` menunjuk ke serah terima.** · Aturan mind bank untuk repo publik, supaya
+  developer berikutnya, dengan atau tanpa AI, bisa melanjutkan · Pemilik.
+  _Mind bank v4.6.0: AGENTS.md and docs/ai in git, CLAUDE.md local, the standards not copied._
+- **2026-12-30 - Satu rilis untuk satu putaran pengembangan; versi tidak dipecah-pecah.** ·
+  "kurangi banyaknya version" · Pemilik.
+  _One release per development round; fewer versions._
+- **2026-11-21 - Pekerjaan yang selesai dan CI hijau langsung masuk `main` tanpa bertanya.** ·
+  Pemilik.
+  _Finished work with green CI goes to main without asking._
+- **2026-11-24 - Versi 1.0.0 ditetapkan Pemilik; sejak itu patch untuk perbaikan, minor untuk fitur,
+  major untuk perubahan yang tidak cocok dengan versi sebelumnya (ADR 0001).** · Pemilik.
+  _Version 1.0.0 set by the owner._
+
+## Label, Aksesibilitas, Animasi / Labels, Accessibility, Motion (2026-12-02, v1.6.0)
+
+- **Label disimpan sudah Title Case/PUEBI** dan diperiksa tes, bukan diubah saat tampil, supaya
+  nama dari data (UAT, fitur, orang) tidak pernah ikut diubah. Pesan, petunjuk, teks hitungan, dan
+  potongan kalimat tetap sentence case. Diputuskan oleh developer (UX diserahkan Pemilik).
+  _Labels are stored title-cased and tested, never transformed at render, so data names stay as
+  written._
+- **Filter warna:** asli, abu-abu, lembut, tajam (tanpa simulasi buta warna). **Bacakan** memakai
+  suara perangkat, tanpa layanan luar.
+  _Colour filters: original, grey, soft, strong; read-aloud uses the device's voice only._
+
+## Hapus UAT dan Tautan Pendek / Deleting a UAT and Short Links (2026-12-02, v1.7.0)
+
+- **Hapus UAT** (pilihan Pemilik): UAT dihapus permanen; hasil ujinya **dipindah ke "Tanpa UAT"**
+  di skenarionya, masalah yang dilaporkan tetap ada. Boleh dilakukan **Admin & Super Admin**.
+  _The UAT goes; its results move to "Tanpa UAT"; bugs stay. Admins and Super Admins may delete._
+- **Tautan pendek untuk semua yang dibagikan** (pilihan Pemilik): `…/testboard/K7QM`, 4 karakter,
+  selalu ada angka, tanpa I/L/O/0/1, huruf kecil diterima; tautan rahasia (aktivasi/reset) 10
+  karakter; alamat dasar bisa diganti Super Admin di Pengaturan; tautan lama tetap berlaku.
+  Pemilik meminta semua tautan yang dibagikan memakai versi pendek, sependek mungkin.
+  _Every shared link short: 4 characters with a digit; secret links 10; base address settable._
+
+## Bukti Wajib / Required Evidence (2026-12-02, v1.8.0)
+
+- Pemilik meminta "Laporkan Masalah" bisa melampirkan foto atau berkas, karena berkas itu bagian
+  dari bukti, dan wajib di semua fitur.
+- **Wajib minimal 1 foto/berkas** (pilihan Pemilik): semua laporan masalah (publik, meja/Mode
+  Mudah, formulir tim) **dan** setiap hasil uji "Tidak Sesuai". Data lama dan impor Excel tidak
+  terkena. _At least one photo or file for every problem report and every "Not as expected"
+  result; old data and imports are exempt._
+- **Jenis file publik & meja**: foto + dokumen (JPG/PNG/WebP, PDF, Word, Excel), tanpa video.
+  _Public and table uploads: photos and documents, no video._
+
+## Ubah dan Hapus untuk Semua Hal / Edit and Delete Everything (2026-12-02, v1.9.0)
+
+- Pemilik: "semua hal ... wajib ada CRUD-nya ... harusnya ada di tiap detail-nya"; keputusan rinci
+  diserahkan kepada developer ("sesuaikan dengan UX yang paling benar, lalu report").
+- Diputuskan developer (ADR 0028): Ubah/Hapus di halaman item; bukti uji tidak pernah hilang
+  (skenario yang sudah diuji diarsipkan, isi Fase dipindah dulu, laporan UAT tidak berubah, akun
+  yang sudah bekerja tetap tercatat namanya); hasil uji hanya bisa dihapus Admin, tidak diubah di
+  tempat; proyek dihapus Super Admin dengan mengetik ulang kodenya; Fitur keluar dari Pengaturan.
+  _Developer's decisions, delegated by the owner; evidence is never lost._
+
+## Pengembangan dan Panduan / Development and Guide (2026-12-30, v1.10.0)
+
+- **Workbook "Update Progress Pengembangan Ekosistem Aplikasi Karirhub" menjadi bagian
+  Pengembangan.** Tiap baris (ID `KH-DEV-…`) adalah induk dari satu atau beberapa Fitur di Fase mana
+  pun; label Phase-nya hanya keterangan · Pemilik (pilihan "Induk Fitur").
+  _Each workbook row heads one or more features in any phase; its phase is only a label._
+- **QA % dan UAT % dihitung dari hasil uji Fitur yang terhubung; Progres dan Dev % diisi manual.**
+  Baris tanpa Fitur terhubung memakai angka yang diisi · Pemilik.
+  _QA and UAT percentages come from the linked features' results; progress and Dev % are typed._
+- **Nama bagian "Pengembangan" dipilih developer** (Pemilik: "namanya bebas"); tampil di menu kiri
+  proyek di atas Fase, dengan submenu per Phase (Fase 1, Fase 2, Fase 3) yang bisa dibuka seperti
+  folder · Pemilik (pilihan "Per Phase").
+  _Named by the developer; in the left menu above Fase, grouped by the workbook's phase._
+- **Data diimpor Admin dari workbook** (impor ulang memperbarui baris dengan ID yang sama), lalu
+  ditambah, diubah, dan dihapus di TestBoard, dan bisa diunduh lagi sebagai Excel dengan kolom yang
+  sama. Admin proyek yang mengubah; semua anggota proyek bisa melihat · Pemilik.
+  _The admin imports the workbook, then edits in TestBoard; every member can view._
+- **Panduan yang detail dengan tangkapan layar dan bahasa sehari-hari, serah terima yang bisa dipakai
+  developer dengan atau tanpa AI, dan Panduan memakai AI untuk pengguna yang sudah login.** Ketiganya
+  juga menjadi standar mind bank · Pemilik.
+  _A detailed guide with screenshots in everyday words, a handover for any developer, and an AI
+  guide for signed-in users; all three also become mind bank standards._
+- **Panduan AI untuk pengguna biasa:** memakai aplikasi AI chat untuk menulis skenario lalu
+  diimpor, merapikan laporan masalah, dan merangkum hasil UAT, dengan contoh perintah siap salin dan
+  larangan memasukkan data pribadi. Aturan mind bank disesuaikan: AI tidak tampil sebagai pembuat
+  website, tetapi panduan memakai AI untuk pengguna yang sudah login boleh · Pemilik.
+  _An AI guide for regular users; AI still never appears as the website's maker._
+
+### Rincian dari Developer / Developer Details (2026-12-30, v1.10.0, dilaporkan ke Pemilik)
+
+Keputusan UX diserahkan Pemilik ke developer (2026-11-24) dan dilaporkan setelah rilis.
+_UX details were delegated to the developer (2026-11-24) and are reported after the release._
+
+- **Dasar QA % dan UAT %:** QA dari hasil Tanpa UAT, UAT dari hasil di UAT; yang dihitung hasil
+  terakhir setiap skenario Fitur terkait (Sesuai dibagi semua skenario). Selama belum ada skenario
+  yang dicoba, angka dari tim yang dipakai; halaman memberi tanda Otomatis atau Diisi Tim.
+  _QA from results without a UAT, UAT from UAT results, latest result per scenario; typed numbers
+  until something was tried, marked Otomatis or Diisi Tim._
+- **Impor workbook:** kolom yang tidak ada di berkas tidak diubah; sel kosong di kolom yang ada
+  mengosongkan isinya; tautan Fitur hanya berubah bila sel Fitur Terkait berisi kode; impor tidak
+  pernah menghapus baris.
+  _Missing columns keep values, empty cells clear them, feature links change only when given, and
+  imports never delete rows._
+- **Gambar Panduan** diletakkan tepat di bawah langkah yang dijelaskannya, dalam bahasa pembaca, dan
+  bisa dibuka besar di tab baru.
+  _Guide pictures sit under the step they show, in the reader's language, and open large in a new
+  tab._
+- **Memakai AI** hanya untuk akun sendiri (tidak untuk sesi kartu meja). Contoh perintah disusun dari
+  definisi kolom impor, meminta CSV di dalam blok kode, dan skenario berstatus Draf supaya diperiksa
+  dulu sebelum masuk UAT. Perintah workbook meminta isi lama disalin apa adanya, karena sel kosong
+  menghapus isi saat diimpor.
+  _Own accounts only; prompts built from the import columns, CSV in a code block, scenarios as Draf;
+  the workbook prompt copies unchanged cells because an empty cell clears on import._
+- **Kata awam di formulir masalah:** Langkah untuk Mengulang, Yang Seharusnya Terjadi, Yang Terjadi
+  (sebelumnya istilah teknis).
+  _Everyday words in the problem form instead of technical terms._
+- **Mode Mudah:** "Berperan sebagai: …"; masa berlaku kartu meja ditulis sebagai kalimat tanpa
+  detik; kartu meja yang dicetak tidak mengulang nomor meja bila namanya sudah "Meja 1".
+  _Easy mode wording; the validity is a sentence without seconds; the printed card does not repeat
+  the table number._
+- **Teks:** tidak ada kata yang sendirian di baris terakhir (`text-wrap: pretty` untuk seluruh
+  aplikasi). "Balance" untuk judul tidak dipakai karena bisa memisahkan frasa ("Selamat / Datang").
+  _No lone word on a last line, app-wide; "balance" is not used because it can split a phrase._
+- **Baris akun** di halaman Pengguna turun ke bawah nama bila ruangnya sempit, supaya tombolnya
+  tidak terpecah.
+  _Account rows stack when narrow so the buttons stay together._
+- **Nomor versi** diubah dengan `npm run version:set -- X.Y.Z`.
+  _Version numbers change through one script._
+- **Label bahasa Inggris mengikuti versi Indonesianya:** bila teks Indonesia adalah label, terjemahan
+  Inggrisnya juga Title Case berapa pun panjangnya (melengkapi ADR 0025; diperiksa
+  `labels.test.ts`).
+  _A translation of a label stays a label in Title Case, however long (checked by labels.test.ts)._
+- **Tombol besar yang terlipat:** tombol dan tautan bertinggi minimum (`min-h-12` ke atas) diberi
+  padding atas-bawah, sehingga label dua baris di HP tidak menempel ke tepi. Tingginya tidak
+  berubah bila labelnya satu baris. Di halaman publik UAT, kedua tombol penuh lebar di HP.
+  _Large buttons get vertical padding so a wrapped label keeps its space; single-line height is unchanged._
+- **Mind bank v4.7.0 dalam rilis yang sama:** `AGENTS.md` mengikuti templat v4.7.0 (Panduan bergambar
+  dan "Memakai AI" di bagian 3, satu commit dan satu tag per putaran di bagian 8), dan `HANDOFF.md`
+  dibuka dengan Mulai Cepat untuk developer tanpa AI.
+  _AGENTS.md follows the v4.7.0 template, and HANDOFF.md opens with a quick start for developers
+  without AI._

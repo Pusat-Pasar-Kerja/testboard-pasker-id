@@ -33,7 +33,14 @@ const words = (text: string) =>
     .split(/\s+/)
     .filter((word) => /\p{L}/u.test(word))
 
-export function isLabelText(path: string, value: string): boolean {
+/**
+ * maxWords: a translation of a label stays a label however long it gets (labels.test.ts).
+ */
+export function isLabelText(
+  path: string,
+  value: string,
+  { maxWords = MAX_LABEL_WORDS }: { maxWords?: number } = {},
+): boolean {
   const key = path.split('.').pop() ?? path
   if (PLURAL_KEY.test(key) || PROSE_KEY.test(key.replace(/\[\d+\]$/, ''))) return false
   if (/\[\d+\]$/.test(key)) return false
@@ -44,7 +51,7 @@ export function isLabelText(path: string, value: string): boolean {
   // Counts ("{{count}} skenario uji", "+{{count}} lainnya") belong to the sentence around them.
   if (!/\p{L}/u.test(value) || /^[^\p{L}\s]*(\{\{|\d)/u.test(value)) return false
   if (SENTENCE_END.test(value) || SENTENCE_BREAK.test(value)) return false
-  return words(value).length <= MAX_LABEL_WORDS
+  return words(value).length <= maxWords
 }
 
 /** Every text of a locale file with its dotted key. */

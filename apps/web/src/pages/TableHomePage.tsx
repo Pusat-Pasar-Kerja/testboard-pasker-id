@@ -28,7 +28,9 @@ export function TableHomePage() {
           })}
         </p>
         <p className="mt-1 text-sm text-ink-muted">
-          {t('easy.home.validUntil', { date: formatDateTime(session.valid_until, locale) })}
+          {t('easy.home.validUntil', {
+            date: formatDateTime(session.valid_until, locale, { seconds: false }),
+          })}
         </p>
       </section>
 
@@ -68,7 +70,7 @@ export function TableHomePage() {
                   </div>
                   <Link
                     to={`/meja/kerja/fitur/${feature.module.id}`}
-                    className={`mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 text-xl font-semibold sm:w-auto ${
+                    className={`mt-4 inline-flex min-h-14 py-2 w-full items-center justify-center gap-2 rounded-xl px-6 text-xl font-semibold sm:w-auto ${
                       done
                         ? 'border border-line-strong bg-surface text-ink hover:bg-neutral-soft'
                         : 'bg-brand-700 text-white shadow-sm hover:bg-brand-800'
@@ -99,13 +101,13 @@ export function TableHomePage() {
         <div className="mt-3 flex flex-wrap gap-2">
           <Link
             to="/meja/kerja/masalah"
-            className="inline-flex min-h-12 items-center rounded-xl border border-line-strong px-5 font-semibold hover:bg-neutral-soft"
+            className="inline-flex min-h-12 py-2 items-center rounded-xl border border-line-strong px-5 font-semibold hover:bg-neutral-soft"
           >
             {t('easy.home.seeBugs')}
           </Link>
           <Link
             to="/meja/kerja/masalah?baru=1"
-            className="inline-flex min-h-12 items-center rounded-xl border border-line-strong px-5 font-semibold hover:bg-neutral-soft"
+            className="inline-flex min-h-12 py-2 items-center rounded-xl border border-line-strong px-5 font-semibold hover:bg-neutral-soft"
           >
             {t('easy.home.reportOther')}
           </Link>

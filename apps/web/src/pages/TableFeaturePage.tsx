@@ -143,7 +143,7 @@ function BugSuggestion({
           <button
             type="button"
             onClick={onChoose}
-            className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
+            className="mt-2 inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800"
           >
             <ThumbsUp aria-hidden="true" className="size-5" />
             {t('easy.failed.same')}
@@ -265,7 +265,7 @@ function FailedForm({
           if (noNote || noPhoto) return
           onSend({ note: note.trim(), sameAs, evidence: uploads.evidence() })
         }}
-        className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white shadow-sm hover:bg-danger/90 disabled:opacity-50"
+        className="inline-flex min-h-16 py-3 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white shadow-sm hover:bg-danger/90 disabled:opacity-50"
       >
         {sending && <LoaderCircle aria-hidden="true" className="size-6 animate-spin" />}
         {sameAs ? t('easy.failed.sendSame') : t('easy.failed.send')}
@@ -323,7 +323,7 @@ function BlockedForm({
             role="radio"
             aria-checked={reason === value}
             onClick={() => setReason(value)}
-            className={`min-h-14 rounded-xl px-4 text-left text-lg font-semibold ${
+            className={`min-h-14 py-2 rounded-xl px-4 text-left text-lg font-semibold ${
               reason === value
                 ? 'bg-brand-700 text-white'
                 : 'border border-line-strong bg-surface hover:bg-neutral-soft'
@@ -354,7 +354,7 @@ function BlockedForm({
               .join(' - '),
           )
         }
-        className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-warning px-6 text-xl font-semibold text-white shadow-sm disabled:opacity-50"
+        className="inline-flex min-h-16 py-3 w-full items-center justify-center gap-3 rounded-2xl bg-warning px-6 text-xl font-semibold text-white shadow-sm disabled:opacity-50"
       >
         {sending && <LoaderCircle aria-hidden="true" className="size-6 animate-spin" />}
         {t('easy.blocked.send')}
@@ -477,7 +477,7 @@ function ScenarioScreen({
             <button
               type="button"
               onClick={() => setChanging(true)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line-strong px-4 font-semibold hover:bg-neutral-soft"
+              className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl border border-line-strong px-4 font-semibold hover:bg-neutral-soft"
             >
               <RotateCcw aria-hidden="true" className="size-5" />
               {t('easy.case.change')}
@@ -516,7 +516,7 @@ function ScenarioScreen({
                   type="button"
                   disabled={save.isPending || needsName}
                   onClick={() => (status === 'PASSED' ? save.mutate({ status }) : setMode(status))}
-                  className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl px-4 text-xl font-bold shadow-sm disabled:opacity-60 ${RESULT_STYLE[status]}`}
+                  className={`flex min-h-24 py-3 flex-col items-center justify-center gap-1 rounded-2xl px-4 text-xl font-bold shadow-sm disabled:opacity-60 ${RESULT_STYLE[status]}`}
                 >
                   {save.isPending && status === 'PASSED' ? (
                     <LoaderCircle aria-hidden="true" className="size-8 animate-spin" />
@@ -587,7 +587,7 @@ function ScenarioScreen({
             <button
               type="button"
               onClick={onNext}
-              className="inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-xl font-semibold text-white shadow-sm hover:bg-brand-800 sm:w-auto"
+              className="inline-flex min-h-16 py-3 w-full items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-xl font-semibold text-white shadow-sm hover:bg-brand-800 sm:w-auto"
             >
               {t('easy.saved.next')}
               <ArrowRight aria-hidden="true" className="size-6" />
@@ -595,7 +595,7 @@ function ScenarioScreen({
           ) : (
             <Link
               to="/meja/kerja"
-              className="inline-flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-xl font-semibold text-white shadow-sm"
+              className="inline-flex min-h-16 py-3 items-center justify-center gap-3 rounded-2xl bg-brand-700 px-6 text-xl font-semibold text-white shadow-sm"
             >
               {t('easy.saved.allDone')}
             </Link>
@@ -705,7 +705,7 @@ export function TableFeaturePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/meja/kerja"
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl px-3 text-lg font-semibold text-brand-700 hover:bg-brand-50"
+          className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl px-3 text-lg font-semibold text-brand-700 hover:bg-brand-50"
         >
           <ArrowLeft aria-hidden="true" className="size-5" />
           {t('easy.feature.back')}
@@ -714,7 +714,7 @@ export function TableFeaturePage() {
           type="button"
           onClick={() => setGridOpen((v) => !v)}
           aria-expanded={gridOpen}
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 font-semibold hover:bg-neutral-soft"
+          className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 font-semibold hover:bg-neutral-soft"
         >
           <Grid3x3 aria-hidden="true" className="size-5" />
           {t('easy.feature.all')}
@@ -756,7 +756,7 @@ export function TableFeaturePage() {
               type="button"
               disabled={index === 0}
               onClick={() => go(index - 1)}
-              className="inline-flex min-h-14 items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40"
+              className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40"
             >
               <ArrowLeft aria-hidden="true" className="size-5" />
               {t('easy.feature.previous')}
@@ -765,7 +765,7 @@ export function TableFeaturePage() {
               type="button"
               disabled={index >= list.length - 1}
               onClick={() => go(index + 1)}
-              className="inline-flex min-h-14 items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40"
+              className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40"
             >
               {t('easy.feature.nextPlain')}
               <ArrowRight aria-hidden="true" className="size-5" />

@@ -24,7 +24,7 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <span className="flex items-center gap-2 text-sm text-ink-muted">
+      <span className="flex items-center gap-2 self-center text-sm text-ink-muted">
         {Icon && (
           <span
             className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${PASTEL_CHIP[tone]}`}
@@ -34,11 +34,14 @@ export function StatTile({
         )}
         {label}
       </span>
-      <span className="mt-1 block text-3xl font-semibold tracking-tight">{value}</span>
-      {hint && <span className="mt-1 block text-xs text-ink-muted">{hint}</span>}
+      <span className="block text-3xl font-semibold tracking-tight">{value}</span>
+      {hint && <span className="block text-xs text-ink-muted">{hint}</span>}
     </>
   )
-  const base = 'block rounded-xl border border-line bg-surface p-4 shadow-xs'
+  // Label, number and note sit on rows shared with the tiles beside it (subgrid), so the
+  // numbers of a row line up even when one label wraps onto two lines.
+  const base =
+    'row-span-3 grid grid-rows-subgrid gap-y-1 rounded-xl border border-line bg-surface p-4 shadow-xs'
   return to ? (
     <Link
       to={to}

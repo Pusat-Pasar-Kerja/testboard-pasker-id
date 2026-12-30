@@ -11,7 +11,7 @@ import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { usePhaseTree } from '../hooks/structure-queries'
 import { formatDate, toLocale } from '../lib/format'
-import { UNASSIGNED_PHASE } from '../lib/uat'
+import { hasPhaseContent, UNASSIGNED_PHASE } from '../lib/uat'
 import { NotFoundPage } from './NotFoundPage'
 
 /** One Fase as a folder card: name, status, period and what is inside. */
@@ -133,7 +133,7 @@ export function PhasesPage() {
       />
       {tree.isPending && <LoadingState rows={4} />}
       {tree.isError && <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />}
-      {tree.isSuccess && phases.length === 0 && !unassigned?.scenarios && (
+      {tree.isSuccess && phases.length === 0 && !hasPhaseContent(unassigned) && (
         <EmptyState
           title={t('phases.emptyTitle')}
           description={t('phases.empty')}
@@ -144,7 +144,7 @@ export function PhasesPage() {
           }
         />
       )}
-      {tree.isSuccess && (phases.length > 0 || Boolean(unassigned?.scenarios)) && (
+      {tree.isSuccess && (phases.length > 0 || hasPhaseContent(unassigned)) && (
         <ul
           aria-label={t('phases.title')}
           className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
@@ -152,7 +152,7 @@ export function PhasesPage() {
           {phases.map((phase) => (
             <PhaseFolderCard key={phase.id} code={code} phase={phase} />
           ))}
-          {unassigned && unassigned.scenarios > 0 && (
+          {unassigned && hasPhaseContent(unassigned) && (
             <PhaseFolderCard code={code} phase={unassigned} />
           )}
         </ul>

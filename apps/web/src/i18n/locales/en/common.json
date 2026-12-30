@@ -76,11 +76,17 @@
     "noFeatures": "No Features Yet",
     "scenarioCount": "scenarios",
     "waitingReports": "public reports waiting for review",
-    "youArePengguna": "You are a User in this project",
+    "youArePengguna": "You Are a User in This Project",
     "phaseCount": "phases",
     "phaseFolders": "Phase Folders",
     "uatList": "UAT List",
-    "adminPrivacy": "Personal Data"
+    "adminPrivacy": "Personal Data",
+    "development": "Development",
+    "allModules": "All Modules",
+    "moduleCount": "modules",
+    "devPhaseFolders": "Development Phases",
+    "devItemsOf": "Modules in {{name}}",
+    "devNoPhase": "No Phase"
   },
   "shell": {
     "skipToContent": "Skip to Main Content",
@@ -290,7 +296,8 @@
       "system_setting": "Site Settings",
       "recovery_request": "Account Recovery Request",
       "reset_link": "Password Link",
-      "workshop_table": "Group"
+      "workshop_table": "Group",
+      "dev_item": "Development Module"
     },
     "auditAction": {
       "CREATE": "Created",
@@ -325,7 +332,29 @@
     "systemRoleHelp": {
       "SUPER_ADMIN": "Full power: invites users, configures the website, and everything an Admin can do.",
       "ADMIN": "Creates and manages every project: phases, features, scenarios, tables, public view and problem review.",
-      "NONE": "User: only opens the UATs they were added to, tries their scenarios and reports problems."
+      "NONE": "Only opens the UATs they were added to, tries their scenarios and reports problems."
+    },
+    "devStage": {
+      "BACKLOG": "Backlog",
+      "DEVELOPMENT": "In Development",
+      "PRODUCTION": "Released"
+    },
+    "devStatus": {
+      "TODO": "Not Started",
+      "ON_PROGRESS": "In Progress",
+      "DONE_DEV": "Development Done",
+      "QA": "In QA",
+      "UAT": "In UAT",
+      "WAITING_RELEASE": "Waiting for Release",
+      "ON_HOLD": "On Hold",
+      "BUG_FIXING": "Bug Fixing",
+      "PRODUCTION": "Released"
+    },
+    "devPriority": {
+      "CRITICAL": "Critical",
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
     }
   },
   "fields": {
@@ -411,7 +440,7 @@
       "noAccount": "No account yet? Accounts are created by a TestBoard Admin. Ask an Admin for one.",
       "titleSite": "Sign In to {{name}}",
       "support": "Need help? {{contact}}",
-      "remember": "Keep me signed in on this device"
+      "remember": "Keep Me Signed In on This Device"
     },
     "projects": {
       "title": "Projects",
@@ -901,7 +930,7 @@
       "sample": "Example: {{value}}",
       "noHeader": "No header found automatically; enter the header row number.",
       "options": "Import Options",
-      "mode": "When a test scenario code already exists",
+      "mode": "When a Test Scenario Code Already Exists",
       "modeHint": {
         "CREATE_ONLY": "Skip existing ones. Safe for importing the same file again.",
         "UPDATE": "Filled columns overwrite the old content; a new version is created.",
@@ -1396,7 +1425,7 @@
       "invalidEmail": "Not a valid e-mail address",
       "contact": "How to Reach You",
       "contactHint": "E.g. office WhatsApp number or another e-mail, so the administrator can confirm it is you.",
-      "message": "Message to the administrators",
+      "message": "Message to the Administrators",
       "messageHintEmail": "E.g. your unit, your role in the project, or the e-mail you think you used.",
       "submit": "Send to the Administrators",
       "tooMany": "Too many requests from this network. Try again in 1 hour.",
@@ -1543,7 +1572,7 @@
     "description": "Choose the test scenario to keep. The others are archived and point to it. Old results do not change.",
     "keepWhich": "Which one stays?",
     "kept": "Kept",
-    "archived": "Archived and merged into the kept one",
+    "archived": "Archived and Merged into the Kept One",
     "submit_one": "Merge {{count}} into {{code}}",
     "submit_other": "Merge {{count}} into {{code}}",
     "done": "{{codes}} merged into {{code}}.",
@@ -1557,7 +1586,7 @@
     "title": "Similar Test Scenarios",
     "subtitle": "Likely duplicates by similar title, expected result and bracket references (e.g. [FSD-LPL-001]). Codes are ignored, because different sheets can use the same code for different content.",
     "empty": "No similar pairs. Try another feature.",
-    "score": "{{percent}}% similar",
+    "score": "{{percent}}% Similar",
     "reasons": {
       "TITLE": "Similar title",
       "EXPECTED": "Similar expected result",
@@ -1687,7 +1716,7 @@
     "featuresTab": "Features Being Tested",
     "bugsTab": "Problem List",
     "noFeatures": "No feature is open in this phase yet.",
-    "joinAsTable": "I am a participant: sign in with a table card",
+    "joinAsTable": "I Am a Participant: Sign In with a Table Card",
     "nothingShared": "The organisers have not shared these details with the public yet.",
     "tabsLabel": "Phase Content",
     "backToApp": "Open TestBoard",
@@ -1756,7 +1785,7 @@
     "cancel": "Cancel",
     "closed": {
       "NOT_YET": {
-        "title": "The table card is not valid yet",
+        "title": "The Table Card Is Not Valid Yet",
         "body": "This card works once the workshop starts. Please ask the organisers."
       },
       "EXPIRED": {
@@ -1764,7 +1793,7 @@
         "body": "This card is no longer valid. Thank you for testing with us."
       },
       "REVOKED": {
-        "title": "The table card can no longer be used",
+        "title": "The Table Card Can No Longer Be Used",
         "body": "The organisers switched this card off or made a new code. Ask them for the latest card."
       },
       "again": "Sign In with a Table Card"
@@ -1804,7 +1833,7 @@
     "home": {
       "welcome": "Welcome, {{name}}",
       "intro": "You are testing {{cycle}} - {{project}}. Work through the features below one by one.",
-      "validUntil": "Table Card Valid Until {{date}}",
+      "validUntil": "This table card is valid until {{date}}.",
       "runClosed": "The UAT is not open yet or was closed. Wait for the organisers, then reload this page.",
       "noRun": "This group is not in a UAT yet. Ask the organisers.",
       "featuresTitle": "Features for This Table",
@@ -1835,7 +1864,7 @@
       "hintRequired": "Required, at least one: a photo of the screen showing the problem, or a document (PDF, Word, Excel)."
     },
     "case": {
-      "actor": "You Act as: {{actor}}",
+      "actor": "Acting as: {{actor}}",
       "preparation": "Preparation",
       "steps": "Steps",
       "expected": "What Should Happen",
@@ -1871,7 +1900,7 @@
       "reportedBy": "Reported by {{table}}"
     },
     "failed": {
-      "title": "Not as expected: tell us what happened",
+      "title": "Not as Expected: Tell Us What Happened",
       "what": "What happened?",
       "whatHint": "Use everyday words, e.g. \"After pressing Save, an error appeared\".",
       "maybeSame": "Maybe Already Reported",
@@ -2112,7 +2141,7 @@
       "savedOn": "Public view saved. This UAT is visible on the front page.",
       "savedOff": "Public view saved. This UAT is not visible to the public.",
       "mainTitle": "Show Publicly",
-      "main": "Show this UAT on the front page",
+      "main": "Show This UAT on the Front Page",
       "mainOn": "Anyone opening the site address can see this UAT and the data ticked below.",
       "mainOff": "This UAT is not visible to the public. Only signed-in users and group participants can see it.",
       "intro": "Introduction for the public",
@@ -2207,9 +2236,9 @@
       "needs": "Turn on \"{{field}}\" first.",
       "preview": "See the Public Page",
       "save": "Save Public View",
-      "howTitle": "How to open this UAT to the public",
+      "howTitle": "How to Open This UAT to the Public",
       "how": {
-        "step1": "Switch on \"Show this UAT on the front page\" below.",
+        "step1": "Switch on \"Show This UAT on the Front Page\" below.",
         "step2": "Tick the data the public may see (everything starts hidden). A safe start: Feature list and Progress per Feature.",
         "step3": "Press \"Preview the public view\" to check the result first, then press \"Save Public View\" at the bottom.",
         "step4": "Done: anyone opening paskerid.kemnaker.go.id/testboard/ without signing in sees this UAT. The problem list is set up separately in Bug Reporting."
@@ -2287,11 +2316,13 @@
       "penguji": "For UAT Users",
       "admin": "For Admins",
       "peran": "Roles and Access",
-      "publik": "Opening UATs and Bug Reporting to the public",
+      "publik": "Opening UATs and Bug Reporting to the Public",
       "super-admin": "For the Super Admin",
       "istilah": "Glossary",
       "privasi": "Privacy and Security",
-      "bug-reporting": "Bug Reporting"
+      "bug-reporting": "Bug Reporting",
+      "pengembangan": "Development",
+      "memakai-ai": "Using AI"
     },
     "flow": {
       "intro": "TestBoard helps Pusat Pasar Kerja test services together with their users. A project is laid out like Google Drive: a phase holds feature folders, a feature holds scenarios. A UAT uses the scenarios of one phase, and every problem gathers in Bug Reporting.",
@@ -2305,7 +2336,7 @@
         "menu": "Left Panel › Bug Reporting",
         "body": "Failed results land here. After go-live the public can report too; an Admin reviews every report before it shows."
       },
-      "example": "Example: the Karirhub project has the phase \"UAT round 1\" with the features Job posting and Gig workers. The Admin makes \"UAT 1\" from it, adds 30 participants in 10 numbered groups, and starts the UAT. Every Failed answer lands in Bug Reporting for the Admin to review.",
+      "example": "Example: the Karirhub project has the phase \"UAT round 1\" with the features Job posting and Gig workers. The Admin makes \"UAT 1\" from it, adds 30 participants in 10 numbered groups, and starts the UAT. Every \"Not as Expected\" answer lands in Bug Reporting for the Admin to review.",
       "phase": {
         "title": "Phase",
         "menu": "Left Panel › Phases",
@@ -2325,14 +2356,15 @@
         "title": "Participants and Groups",
         "menu": "UAT › Participants, Groups",
         "body": "Add the UAT users, put them in numbered groups, then assign every feature to groups and users. Only those listed work on that feature."
-      }
+      },
+      "development": "Above the phases sits Development: the list of modules from the developers' progress workbook. One module can cover features in any phase, so build progress and test results show in one place."
     },
     "signIn": {
       "intro": "The sign-in page has two choices. Pick the one that fits you.",
-      "tableTitle": "Table card: for participants at a table",
+      "tableTitle": "Table Card: For Participants at a Table",
       "tableSteps": [
         {
-          "title": "Scan the QR on the table card",
+          "title": "Scan the QR on the Table Card",
           "body": "Open the phone camera and point it at the QR. You are signed in to the table right away."
         },
         {
@@ -2344,7 +2376,7 @@
           "body": "On the table screen, tap your name so answers are recorded under it. No e-mail or password needed."
         }
       ],
-      "userTitle": "User account: for people with an account",
+      "userTitle": "User Account: For People with an Account",
       "userSteps": [
         {
           "title": "Choose User Account",
@@ -2355,7 +2387,7 @@
           "body": "Tick \"Stay Signed In on This Device\" only on a personal device."
         },
         {
-          "title": "Forgot your password?",
+          "title": "Forgot Your Password?",
           "body": "Press \"Forgot password?\". Your request goes to the Super Admin, who sends a link to create a new password."
         }
       ],
@@ -2388,7 +2420,7 @@
           "body": "Choose who is answering. You can change it any time."
         },
         {
-          "title": "Choose a feature, then try one by one",
+          "title": "Choose a Feature, Then Try One by One",
           "body": "Follow the steps on screen, then press one of the three answer buttons."
         },
         {
@@ -2411,7 +2443,7 @@
         },
         {
           "q": "My name is not in the list.",
-          "a": "Press \"Change member names\" and add your name. Names with an account (listed by the organisers) cannot be changed at the table."
+          "a": "Press \"Edit Members\" and add your name. Names with an account (listed by the organisers) cannot be changed at the table."
         },
         {
           "q": "The table card does not work.",
@@ -2445,7 +2477,7 @@
       ]
     },
     "admin": {
-      "intro": "As an Admin you prepare and manage the project. Follow the \"Start Here\" card on the project overview; it has the same steps as below.",
+      "intro": "As an Admin you prepare and manage the project. Follow the \"Start Here\" card on Project Home; it has the same steps as below.",
       "steps": [
         {
           "title": "Create the Project",
@@ -2475,7 +2507,7 @@
       "tips": [
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
         "Results can be recorded without a UAT event too: open the scenario and press \"Record Result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
-        "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download everything\" on the project home keeps the whole project in one ZIP.",
+        "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download Everything (ZIP)\" on Project Home keeps the whole project in one ZIP.",
         "For a UAT event, Public tab › Share the UAT makes a short link (…/testboard/K7QM), a QR code for posters and a preview picture for WhatsApp. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
         "A UAT made by mistake or no longer used can be removed with Delete UAT. Its results are not lost: they all move to \"Without a UAT\" on their scenarios, and reported problems stay.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
@@ -2493,12 +2525,12 @@
         {
           "role": "Admin",
           "who": "Project Managers and UAT Organisers",
-          "can": "Manage every project: phases, features, scenarios, imports, UATs with their participants and groups, the public view, Bug Reporting and reports."
+          "can": "Manage every project: Development, phases, features, scenarios, imports, UATs with their participants and groups, the public view, Bug Reporting and reports."
         },
         {
           "role": "User",
           "who": "UAT Participants with an Account",
-          "can": "Open the UATs they were added to (UAT 1, UAT 2, ...), try their scenarios, record results and report problems."
+          "can": "Open the UATs they were added to (UAT 1, UAT 2, ...), try their scenarios, record results, report problems and view their project's Development."
         }
       ],
       "head": {
@@ -2515,12 +2547,12 @@
           "body": "On the UAT page choose the data to show (features, progress, groups), then switch on \"Show Publicly\"."
         },
         {
-          "title": "Bug Reporting: open the Public View tab",
+          "title": "Bug Reporting: Open the Public View Tab",
           "body": "Switch on Bug Reporting, choose which problem data may be seen and, if needed, open the report form."
         },
         {
           "title": "Look at the Preview",
-          "body": "Press \"Preview the public view\" to see exactly what the public sees."
+          "body": "Press \"Preview Public View\" to see exactly what the public sees."
         },
         {
           "title": "Save",
@@ -2571,6 +2603,11 @@
           "term": "Feature",
           "original": "Module",
           "meaning": "A folder inside a phase for one part of the service, e.g. Job posting."
+        },
+        {
+          "term": "Development Module",
+          "original": "Development Item",
+          "meaning": "One row of the developers' progress workbook. It covers one or more features in any phase."
         },
         {
           "term": "Test Scenario",
@@ -2681,7 +2718,122 @@
         }
       }
     },
-    "privacyFull": "Read the Full Privacy Policy"
+    "privacyFull": "Read the Full Privacy Policy",
+    "shotsNote": "Every picture in this guide comes from demo mode, which holds example data. Press a picture to see it larger.",
+    "shot": {
+      "newTab": "(full-size picture, opens in a new tab)",
+      "zoom": "Enlarge"
+    },
+    "shots": {
+      "kartu-meja": "The table card: scan its QR code with a phone camera, or type the 6 digits under it.",
+      "meja-kerja": "The table screen on a phone: tap your name, then pick a feature to try.",
+      "meja-skenario": "Read the preparation and the steps, then try them in the app being tested.",
+      "meja-jawab": "After trying, press the result. If it is Not as Expected, tell what happened and attach a photo.",
+      "jalankan": "The scenario page: follow the steps on the left, then record the result on the right.",
+      "beranda-proyek": "Project Home: the Start Here card and the key numbers of the whole project.",
+      "fase": "A phase page: every feature is a folder of scenarios. Tick or drag folders to copy or move them.",
+      "uat": "A UAT page: progress, participants, groups, incoming problems and the public view, each in its own tab.",
+      "unduh-impor": "The Download / Import button: save to Excel, change it, then import it again. There is always a preview before saving.",
+      "masalah": "Bug Reporting: every problem with its impact and repair status.",
+      "pengembangan": "The Development page: each module's progress with the test results of the features it covers.",
+      "pengembangan-tambah": "Add Module: the form has the same fields as the progress workbook.",
+      "pengembangan-modul": "A module page: four percentages, the details and the linked features.",
+      "pengembangan-fitur": "Manage Features: tick the features this module covers. They stay in their own phases.",
+      "publik": "The public UAT page: what the public sees, only the data the Admin turned on.",
+      "pengguna": "The Users page: create accounts and choose their roles."
+    },
+    "development": {
+      "intro": "Development holds the list of modules from the developers' progress workbook, such as the Karirhub workbook. One module can cover several features in any phase, so build progress and test results show in one place. Its menu is in the project's left panel, above Phases.",
+      "steps": [
+        {
+          "title": "Open All Modules",
+          "body": "In the project's left panel, under Development, press All Modules. The folders below group the modules by development phase, e.g. Fase 1."
+        },
+        {
+          "title": "Import the Team's Workbook",
+          "body": "Press Download / Import › Import the Development Workbook and choose the team's Excel file. Check the preview, then press Apply. When imported again, rows with the same ID are updated, never doubled."
+        },
+        {
+          "title": "Add or Change a Module",
+          "body": "Press Add Module, or the + sign in the left panel. To change or delete one, open the module and press Edit or Delete."
+        },
+        {
+          "title": "Link Its Features",
+          "body": "On the module page, press Manage Features and tick the features it covers. The features stay in their own phases; only the link changes."
+        },
+        {
+          "title": "Read the Percentages",
+          "body": "% Progress and Dev % are filled in by the team. QA % comes from results recorded Without UAT, and UAT % from results in a UAT: the scenarios whose latest result is As Expected, divided by all scenarios of the linked features. Until there are results, the team's number is used."
+        },
+        {
+          "title": "Download to Excel",
+          "body": "Download / Import › Development (Excel) saves every module with the same columns as the team's workbook, ready to share."
+        }
+      ],
+      "note": "Admins add, change and delete modules. Other project members can view them."
+    },
+    "ai": {
+      "intro": "An AI chat app, a question-and-answer app powered by artificial intelligence, can help you write scenarios, tidy up problem reports, summarise UAT results and fill in the Development workbook. TestBoard is not connected to any AI: you copy a prompt below into an AI chat app, then copy the answer back into TestBoard. This part only shows after you sign in.",
+      "safetyTitle": "Read This First",
+      "safety": [
+        "Never paste personal data: names, emails, phone numbers, ID numbers, addresses or job seekers' data. Use examples instead, e.g. \"Participant A\".",
+        "Never paste passwords, activation or reset links, or table card codes.",
+        "Use an AI chat app your office allows for official work.",
+        "Check the answer line by line. AI can be wrong or make things up, and you stay responsible for the content.",
+        "The scenario prompt below asks for the Scenario status Draft, so the scenarios stay out of UATs until you check them and change them to Ready to Test."
+      ],
+      "howTitle": "How to Use It",
+      "how": [
+        {
+          "title": "Copy a Prompt",
+          "body": "Pick the matching example below and press Copy Prompt."
+        },
+        {
+          "title": "Paste It into an AI Chat App",
+          "body": "Paste the prompt, then replace the parts in square brackets [ ... ] with your own material, without personal data."
+        },
+        {
+          "title": "Check the Answer",
+          "body": "Read the result. If something is missing, ask for a fix, e.g. \"Add a scenario for a wrong password\"."
+        },
+        {
+          "title": "Bring It into TestBoard",
+          "body": "A CSV table: press the copy button in the corner of the answer box, paste it into a text editor such as Notepad, and save it with a name ending in .csv, e.g. scenarios.csv. Import that file with Download / Import. Plain text: copy it into the matching fields of the form."
+        }
+      ],
+      "promptsTitle": "Ready-to-Copy Prompts",
+      "copy": "Copy Prompt",
+      "copied": "Prompt copied. Paste it into an AI chat app.",
+      "copyManual": "The text is selected. Press Ctrl+C to copy it.",
+      "where": "Where the Result Goes",
+      "promptLabel": "Prompt: {{title}}",
+      "prompts": {
+        "scenarios": {
+          "title": "Writing Test Scenarios",
+          "use": "From a requirements document or meeting notes for one feature, into a CSV file ready to import into that feature's folder.",
+          "where": "{{phases}} › feature folder › {{menu}} › {{import}}",
+          "text": "You help a testing team write user acceptance test (UAT) scenarios in plain English.\n\nFrom the material below, write the scenarios as CSV inside one code block. The first row holds exactly these column headings, separated by commas, in this order:\n{{columns}}\n\nRules:\n- One row per scenario. Include scenarios that succeed and scenarios that fail, e.g. wrong or empty data.\n- Wrap every cell in double quotes, so commas and line breaks inside a cell stay safe.\n- {{code}}: leave it empty; TestBoard makes the code itself.\n- {{steps}}: one step per line inside the cell, numbered 1., 2., 3.\n- {{expected}}: one sentence that can be checked, e.g. The message Application sent appears.\n- {{priority}}, choose one: {{priorities}}.\n- {{type}}, choose one: {{types}}.\n- {{status}}: {{draft}}.\n- Leave a cell empty when there is no data for it. Do not invent features that are not in the material.\n- Do not use people's names or personal data; use examples such as Job Seeker A.\n- If anything is unclear, write your questions under the code block.\n\nMaterial:\n[paste the requirements document or meeting notes for one feature here]"
+        },
+        "bug": {
+          "title": "Tidying Up a Problem Report",
+          "use": "From your short notes, into clear fields for the Report a Problem form.",
+          "where": "{{bugs}} › {{report}}",
+          "text": "You help write clear problem reports about an app, in everyday English.\n\nTurn the notes below into fields with exactly these headings:\n{{fields}}\n\nRules:\n- {{title}}: short, saying what is wrong and where, e.g. \"The Send button cannot be pressed on the Application page\".\n- {{steps}}: numbered, one step per line.\n- {{severity}}, choose one: {{severities}}.\n- {{priority}}, choose one: {{priorities}}.\n- Write only what is in the notes; do not add guesses about the cause.\n- Do not use people's names, emails, phone numbers or any other personal data.\n\nNotes:\n[paste your notes here]"
+        },
+        "summary": {
+          "title": "Summarising UAT Results",
+          "use": "From the {{sheet}} sheet of the {{file}} download on a UAT page, into a short summary for leaders or a meeting. Copy only that sheet, after deleting the columns {{personal}}.",
+          "where": "Your report, letter or meeting notes, outside TestBoard",
+          "text": "You help write a summary of app test (UAT) results for leaders, in short and formal English.\n\nBelow is a table of test results. Each row is one attempt at one scenario. The {{result}} column holds one of: {{results}}. When a scenario was tried more than once, use the row with the latest {{testedAt}}.\n\nWrite:\n1. One opening paragraph: how many scenarios were tried and what percentage was {{passed}}.\n2. The features with the most {{failed}} results, with their scenario codes.\n3. At most three things to fix first, starting with the biggest impact.\n4. At most three suggested next steps.\n\nCount only from this table; do not guess. Do not name any person.\n\nTable:\n[paste the {{sheet}} sheet here, after deleting the name and email columns]"
+        },
+        "workbook": {
+          "title": "Filling In the Development Workbook",
+          "use": "From the {{file}} table and progress meeting notes, into workbook rows (CSV) ready to import again.",
+          "where": "{{development}} › {{menu}} › {{import}}",
+          "text": "You help update an app's development progress workbook.\n\nBelow are the current module table and the notes of a progress meeting. Update the table to match the notes, then write the result as CSV inside one code block. The first row holds the same column headings as the current table, in the same order. If there is no table yet, use these column headings:\n{{columns}}\n\nRules:\n- Write only the modules that changed or are new, one row per module.\n- Never change the {{id}}. For a new module, continue the numbering, e.g. KH-DEV-023.\n- Copy everything the notes do not mention exactly as it is. Never empty a filled cell, because an empty cell clears the old value when imported.\n- Wrap every cell in double quotes, so commas inside a cell stay safe.\n- {{stage}}, choose one: {{stages}}.\n- {{status}}, choose one: {{statuses}}.\n- {{priority}}, choose one: {{priorities}}.\n- Percentage columns hold a number from 0 to 100, without the % sign.\n- {{updated}}: the meeting date, e.g. 20 July 2026.\n- Do not invent numbers or dates that are not in the notes.\n- Do not use people's names; write a team name, e.g. Product Team.\n\nCurrent table:\n[paste the rows from the {{file}} file here, without columns that hold people's names]\n\nMeeting notes:\n[paste the progress meeting notes here, without people's names]"
+        }
+      }
+    }
   },
   "signIn": {
     "tabsLabel": "How to Sign In",
@@ -2722,7 +2874,7 @@
     "tablesTitle": "My Groups (UAT)",
     "tablesHint": "Tables where you are listed. Open a table to test together with your group.",
     "tableLine": "As {{name}} · {{cycle}} · {{project}}",
-    "validUntil": "Table Card Valid Until {{date}}",
+    "validUntil": "This table card is valid until {{date}}.",
     "openTable": "Open This Table",
     "openTitle": "Open {{table}} on this device?",
     "openBody": "This device switches to the table screen with {{name}} already chosen. Your account signs out of this device; sign in again any time with your e-mail and password.",
@@ -2824,7 +2976,7 @@
         "steps": ["Change your password regularly.", "Sign out devices you do not recognise."]
       },
       "dashboard": {
-        "title": "Project Overview",
+        "title": "Project Home",
         "what": "The project at a glance: how many scenarios were tried, how many passed, and the problems still open.",
         "steps": [
           "Admins: follow the Start Here card from top to bottom.",
@@ -2838,7 +2990,7 @@
         "what": "Every test scenario of the project in one list. Usually easier through the phase and feature folders in the left panel.",
         "steps": [
           "Filter by phase, feature or the status buttons (Ready, Draft, Archived).",
-          "Tick scenarios to Copy to phase, Move to phase, or mark them Ready.",
+          "Tick scenarios to Copy to Phase, Move to Phase, or mark them Ready.",
           "For many scenarios at once, use Import from Excel."
         ]
       },
@@ -2985,6 +3137,17 @@
           "Press Start UAT, then follow the Overview and review Incoming Problems.",
           "Delete a UAT you do not use: its results stay as \"Without a UAT\" on their scenarios."
         ]
+      },
+      "development": {
+        "title": "Development",
+        "what": "The modules of the team's development progress workbook. Each module covers one or more Features in any Phase, so the progress of building and testing shows in one place.",
+        "steps": [
+          "An admin imports the workbook from Download/Import. Importing it again updates the rows with the same ID.",
+          "Open a module, then press Manage Features to link the features it covers.",
+          "QA % counts the results without a UAT and UAT % the results in a UAT. Until there are test results, the team's numbers are used.",
+          "The team types Progress and Dev %. Edit or delete a module on its page; its features and scenarios are never deleted with it.",
+          "The Excel download has the workbook's columns plus a Linked Features column."
+        ]
       }
     },
     "publicSite": "View the Public Pages",
@@ -3003,7 +3166,7 @@
       },
       "projectMenu": {
         "title": "Left Panel",
-        "body": "Like Google Drive: phases hold feature folders, then UATs and Bug Reporting. The panel only shows the project you opened."
+        "body": "Like Google Drive: Development holds the modules of the progress workbook, phases hold feature folders, then UATs and Bug Reporting. The panel only shows the project you opened."
       },
       "startHere": {
         "title": "Start Here",
@@ -3308,7 +3471,7 @@
     "emptyTitle": "Start with a Phase",
     "unassigned": "Not in a Phase Yet",
     "unassignedHint": "Scenarios that are not saved in any phase yet.",
-    "unassignedFeaturesHint": "Open a feature, tick its scenarios, then use \"Move to phase\" or \"Copy to phase\".",
+    "unassignedFeaturesHint": "Open a feature, tick its scenarios, then use \"Move to Phase\" or \"Copy to Phase\".",
     "featuresHeading": "Feature Folders",
     "featuresHint": "Every feature is a folder with test scenarios and their screenshots.",
     "noFeatures": "No feature folders here yet.",
@@ -3340,7 +3503,7 @@
     "featureNotFound": "This feature folder was not found in that phase.",
     "featureSubtitle_one": "In {{phase}} · {{count}} scenario, {{ready}} ready",
     "featureSubtitle_other": "In {{phase}} · {{count}} scenarios, {{ready}} ready",
-    "featureHint": "Tick scenarios to copy them to the next phase (Copy to phase) or move them (Move to phase), like in Google Drive.",
+    "featureHint": "Tick scenarios to copy them to the next phase (Copy to Phase) or move them (Move to Phase), like in Google Drive.",
     "featureEmpty": "This feature folder is still empty. Write a new scenario or import from Excel.",
     "unsorted_one": "{{count}} scenario here has no feature yet.",
     "unsorted_other": "{{count}} scenarios here have no feature yet.",
@@ -3366,8 +3529,8 @@
       "selected_other": "{{count}} feature folders selected",
       "select": "Select Folder {{name}}",
       "open": "Copy or Move {{name}}",
-      "bulkCopy": "Copy to phase…",
-      "bulkMove": "Move to phase…",
+      "bulkCopy": "Copy to Phase…",
+      "bulkMove": "Move to Phase…",
       "clear": "Clear Selection",
       "dragHint": "Tip: drag feature folders onto a phase folder in the left panel to move them, like in Google Drive.",
       "dropHere": "Drop to Move to {{name}}",
@@ -3575,14 +3738,14 @@
       "discarded": "Report {{code}} thrown away."
     },
     "public": {
-      "howTitle": "How to open Bug Reporting to the public",
+      "howTitle": "How to Open Bug Reporting to the Public",
       "how": {
         "step1": "Switch on \"Show Bug Reporting\".",
         "step2": "Choose which problem data may be seen (start with \"Problem List\").",
         "step3": "If needed, open the report form so the public can report. You review every report first."
       },
       "mainTitle": "Public Switch",
-      "main": "Show Bug Reporting on the public pages",
+      "main": "Show Bug Reporting on the Public Pages",
       "mainOn": "The public can see the problem list as chosen below.",
       "mainOff": "Hidden. Only Admins can see it.",
       "form": "Open the report form to the public",
@@ -3715,7 +3878,8 @@
       "bugsZip": "Problems + Attachments (ZIP)",
       "uat": "Participants, Groups and Results (Excel)",
       "uatZip": "Participants, Groups, Results + Evidence Photos (ZIP)",
-      "accounts": "Accounts (Excel)"
+      "accounts": "Accounts (Excel)",
+      "devitems": "Development (Excel)"
     },
     "all": "Download Everything (ZIP)",
     "allHint": "Scenarios, results, problems, every UAT and all their files in one ZIP.",
@@ -3724,14 +3888,16 @@
       "results": "Import Test Results",
       "bugs": "Import Problems",
       "uat": "Import Participants and Groups",
-      "accounts": "Import Accounts"
+      "accounts": "Import Accounts",
+      "devitems": "Import the Development Workbook"
     },
     "importIntro": {
       "scenarios": "Use a file from Download (Excel or ZIP). Scenarios with the same code are updated as a new version, new codes are added, and new features are created.",
       "results": "Each row becomes a new attempt. Photos are linked from their TestBoard link or read from the ZIP. Attempts that already exist are skipped.",
       "bugs": "Problems with the same code are updated, new codes are added. Status changes follow the allowed status steps.",
       "uat": "From the Participants and Groups sheets. Participants and groups are added or updated, nobody is removed. Table card codes are never downloaded or imported.",
-      "accounts": "New accounts are created without a password and activated with a link from a Super Admin. Only the Admin or User role can be set; Super Admins are never changed from a file."
+      "accounts": "New accounts are created without a password and activated with a link from a Super Admin. Only the Admin or User role can be set; Super Admins are never changed from a file.",
+      "devitems": "Use the development progress workbook as it is, or a file from Download. Rows with the same ID are updated, new IDs are added, and nothing is deleted. The Linked Features column (when present) replaces the linked features; an empty cell leaves them as they are."
     },
     "chooseFile": "File (.xlsx, .csv or .zip)",
     "chooseFirst": "Choose the file first.",
@@ -3762,8 +3928,8 @@
       "phaseFromFile": "The Phase Named in the File",
       "phaseNone": "Not in a Phase Yet",
       "destination": "Keep the Results As",
-      "routine": "Without a UAT: a normal record on the scenario",
-      "newUat": "A new UAT: for an earlier event",
+      "routine": "Without a UAT: A Normal Record on the Scenario",
+      "newUat": "A New UAT: For an Earlier Event",
       "uatName": "Name of the New UAT"
     },
     "errors": {
@@ -3815,7 +3981,14 @@
       "UNKNOWN_ROLE": "Unknown role \"{{value}}\"; left as it is.",
       "NOT_A_PERSON": "This email belongs to a table card, not a person.",
       "SUPER_ADMIN_MANUAL": "The Super Admin role is only set in the app.",
-      "SUPER_ADMIN": "Super Admins are not changed from a file."
+      "SUPER_ADMIN": "Super Admins are not changed from a file.",
+      "DEV_CODE_REQUIRED": "The ID column must be filled in.",
+      "DEV_TITLE_REQUIRED": "The Module/Feature column must be filled in.",
+      "UNKNOWN_STAGE": "Stage \"{{value}}\" is not known; not changed.",
+      "BAD_PERCENT": "Percentage \"{{value}}\" is not valid (0 to 100); not changed.",
+      "BAD_DATE": "Date \"{{value}}\" could not be read; not changed.",
+      "UNKNOWN_FEATURE": "Feature \"{{value}}\" is not in this project; not linked.",
+      "PERCENT_AUTO": "QA % and UAT % come from the test results of the linked features, so the numbers in the file are not used."
     }
   },
   "personalData": {
@@ -4089,6 +4262,111 @@
       "body": "The group is deleted. Its scenarios stay, without a group.",
       "confirm": "Delete Group",
       "done": "{{name}} deleted."
+    }
+  },
+  "development": {
+    "title": "Development",
+    "subtitle": "Each module's progress from the team's workbook, with the test results of the features it covers.",
+    "new": "Add Module",
+    "edit": "Edit",
+    "emptyTitle": "No Development Modules Yet",
+    "emptyBody": "Import the development progress workbook from the Download/Import menu, or add modules one by one.",
+    "emptyMemberBody": "The project's admins have not added development modules yet.",
+    "noMatchBody": "No module matches these choices.",
+    "auto": "Automatic",
+    "typed": "Typed by the Team",
+    "summary": {
+      "released": "Released",
+      "inDevelopment": "In Development",
+      "averageProgress": "Average Progress",
+      "heading": "Development Summary",
+      "total": "Modules",
+      "backlogHint_one": "{{count}} in the backlog",
+      "backlogHint_other": "{{count}} in the backlog"
+    },
+    "filters": {
+      "phase": "Phase",
+      "allPhases": "All Phases",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "search": "Search",
+      "searchPlaceholder": "ID or module name"
+    },
+    "col": {
+      "code": "ID",
+      "title": "Module/Feature",
+      "phase": "Phase",
+      "status": "Status",
+      "progress": "Progress",
+      "qa": "QA",
+      "uat": "UAT",
+      "target": "Target Date"
+    },
+    "field": {
+      "code": "ID",
+      "codeHint": "The key for importing again, e.g. KH-DEV-023. Letters, numbers, dots and dashes.",
+      "phase": "Development Phase",
+      "phaseHint": "E.g. Fase 1. Only groups the left menu; it does not bind a test Phase.",
+      "title": "Module/Feature",
+      "release": "Sprint/Release",
+      "owner": "Product Owner",
+      "priority": "Priority",
+      "noPriority": "No Priority",
+      "stage": "Current Stage",
+      "status": "Status",
+      "progress": "% Progress",
+      "dev": "Dev %",
+      "qa": "QA %",
+      "uat": "UAT %",
+      "percentHint": "A number from 0 to 100.",
+      "autoHint": "Worked out automatically once the linked features have test results. Until then, this number is used.",
+      "target": "Target Date",
+      "targetHint": "Write it as in the workbook, e.g. Desember 2026.",
+      "followUp": "Follow-Up",
+      "lastUpdate": "Last Updated",
+      "lastUpdateHint": "Set to today each time it is saved; you can change it."
+    },
+    "form": {
+      "newTitle": "Add a Development Module",
+      "editTitle": "Edit {{code}}",
+      "intro": "The fields match the progress workbook's columns. The features it covers are set on the module's page.",
+      "percentHeading": "Percentages",
+      "created": "{{code}} added.",
+      "saved": "{{code}} saved."
+    },
+    "detail": {
+      "notFound": "This development module was not found.",
+      "infoHeading": "Details",
+      "percentHeading": "Percentages",
+      "percentNote": "QA counts the results without a UAT, UAT the results in a UAT: the scenarios whose latest result is as expected, out of all scenarios of the linked features.",
+      "basisAuto": "{{passed}} of {{total}} scenarios as expected",
+      "basisTyped": "Typed by the team; there are no test results to count yet.",
+      "basisNone": "Not filled in yet.",
+      "featuresHeading": "Linked Features",
+      "featuresIntro": "Features in any Phase that this module covers. QA % and UAT % come from the test results of their scenarios.",
+      "featuresEmptyBody": "No features are linked yet. Link features so QA % and UAT % come from the test results.",
+      "manageFeatures": "Manage Features",
+      "scenarioCount_one": "{{count}} scenario",
+      "scenarioCount_other": "{{count}} scenarios",
+      "openFeature": "Open {{name}} in {{phase}}",
+      "basisTeam": "Typed by the team."
+    },
+    "features": {
+      "title": "Manage Features for {{code}}",
+      "intro": "Tick the features this module covers. Features stay in their Phase; only the link changes.",
+      "searchPlaceholder": "Search a feature code or name",
+      "noneBody": "This project has no features yet. Create a feature in a Phase first.",
+      "noMatchBody": "No feature matches.",
+      "saved": "Features for {{code}} saved.",
+      "chosen_one": "{{count}} feature chosen",
+      "chosen_other": "{{count}} features chosen"
+    },
+    "delete": {
+      "button": "Delete",
+      "title": "Delete {{code}}?",
+      "body": "{{code}} · {{title}} is removed from Development. Its features, scenarios and test results stay as they are.",
+      "confirm": "Delete Module",
+      "deleted": "{{code}} deleted."
     }
   }
 }

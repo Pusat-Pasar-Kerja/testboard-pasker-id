@@ -45,6 +45,8 @@ export const PERMISSIONS = {
   'report.read': ALL,
   'report.export': LEADS,
   'audit.read': LEADS,
+  /** Pengembangan (ADR 0029): every member reads it (project.read); the leads change it. */
+  'devitem.write': LEADS,
 } as const satisfies Record<string, readonly MemberRole[]>
 
 export type Permission = keyof typeof PERMISSIONS

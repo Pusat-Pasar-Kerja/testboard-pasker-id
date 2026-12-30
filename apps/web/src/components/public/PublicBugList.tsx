@@ -135,7 +135,7 @@ export function PublicBugList({
               type="button"
               aria-pressed={status === value}
               onClick={() => setStatus(value)}
-              className={`min-h-12 rounded-xl px-4 text-sm font-semibold ${
+              className={`min-h-12 py-2 rounded-xl px-4 text-sm font-semibold ${
                 status === value
                   ? 'bg-brand-700 text-white'
                   : 'border border-line-strong bg-surface hover:bg-neutral-soft'

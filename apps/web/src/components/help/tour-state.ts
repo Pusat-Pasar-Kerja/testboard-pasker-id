@@ -34,6 +34,7 @@ export type HelpKey =
   | 'tasks'
   | 'profile'
   | 'dashboard'
+  | 'development'
   | 'phases'
   | 'testCases'
   | 'imports'
@@ -68,6 +69,7 @@ export function helpKeyOf(pathname: string): HelpKey {
   if (section === 'runs' && /\/cases\//.test(rest)) return 'execution'
   const map: Record<string, HelpKey> = {
     dashboard: 'dashboard',
+    pengembangan: 'development',
     fase: 'phases',
     cycles: 'phases',
     'test-cases': 'testCases',
@@ -91,6 +93,7 @@ export const GUIDE_SECTION: Record<HelpKey, string> = {
   tasks: 'penguji',
   profile: 'masuk',
   dashboard: 'cara-kerja',
+  development: 'pengembangan',
   phases: 'admin',
   testCases: 'admin',
   imports: 'admin',

@@ -66,7 +66,7 @@ export function PublicBugsPage() {
         {data.accept_reports && (
           <a
             href="#lapor"
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+            className="mt-6 inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
           >
             <MessageSquarePlus aria-hidden="true" className="size-5" />
             {t('public.report.open')}

@@ -198,7 +198,7 @@ export function PublicUatPage() {
         <div className="mt-6 flex flex-wrap gap-2">
           <Link
             to="/meja"
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2 text-center font-semibold text-white hover:bg-brand-800 sm:w-auto"
           >
             <QrCode aria-hidden="true" className="size-5" />
             {t('public.joinAsTable')}
@@ -206,7 +206,7 @@ export function PublicUatPage() {
           {data.bug_reporting_public && (
             <Link
               to={`/publik/masalah/${encodeURIComponent(data.project.code)}`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 font-semibold text-ink hover:bg-neutral-soft"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-5 py-2 text-center font-semibold text-ink hover:bg-neutral-soft sm:w-auto"
             >
               <Bug aria-hidden="true" className="size-5" />
               {t('public.openBugs')}

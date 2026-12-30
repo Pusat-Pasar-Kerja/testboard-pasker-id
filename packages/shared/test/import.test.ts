@@ -41,6 +41,13 @@ describe('CSV parsing', () => {
     ])
   })
 
+  it('ignores spaces before an opening quote', () => {
+    expect(parseCsv('"a", "b"\n"1", "2, 3\nlagi"')).toEqual([
+      ['a', 'b'],
+      ['1', '2, 3\nlagi'],
+    ])
+  })
+
   it('detects semicolon-separated files (Excel in Indonesian locale)', () => {
     expect(parseCsv('a;b;c\n1;2;3')).toEqual([
       ['a', 'b', 'c'],

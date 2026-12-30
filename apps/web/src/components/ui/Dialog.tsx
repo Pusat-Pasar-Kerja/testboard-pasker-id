@@ -41,13 +41,10 @@ export function ConfirmDialog({
   // Portal to <body>: an animated (transformed) page wrapper would otherwise become the
   // containing block of `position: fixed` and the dialog would open off-screen.
   return createPortal(
-    <div
-      ref={exitRef}
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-4 sm:items-center"
-    >
+    <div ref={exitRef} className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-4">
       <div
         aria-hidden="true"
-        className="absolute inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"
+        className="fixed inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"
         onClick={busy ? undefined : onCancel}
       />
       <div
@@ -56,7 +53,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={body ? bodyId : undefined}
-        className="relative w-full max-w-md animate-pop-in rounded-2xl bg-surface p-6 shadow-lg"
+        className="relative mt-auto w-full sm:mb-auto max-w-md animate-pop-in rounded-2xl bg-surface p-6 shadow-lg"
       >
         <h2 id={titleId} className="text-lg font-semibold">
           {title}

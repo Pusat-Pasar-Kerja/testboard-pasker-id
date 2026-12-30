@@ -127,7 +127,7 @@ export function BigScreenPage() {
           <button
             type="button"
             onClick={() => void document.documentElement.requestFullscreen?.()}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 font-semibold hover:bg-white/20"
+            className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 font-semibold hover:bg-white/20"
           >
             <Maximize aria-hidden="true" className="size-5" />
             {t('workshop.screen.fullscreen')}
