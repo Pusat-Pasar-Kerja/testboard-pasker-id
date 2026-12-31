@@ -103,6 +103,8 @@ export async function invalidateStructure(queryClient: QueryClient, code: string
       ['runs', code],
       ['run', code],
       ['dashboard', code],
+      // Pengembangan shows each Fitur's Fase and test results (ADR 0030).
+      ['dev-features', code],
       ['my-tasks'],
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   )

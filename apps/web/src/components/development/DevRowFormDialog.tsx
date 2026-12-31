@@ -6,8 +6,9 @@ import {
   nextDevCode,
   parseDevDate,
   parseDevPercent,
-  type DevItemDto,
+  type DevFeatureDto,
   type DevPriority,
+  type DevRowDto,
   type DevStage,
   type DevStatus,
 } from '@testboard/shared'
@@ -33,9 +34,9 @@ const PERCENTS: { key: Percent; label: 'progress' | 'dev' | 'qa' | 'uat' }[] = [
 ]
 
 interface FormState {
+  module_id: string
   code: string
   phase_label: string
-  title: string
   release_label: string
   product_owner: string
   priority: DevPriority | ''
@@ -53,27 +54,30 @@ interface FormState {
 type Errors = Partial<Record<keyof FormState, string>>
 
 /**
- * "Tambah Modul" and "Ubah" in Pengembangan (ADR 0029): the columns of the progress workbook.
- * The features a row heads are chosen on its own page ("Atur Fitur").
+ * "Tambah Progres" and "Ubah" in Pengembangan (ADR 0030): a row of the progress workbook, which
+ * belongs to one Fitur. The Fitur can be changed, e.g. when a row was filed under the wrong one.
  */
-export function DevItemFormDialog({
+export function DevRowFormDialog({
   code,
-  item,
-  items,
+  row,
+  features,
+  initialFeature,
   initialPhase,
   onClose,
   onSaved,
 }: {
   code: string
   /** The row being edited; a new row when absent. */
-  item?: DevItemDto
-  /** Every row of the project: the next free ID and the Phase suggestions. */
-  items: readonly DevItemDto[]
+  row?: DevRowDto
+  /** Every Fitur of the project: the choice of Fitur, the next free ID, the Phase suggestions. */
+  features: readonly DevFeatureDto[]
+  /** A new row from a Fitur's own page starts with that Fitur. */
+  initialFeature?: string
   /** A new row starts in the Phase the list shows. */
   initialPhase?: string | null
   onClose: () => void
-  /** Called instead of onClose after a save. */
-  onSaved?: (saved: DevItemDto) => void
+  /** Called instead of onClose after a save, with the Fitur the row belongs to. */
+  onSaved?: (feature: DevFeatureDto) => void
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -83,21 +87,26 @@ export function DevItemFormDialog({
   const phaseListId = useId()
   const percentText = (value: number | null) =>
     value === null ? '' : new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'id-ID').format(value)
+  const rows = features.flatMap((f) => f.rows)
   const [form, setForm] = useState<FormState>(() => ({
-    code: item?.code ?? nextDevCode(items.map((i) => i.code)),
-    phase_label: item ? (item.phase_label ?? '') : (initialPhase ?? ''),
-    title: item?.title ?? '',
-    release_label: item?.release_label ?? '',
-    product_owner: item?.product_owner ?? '',
-    priority: item?.priority ?? '',
-    stage: item?.stage ?? 'BACKLOG',
-    status: item?.status ?? 'TODO',
-    progress_pct: percentText(item?.progress_pct ?? null),
-    dev_pct: percentText(item?.dev_pct ?? null),
-    qa_pct: percentText(item?.qa_pct ?? null),
-    uat_pct: percentText(item?.uat_pct ?? null),
-    target_text: item?.target_text ?? '',
-    follow_up: item?.follow_up ?? '',
+    module_id: row?.module_id ?? initialFeature ?? '',
+    code: row?.code ?? nextDevCode(rows.map((r) => r.code)),
+    phase_label: row
+      ? (row.phase_label ?? '')
+      : (initialPhase ??
+        features.find((f) => f.module.id === initialFeature)?.rows[0]?.phase_label ??
+        ''),
+    release_label: row?.release_label ?? '',
+    product_owner: row?.product_owner ?? '',
+    priority: row?.priority ?? '',
+    stage: row?.stage ?? 'BACKLOG',
+    status: row?.status ?? 'TODO',
+    progress_pct: percentText(row?.progress_pct ?? null),
+    dev_pct: percentText(row?.dev_pct ?? null),
+    qa_pct: percentText(row?.qa_pct ?? null),
+    uat_pct: percentText(row?.uat_pct ?? null),
+    target_text: row?.target_text ?? '',
+    follow_up: row?.follow_up ?? '',
     // Every save is an update: the date starts at today and can be changed.
     last_update_on: todayInJakarta(),
   }))
@@ -107,8 +116,11 @@ export function DevItemFormDialog({
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
   const phases = [
-    ...new Set(items.map((i) => i.phase_label?.trim()).filter((p): p is string => Boolean(p))),
-  ]
+    ...new Set(rows.map((r) => r.phase_label?.trim()).filter((p): p is string => Boolean(p))),
+  ].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }))
+  const choices = [...features].sort((a, b) =>
+    a.module.name.localeCompare(b.module.name, 'id', { numeric: true, sensitivity: 'base' }),
+  )
 
   const body = () => {
     const percent = (key: Percent) => {
@@ -116,9 +128,9 @@ export function DevItemFormDialog({
       return value === 'INVALID' ? null : value
     }
     return {
+      module_id: form.module_id,
       code: form.code.trim(),
       phase_label: form.phase_label,
-      title: form.title.trim(),
       release_label: form.release_label,
       product_owner: form.product_owner,
       priority: form.priority || null,
@@ -135,15 +147,17 @@ export function DevItemFormDialog({
   }
 
   const save = useMutation({
-    mutationFn: () =>
-      item ? ds.updateDevItem(code, item.id, body()) : ds.createDevItem(code, body()),
-    onSuccess: async (saved) => {
+    mutationFn: () => (row ? ds.updateDevRow(code, row.id, body()) : ds.createDevRow(code, body())),
+    onSuccess: async (feature) => {
       await invalidateDevelopment(queryClient, code)
       toast.show(
-        t(item ? 'development.form.saved' : 'development.form.created', { code: saved.code }),
+        t(row ? 'development.form.saved' : 'development.form.created', {
+          code: form.code.trim().toUpperCase(),
+          name: feature.module.name,
+        }),
       )
-      // A new row opens its own page; that navigation also closes the dialog.
-      if (onSaved) onSaved(saved)
+      // A new row from the list opens its Fitur; that navigation also closes the dialog.
+      if (onSaved) onSaved(feature)
       else onClose()
     },
     onError: (error) => {
@@ -155,8 +169,8 @@ export function DevItemFormDialog({
 
   const submit = () => {
     const next: Errors = {}
+    if (!form.module_id) next.module_id = t('form.required')
     if (!devItemCode(form.code)) next.code = t('form.invalid')
-    if (!form.title.trim()) next.title = t('form.required')
     for (const { key } of PERCENTS) {
       if (parseDevPercent(form[key]) === 'INVALID') next[key] = t('development.field.percentHint')
     }
@@ -172,7 +186,7 @@ export function DevItemFormDialog({
       open
       wide
       title={
-        item ? t('development.form.editTitle', { code: item.code }) : t('development.form.newTitle')
+        row ? t('development.form.editTitle', { code: row.code }) : t('development.form.newTitle')
       }
       description={t('development.form.intro')}
       submitLabel={t('actions.save')}
@@ -180,6 +194,21 @@ export function DevItemFormDialog({
       onSubmit={submit}
       onCancel={onClose}
     >
+      <SelectField
+        label={t('development.field.feature')}
+        required
+        value={form.module_id}
+        hint={t('development.field.featureHint')}
+        onChange={(e) => set('module_id')(e.target.value)}
+        error={errors.module_id}
+        options={[
+          { value: '', label: t('development.field.chooseFeature') },
+          ...choices.map((f) => ({
+            value: f.module.id,
+            label: `${f.module.name} (${f.module.module_code})`,
+          })),
+        ]}
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField
           label={t('development.field.code')}
@@ -206,15 +235,6 @@ export function DevItemFormDialog({
             <option key={p} value={p} />
           ))}
         </datalist>
-        <TextField
-          className="sm:col-span-2"
-          label={t('development.field.title')}
-          required
-          value={form.title}
-          maxLength={255}
-          onChange={(e) => set('title')(e.target.value)}
-          error={errors.title}
-        />
         <TextField
           label={t('development.field.release')}
           value={form.release_label}

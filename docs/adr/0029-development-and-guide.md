@@ -1,6 +1,8 @@
 # ADR 0029: Pengembangan, a Guide with Pictures, and Using AI
 
-- Status: Diterima / Accepted (v1.10.0, 2026-12-30)
+- Status: Diterima / Accepted (v1.10.0, 2026-12-30). Bagian 1, 3, dan 4 diganti ADR 0030 (v1.11.0):
+  modul workbook adalah Fitur yang sama dengan di Fase / Parts 1, 3 and 4 superseded by ADR 0030:
+  a workbook module is the same Fitur as in a Fase.
 
 ## Konteks / Context
 

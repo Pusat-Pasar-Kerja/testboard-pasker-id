@@ -33,9 +33,11 @@ import { useCan } from '../hooks/permissions'
 import { useCycles, useImport, useImportRows } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { apiErrorText } from '../lib/api-errors'
+import { heldFromSheets } from '../lib/development'
 import { ApiClientError } from '../services/api-client'
 import type { ImportRowQuery } from '../services/data-source'
 import { useDataSource } from '../services/use-data-source'
+import { HeldFeatures, RecordHeldDialog } from '../components/development/HeldFeatures'
 import { ImportStatusBadge } from './ImportsPage'
 import { DefectImportJob } from './DefectImportJob'
 import { NotFoundPage } from './NotFoundPage'
@@ -417,6 +419,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
   const [stale, setStale] = useState(job.status_code === 'UPLOADED')
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<'apply' | 'cancel' | null>(null)
+  const [recording, setRecording] = useState(false)
   const editable = job.status_code === 'UPLOADED' || job.status_code === 'PREVIEW'
   const update = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }))
@@ -437,6 +440,9 @@ function ImportJob({ job }: { job: ImportJobDto }) {
         'files',
         'import-rows',
         'imports',
+        // New scenarios change the Fase folder counts and the QA % and UAT % in Pengembangan.
+        'phase-tree',
+        'dev-features',
       ]) {
         void queryClient.invalidateQueries({ queryKey: [key, code] })
       }
@@ -486,6 +492,17 @@ function ImportJob({ job }: { job: ImportJobDto }) {
 
   return (
     <>
+      {recording && preview && (
+        <RecordHeldDialog
+          code={code}
+          held={heldFromSheets(preview.new_modules, draft.sheets, job.source_format)}
+          onClose={() => setRecording(false)}
+          onRecorded={() => {
+            setRecording(false)
+            check.mutate()
+          }}
+        />
+      )}
       <PageHeader
         title={job.original_filename}
         crumbs={[
@@ -753,13 +770,16 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                   {t('pages.importJob.noDataRows')}
                 </p>
               )}
-              {(preview.new_modules.length > 0 || preview.new_suites.length > 0) && (
+              {editable && (
+                <HeldFeatures
+                  code={code}
+                  held={heldFromSheets(preview.new_modules, draft.sheets, job.source_format)}
+                  onRecord={() => setRecording(true)}
+                />
+              )}
+              {preview.new_suites.length > 0 && (
                 <p className="text-sm text-ink-muted">
-                  {preview.new_modules.length > 0 &&
-                    t('pages.importJob.newModules', { list: preview.new_modules.join(', ') })}
-                  {preview.new_modules.length > 0 && preview.new_suites.length > 0 && ' · '}
-                  {preview.new_suites.length > 0 &&
-                    t('pages.importJob.newSuites', { list: preview.new_suites.join(', ') })}
+                  {t('pages.importJob.newSuites', { list: preview.new_suites.join(', ') })}
                 </p>
               )}
 

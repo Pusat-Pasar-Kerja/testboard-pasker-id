@@ -6,31 +6,45 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2026-12-30 (v1.10.0 dirilis; live setelah `./update.sh`)._
+_Terakhir diperbarui / Last updated: 2026-12-31 (v1.11.0 dirilis; live setelah `./update.sh`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.10.0 (Pengembangan, Panduan bergambar, Memakai AI; ADR 0029), dirilis
-  2026-12-30 di `develop` dan `main`. Migrasi terakhir `0022_development_items.sql` hanya menambah
-  tabel `dev_items` dan `dev_item_features`. Live tetap v1.9.0 (migrasi `0021`) sampai Pemilik
-  menjalankan `./update.sh`; periksa lewat health. Deploy kembali ke versi lama bila migrasi gagal
-  atau ditolak, jadi versi baru yang jalan berarti migrasinya lolos.
-  _v1.10.0 is released; the live site stays on v1.9.0 until the owner runs update.sh._
-- **Pengembangan / Development (ADR 0029):** satu baris workbook progres = induk Fitur dari Fase
-  mana pun; fasenya hanya label. Shared: `packages/shared/src/development.ts` (tahap, status,
-  prioritas, `devPercent`, `sumDevTests`), kolom impor/ekspor `DEV_ITEM_COLUMNS`, izin
-  `devitem.write` (Admin; semua anggota melihat). API: `apps/api/src/development/` (`service.ts`
-  membaca dan menghitung, `write.ts` menyimpan), `routes/development.ts` di
-  `/api/v1/projects/:projectCode/development`, `transfer/import-development.ts`: impor ulang
-  memperbarui menurut ID; sel teks kosong di kolom yang ada mengosongkan nilainya, kolom yang tidak
-  ada dibiarkan. Web: `pages/DevelopmentPage.tsx` (`/pengembangan`), `pages/DevItemPage.tsx`,
-  `components/development/`, `hooks/development-queries.ts`, `lib/development.ts`, menu kiri
-  `DevelopmentNav` di `layout/SidebarNav.tsx` (di atas Fase), demo `services/mock-development.ts`.
-  QA % dan UAT % dihitung dari hasil terakhir skenario Fitur yang ditautkan (QA tanpa UAT, UAT di
-  dalam UAT); tanpa hasil, angka workbook tetap dipakai. Progres dan Dev % diisi tim.
-  _A workbook row heads features in any Fase; QA and UAT percentages are computed, the rest typed._
+- **Versi / Version:** v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030),
+  dirilis 2026-12-31 di `develop` dan `main`. Migrasi terakhir `0023_development_features.sql`
+  menambah `dev_items.module_id` dan `modules.dev_public` lalu memasangkan baris v1.10.0 dengan
+  Fitur-nya. Live v1.10.0 (migrasi `0022`) sampai Pemilik menjalankan `./update.sh`; periksa
+  lewat health. Deploy kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang
+  jalan berarti migrasinya lolos.
+  _v1.11.0 is released; the live site stays on v1.10.0 until the owner runs update.sh._
+- **Pengembangan / Development (ADR 0030, menggantikan sebagian ADR 0029):** Fitur (`modules`)
+  dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
+  `dev_items.module_id` (FK CASCADE); Phase hanya label. `dev_item_features` (v1.10.0) tidak
+  dipakai lagi. Shared: `packages/shared/src/development.ts` (`DevFeatureDto`, `featureNameKey`,
+  `devPercent(row, tests, kind)`, `latestDevRow`/`compareDevRows`: Update Terakhir, lalu waktu
+  simpan, lalu ID), `suggestSheetFeature`/`isNamedSheet` di `import.ts`. API:
+  `apps/api/src/development/` (`service.ts` membaca dan menghitung, `write.ts` mencatat Fitur
+  dan menyimpan baris; `featureLookup` dan `recordFeatures` menolak kode atau nama yang sudah
+  ada), `routes/development.ts` (`/development`, `/development/features[/:moduleId]`,
+  `/development/public`, `/development/rows[/:rowId]`), `GET /public/development` (hanya nama,
+  Phase, tahap, target), `transfer/import-development.ts` (cocok lewat Kode Fitur, Fitur
+  barisnya, lalu nama; nama baru = Fitur baru berkode ID baris). "Masukkan Fitur" ke Fase:
+  `POST /phases/:cycleId/features {module_ids}` (`FEATURE_NOT_RECORDED`). Impor skenario,
+  masalah, dan transfer menahan baris Fitur yang belum tercatat (`FEATURE_NOT_RECORDED`,
+  `new_modules`/`held_features`). `POST/PATCH /modules` ikut menolak nama yang sudah dipakai.
+  Web: `pages/DevelopmentPage.tsx` (`/pengembangan`), `pages/DevFeaturePage.tsx`
+  (`pengembangan/fitur/:moduleId`, baca saja untuk Pengguna; `pengembangan/:rowId` lama
+  dialihkan), `components/development/` (`DevProgressBox` di atas skenario `FeaturePage`,
+  `DevFeatureFormDialog`, `DevRowFormDialog`, `DevPublicSwitch`, `DeleteDevFeatureButton`,
+  `HeldFeatures`), `components/public/PublicDevelopment.tsx` (`section#pengembangan` di Beranda
+  publik), `lib/development.ts` (`heldFromSheets`, `suggestFeatureCode`), menu `DevelopmentNav`
+  dan tombol Lihat Halaman Publik di `layout/SidebarNav.tsx`, demo `services/mock-development.ts`.
+  QA % dan UAT % dari hasil terakhir skenario Fitur itu sendiri (QA tanpa UAT, UAT di dalam UAT);
+  tanpa hasil, angka workbook dipakai. Semua anggota membaca; Admin dan QA Lead mengubah.
+  _Every Fitur is recorded here first and each workbook row belongs to one; imports hold rows of
+  an unrecorded Fitur; only switched-on Fitur show on the public home page._
 - **Panduan / Guide (ADR 0029):** `pages/GuidePage.tsx`; gambar di bawah langkahnya lewat
   `components/guide/GuideShot.tsx` dari `apps/web/public/panduan/{id,en}/*.webp` (ukurannya di
   `shots.gen.ts`, dibuat skrip). Bagian "Memakai AI" hanya untuk yang masuk dengan akunnya sendiri:
@@ -38,12 +52,15 @@ _Terakhir diperbarui / Last updated: 2026-12-30 (v1.10.0 dirilis; live setelah `
   `ai-prompts.test.ts`). Gambar dibuat ulang dari mode demo dengan
   `npm run guide:screenshots [-- nama ...]`; lihat juga `LESSONS.md`.
   _The guide's pictures come from demo mode by script; "Using AI" shows only after sign-in._
-- **Hapus / Deleting (ADR 0028):** logika di `apps/api/src/removal/` (files, scenario, feature,
-  phase, defect, execution, account, project); rute DELETE di modules, cycles, test-cases, defects
-  (+ komentar PATCH/DELETE), executions, suites, admin users/projects; `GET .../contents` untuk
-  dialog. Demo: helper "Deleting" di `mock-data-source.ts`. Web: `components/phase/Delete*Button`,
-  `FeatureFormDialog`, `components/bugs/CommentItem`, `components/admin/AccountActions`,
-  `ProjectActions`. Fitur tanpa skenario dan folder tampil di Belum Masuk Fase (`phaseTree`).
+- **Hapus / Deleting (ADR 0028, ADR 0030):** logika di `apps/api/src/removal/` (files, scenario,
+  feature, phase, defect, execution, account, project); rute DELETE di modules, cycles, test-cases,
+  defects (+ komentar PATCH/DELETE), executions, suites, admin users/projects; `GET .../contents`
+  untuk dialog. `DELETE /modules/:id?scope=` hanya mengeluarkan Fitur dari Fase (Keluarkan dari
+  Fase; Fitur tetap ada); `DELETE /development/features/:id?problems_to=` (`deleteDevFeature`)
+  satu-satunya yang menghapus Fitur, hanya bila tanpa skenario dan tanpa folder Fase. Demo: helper
+  "Deleting" di `mock-data-source.ts`. Web: `components/phase/Delete*Button`,
+  `components/development/DeleteDev*Button`, `FeatureFormDialog`, `components/bugs/CommentItem`,
+  `components/admin/AccountActions`, `ProjectActions`. Fitur tanpa skenario dan folder tampil di Belum Masuk Fase (`phaseTree`).
   _Deletes live in apps/api/src/removal; every delete dialog explains its effect first._
 - **Bukti wajib / Required evidence (ADR 0027):** aturan di skema bersama (`EVIDENCE_REQUIRED`):
   `executionCreateSchema` (FAILED), `defectCreateSchema`, `workshopResultSchema`,

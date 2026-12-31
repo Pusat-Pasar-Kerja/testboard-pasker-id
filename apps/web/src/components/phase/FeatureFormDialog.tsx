@@ -41,7 +41,17 @@ export function FeatureFormDialog({
     },
     onError: (error) => {
       if (error instanceof ApiClientError && error.status === 409) {
-        setErrors({ module_code: t('form.alreadyUsed') })
+        const named = error.details.find((d) => d.field === 'name')
+        const takenBy = named?.message.match(/^Already recorded as (.+)$/)?.[1]
+        setErrors(
+          named
+            ? {
+                name: takenBy
+                  ? t('development.featureForm.nameTakenBy', { code: takenBy })
+                  : t('development.featureForm.nameTaken'),
+              }
+            : { module_code: t('form.alreadyUsed') },
+        )
       }
     },
   })

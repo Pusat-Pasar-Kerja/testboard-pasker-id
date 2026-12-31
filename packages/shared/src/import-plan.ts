@@ -239,6 +239,19 @@ export function finishPlan(
     const code = row.values.case_code
     if (code && !row.renumber && !firstTitle.has(code)) firstTitle.set(code, row.values.title)
   }
+  // A Fitur that is not recorded in Pengembangan holds its rows (ADR 0030): a typo never
+  // becomes a new Fitur. Recording it and checking again lets them through.
+  for (const row of rows) {
+    const module = row.values.module_code as string | undefined
+    if (row.status !== 'VALID' || !module || knownModules.has(module)) continue
+    row.status = 'ERROR'
+    row.issues.push({
+      field: 'module_code',
+      level: 'error',
+      code: 'FEATURE_NOT_RECORDED',
+      value: module,
+    })
+  }
   for (const row of rows) {
     const inFile = row.issues.some((i) => i.code === 'CODE_CONFLICT')
     if (inFile && row.values.case_code) {
@@ -315,9 +328,13 @@ export function finishPlan(
   }
 
   const valid = rows.filter((r) => r.status === 'VALID')
-  const newModules = [...new Set(valid.map((r) => r.values.module_code as string))].filter(
-    (m) => !knownModules.has(m),
-  )
+  const newModules = [
+    ...new Set(
+      rows.flatMap((r) =>
+        r.issues.filter((i) => i.code === 'FEATURE_NOT_RECORDED').map((i) => i.value as string),
+      ),
+    ),
+  ].sort()
   const newSuites = [
     ...new Set(
       valid

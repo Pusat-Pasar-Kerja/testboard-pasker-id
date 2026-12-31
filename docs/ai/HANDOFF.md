@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2026-12-30 14.05 WIB · versi / version v1.10.0 · cabang / branch develop._
+_Diperbarui / Updated: 2026-12-31 · versi / version v1.11.0 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -30,13 +30,16 @@ _Diperbarui / Updated: 2026-12-30 14.05 WIB · versi / version v1.10.0 · cabang
 
 ## Posisi Terakhir / Where It Stands
 
-- v1.10.0 dirilis 2026-12-30 sebagai satu commit dan satu tag di `develop`; `main` dimajukan setelah
-  CI hijau. Isinya: bagian Pengembangan (workbook progres sebagai induk Fitur, menu di atas Fase),
-  Panduan bergambar dengan bahasa sehari-hari, bagian "Memakai AI" setelah login, serta `AGENTS.md`
-  dan `docs/ai/` dari mind bank v4.7.0. Rinciannya di `CHANGELOG.md`, ADR 0029, dan `DECISIONS.md`.
-  _v1.10.0 is one commit and one tag; details in the changelog, ADR 0029 and DECISIONS.md._
-- Live tetap v1.9.0 sampai `./update.sh` dijalankan.
-  _The live site stays on v1.9.0 until update.sh runs._
+- v1.11.0 (2026-12-31) meluruskan v1.10.0 atas permintaan Pemilik: baris workbook adalah progres
+  milik Fitur yang sama dengan di Fase. Pengembangan adalah induk pertama dan mencatat semua Fitur;
+  Fase hanya bisa memasukkan Fitur yang sudah tercatat; impor skenario dan masalah menahan Fitur yang
+  belum tercatat; Beranda publik punya bagian Progres Pengembangan dengan saklar per Fitur.
+  Rinciannya di `CHANGELOG.md`, ADR 0030, dan `DECISIONS.md`.
+  _v1.11.0 corrects v1.10.0: workbook rows are progress of the same features a phase holds; details
+  in the changelog, ADR 0030 and DECISIONS.md._
+- Live masih v1.10.0 sampai `./update.sh` dijalankan. Migrasi 0023 sudah diterapkan di database
+  lokal dan diuji dua kali di database tes.
+  _Live stays on v1.10.0 until update.sh; migration 0023 ran locally and twice in the test database._
 
 ## Sedang Dikerjakan / In Progress
 
@@ -44,33 +47,41 @@ _Diperbarui / Updated: 2026-12-30 14.05 WIB · versi / version v1.10.0 · cabang
 
 ## Sudah Dicoba dan Gagal / Tried and Failed
 
-- Server http lokal untuk gambar Panduan ditolak Chrome; skripnya memakai CDP `Fetch`. Judul dengan
-  `text-wrap: balance` memisahkan frasa; seluruh aplikasi memakai `pretty`. Rinciannya di `LESSONS.md`.
-  _A local http server for the pictures and balanced headings both failed; see LESSONS.md._
+- Model v1.10.0 (workbook sebagai tabel induk tersendiri yang ditautkan ke Fitur) ditolak Pemilik
+  dan diganti; jangan dihidupkan lagi. Tabel `dev_item_features` dibiarkan sebagai catatan v1.10.0
+  dan tidak dipakai kode aplikasi lagi. Jebakan lainnya di `LESSONS.md`.
+  _The v1.10.0 model was rejected and replaced; do not revive it. dev_item_features stays as a
+  record of v1.10.0, unused by the application code._
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan `./update.sh`: pastikan health menunjukkan 1.10.0 dan halaman
-   Pengembangan terbuka di live (hanya membaca).
-   _After update.sh: confirm health 1.10.0 and the Development page, read-only._
-2. Putaran berikutnya dimulai dari permintaan Pemilik, lewat Putaran Fitur (`AGENTS.md` bagian 2).
-   _The next round starts from the owner's request, through the Feature round._
+1. Setelah Pemilik menjalankan `./update.sh`: pastikan health menunjukkan 1.11.0, halaman
+   Pengembangan terbuka, dan Beranda publik tetap tampil (hanya membaca). Bagian Progres
+   Pengembangan baru muncul di publik setelah ada Fitur yang dinyalakan.
+   _After update.sh: confirm health 1.11.0, the Development page and the public home, read-only._
+2. Putaran berikutnya dimulai dari permintaan Pemilik, lewat Putaran Fitur (`AGENTS.md` bagian 2),
+   dengan pratinjau layar untuk setiap pilihan.
+   _The next round starts from the owner's request, with a screen preview for every option._
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `./update.sh` di server dan menjawab "YA" untuk migrasi `0022`, lalu, sebagai Admin,
-  mengimpor workbook progres Karirhub di halaman Pengembangan.
-  _Run update.sh and answer YA for migration 0022, then import the progress workbook as an Admin._
+- Menjalankan `./update.sh` dan menjawab "YA" untuk migrasi `0023`. Bila workbook belum diimpor di
+  live, impor sebagai Admin di Pengembangan: 22 baris menjadi 20 Fitur (dua nama punya dua baris),
+  dan nama yang sama dengan Fitur yang sudah ada digabung ke Fitur itu. Lalu nyalakan saklar
+  Tampilkan di Publik untuk Fitur yang boleh dilihat umum.
+  _Run update.sh and answer YA for 0023; import the workbook if it is not in yet; switch on the
+  features the public may see._
 
 ## Jangan Disentuh / Do Not Touch
 
-- Migrasi yang sudah berjalan (`0001`-`0022`) tidak pernah diubah; perubahan selalu lewat migrasi baru.
+- Migrasi yang sudah berjalan (`0001`-`0023`) tidak pernah diubah; perubahan selalu lewat migrasi baru.
   _Applied migrations are never edited._
-- Workbook asli (`*.xlsx`) dan data penguji tidak pernah masuk repo. Gambar Panduan hanya dari mode
-  demo, dan `components/guide/shots.gen.ts` hanya dibuat oleh skripnya.
-  _Real workbooks and tester data never enter the repo; guide pictures come from demo mode by script._
+- Workbook asli (`*.xlsx`) dan data penguji tidak pernah masuk repo, termasuk nama dari isinya di tes.
+  Gambar Panduan hanya dari mode demo, dan `components/guide/shots.gen.ts` hanya dibuat oleh skripnya.
+  _Real workbooks and tester data never enter the repo, names in tests included; guide pictures come
+  from demo mode by script._
 
 ## Belum Diperiksa / Not Checked
 
-- v1.10.0 di live (menunggu `./update.sh`).
-  _v1.10.0 on the live site (waiting for update.sh)._
+- v1.11.0 di live (menunggu `./update.sh`), termasuk hasil migrasi 0023 pada data live.
+  _v1.11.0 on the live site, including migration 0023 on live data (waiting for update.sh)._

@@ -1,11 +1,13 @@
-import type { DevPriority, DevStage, DevStatus } from '@testboard/shared'
+import { featureNameKey, type DevPriority, type DevStage, type DevStatus } from '@testboard/shared'
 import { execute, insertedId, isDuplicateKey, select, type Db } from '../db/tx.js'
 import { AppError } from '../lib/errors.js'
 
-/** The fields of an item as the forms and imports give them. */
-export interface DevItemFields {
+/** The fields of a progress row as the forms and imports give them. */
+export interface DevRowFields {
+  module_id: string
   code: string
   phase_label: string | null
+  /** The name in the workbook; a row made in TestBoard takes its Fitur's name. */
   title: string
   release_label: string | null
   product_owner: string | null
@@ -21,7 +23,8 @@ export interface DevItemFields {
   last_update_on: string | null
 }
 
-const COLUMN: Record<keyof DevItemFields, string> = {
+const COLUMN: Record<keyof DevRowFields, string> = {
+  module_id: 'module_id',
   code: 'item_code',
   phase_label: 'phase_label',
   title: 'title',
@@ -44,13 +47,13 @@ const codeTaken = () =>
     { field: 'code', message: 'Already used' },
   ])
 
-export async function insertDevItem(
+export async function insertDevRow(
   db: Db,
   projectId: string,
   userId: string | null,
-  fields: DevItemFields,
+  fields: DevRowFields,
 ): Promise<string> {
-  const keys = Object.keys(COLUMN) as (keyof DevItemFields)[]
+  const keys = Object.keys(COLUMN) as (keyof DevRowFields)[]
   try {
     const result = await execute(
       db,
@@ -65,21 +68,21 @@ export async function insertDevItem(
   }
 }
 
-export async function updateDevItem(
+export async function updateDevRow(
   db: Db,
   projectId: string,
-  itemId: string,
+  rowId: string,
   userId: string | null,
-  changes: Partial<DevItemFields>,
+  changes: Partial<DevRowFields>,
 ): Promise<void> {
-  const keys = (Object.keys(changes) as (keyof DevItemFields)[]).filter((k) => k in COLUMN)
+  const keys = (Object.keys(changes) as (keyof DevRowFields)[]).filter((k) => k in COLUMN)
   if (keys.length === 0) return
   try {
     await execute(
       db,
       `UPDATE dev_items SET ${keys.map((k) => `${COLUMN[k]} = ?`).join(', ')}, updated_by = ?
         WHERE id = ? AND project_id = ?`,
-      [...keys.map((k) => changes[k] ?? null), userId, itemId, projectId],
+      [...keys.map((k) => changes[k] ?? null), userId, rowId, projectId],
     )
   } catch (error) {
     if (isDuplicateKey(error)) throw codeTaken()
@@ -87,38 +90,107 @@ export async function updateDevItem(
   }
 }
 
-/** Features of this project among these ids; an id of another project is refused. */
-export async function checkModules(db: Db, projectId: string, moduleIds: string[]) {
-  const unique = [...new Set(moduleIds)]
-  if (unique.length === 0) return []
-  const found = await select<{ id: string; module_code: string }>(
+/** A Fitur of this project, or a 422 naming the field. */
+export async function checkFeature(
+  db: Db,
+  projectId: string,
+  moduleId: string,
+): Promise<{ id: string; module_code: string; name: string }> {
+  const [found] = await select<{ id: string; module_code: string; name: string }>(
     db,
-    `SELECT id, module_code FROM modules WHERE project_id = ? AND id IN (${unique.map(() => '?').join(', ')})`,
-    [projectId, ...unique],
+    'SELECT id, module_code, name FROM modules WHERE id = ? AND project_id = ?',
+    [moduleId, projectId],
   )
-  if (found.length !== unique.length) {
+  if (!found) {
     throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
-      { field: 'module_ids', message: 'Unknown feature' },
+      { field: 'module_id', message: 'Unknown feature' },
     ])
   }
-  return found.map((m) => ({ id: String(m.id), module_code: m.module_code }))
+  return { id: String(found.id), module_code: found.module_code, name: found.name }
 }
 
-/** The item heads exactly these features afterwards. */
-export async function setDevItemModules(db: Db, itemId: string, moduleIds: string[]) {
-  const unique = [...new Set(moduleIds)]
-  await execute(
+/** The Fitur of the project by code (upper case) and by name key (featureNameKey). */
+export async function featureLookup(db: Db, projectId: string) {
+  const rows = await select<{ id: string; module_code: string; name: string }>(
     db,
-    unique.length > 0
-      ? `DELETE FROM dev_item_features WHERE dev_item_id = ? AND module_id NOT IN (${unique.map(() => '?').join(', ')})`
-      : 'DELETE FROM dev_item_features WHERE dev_item_id = ?',
-    [itemId, ...unique],
+    'SELECT id, module_code, name FROM modules WHERE project_id = ? ORDER BY id',
+    [projectId],
   )
-  for (const moduleId of unique) {
-    await execute(
-      db,
-      'INSERT IGNORE INTO dev_item_features (dev_item_id, module_id) VALUES (?, ?)',
-      [itemId, moduleId],
+  const byCode = new Map<string, { id: string; module_code: string; name: string }>()
+  const byName = new Map<string, { id: string; module_code: string; name: string }>()
+  for (const row of rows) {
+    const feature = { id: String(row.id), module_code: row.module_code, name: row.name }
+    byCode.set(row.module_code.toUpperCase(), feature)
+    // The oldest Fitur wins when two share a name (as migration 0023 does).
+    if (!byName.has(featureNameKey(row.name))) byName.set(featureNameKey(row.name), feature)
+  }
+  return { byCode, byName }
+}
+
+/**
+ * Records new Fitur in Pengembangan ("Tambah Fitur", "Catat di Pengembangan"). A code or a name
+ * already used in the project is refused for all of them, so nothing is half saved.
+ */
+export async function recordFeatures(
+  db: Db,
+  projectId: string,
+  features: readonly { module_code: string; name: string; description?: string | null }[],
+): Promise<string[]> {
+  const { byCode, byName } = await featureLookup(db, projectId)
+  const codes = new Set<string>()
+  const names = new Set<string>()
+  const details: { field: string; message: string }[] = []
+  features.forEach((f, index) => {
+    const code = f.module_code.toUpperCase()
+    const name = featureNameKey(f.name)
+    if (byCode.has(code) || codes.has(code)) {
+      details.push({ field: `features.${index}.module_code`, message: 'Already used' })
+    }
+    const sameName = byName.get(name)
+    if (sameName || names.has(name)) {
+      details.push({
+        field: `features.${index}.name`,
+        message: sameName ? `Already recorded as ${sameName.module_code}` : 'Already used',
+      })
+    }
+    codes.add(code)
+    names.add(name)
+  })
+  if (details.length > 0) {
+    throw new AppError(
+      409,
+      'CONFLICT',
+      'This feature is already recorded in this project.',
+      details,
     )
+  }
+  const ids: string[] = []
+  for (const f of features) {
+    try {
+      const result = await execute(
+        db,
+        'INSERT INTO modules (project_id, module_code, name, description) VALUES (?, ?, ?, ?)',
+        [projectId, f.module_code.toUpperCase(), f.name.trim(), f.description ?? null],
+      )
+      ids.push(insertedId(result))
+    } catch (error) {
+      if (isDuplicateKey(error)) {
+        throw new AppError(409, 'CONFLICT', 'This feature is already recorded in this project.', [
+          { field: 'module_code', message: 'Already used' },
+        ])
+      }
+      throw error
+    }
+  }
+  return ids
+}
+
+/** A code for a new Fitur that is still free: the wanted one, else with -2, -3, … */
+export function freeFeatureCode(wanted: string, taken: ReadonlySet<string>): string {
+  const base = wanted.toUpperCase().slice(0, 36)
+  if (!taken.has(base)) return base
+  for (let n = 2; ; n += 1) {
+    const next = `${base}-${n}`
+    if (!taken.has(next)) return next
   }
 }

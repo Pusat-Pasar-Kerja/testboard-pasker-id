@@ -2,36 +2,44 @@ import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 
-/** React Query hooks for Pengembangan (ADR 0029): the rows of the progress workbook. */
+/**
+ * React Query hooks for Pengembangan (ADR 0029, ADR 0030): every Fitur of the project with
+ * the rows of the progress workbook.
+ */
 
 const noRetryOnAuth = (failures: number, error: unknown) =>
   !(error instanceof ApiClientError && [401, 403, 404].includes(error.status)) && failures < 2
 
-export function useDevItems(code: string, enabled = true) {
+export function useDevFeatures(code: string, enabled = true) {
   const ds = useDataSource()
   return useQuery({
-    queryKey: ['dev-items', code],
-    queryFn: () => ds.listDevItems(code),
+    queryKey: ['dev-features', code],
+    queryFn: () => ds.listDevFeatures(code),
     enabled: enabled && Boolean(code),
     retry: noRetryOnAuth,
   })
 }
 
-export function useDevItem(code: string, itemId: string, enabled = true) {
+/** Progres Pengembangan on the public home page. */
+export function usePublicDevelopment() {
   const ds = useDataSource()
   return useQuery({
-    queryKey: ['dev-item', code, itemId],
-    queryFn: () => ds.getDevItem(code, itemId),
-    enabled: enabled && Boolean(code) && Boolean(itemId),
-    retry: noRetryOnAuth,
+    queryKey: ['public', 'development'],
+    queryFn: () => ds.listPublicDevelopment(),
+    refetchInterval: 60_000,
   })
 }
 
-/** After a change: the list, every open row and the audit log. */
+/**
+ * After a change: Pengembangan, the Fase tree (a new Fitur sits in "Belum Masuk Fase"), the
+ * feature lists, the public section and the audit log.
+ */
 export async function invalidateDevelopment(queryClient: QueryClient, code: string) {
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['dev-items', code] }),
-    queryClient.invalidateQueries({ queryKey: ['dev-item', code] }),
+    queryClient.invalidateQueries({ queryKey: ['dev-features', code] }),
+    queryClient.invalidateQueries({ queryKey: ['phase-tree', code] }),
+    queryClient.invalidateQueries({ queryKey: ['modules', code] }),
+    queryClient.invalidateQueries({ queryKey: ['public', 'development'] }),
     queryClient.invalidateQueries({ queryKey: ['audit-logs', code] }),
   ])
 }

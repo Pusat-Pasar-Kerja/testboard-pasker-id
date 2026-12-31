@@ -55,6 +55,14 @@ async function configure(
   })
 }
 
+/** "Catat di Pengembangan": only recorded Fitur take imported scenarios (ADR 0030). */
+async function recordFeatures(...features: [code: string, name: string][]) {
+  const res = await lead.post(`${P()}/development/features`, {
+    features: features.map(([module_code, name]) => ({ module_code, name })),
+  })
+  expect(res.status).toBe(201)
+}
+
 async function commitAndWait(jobId: string) {
   const res = await lead.post(`${P()}/imports/${jobId}/commit`)
   expect(res.status).toBe(202)
@@ -90,6 +98,15 @@ beforeAll(async () => {
   }
   lead = await make('QA_LEAD')
   tester = await make('TESTER')
+  // LOGIN is left out on purpose: the first test shows its rows waiting for it.
+  await recordFeatures(
+    ['PROFIL', 'Profil'],
+    ['LL', 'Lapor Loker'],
+    ['TR', 'Tracker Loker'],
+    ['P1', 'Registrasi Pemberi Kerja'],
+    ['BAD', 'Data Campuran'],
+    ['LPL', 'Lapor Lowongan'],
+  )
 })
 
 describe('canonical CSV and AI JSON', () => {
@@ -103,9 +120,19 @@ describe('canonical CSV and AI JSON', () => {
     const up = await upload(lead, 'template.csv', csv)
     expect(up.status).toBe(201)
     expect(up.json.sheets[0]).toMatchObject({ name: 'CSV', suggested_header_row: 1 })
+    // LOGIN is not recorded in Pengembangan yet: its rows wait, and nothing becomes a new Fitur.
+    const held = await configure(up.json)
+    expect(held.json.preview.counts).toMatchObject({ total: 2, create: 0, invalid: 2 })
+    expect(held.json.preview.new_modules).toEqual(['LOGIN'])
+    const waiting = await lead.get(`${P()}/imports/${up.json.id}/rows?status=ERROR`)
+    expect(waiting.json.data[0].issues).toContainEqual(
+      expect.objectContaining({ code: 'FEATURE_NOT_RECORDED', value: 'LOGIN' }),
+    )
+    // Once it is recorded, checking the file again lets the rows through.
+    await recordFeatures(['LOGIN', 'Masuk'])
     const preview = await configure(up.json)
     expect(preview.json.preview.counts).toMatchObject({ total: 2, create: 2, invalid: 0 })
-    expect(preview.json.preview.new_modules).toEqual(['LOGIN'])
+    expect(preview.json.preview.new_modules).toEqual([])
     const done = await commitAndWait(up.json.id)
     expect(done.status_code).toBe('COMPLETED')
     expect(done.result).toMatchObject({ created_cases: 2 })

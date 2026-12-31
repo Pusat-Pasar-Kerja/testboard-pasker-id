@@ -2,6 +2,8 @@ import { Bug, FileUp, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { DeleteDevFeatureButton } from '../components/development/DeleteDevFeatureButton'
+import { DevProgressBox } from '../components/development/DevProgressBox'
 import { DeleteFeatureButton } from '../components/phase/DeleteFeatureButton'
 import { FeatureFormDialog } from '../components/phase/FeatureFormDialog'
 import { ScenarioList } from '../components/scenario/ScenarioList'
@@ -10,6 +12,7 @@ import { Button, ButtonLink } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
+import { useDevFeatures } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { usePhaseTree } from '../hooks/structure-queries'
@@ -17,10 +20,10 @@ import { UNASSIGNED_PHASE } from '../lib/uat'
 import { NotFoundPage } from './NotFoundPage'
 
 /**
- * A feature folder inside a Fase (ADR 0019): its scenarios, with their screenshots one
- * click away. Select scenarios to copy them to the next Fase or move them, like in Drive.
- * The feature itself is edited and deleted here, and its problems are one click away
- * (ADR 0028).
+ * A feature folder inside a Fase (ADR 0019): its Progres Pengembangan (ADR 0030), then its
+ * scenarios, with their screenshots one click away. Select scenarios to copy them to the next
+ * Fase or move them, like in Drive. The feature is edited and taken out of the Fase here, and
+ * its problems are one click away (ADR 0028).
  */
 export function FeaturePage() {
   const { t } = useTranslation()
@@ -29,6 +32,7 @@ export function FeaturePage() {
   const can = useCan(code)
   const manager = can('case.read')
   const tree = usePhaseTree(code, manager)
+  const dev = useDevFeatures(code, manager)
   const [editing, setEditing] = useState(false)
 
   if (!manager) return <NotFoundPage />
@@ -39,6 +43,9 @@ export function FeaturePage() {
   const feature = phase?.features.find((f) => f.module.id === moduleId)
   if (!phase || !feature) return <EmptyState description={t('phases.featureNotFound')} />
   const phaseName = unassigned ? t('phases.unassigned') : (phase.title ?? '')
+  const devFeature = dev.data?.find((f) => f.module.id === moduleId)
+  // In no Fase and without scenarios: nothing to take out, so the Fitur itself can be deleted.
+  const loose = unassigned && feature.scenarios === 0
   const newLink = unassigned
     ? `${projectPath(code, 'test-cases/new')}?fitur=${encodeURIComponent(feature.module.module_code)}`
     : `${projectPath(code, 'test-cases/new')}?fase=${cycleId}&fitur=${encodeURIComponent(
@@ -121,11 +128,22 @@ export function FeaturePage() {
                   <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
                     {t('removal.feature.edit')}
                   </Button>
-                  <DeleteFeatureButton
-                    code={code}
-                    feature={feature.module}
-                    phase={{ id: unassigned ? null : cycleId, name: phaseName }}
-                  />
+                  {!loose ? (
+                    <DeleteFeatureButton
+                      code={code}
+                      feature={feature.module}
+                      phase={{ id: unassigned ? null : cycleId, name: phaseName }}
+                    />
+                  ) : (
+                    devFeature &&
+                    dev.data && (
+                      <DeleteDevFeatureButton
+                        code={code}
+                        feature={devFeature}
+                        features={dev.data}
+                      />
+                    )
+                  )}
                 </>
               )}
               <ButtonLink to={newLink} icon={Plus}>
@@ -138,7 +156,21 @@ export function FeaturePage() {
       {editing && (
         <FeatureFormDialog code={code} feature={feature.module} onClose={() => setEditing(false)} />
       )}
-      {unassigned && feature.scenarios === 0 ? (
+      <div className="mb-6">
+        {dev.isPending && <LoadingState rows={2} />}
+        {dev.isError && <ErrorState error={dev.error} onRetry={() => void dev.refetch()} />}
+        {dev.data && devFeature && (
+          <DevProgressBox
+            code={code}
+            feature={devFeature}
+            features={dev.data}
+            writer={can('devitem.write')}
+            manager={manager}
+            currentPhase={unassigned ? null : cycleId}
+          />
+        )}
+      </div>
+      {loose ? (
         <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('removal.feature.looseHint')}</p>
       ) : (
         <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('phases.featureHint')}</p>

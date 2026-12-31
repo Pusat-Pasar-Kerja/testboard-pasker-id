@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto'
 import { execute, insertedId, select, selectOne, withTransaction, type Db } from '../db/tx.js'
 import type { FileService } from '../files/pipeline.js'
 import { writeAudit } from '../lib/audit.js'
+import { AppError } from '../lib/errors.js'
 import { nextBugCode } from '../routes/defects-write.js'
 import type { AppEnv } from '../types.js'
 import type { ImportStore, ParsedSource } from './analyze.js'
@@ -166,17 +167,17 @@ export async function commitDefectImport(
         )
       ).map((m) => [m.module_code, String(m.id)]),
     )
-    const moduleId = async (code: string | null, sheet: string) => {
+    const moduleId = async (code: string | null, _sheet: string) => {
       if (!code) return null
       const known = modules.get(code)
       if (known) return known
-      const result = await execute(
-        conn,
-        'INSERT INTO modules (project_id, module_code, name) VALUES (?, ?, ?)',
-        [job.projectId, code, sheet.slice(0, 200)],
+      // Only Fitur recorded in Pengembangan (ADR 0030); the preview holds the other rows.
+      throw new AppError(
+        409,
+        'CONFLICT',
+        `Feature ${code} is not recorded in Pengembangan. Record it, then check the file again.`,
+        [{ field: 'module_code', message: 'FEATURE_NOT_RECORDED' }],
       )
-      modules.set(code, insertedId(result))
-      return insertedId(result)
     }
     const taken = new Set(
       (

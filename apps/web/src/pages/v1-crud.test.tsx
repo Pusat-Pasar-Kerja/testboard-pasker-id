@@ -43,7 +43,7 @@ async function gigFeature(setupData: ReturnType<typeof setup>) {
 }
 
 describe('a feature', () => {
-  it('is edited and deleted from its own page, from one Fase only', async () => {
+  it('is edited on its own page and taken out of one Fase only; it stays in Pengembangan', async () => {
     const user = userEvent.setup()
     const data = setup()
     const { db, dataSource, phase } = data
@@ -53,25 +53,37 @@ describe('a feature', () => {
     await user.click(await screen.findByRole('button', { name: 'Ubah Fitur' }))
     const form = await screen.findByRole('dialog', { name: 'Ubah Fitur Pekerjaan Gig' })
     const name = within(form).getByLabelText(/^Nama Fitur/)
+    // A name another Fitur already has is refused, whatever its letters (ADR 0030).
+    await user.clear(name)
+    await user.type(name, ' autentikasi ')
+    await user.click(within(form).getByRole('button', { name: 'Simpan' }))
+    expect(await within(form).findByText('Nama ini sudah dipakai Fitur AUTH.')).toBeInTheDocument()
+    expect(gig.name).toBe('Pekerjaan Gig')
     await user.clear(name)
     await user.type(name, 'Pekerjaan Gig Harian')
     await user.click(within(form).getByRole('button', { name: 'Simpan' }))
     expect(await screen.findByText('Fitur Pekerjaan Gig Harian disimpan.')).toBeInTheDocument()
     expect(gig.name).toBe('Pekerjaan Gig Harian')
 
-    await user.click(await screen.findByRole('button', { name: 'Hapus Fitur' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Hapus Pekerjaan Gig Harian?' })
+    await user.click(await screen.findByRole('button', { name: 'Keluarkan dari Fase' }))
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Keluarkan Pekerjaan Gig Harian dari Siklus UAT 1 - 2026?',
+    })
     expect(
       await within(dialog).findByRole('radio', { name: 'Siklus UAT 1 - 2026 saja' }),
     ).toBeChecked()
     expect(
       within(dialog).getByText('1 skenario yang belum pernah diuji akan dihapus.'),
     ).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Hapus Fitur' }))
-    expect(await screen.findByText('Pekerjaan Gig Harian dihapus.')).toBeInTheDocument()
+    expect(within(dialog).getByText(/tetap tercatat di Pengembangan/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Keluarkan dari Fase' }))
+    expect(
+      await screen.findByText('Pekerjaan Gig Harian dikeluarkan dari Siklus UAT 1 - 2026.'),
+    ).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.pathname).toBe(`${P}/fase/${phase.id}`))
     const titles = db.cases.filter((c) => c.moduleId === gig.id).map((c) => c.title)
     expect(titles).toEqual(['Gig di fase dua'])
+    expect(db.modules.some((m) => m.id === gig.id)).toBe(true)
   })
 
   it('shows a feature that is in no Fase, with its problems one click away', async () => {

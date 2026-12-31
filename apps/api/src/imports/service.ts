@@ -22,6 +22,7 @@ import type { FileService } from '../files/pipeline.js'
 import { sniff } from '../files/sniff.js'
 import { BUCKET, STORAGE_BACKEND } from '../files/storage.js'
 import { writeAudit } from '../lib/audit.js'
+import { AppError } from '../lib/errors.js'
 import { nextRunCode, snapshotOf } from '../routes/runs-write.js'
 import { insertRevision, loadCase, nextCaseCode } from '../routes/test-cases.js'
 import type { AppEnv } from '../types.js'
@@ -232,17 +233,16 @@ export async function commitImport(
     )
     const sheetOf = new Map(config.sheets.map((s) => [s.name, s]))
 
-    const moduleId = async (code: string, sheet: string) => {
+    const moduleId = async (code: string, _sheet: string) => {
       const known = modules.get(code)
       if (known) return known
-      const name = sheetOf.get(sheet)?.suite_name || code
-      const result = await execute(
-        conn,
-        'INSERT INTO modules (project_id, module_code, name) VALUES (?, ?, ?)',
-        [job.projectId, code, name.slice(0, 200)],
+      // Only Fitur recorded in Pengembangan (ADR 0030); the preview holds the other rows.
+      throw new AppError(
+        409,
+        'CONFLICT',
+        `Feature ${code} is not recorded in Pengembangan. Record it, then check the file again.`,
+        [{ field: 'module_code', message: 'FEATURE_NOT_RECORDED' }],
       )
-      modules.set(code, insertedId(result))
-      return insertedId(result)
     }
     const suiteId = async (name: string | null, mod: string, sheet: string) => {
       if (!name) return null

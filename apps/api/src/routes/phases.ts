@@ -10,15 +10,7 @@ import {
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
-import {
-  execute,
-  insertedId,
-  isoDate,
-  select,
-  selectOne,
-  withTransaction,
-  type Db,
-} from '../db/tx.js'
+import { execute, isoDate, select, selectOne, withTransaction, type Db } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
@@ -286,7 +278,10 @@ export function phaseRoutes(pool: Pool) {
     return c.json(result)
   })
 
-  /** A feature folder in a Fase: an existing feature of the project, or a new one. */
+  /**
+   * Feature folders in a Fase: Fitur recorded in Pengembangan only (ADR 0030). A Fitur that is
+   * already in this Fase is left as it is.
+   */
   routes.post('/:cycleId/features', requirePermission('module.manage'), async (c) => {
     const project = c.get('project')
     const cycleId = idParam(c, 'cycleId')
@@ -297,37 +292,35 @@ export function phaseRoutes(pool: Pool) {
       [cycleId, project.id],
     )
     if (!cycle) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+    const ids = [...new Set(input.module_ids)]
     await withTransaction(pool, async (conn) => {
-      let module = await selectOne<{ id: string }>(
+      const found = await select<{ id: string; module_code: string }>(
         conn,
-        'SELECT id FROM modules WHERE project_id = ? AND module_code = ?',
-        [project.id, input.module_code],
+        `SELECT id, module_code FROM modules
+          WHERE project_id = ? AND id IN (${ids.map(() => '?').join(', ')})`,
+        [project.id, ...ids],
       )
-      if (!module) {
-        if (!input.name) {
-          throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
-            { field: 'name', message: 'A new feature needs a name' },
-          ])
-        }
+      if (found.length !== ids.length) {
+        throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+          { field: 'module_ids', message: 'FEATURE_NOT_RECORDED' },
+        ])
+      }
+      for (const module of found) {
         const result = await execute(
           conn,
-          'INSERT INTO modules (project_id, module_code, name) VALUES (?, ?, ?)',
-          [project.id, input.module_code, input.name],
+          'INSERT IGNORE INTO workshop_features (cycle_id, module_id, state_code) VALUES (?, ?, ?)',
+          [cycleId, module.id, 'OPEN'],
         )
-        module = { id: insertedId(result) }
-        await writeAudit(conn, c, {
-          projectId: project.id,
-          entityType: 'module',
-          entityId: module.id,
-          action: 'CREATE',
-          newValues: { module_code: input.module_code, name: input.name, cycle_id: cycleId },
-        })
+        if (result.affectedRows > 0) {
+          await writeAudit(conn, c, {
+            projectId: project.id,
+            entityType: 'module',
+            entityId: String(module.id),
+            action: 'UPDATE',
+            newValues: { module_code: module.module_code, added_to_cycle: cycleId },
+          })
+        }
       }
-      await execute(
-        conn,
-        'INSERT IGNORE INTO workshop_features (cycle_id, module_id, state_code) VALUES (?, ?, ?)',
-        [cycleId, module.id, 'OPEN'],
-      )
     })
     return c.json(await phaseTree(pool, project.id), 201)
   })

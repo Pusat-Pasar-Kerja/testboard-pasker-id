@@ -141,8 +141,10 @@ Format: **Tanggal - Keputusan** · alasan · pemutus. / **Date - Decision** · r
 
 - **Workbook "Update Progress Pengembangan Ekosistem Aplikasi Karirhub" menjadi bagian
   Pengembangan.** Tiap baris (ID `KH-DEV-…`) adalah induk dari satu atau beberapa Fitur di Fase mana
-  pun; label Phase-nya hanya keterangan · Pemilik (pilihan "Induk Fitur").
-  _Each workbook row heads one or more features in any phase; its phase is only a label._
+  pun; label Phase-nya hanya keterangan · Pemilik (pilihan "Induk Fitur"). **Diganti pada hari yang
+  sama (v1.11.0, di bawah):** setiap baris adalah progres milik satu Fitur.
+  _Each workbook row heads one or more features in any phase; its phase is only a label. Replaced
+  the same day (v1.11.0, below): each row is the progress of one feature._
 - **QA % dan UAT % dihitung dari hasil uji Fitur yang terhubung; Progres dan Dev % diisi manual.**
   Baris tanpa Fitur terhubung memakai angka yang diisi · Pemilik.
   _QA and UAT percentages come from the linked features' results; progress and Dev % are typed._
@@ -218,3 +220,119 @@ _UX details were delegated to the developer (2026-11-24) and are reported after 
   dibuka dengan Mulai Cepat untuk developer tanpa AI.
   _AGENTS.md follows the v4.7.0 template, and HANDOFF.md opens with a quick start for developers
   without AI._
+
+## Pengembangan Memakai Fitur yang Sama / Development Uses the Same Features (2026-12-30, v1.11.0)
+
+Pemilik meluruskan v1.10.0 setelah live: "MODUL ITU ya sama yang ada di dalam fase.. fitur".
+Pertanyaan v1.10.0 hanya menawarkan pilihan "induk" dan tanpa contoh layar, jadi salah pahamnya tidak
+terlihat sebelum dibangun. Putaran ini ditanyakan ulang dengan pratinjau untuk setiap pilihan.
+_The owner corrected v1.10.0 once it was live: a workbook "module" is the very feature inside a
+phase. The v1.10.0 question offered only "parent" choices and no preview; this round was asked
+again with a preview for every option._
+
+- **Susunan: Pengembangan › Fase › UAT › Bug Reporting.** Pengembangan adalah induk pertama dan
+  berisi semua Fitur proyek, termasuk Fitur yang sudah ada sebelumnya. Fase adalah induk kedua: satu
+  Fitur boleh ada di beberapa Fase, tetapi hanya Fitur yang sudah tercatat di Pengembangan yang bisa
+  ditambahkan ke Fase. Bug Reporting bisa berdiri sendiri atau dilaporkan dari UAT · Pemilik.
+  _Development is the first parent and lists every feature, old ones included; phases are the
+  second; a feature joins a phase only from Development; bug reports stand alone or come from a UAT._
+- **Satu baris workbook adalah progres milik satu Fitur, yaitu Fitur yang sama dengan yang ada di
+  Fase.** Aplikasi memakai satu nama di semua tempat, Fitur; kata "Modul" hanya tersisa sebagai judul
+  kolom Excel "Modul/Fitur" · Pemilik (pilihan "Seperti Ini" dan "Fitur").
+  _A workbook row is the progress of one feature, the same one inside a phase; the app says Fitur
+  everywhere._
+- **Menu kiri:** Pengembangan › Semua Fitur dan folder per Phase (Fase 1, Fase 2, Fase 3) berisi nama
+  Fitur. Nama Fitur membuka halaman Fitur yang sama seperti dari Fase, dengan kotak Progres
+  Pengembangan di atas skenarionya · Pemilik.
+  _The left menu lists features per workbook phase; a name opens the same feature page as from a
+  phase, with a progress box above its scenarios._
+- **Nama kembar di workbook** (dua nama di workbook Karirhub, masing-masing dengan
+  dua ID): satu Fitur dengan dua baris progres, yang terbaru di atas. Tabel dan unduhan Excel tetap 22
+  baris dengan ID yang sama · Pemilik.
+  _Repeated names are one feature with two progress rows, newest first; the table and download keep
+  22 rows._
+- **Impor workbook:** kolom Modul/Fitur dicocokkan dengan nama Fitur (huruf besar-kecil dan spasi
+  tidak dibedakan), pratinjau menunjukkan hasilnya sebelum disimpan, dan ID KH-DEV diingat untuk
+  impor berikutnya. Baris yang tidak menemukan Fitur menjadi Fitur baru di Belum Masuk Fase; kolom
+  Phase tetap hanya label · Pemilik.
+  _Rows match features by name, with a preview; unmatched rows become new features in "Belum Masuk
+  Fase"; the phase column stays a label._
+- **Data v1.10.0 di live dipindahkan otomatis** oleh migration 0023 dengan aturan yang sama seperti
+  impor. Tidak ada data yang dihapus · Pemilik.
+  _Migration 0023 moves the v1.10.0 rows onto features with the import's rules; nothing is deleted._
+- **Impor skenario atau masalah yang menyebut Fitur yang belum tercatat ditahan.** Pratinjau menyebut
+  Fiturnya dan memberi tombol Catat di Pengembangan; sesudah dicatat, impor dilanjutkan. Salah ketik
+  tidak menjadi Fitur baru · Pemilik.
+  _Imports that name an unrecorded feature hold those rows until it is recorded in Development._
+- **Beranda publik punya bagian Progres Pengembangan sebelum Ringkasan Semua UAT.** Setiap Fitur punya
+  saklar Tampilkan di Publik, awalnya mati, dengan tombol untuk menyalakan semuanya. Yang tampil:
+  nama, Fase (kolom Phase), Tahap, dan Target Selesai, tanpa persen. Product Owner, Prioritas, dan
+  Tindak Lanjut tidak pernah tampil · Pemilik.
+  _A public Development section before the UAT summary; a per-feature switch, off at first, with a
+  switch-all button; name, phase, stage and target only, never the owner, priority or notes._
+- **Ruang kerja punya tombol Lihat Halaman Publik** di bagian bawah menu kiri · Pemilik.
+  _A "view the public page" button at the bottom of the left menu._
+
+### Rincian dari Developer / Developer Details (2026-12-31, v1.11.0, dilaporkan ke Pemilik)
+
+Keputusan UX diserahkan Pemilik ke developer (2026-11-24) dan dilaporkan setelah rilis. Rancangan
+lengkapnya ada di ADR 0030.
+_UX details were delegated to the developer (2026-11-24) and are reported after the release; the
+full design is ADR 0030._
+
+- **Keluar dari Fase tidak menghapus Fitur.** Di halaman Fase, tombol Hapus Fitur menjadi Keluarkan
+  dari Fase: skenario yang belum pernah dicoba dihapus, yang sudah dicoba diarsipkan, dan Fitur tetap
+  tercatat di Pengembangan bersama masalahnya. Riwayat mencatatnya sebagai perubahan dengan
+  keterangan Fase asalnya.
+  _Leaving a phase never deletes the feature: untried scenarios go, tried ones are archived, the
+  feature stays in Development with its problems; the log records the phase it left._
+- **Hapus Fitur hanya ada di Pengembangan,** dan hanya bila Fitur tidak punya skenario dan tidak ada
+  di Fase mana pun. Baris progresnya ikut terhapus, sedangkan masalahnya dipindahkan ke Fitur lain
+  atau dibiarkan tanpa Fitur (pilihan di dialog). Skenario arsip yang pernah dicoba menghalangi
+  penghapusan, supaya bukti uji tidak hilang.
+  _Deleting a feature lives only in Development and needs no scenarios and no phase; its rows go,
+  its problems move to another feature or none; archived tried scenarios block it._
+- **Nama dan kode Fitur tidak boleh kembar** dalam satu proyek (huruf besar-kecil dan spasi tidak
+  dibedakan), baik saat menambah, mengubah, maupun mengimpor. Formulir menyebut Fitur yang sudah
+  memakainya, misalnya "Nama ini sudah dipakai Fitur AUTH."
+  _No two features share a name or code (case and spaces ignored) when adding, editing or
+  importing; the form names the feature that has it._
+- **Baris workbook yang cocok mempertahankan nama Fitur;** pratinjau memberi tanda bila tulisan di
+  workbook berbeda. Kolom Kode Fitur pada unduhan memindahkan baris ke Fitur lain bila diubah.
+  _Matched rows keep the feature's name and the preview marks a different spelling; the download's
+  Kode Fitur column moves a row when changed._
+- **Baris terbaru** ditentukan dari Tanggal Update, lalu waktu terakhir diubah, lalu ID. Fitur tanpa
+  baris atau tanpa Phase ada di kelompok Tanpa Fase di menu.
+  _The newest row is by update date, then last edit, then ID; features without a row or phase sit
+  in "Tanpa Fase"._
+- **Saklar Tampilkan di Publik** mati untuk Fitur yang belum punya baris progres, karena belum ada
+  tahap yang bisa ditampilkan. Bagian publik selalu menyebut nama proyek, dan kartunya menulis "dari
+  N Fitur".
+  _The public switch is off for a feature with no row yet; the public section names the project and
+  its tiles say "of N features"._
+- **Tautan Fitur:** Admin dan QA Lead dibawa ke halaman Fitur di Fase terbarunya; Pengguna membuka
+  halaman Fitur Pengembangan yang hanya bisa dibaca.
+  _A feature link opens its newest phase for leads and a read-only page for users._
+- **Dialog Masukkan Fitur** menghitung pilihan pada tombolnya ("Masukkan 1 Fitur") dan menyebut ID
+  baris hanya bila berbeda dari kode Fiturnya. Tombol Catat Fitur Baru membuka formulir di tempat
+  dialog itu, bukan di atasnya, dan Fitur baru langsung tercentang. Dialog lain juga bergantian,
+  tidak bertumpuk.
+  _The add dialog counts the ticked features, shows a row ID only when it differs from the code,
+  and swaps to the record form instead of stacking; dialogs never stack._
+- **Formulir Tambah Fitur** menyusun Nama dan Kode ke bawah seperti Ubah Fitur, dengan pesan sendiri
+  untuk kode yang tidak sah. Galat 409 tanpa rincian kolom tampil sebagai peringatan umum.
+  _The add form stacks name and code like the edit form, with its own message for an invalid code;
+  a 409 without field details shows as a general alert._
+- **Impor yang ditahan:** Fitur yang ditahan muncul di dialog Catat dengan nama dari lembar
+  berkasnya. Usulan Fitur dari nama lembar hanya dipakai untuk lembar Excel bernama asli, bukan CSV,
+  JSON, atau "Sheet1".
+  _Held features open the record form with their sheet's name; a sheet-name suggestion is used only
+  for a real named Excel sheet, never CSV, JSON or "Sheet1"._
+- **Kartu Pengembangan di HP:** angka Progres, QA, dan UAT selalu menempati satu baris sendiri,
+  sehingga lencana Tampil di Publik berada di tempat yang sama pada setiap kartu.
+  _On phones the percentages take a line of their own, so the public badge sits in the same place
+  on every card._
+- **Panduan** mendapat langkah Bila Impor Ditahan Dulu, dan langkah terbit menyebut tombol Lihat
+  Halaman Publik. Gambar Beranda publik memperlihatkan daftar Fitur per Fase.
+  _The guide gains a step for held imports and mentions the public-page button; the public picture
+  shows the features per phase._

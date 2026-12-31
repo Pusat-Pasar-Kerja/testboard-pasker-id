@@ -24,6 +24,9 @@ export function cardUrl(code: string): string {
   return `${window.location.origin}${base}/meja#${code}`
 }
 
+/** The public home page (/publik), e.g. "#pengembangan" for its Progres Pengembangan. */
+export const publicHomeHref = (hash = '') => `${import.meta.env.BASE_URL}publik${hash}`
+
 /** Short address printed on the card for people typing it by hand. */
 export function joinAddress(): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')

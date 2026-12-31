@@ -157,14 +157,19 @@ const pages: RouteObject[] = [
             path: 'search',
             ...page(async () => (await import('./pages/SearchPage')).SearchPage),
           },
-          // Pengembangan: rows of the progress workbook that head features (ADR 0029).
+          // Pengembangan: every Fitur with its progress rows (ADR 0029, ADR 0030).
           {
             path: 'pengembangan',
             ...page(async () => (await import('./pages/DevelopmentPage')).DevelopmentPage),
           },
           {
+            path: 'pengembangan/fitur/:moduleId',
+            ...page(async () => (await import('./pages/DevFeaturePage')).DevFeaturePage),
+          },
+          // A v1.10.0 link to a row opens the Fitur it belongs to.
+          {
             path: 'pengembangan/:devItemId',
-            ...page(async () => (await import('./pages/DevItemPage')).DevItemPage),
+            ...page(async () => (await import('./pages/DevFeaturePage')).DevRowRedirect),
           },
           // Fase > Fitur > Skenario, like folders in Google Drive (ADR 0019).
           { path: 'fase', ...page(async () => (await import('./pages/PhasesPage')).PhasesPage) },

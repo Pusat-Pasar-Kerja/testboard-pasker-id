@@ -185,6 +185,9 @@ function previewOf<P>(
       label: row.label,
       messages: row.messages,
     })),
+    held_features: [...(plan.held?.values() ?? [])].sort((a, b) =>
+      a.module_code.localeCompare(b.module_code, 'id', { numeric: true }),
+    ),
   }
 }
 

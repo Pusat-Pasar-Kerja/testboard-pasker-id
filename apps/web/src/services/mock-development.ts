@@ -1,15 +1,21 @@
 import {
-  compareDevItems,
+  compareDevFeatures,
+  compareNewestRows,
+  comparePhaseLabels,
   countResult,
-  devItemCreateSchema,
-  devItemFeaturesSchema,
-  devItemUpdateSchema,
+  DEV_STAGES,
+  devFeatureRecordSchema,
+  devPublicSchema,
+  devRowCreateSchema,
+  devRowUpdateSchema,
   emptyCounts,
-  sumDevTests,
-  type DevItemDto,
-  type DevItemFeatureDto,
+  featureNameKey,
+  type DevFeatureDto,
+  type DevRowDto,
+  type DevStage,
   type ExecutionStatus,
   type Permission,
+  type PublicDevProjectDto,
 } from '@testboard/shared'
 import type { MockDb, MockDevItem, MockExecution, MockProject } from '../mocks/seed'
 import { ApiClientError } from './api-client'
@@ -17,12 +23,14 @@ import type { DataSource } from './data-source'
 
 type DevelopmentMethods = Pick<
   DataSource,
-  | 'listDevItems'
-  | 'getDevItem'
-  | 'createDevItem'
-  | 'updateDevItem'
-  | 'setDevItemFeatures'
-  | 'deleteDevItem'
+  | 'listDevFeatures'
+  | 'recordDevFeatures'
+  | 'deleteDevFeature'
+  | 'setDevPublic'
+  | 'createDevRow'
+  | 'updateDevRow'
+  | 'deleteDevRow'
+  | 'listPublicDevelopment'
 >
 
 export interface DevelopmentDeps {
@@ -45,10 +53,13 @@ const invalid = (issues: { path: PropertyKey[]; message: string }[]): never => {
     issues.map((issue) => ({ field: issue.path.map(String).join('.'), message: issue.message })),
   )
 }
-const codeTaken = (): never => {
-  throw new ApiClientError(409, 'CONFLICT', 'Already used', 'mock-request', [
-    { field: 'code', message: 'Already used' },
-  ])
+const conflict = (details: { field: string; message: string }[]): never => {
+  throw new ApiClientError(409, 'CONFLICT', 'Already used', 'mock-request', details)
+}
+
+/** Removes in place, so every holder of the list sees the change. */
+function drop<T>(list: T[], gone: (item: T) => boolean) {
+  for (let i = list.length - 1; i >= 0; i -= 1) if (gone(list[i] as T)) list.splice(i, 1)
 }
 
 const todayWib = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10)
@@ -76,7 +87,12 @@ function latestOf(db: MockDb, caseId: string, kind: 'qa' | 'uat'): ExecutionStat
   return best?.result_status ?? 'NOT_RUN'
 }
 
-function featureDto(db: MockDb, moduleId: string): DevItemFeatureDto | null {
+function rowDto(item: MockDevItem): DevRowDto {
+  const { projectId: _projectId, moduleId, title: _title, ...fields } = item
+  return { ...fields, module_id: moduleId }
+}
+
+function featureDto(db: MockDb, moduleId: string): DevFeatureDto | null {
   const m = db.modules.find((x) => x.id === moduleId)
   if (!m) return null
   const every = db.cases.filter((c) => c.moduleId === m.id)
@@ -106,10 +122,18 @@ function featureDto(db: MockDb, moduleId: string): DevItemFeatureDto | null {
   if (phases.size === 0 && every.length === 0) phases.set('none', { id: null, title: null })
   const order = db.cycles.map((cy) => cy.id)
   return {
-    module: { id: m.id, module_code: m.module_code, name: m.name },
-    scenarios: own.length,
-    qa,
-    uat,
+    module: {
+      id: m.id,
+      module_code: m.module_code,
+      name: m.name,
+      description: m.description ?? null,
+    },
+    dev_public: m.dev_public ?? false,
+    rows: db.devItems
+      .filter((d) => d.moduleId === m.id)
+      .map(rowDto)
+      .sort(compareNewestRows),
+    tests: { scenarios: own.length, qa, uat },
     phases: [...phases.values()].sort(
       (a, b) =>
         (a.id === null ? Infinity : order.indexOf(a.id)) -
@@ -118,73 +142,107 @@ function featureDto(db: MockDb, moduleId: string): DevItemFeatureDto | null {
   }
 }
 
-function itemDto(db: MockDb, item: MockDevItem): DevItemDto {
-  const features = db.devItemFeatures
-    .filter((l) => l.itemId === item.id)
-    .map((l) => featureDto(db, l.moduleId))
-    .filter((f): f is DevItemFeatureDto => f !== null)
-    .sort(
-      (a, b) =>
-        a.module.name.localeCompare(b.module.name, 'id') ||
-        a.module.module_code.localeCompare(b.module.module_code),
-    )
-  const { projectId: _projectId, ...fields } = item
-  return { ...fields, features, tests: sumDevTests(features) }
+/** Every Fitur of a project as the API returns them (also used by the demo download). */
+export function devFeatureDtos(db: MockDb, projectId: string): DevFeatureDto[] {
+  return db.modules
+    .filter((m) => m.projectId === projectId)
+    .map((m) => featureDto(db, m.id))
+    .filter((f): f is DevFeatureDto => f !== null)
+    .sort(compareDevFeatures)
 }
 
-/** Every row of a project as the API returns them (also used by the demo download). */
-export function devItemDtos(db: MockDb, projectId: string): DevItemDto[] {
-  return db.devItems
-    .filter((d) => d.projectId === projectId)
-    .map((d) => itemDto(db, d))
-    .sort(compareDevItems)
-}
-
-/** Demo version of Pengembangan (ADR 0029): the same rules as the server. */
+/** Demo version of Pengembangan (ADR 0029, ADR 0030): the same rules as the server. */
 export function createMockDevelopment(deps: DevelopmentDeps): DevelopmentMethods {
   const { db, delay, project, requireRole } = deps
-  const find = (projectId: string, itemId: string) =>
-    db.devItems.find((d) => d.id === itemId && d.projectId === projectId) ?? notFound()
-  const checkModules = (projectId: string, moduleIds: string[]) => {
-    const unique = [...new Set(moduleIds)]
-    if (unique.some((id) => !db.modules.some((m) => m.id === id && m.projectId === projectId))) {
-      invalid([{ path: ['module_ids'], message: 'Unknown feature' }])
-    }
-    return unique
-  }
-  const setModules = (itemId: string, moduleIds: string[]) => {
-    db.devItemFeatures.splice(
-      0,
-      db.devItemFeatures.length,
-      ...db.devItemFeatures.filter((l) => l.itemId !== itemId),
-      ...moduleIds.map((moduleId) => ({ itemId, moduleId })),
-    )
-  }
+  const findRow = (projectId: string, rowId: string) =>
+    db.devItems.find((d) => d.id === rowId && d.projectId === projectId) ?? notFound()
+  const checkFeature = (projectId: string, moduleId: string) =>
+    db.modules.find((m) => m.id === moduleId && m.projectId === projectId) ??
+    invalid([{ path: ['module_id'], message: 'Unknown feature' }])
+  const codeTaken = (projectId: string, code: string, except?: string) =>
+    db.devItems.some((d) => d.projectId === projectId && d.code === code && d.id !== except)
+  const feature = (moduleId: string) => featureDto(db, moduleId) ?? notFound()
 
   return {
-    listDevItems: (code) => delay(() => devItemDtos(db, project(code).id)),
-
-    getDevItem: (code, itemId) =>
+    listDevFeatures: (code) =>
       delay(() => {
         const p = project(code)
-        return itemDto(db, find(p.id, itemId))
+        requireRole(p.id, 'project.read')
+        return devFeatureDtos(db, p.id)
       }),
 
-    createDevItem: (code, input) =>
+    recordDevFeatures: (code, input) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'module.manage')
+        const parsed = devFeatureRecordSchema.safeParse(input)
+        if (!parsed.success) return invalid(parsed.error.issues)
+        const own = db.modules.filter((m) => m.projectId === p.id)
+        const codes = new Set(own.map((m) => m.module_code.toUpperCase()))
+        const names = new Map(own.map((m) => [featureNameKey(m.name), m.module_code]))
+        const details: { field: string; message: string }[] = []
+        parsed.data.features.forEach((f, index) => {
+          if (codes.has(f.module_code)) {
+            details.push({ field: `features.${index}.module_code`, message: 'Already used' })
+          }
+          const same = names.get(featureNameKey(f.name))
+          if (same) {
+            details.push({
+              field: `features.${index}.name`,
+              message: `Already recorded as ${same}`,
+            })
+          }
+          codes.add(f.module_code)
+          names.set(featureNameKey(f.name), f.module_code)
+        })
+        if (details.length > 0) conflict(details)
+        const ids = parsed.data.features.map((f) => {
+          const id = deps.newId()
+          db.modules.push({
+            id,
+            projectId: p.id,
+            module_code: f.module_code,
+            name: f.name,
+            description: f.description ?? null,
+            dev_public: false,
+          })
+          return id
+        })
+        return ids.map(feature)
+      }),
+
+    setDevPublic: (code, input) =>
       delay(() => {
         const p = project(code)
         requireRole(p.id, 'devitem.write')
-        const parsed = devItemCreateSchema.safeParse(input)
+        const parsed = devPublicSchema.safeParse(input)
+        if (!parsed.success) return invalid(parsed.error.issues)
+        const ids = [...new Set(parsed.data.module_ids)]
+        const found = db.modules.filter((m) => m.projectId === p.id && ids.includes(m.id))
+        if (found.length !== ids.length) {
+          return invalid([{ path: ['module_ids'], message: 'Unknown feature' }])
+        }
+        const changing = found.filter((m) => (m.dev_public ?? false) !== parsed.data.dev_public)
+        for (const m of changing) m.dev_public = parsed.data.dev_public
+        return { changed: changing.length }
+      }),
+
+    createDevRow: (code, input) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'devitem.write')
+        const parsed = devRowCreateSchema.safeParse(input)
         if (!parsed.success) return invalid(parsed.error.issues)
         const data = parsed.data
-        if (db.devItems.some((d) => d.projectId === p.id && d.code === data.code)) codeTaken()
-        const moduleIds = checkModules(p.id, data.module_ids)
-        const item: MockDevItem = {
+        const m = checkFeature(p.id, data.module_id)
+        if (codeTaken(p.id, data.code)) conflict([{ field: 'code', message: 'Already used' }])
+        db.devItems.push({
           id: deps.newId(),
           projectId: p.id,
+          moduleId: m.id,
           code: data.code,
           phase_label: data.phase_label ?? null,
-          title: data.title,
+          title: m.name,
           release_label: data.release_label ?? null,
           product_owner: data.product_owner ?? null,
           priority: data.priority ?? null,
@@ -198,51 +256,98 @@ export function createMockDevelopment(deps: DevelopmentDeps): DevelopmentMethods
           follow_up: data.follow_up ?? null,
           last_update_on: data.last_update_on ?? todayWib(),
           updated_at: new Date().toISOString(),
-        }
-        db.devItems.push(item)
-        setModules(item.id, moduleIds)
-        return itemDto(db, item)
+        })
+        return feature(m.id)
       }),
 
-    updateDevItem: (code, itemId, input) =>
+    updateDevRow: (code, rowId, input) =>
       delay(() => {
         const p = project(code)
         requireRole(p.id, 'devitem.write')
-        const item = find(p.id, itemId)
-        const parsed = devItemUpdateSchema.safeParse(input)
+        const item = findRow(p.id, rowId)
+        const parsed = devRowUpdateSchema.safeParse(input)
         if (!parsed.success) return invalid(parsed.error.issues)
-        const data = parsed.data
-        if (
-          data.code &&
-          db.devItems.some((d) => d.projectId === p.id && d.id !== item.id && d.code === data.code)
-        ) {
-          codeTaken()
+        const { module_id: moduleId, ...data } = parsed.data
+        if (data.code && codeTaken(p.id, data.code, item.id)) {
+          conflict([{ field: 'code', message: 'Already used' }])
+        }
+        if (moduleId !== undefined && moduleId !== item.moduleId) {
+          const m = checkFeature(p.id, moduleId)
+          item.moduleId = m.id
+          item.title = m.name
         }
         Object.assign(item, data, {
           last_update_on: data.last_update_on === undefined ? todayWib() : data.last_update_on,
           updated_at: new Date().toISOString(),
         })
-        return itemDto(db, item)
+        return feature(item.moduleId)
       }),
 
-    setDevItemFeatures: (code, itemId, moduleIds) =>
+    // Only a Fitur that nothing uses, as on the server: its rows go, its problems move.
+    deleteDevFeature: (code, moduleId, problemsTo) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'module.manage')
+        const feature =
+          db.modules.find((m) => m.id === moduleId && m.projectId === p.id) ?? notFound()
+        if (
+          problemsTo &&
+          (problemsTo === moduleId ||
+            !db.modules.some((m) => m.id === problemsTo && m.projectId === p.id))
+        ) {
+          invalid([{ path: ['problems_to'], message: 'Feature not found in this project' }])
+        }
+        const used =
+          db.cases.some((c) => c.moduleId === feature.id) ||
+          db.phaseFeatures.some((f) => f.moduleId === feature.id)
+        if (used) conflict([{ field: 'module_id', message: 'FEATURE_IN_USE' }])
+        for (const d of db.defects) {
+          if (d.projectId === p.id && d.moduleId === feature.id) d.moduleId = problemsTo ?? null
+        }
+        drop(db.devItems, (i) => i.moduleId === feature.id)
+        drop(db.uatFeatures, (f) => f.moduleId === feature.id)
+        drop(db.featurePeople, (f) => f.moduleId === feature.id)
+        for (const t of db.tables) t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
+        drop(db.modules, (m) => m.id === feature.id)
+      }),
+
+    deleteDevRow: (code, rowId) =>
       delay(() => {
         const p = project(code)
         requireRole(p.id, 'devitem.write')
-        const item = find(p.id, itemId)
-        const parsed = devItemFeaturesSchema.safeParse({ module_ids: moduleIds })
-        if (!parsed.success) return invalid(parsed.error.issues)
-        setModules(item.id, checkModules(p.id, parsed.data.module_ids))
-        return itemDto(db, item)
-      }),
-
-    deleteDevItem: (code, itemId) =>
-      delay(() => {
-        const p = project(code)
-        requireRole(p.id, 'devitem.write')
-        const item = find(p.id, itemId)
+        const item = findRow(p.id, rowId)
         db.devItems.splice(db.devItems.indexOf(item), 1)
-        setModules(item.id, [])
+      }),
+
+    listPublicDevelopment: () =>
+      delay(() => {
+        const out: PublicDevProjectDto[] = []
+        for (const p of db.projects.filter((x) => !x.archived)) {
+          const features = devFeatureDtos(db, p.id)
+            .filter((f) => f.dev_public && f.rows.length > 0)
+            .map((f) => {
+              const newest = f.rows[0]!
+              return {
+                name: f.module.name,
+                phase_label: newest.phase_label?.trim() || null,
+                stage: newest.stage,
+                target_text: newest.target_text,
+              }
+            })
+            .sort(
+              (a, b) =>
+                comparePhaseLabels(a.phase_label, b.phase_label) ||
+                a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' }),
+            )
+          if (features.length === 0) continue
+          const counts = Object.fromEntries(DEV_STAGES.map((s) => [s, 0])) as Record<
+            DevStage,
+            number
+          >
+          for (const f of features) counts[f.stage] += 1
+          out.push({ project: { code: p.project_code, name: p.name }, counts, features })
+        }
+        return out.sort((a, b) => a.project.name.localeCompare(b.project.name, 'id'))
       }),
   }
 }

@@ -23,6 +23,7 @@ const preview: TransferPreview = {
   filename: 'skenario.xlsx',
   counts: { CREATE: 1, UPDATE: 1, UNCHANGED: 3, SKIP: 0, ERROR: 1 },
   files: { linked: 2, uploaded: 0, missing: 1 },
+  held_features: [],
   rows: [
     {
       sheet: 'Skenario',
@@ -36,7 +37,7 @@ const preview: TransferPreview = {
       row: 3,
       action: 'CREATE',
       label: 'Cari loker',
-      messages: [{ level: 'info', code: 'NEW_FEATURE', value: 'CARI' }],
+      messages: [],
     },
     {
       sheet: 'Skenario',
@@ -47,6 +48,22 @@ const preview: TransferPreview = {
     },
     { sheet: 'Skenario', row: 5, action: 'UNCHANGED', label: 'UAT-ADM-003', messages: [] },
   ],
+}
+
+/** The same file while its Fitur CARI is not recorded in Pengembangan yet (ADR 0030). */
+const held: TransferPreview = {
+  ...preview,
+  counts: { ...preview.counts, CREATE: 0, SKIP: 1 },
+  held_features: [{ module_code: 'CARI', name: 'Pencarian Loker', rows: 1 }],
+  rows: preview.rows.map((row) =>
+    row.label === 'Cari loker'
+      ? {
+          ...row,
+          action: 'SKIP',
+          messages: [{ level: 'warning', code: 'FEATURE_NOT_RECORDED', value: 'CARI' }],
+        }
+      : row,
+  ),
 }
 
 describe('Unduh / Impor', () => {
@@ -81,7 +98,10 @@ describe('Unduh / Impor', () => {
       counts: { CREATE: 1, UPDATE: 1, UNCHANGED: 3, SKIP: 0, ERROR: 1 },
       files: { linked: 2, uploaded: 0, missing: 1 },
     }
-    const check = vi.spyOn(dataSource, 'previewImport').mockResolvedValue(preview)
+    const check = vi
+      .spyOn(dataSource, 'previewImport')
+      .mockResolvedValueOnce(held)
+      .mockResolvedValue(preview)
     const apply = vi.spyOn(dataSource, 'applyImport').mockResolvedValue(outcome)
     const cycle = db.cycles.find((c) => c.projectId === project.id)!
     renderRoute(`/projects/${project.project_code}/fase/${cycle.id}`, { dataSource })
@@ -97,14 +117,46 @@ describe('Unduh / Impor', () => {
     )
     await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
 
-    expect(await within(dialog).findByText('Ditambah: 1')).toBeInTheDocument()
+    // A Fitur that is not recorded yet holds its rows; recording it checks the file again.
+    expect(await within(dialog).findByText('Ditambah: 0')).toBeInTheDocument()
+    // The held row is skipped for now, like the server says; the broken row stays a problem.
+    expect(within(dialog).getByText('Dilewati: 1')).toBeInTheDocument()
     expect(within(dialog).getByText('Bermasalah: 1')).toBeInTheDocument()
-    expect(within(dialog).getByText('Fitur baru akan dibuat: CARI')).toBeInTheDocument()
-    expect(within(dialog).getByText('Judul wajib diisi (minimal 3 huruf).')).toBeInTheDocument()
+    expect(within(dialog).getByText('Ada Fitur yang Belum Tercatat')).toBeVisible()
+    expect(within(dialog).getByText(/^1 baris ditahan karena memakai Fitur/)).toBeVisible()
+    expect(
+      within(within(dialog).getByRole('list', { name: 'Fitur yang Belum Tercatat' })).getByText(
+        'CARI · Pencarian Loker',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        'Fitur "CARI" belum tercatat di Pengembangan; baris ini ditahan dulu.',
+      ),
+    ).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Catat di Pengembangan' }))
+    const record = await screen.findByRole('dialog', { name: 'Catat Fitur di Pengembangan' })
+    // In place of the import dialog, never on top of it.
+    expect(screen.queryByRole('dialog', { name: 'Impor Skenario' })).toBeNull()
+    expect(within(record).getByLabelText(/^Nama Fitur CARI/)).toHaveValue('Pencarian Loker')
+    expect(within(record).getByText('1 baris menunggu Fitur ini.')).toBeInTheDocument()
+    await user.click(within(record).getByRole('button', { name: 'Catat 1 Fitur' }))
+    expect(
+      await screen.findByText('1 Fitur dicatat di Pengembangan. Berkas diperiksa lagi.'),
+    ).toBeInTheDocument()
+    expect(db.modules.find((m) => m.module_code === 'CARI')).toMatchObject({
+      name: 'Pencarian Loker',
+    })
+    const again = await screen.findByRole('dialog', { name: 'Impor Skenario' })
+    expect(await within(again).findByText('Ditambah: 1')).toBeInTheDocument()
+    expect(check).toHaveBeenCalledTimes(2)
+    expect(within(again).getByText('Bermasalah: 1')).toBeInTheDocument()
+    expect(within(again).queryByText('Ada Fitur yang Belum Tercatat')).toBeNull()
+    expect(within(again).getByText('Judul wajib diisi (minimal 3 huruf).')).toBeInTheDocument()
     // Unchanged rows stay out of the way until asked for.
-    expect(within(dialog).queryByText('UAT-ADM-003')).not.toBeInTheDocument()
-    await user.click(within(dialog).getByLabelText('Tampilkan yang Tidak Berubah'))
-    expect(within(dialog).getByText('UAT-ADM-003')).toBeInTheDocument()
+    expect(within(again).queryByText('UAT-ADM-003')).not.toBeInTheDocument()
+    await user.click(within(again).getByLabelText('Tampilkan yang Tidak Berubah'))
+    expect(within(again).getByText('UAT-ADM-003')).toBeInTheDocument()
     expect(check).toHaveBeenCalledWith(
       project.project_code,
       'scenarios',
@@ -113,7 +165,7 @@ describe('Unduh / Impor', () => {
       expect.anything(),
     )
 
-    await user.click(within(dialog).getByRole('button', { name: 'Terapkan' }))
+    await user.click(within(again).getByRole('button', { name: 'Terapkan' }))
     expect(await screen.findByText('1 ditambah, 1 diperbarui, 1 gagal.')).toBeInTheDocument()
     expect(apply).toHaveBeenCalledWith(project.project_code, 'scenarios', preview.token, {
       cycle: cycle.id,

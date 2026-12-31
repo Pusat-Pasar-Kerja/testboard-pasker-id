@@ -6,6 +6,7 @@ import type {
 } from './defect-import.js'
 import { z } from 'zod'
 import type { IdString } from './api.js'
+import { featureNameKey } from './development.js'
 import type { UserRef } from './dto.js'
 import {
   EXECUTION_STATUSES,
@@ -550,6 +551,35 @@ export function moduleCodeFromName(name: string): string {
   return `${code}${digits}`.toUpperCase().slice(0, 12) || 'MOD'
 }
 
+/** Sheet names that say nothing about a Fitur ("Sheet1", "Lembar 2"). */
+const DEFAULT_SHEET_NAME = /^(sheet|lembar)\s*\d*$/i
+
+/** Whether a sheet's name can stand for a Fitur: a real name in an Excel file, not "Sheet1". */
+export function isNamedSheet(name: string, format: ImportSourceFormat): boolean {
+  const trimmed = name.trim()
+  return format === 'XLSX' && trimmed !== '' && !DEFAULT_SHEET_NAME.test(trimmed)
+}
+
+/**
+ * The Fitur a sheet most likely stands for (ADR 0030): a Fitur recorded in Pengembangan whose
+ * name, or the code made from it, is the sheet's name. Otherwise an Excel sheet with a real name
+ * suggests the code made from it (its rows wait until that Fitur is recorded), while a CSV or
+ * JSON file, or a sheet still called "Sheet1", suggests none.
+ */
+export function suggestSheetFeature(
+  sheetName: string,
+  format: ImportSourceFormat,
+  features: readonly { module_code: string; name: string }[],
+): string {
+  const name = sheetName.trim()
+  const made = moduleCodeFromName(name)
+  const recorded =
+    features.find((f) => featureNameKey(f.name) === featureNameKey(name)) ??
+    features.find((f) => f.module_code.toUpperCase() === made)
+  if (recorded) return recorded.module_code
+  return isNamedSheet(name, format) ? made : ''
+}
+
 // ---- DTOs -------------------------------------------------------------------------
 
 export interface ImportSheetInfo {
@@ -646,6 +676,7 @@ export interface ImportPreview {
   }
   /** Distinct result labels found and how they map (results migration). */
   statuses: { label: string; count: number; mapped: ExecutionStatus | 'IGNORE' | null }[]
+  /** Fitur codes not recorded in Pengembangan yet; their rows are held (ADR 0030). */
   new_modules: string[]
   new_suites: string[]
   images: { total: number; auto: number; review: ImportImage[] }

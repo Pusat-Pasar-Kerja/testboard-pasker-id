@@ -11,6 +11,7 @@ import {
   type Paginated,
   type PublicBugDto,
   type PublicBugReportingDto,
+  type PublicDevProjectDto,
   type PublicFeatureDto,
   type PublicField,
   type PublicUatDetail,
@@ -20,6 +21,7 @@ import type { Context } from 'hono'
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { clientIp } from '../auth/sessions.js'
+import { publicDevelopment } from '../development/service.js'
 import { execute, isoDate, select, selectOne, withTransaction, type Db } from '../db/tx.js'
 import type { FileService } from '../files/pipeline.js'
 import { writeAudit } from '../lib/audit.js'
@@ -289,6 +291,25 @@ export function publicRoutes(pool: Pool, files: FileService) {
     )
     if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
     return c.json({ id: String(row.id) })
+  })
+
+  // ---- Progres Pengembangan (ADR 0030) -----------------------------------------------------
+  // Only the Fitur an admin switched on, with the Phase, stage and target of the newest row.
+  routes.get('/development', async (c) => {
+    const projects = await select<{ id: string; project_code: string; name: string }>(
+      pool,
+      `SELECT p.id, p.project_code, p.name FROM projects p
+        WHERE p.is_archived = 0
+          AND EXISTS (SELECT 1 FROM modules m JOIN dev_items d ON d.module_id = m.id
+                       WHERE m.project_id = p.id AND m.dev_public = 1)
+        ORDER BY p.name`,
+    )
+    const out: PublicDevProjectDto[] = []
+    for (const project of projects) {
+      const shown = await publicDevelopment(pool, { ...project, id: String(project.id) })
+      if (shown) out.push(shown)
+    }
+    return c.json(out)
   })
 
   // ---- Bug Reporting --------------------------------------------------------------------

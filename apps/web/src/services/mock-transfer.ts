@@ -3,6 +3,7 @@ import {
   ACCOUNT_COLUMNS,
   BUG_COLUMNS,
   DEV_ITEM_COLUMNS,
+  compareDevRows,
   DEV_WORKBOOK_TERMS,
   devPercent,
   buildXlsx,
@@ -26,7 +27,7 @@ import {
 import type { MockDb, MockProject } from '../mocks/seed'
 import { ApiClientError } from './api-client'
 import type { DataSource } from './data-source'
-import { devItemDtos } from './mock-development'
+import { devFeatureDtos } from './mock-development'
 
 type TransferMethods = Pick<
   DataSource,
@@ -172,26 +173,29 @@ export function createMockTransfer(deps: TransferDeps): TransferMethods {
     )
   }
 
-  /** Pengembangan: the workbook's columns in its own words, plus the linked features. */
+  /** Pengembangan: the workbook's columns in its own words, plus each row's Fitur code. */
   function devItemSheet(p: MockProject, locale: Locale) {
-    const records = devItemDtos(db, p.id).map((item) => ({
-      code: item.code,
-      phase: item.phase_label,
-      title: item.title,
-      release: item.release_label,
-      owner: item.product_owner,
-      priority: item.priority ? DEV_WORKBOOK_TERMS.priority[item.priority] : null,
-      stage: DEV_WORKBOOK_TERMS.stage[item.stage],
-      status: DEV_WORKBOOK_TERMS.status[item.status],
-      progress: item.progress_pct,
-      target: item.target_text,
-      dev_pct: item.dev_pct,
-      qa_pct: devPercent(item, 'qa').value,
-      uat_pct: devPercent(item, 'uat').value,
-      follow_up: item.follow_up,
-      updated_on: item.last_update_on,
-      features: item.features.map((f) => `${f.module.module_code} · ${f.module.name}`),
-    }))
+    const records = devFeatureDtos(db, p.id)
+      .flatMap((feature) => feature.rows.map((row) => ({ feature, row })))
+      .sort((a, b) => compareDevRows(a.row, b.row))
+      .map(({ feature, row }) => ({
+        code: row.code,
+        phase: row.phase_label,
+        title: feature.module.name,
+        release: row.release_label,
+        owner: row.product_owner,
+        priority: row.priority ? DEV_WORKBOOK_TERMS.priority[row.priority] : null,
+        stage: DEV_WORKBOOK_TERMS.stage[row.stage],
+        status: DEV_WORKBOOK_TERMS.status[row.status],
+        progress: row.progress_pct,
+        target: row.target_text,
+        dev_pct: row.dev_pct,
+        qa_pct: devPercent(row, feature.tests, 'qa').value,
+        uat_pct: devPercent(row, feature.tests, 'uat').value,
+        follow_up: row.follow_up,
+        updated_on: row.last_update_on,
+        feature_code: feature.module.module_code,
+      }))
     return transferSheet(TRANSFER_SHEETS.devitems, DEV_ITEM_COLUMNS, records, locale)
   }
 

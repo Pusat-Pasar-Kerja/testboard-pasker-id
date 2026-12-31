@@ -115,8 +115,21 @@ function summaryOf(row: JobRow): {
   }
 }
 
-async function jobDto(row: JobRow, store: ImportStore, full: boolean): Promise<ImportJobDto> {
+async function jobDto(
+  pool: Pool,
+  row: JobRow,
+  store: ImportStore,
+  full: boolean,
+): Promise<ImportJobDto> {
   const parsed = full ? await store.readJson<ParsedSource>(String(row.id), 'parsed') : null
+  // The recorded Fitur, to suggest the one each sheet stands for (ADR 0030).
+  const features = parsed
+    ? await select<{ module_code: string; name: string }>(
+        pool,
+        'SELECT module_code, name FROM modules WHERE project_id = ?',
+        [row.project_id],
+      )
+    : []
   const preview = full
     ? await store.readJson<{ preview?: ImportPreview; defect_preview?: DefectImportPreview }>(
         String(row.id),
@@ -143,7 +156,7 @@ async function jobDto(row: JobRow, store: ImportStore, full: boolean): Promise<I
       : null,
     created_at: iso(row.created_at) as string,
     completed_at: iso(row.completed_at),
-    sheets: parsed ? parsed.sheets.map((s) => sheetInfo(s, row.source_format)) : [],
+    sheets: parsed ? parsed.sheets.map((s) => sheetInfo(s, row.source_format, features)) : [],
     config: defects ? null : parseJson<ImportConfig>(row.column_mapping_json),
     preview: defects ? null : (preview?.preview ?? null),
     result,
@@ -267,7 +280,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
         action: 'CREATE',
         newValues: { filename: upload.filename, format },
       })
-      return c.json(await jobDto(await loadJob(pool, project.id, jobId), store, true), 201)
+      return c.json(await jobDto(pool, await loadJob(pool, project.id, jobId), store, true), 201)
     } finally {
       await rm(upload.path, { force: true })
     }
@@ -287,7 +300,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
       [project.id, pageSize, offset],
     )
     const body: Paginated<ImportJobDto> = {
-      data: await Promise.all(rows.map((row) => jobDto(row, store, false))),
+      data: await Promise.all(rows.map((row) => jobDto(pool, row, store, false))),
       page,
       page_size: pageSize,
       total: Number(total?.n ?? 0),
@@ -297,7 +310,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
 
   routes.get('/:jobId', requirePermission('import.manage'), async (c) => {
     const row = await loadJob(pool, c.get('project').id, idParam(c, 'jobId'))
-    return c.json(await jobDto(row, store, true))
+    return c.json(await jobDto(pool, row, store, true))
   })
 
   /** Choose sheets, header rows, mapping and options; returns the validated preview. */
@@ -342,7 +355,9 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
         defect_preview: plan.preview,
         images: plan.images,
       })
-      return c.json(await jobDto(await loadJob(pool, project.id, String(job.id)), store, true))
+      return c.json(
+        await jobDto(pool, await loadJob(pool, project.id, String(job.id)), store, true),
+      )
     }
     const config = (await parseBody(c, importConfigSchema)) as ImportConfig
     for (const sheet of config.sheets) {
@@ -374,7 +389,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
       )
     })
     await store.writeJson(String(job.id), 'preview', { preview, images })
-    return c.json(await jobDto(await loadJob(pool, project.id, String(job.id)), store, true))
+    return c.json(await jobDto(pool, await loadJob(pool, project.id, String(job.id)), store, true))
   })
 
   routes.get('/:jobId/rows', requirePermission('import.manage'), async (c) => {
@@ -568,7 +583,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
           ).catch(() => undefined)
         }
       })()
-      return c.json(await jobDto(job, store, true), 202)
+      return c.json(await jobDto(pool, job, store, true), 202)
     }
     const config = parseJson<ImportConfig>(job.column_mapping_json) as ImportConfig
     void (async () => {
@@ -614,7 +629,7 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
         ).catch(() => undefined)
       }
     })()
-    return c.json(await jobDto(job, store, true), 202)
+    return c.json(await jobDto(pool, job, store, true), 202)
   })
 
   /** Cancel an import that was not applied; its uploaded source is deleted. */

@@ -230,6 +230,19 @@ describe('importing bugs from a tracker workbook', () => {
     expect(mapping.slice(0, 4)).toEqual([null, 'case_code', 'category', 'title'])
     expect(suggestDefectMapping(up.json.sheets[1].header_cells)[1]).toBe('bug_code')
 
+    // LOKER and ADUAN are not recorded in Pengembangan yet: their bugs wait (ADR 0030).
+    const held = await configure(up.json)
+    expect(held.status).toBe(200)
+    expect(held.json.defect_preview.counts).toMatchObject({ total: 6, create: 0, invalid: 5 })
+    expect(held.json.defect_preview.new_modules.sort()).toEqual(['ADUAN', 'LOKER'])
+    const recorded = await lead.post(`${P()}/development/features`, {
+      features: [
+        { module_code: 'LOKER', name: 'Modul Loker' },
+        { module_code: 'ADUAN', name: 'Aduan Pengguna' },
+      ],
+    })
+    expect(recorded.status).toBe(201)
+
     const preview = await configure(up.json)
     expect(preview.status).toBe(200)
     const p = preview.json.defect_preview
@@ -245,7 +258,7 @@ describe('importing bugs from a tracker workbook', () => {
     expect(p.severities).toEqual(
       expect.arrayContaining([{ label: 'Critical', count: 1, mapped: 'CRITICAL' }]),
     )
-    expect(p.new_modules.sort()).toEqual(['ADUAN', 'LOKER'])
+    expect(p.new_modules).toEqual([])
     expect(p.images).toMatchObject({ total: 2, auto: 2 })
     expect(preview.json.config).toBeNull()
 

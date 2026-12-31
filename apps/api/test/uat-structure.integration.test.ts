@@ -66,33 +66,50 @@ beforeAll(async () => {
 
 describe('Fase > Fitur > Skenario', () => {
   it('shows Fase folders with feature folders, and what is not in a Fase yet', async () => {
-    // An empty feature folder, new to the project.
+    // Every Fitur is recorded in Pengembangan first (ADR 0030).
+    const recorded = await lead.post(`${P()}/development/features`, {
+      features: [
+        { module_code: 'loker', name: 'Lapor Loker' },
+        { module_code: 'GIG', name: 'Gig Workers' },
+      ],
+    })
+    expect(recorded.status).toBe(201)
+    for (const f of recorded.json as { module: { id: string; module_code: string } }[]) {
+      modules[f.module.module_code] = f.module.id
+    }
+    // An empty feature folder in Fase 1.
     const folder = await lead.post(`${P()}/phases/${faseA}/features`, {
-      module_code: 'loker',
-      name: 'Lapor Loker',
+      module_ids: [modules.LOKER],
     })
     expect(folder.status).toBe(201)
     const loker = folder.json.phases
       .find((p: { id: string }) => p.id === faseA)
       .features.find((f: { module: { module_code: string } }) => f.module.module_code === 'LOKER')
     expect(loker).toMatchObject({ scenarios: 0, ready: 0 })
-    modules.LOKER = loker.module.id
-    // A new feature needs a name; an unknown Fase is not found.
+    // A Fitur that is not recorded is refused, and so is an unknown Fase.
+    const unrecorded = await lead.post(`${P()}/phases/${faseA}/features`, {
+      module_ids: ['999999'],
+    })
+    expect(unrecorded.status).toBe(422)
+    expect(unrecorded.json.error.details).toEqual([
+      { field: 'module_ids', message: 'FEATURE_NOT_RECORDED' },
+    ])
     expect(
       (await lead.post(`${P()}/phases/${faseA}/features`, { module_code: 'GIG' })).status,
     ).toBe(422)
+    expect(
+      (await lead.post(`${P()}/phases/999999/features`, { module_ids: [modules.GIG] })).status,
+    ).toBe(404)
+    // Twice in one go, or again later: the folder is there once.
     const gig = await lead.post(`${P()}/phases/${faseA}/features`, {
-      module_code: 'GIG',
-      name: 'Gig Workers',
+      module_ids: [modules.GIG, modules.GIG, modules.LOKER],
     })
-    modules.GIG = gig.json.phases
-      .find((p: { id: string }) => p.id === faseA)
-      .features.find(
-        (f: { module: { module_code: string } }) => f.module.module_code === 'GIG',
-      ).module.id
-    expect((await lead.post(`${P()}/phases/999999/features`, { module_code: 'GIG' })).status).toBe(
-      404,
-    )
+    expect(gig.status).toBe(201)
+    expect(
+      gig.json.phases
+        .find((p: { id: string }) => p.id === faseA)
+        .features.map((f: { module: { module_code: string } }) => f.module.module_code),
+    ).toEqual(['GIG', 'LOKER'])
 
     await scenario('LOKER', 'Buka halaman loker', faseA)
     await scenario('LOKER', 'Isi formulir loker', faseA)

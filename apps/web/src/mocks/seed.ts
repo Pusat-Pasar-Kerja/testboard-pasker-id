@@ -55,6 +55,9 @@ export interface MockModule {
   projectId: string
   module_code: string
   name: string
+  description?: string | null
+  /** Shown in Progres Pengembangan on the public home page (ADR 0030). */
+  dev_public?: boolean
 }
 
 export interface MockCase {
@@ -323,10 +326,11 @@ export interface MockDefect {
   reporterContact?: string | null
 }
 
-/** A row of the progress workbook (Pengembangan, ADR 0029). */
+/** A row of the progress workbook (Pengembangan, ADR 0029), owned by one Fitur (ADR 0030). */
 export interface MockDevItem {
   id: string
   projectId: string
+  moduleId: string
   code: string
   phase_label: string | null
   title: string
@@ -368,7 +372,6 @@ export interface MockDb {
   shortLinks: MockShortLink[]
   /** ADR 0029: rows of the progress workbook and the features they head. */
   devItems: MockDevItem[]
-  devItemFeatures: { itemId: string; moduleId: string }[]
 }
 
 /** Small deterministic PRNG (mulberry32). */
@@ -1109,7 +1112,6 @@ export function createMockDb(seed = 20261120): MockDb {
     bugReporting: [],
     shortLinks: [],
     devItems: [],
-    devItemFeatures: [],
   }
 
   PROJECTS.forEach((blueprint, projectIndex) => {
@@ -1491,7 +1493,7 @@ export function createMockDb(seed = 20261120): MockDb {
 type DevSeed = [
   code: string,
   phase: string,
-  title: string,
+  feature: string,
   release: string | null,
   priority: DevPriority,
   stage: DevStage,
@@ -1501,15 +1503,19 @@ type DevSeed = [
   dev: number,
   followUp: string | null,
   lastUpdate: string | null,
-  features: string[],
+  /** The Fitur's code; null = a new Fitur named after the row, coded with its ID. */
+  featureCode: string | null,
 ]
 
-/** Fictitious rows for the main demo project, in the shape of the team's workbook. */
+/**
+ * Fictitious rows for the main demo project, in the shape of the team's workbook. Each row is
+ * the progress of one Fitur; Autentikasi has two rows (two releases), as in the real workbook.
+ */
 const DEV_ROWS: DevSeed[] = [
   [
     'DEMO-DEV-001',
     'Fase 1',
-    'Masuk dan Daftar Akun',
+    'Autentikasi',
     'Rilis Q3-2026',
     'CRITICAL',
     'PRODUCTION',
@@ -1518,13 +1524,13 @@ const DEV_ROWS: DevSeed[] = [
     '20 Juli 2026',
     100,
     null,
-    '2026-09-24',
-    ['AUTH'],
+    '2026-07-20',
+    'AUTH',
   ],
   [
     'DEMO-DEV-002',
     'Fase 1',
-    'Pencarian dan Lamaran Lowongan',
+    'Lowongan Kerja',
     'Rilis Q3-2026',
     'CRITICAL',
     'PRODUCTION',
@@ -1534,7 +1540,7 @@ const DEV_ROWS: DevSeed[] = [
     100,
     'Perbaikan setelah UAT',
     '2026-11-20',
-    ['LOKER', 'LAMAR'],
+    'LOKER',
   ],
   [
     'DEMO-DEV-003',
@@ -1549,12 +1555,27 @@ const DEV_ROWS: DevSeed[] = [
     90,
     null,
     '2026-11-20',
-    ['PROFIL'],
+    'PROFIL',
   ],
   [
     'DEMO-DEV-004',
+    'Fase 1',
+    'Lamaran',
+    'Rilis Q3-2026',
+    'HIGH',
+    'DEVELOPMENT',
+    'QA',
+    75,
+    'Agustus 2026',
+    90,
+    null,
+    '2026-11-20',
+    'LAMAR',
+  ],
+  [
+    'DEMO-DEV-005',
     'Fase 2',
-    'Konsol Admin Lowongan',
+    'Konsol Admin',
     'Rilis Q4-2026',
     'HIGH',
     'DEVELOPMENT',
@@ -1564,10 +1585,10 @@ const DEV_ROWS: DevSeed[] = [
     80,
     null,
     '2026-11-25',
-    ['ADM'],
+    'ADM',
   ],
   [
-    'DEMO-DEV-005',
+    'DEMO-DEV-006',
     'Fase 2',
     'Notifikasi Lamaran',
     'Rilis Q4-2026',
@@ -1579,10 +1600,10 @@ const DEV_ROWS: DevSeed[] = [
     45,
     null,
     '2026-11-25',
-    [],
+    null,
   ],
   [
-    'DEMO-DEV-006',
+    'DEMO-DEV-007',
     'Fase 2',
     'Rekomendasi Lowongan',
     'Rilis Q4-2026',
@@ -1594,10 +1615,25 @@ const DEV_ROWS: DevSeed[] = [
     100,
     'Siap diuji tim QA',
     '2026-11-28',
-    [],
+    null,
   ],
   [
-    'DEMO-DEV-007',
+    'DEMO-DEV-008',
+    'Fase 2',
+    'Autentikasi',
+    'Rilis Q4-2026',
+    'HIGH',
+    'DEVELOPMENT',
+    'ON_PROGRESS',
+    40,
+    'Desember 2026',
+    50,
+    'Masuk dengan akun instansi',
+    '2026-11-28',
+    'AUTH',
+  ],
+  [
+    'DEMO-DEV-009',
     'Fase 2',
     'Lapor Lowongan Palsu',
     'Rilis Q4-2026',
@@ -1609,10 +1645,10 @@ const DEV_ROWS: DevSeed[] = [
     0,
     null,
     '2026-09-24',
-    [],
+    null,
   ],
   [
-    'DEMO-DEV-008',
+    'DEMO-DEV-010',
     'Fase 2',
     'Dasbor Publik Pasar Kerja',
     'Rilis Q4-2026',
@@ -1624,10 +1660,10 @@ const DEV_ROWS: DevSeed[] = [
     10,
     'Menunggu data dari mitra',
     '2026-09-24',
-    [],
+    null,
   ],
   [
-    'DEMO-DEV-009',
+    'DEMO-DEV-011',
     'Fase 3',
     'Beranda Baru',
     null,
@@ -1639,10 +1675,10 @@ const DEV_ROWS: DevSeed[] = [
     0,
     null,
     null,
-    [],
+    null,
   ],
   [
-    'DEMO-DEV-010',
+    'DEMO-DEV-012',
     'Fase 3',
     'Aplikasi Seluler',
     null,
@@ -1654,29 +1690,48 @@ const DEV_ROWS: DevSeed[] = [
     0,
     null,
     null,
-    [],
+    null,
   ],
 ]
 
-/** The team's own QA % and UAT %, shown until the linked features have results of that kind. */
+/** The team's own QA % and UAT %, shown until the Fitur has results of that kind. */
 const DEV_TYPED_TESTS: Record<string, [qa: number, uat: number]> = {
   'DEMO-DEV-001': [100, 100],
   'DEMO-DEV-002': [90, 60],
   'DEMO-DEV-003': [100, 40],
-  'DEMO-DEV-004': [50, 0],
+  'DEMO-DEV-005': [50, 0],
 }
+
+/** Fitur shown in Progres Pengembangan on the demo's public home page. */
+const DEV_PUBLIC = new Set([
+  'AUTH',
+  'LOKER',
+  'PROFIL',
+  'LAMAR',
+  'ADM',
+  'DEMO-DEV-006',
+  'DEMO-DEV-007',
+])
 
 function addDevelopment(db: MockDb, id: () => string) {
   const main = db.projects[0]
   if (!main) return
   for (const row of DEV_ROWS) {
-    const [code, phase, title, release, priority, stage, status, progress, target, dev] = row
-    const item: MockDevItem = {
+    const [code, phase, name, release, priority, stage, status, progress, target, dev] = row
+    const featureCode = row[12] ?? code
+    let feature = db.modules.find((m) => m.projectId === main.id && m.module_code === featureCode)
+    if (!feature) {
+      feature = { id: id(), projectId: main.id, module_code: featureCode, name }
+      db.modules.push(feature)
+    }
+    feature.dev_public = DEV_PUBLIC.has(featureCode)
+    db.devItems.push({
       id: id(),
       projectId: main.id,
+      moduleId: feature.id,
       code,
       phase_label: phase,
-      title,
+      title: name,
       release_label: release,
       product_owner: 'Tim Produk',
       priority,
@@ -1690,11 +1745,6 @@ function addDevelopment(db: MockDb, id: () => string) {
       follow_up: row[10],
       last_update_on: row[11],
       updated_at: `${row[11] ?? '2026-09-24'}T03:00:00.000Z`,
-    }
-    db.devItems.push(item)
-    for (const moduleCode of row[12]) {
-      const found = db.modules.find((m) => m.projectId === main.id && m.module_code === moduleCode)
-      if (found) db.devItemFeatures.push({ itemId: item.id, moduleId: found.id })
-    }
+    })
   }
 }

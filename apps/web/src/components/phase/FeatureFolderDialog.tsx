@@ -1,20 +1,24 @@
-import { phaseFeatureSchema, type PhaseDto } from '@testboard/shared'
+import { latestDevRow, type DevFeatureDto, type PhaseDto } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { BookmarkPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useModules } from '../../hooks/queries'
+import { useDevFeatures } from '../../hooks/development-queries'
+import { useCan } from '../../hooks/permissions'
 import { invalidateStructure } from '../../hooks/structure-queries'
 import { apiErrorText } from '../../lib/api-errors'
 import { useDataSource } from '../../services/use-data-source'
-import { FormAlert, SelectField, TextField } from '../ui/Form'
+import { DevFeatureFormDialog } from '../development/DevFeatureFormDialog'
+import { Button } from '../ui/Button'
+import { CheckboxField, FormAlert } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
+import { LoadingState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
 
-const NEW = '__new__'
-
 /**
- * A feature folder inside a Fase (ADR 0019): one of the project's features, or a new one.
- * The folder can stay empty until scenarios are written or imported into it.
+ * "Tambah Fitur" in a Fase (ADR 0019, ADR 0030): one or more Fitur already recorded in
+ * Pengembangan, the first parent. A Fitur that is not recorded yet is recorded first, from here
+ * too; the folder can stay empty until scenarios are written or imported into it.
  */
 export function FeatureFolderDialog({
   code,
@@ -29,106 +33,109 @@ export function FeatureFolderDialog({
   const ds = useDataSource()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const modules = useModules(code)
-  const inPhase = new Set(phase.features.map((f) => f.module.id))
-  const available = (modules.data ?? []).filter((m) => !inPhase.has(m.id))
-  const [choice, setChoice] = useState('')
-  const [moduleCode, setModuleCode] = useState('')
-  const [name, setName] = useState('')
-  const [errors, setErrors] = useState<{ choice?: string; module_code?: string; name?: string }>({})
+  const can = useCan(code)
+  const features = useDevFeatures(code)
+  const [chosen, setChosen] = useState<string[]>([])
+  const [recording, setRecording] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const isNew = choice === NEW || (modules.isSuccess && available.length === 0)
+  const inPhase = new Set(phase.features.map((f) => f.module.id))
+  const available = (features.data ?? [])
+    .filter((f) => !inPhase.has(f.module.id))
+    .sort((a, b) =>
+      a.module.name.localeCompare(b.module.name, 'id', { numeric: true, sensitivity: 'base' }),
+    )
+  const phaseName = phase.title ?? ''
 
   const add = useMutation({
-    mutationFn: (input: { module_code: string; name?: string }) =>
-      ds.addPhaseFeature(code, phase.id, input),
+    mutationFn: () => ds.addPhaseFeature(code, phase.id, { module_ids: chosen }),
     onSuccess: async () => {
       await invalidateStructure(queryClient, code)
-      toast.show(t('phases.featureAdded', { phase: phase.title ?? '' }))
+      toast.show(t('phases.featureAdded', { phase: phaseName, count: chosen.length }))
       onClose()
     },
     onError: (error) => setFormError(apiErrorText(t, error)),
   })
 
+  const toggle = (id: string) =>
+    setChosen((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
+
   const submit = () => {
     setFormError(null)
-    if (!isNew) {
-      const module = available.find((m) => m.id === choice)
-      if (!module) {
-        setErrors({ choice: t('form.required') })
-        return
-      }
-      add.mutate({ module_code: module.module_code })
+    if (chosen.length === 0) {
+      setFormError(t('phases.chooseAtLeastOne'))
       return
     }
-    const input = { module_code: moduleCode.trim(), name: name.trim() }
-    const result = phaseFeatureSchema.safeParse(input)
-    const next: typeof errors = {}
-    if (!input.name) next.name = t('form.required')
-    if (!result.success) {
-      next.module_code = input.module_code ? t('phases.featureCodeHint') : t('form.required')
-    }
-    if (Object.keys(next).length > 0) {
-      setErrors(next)
-      setFormError(t('form.invalid'))
-      return
-    }
-    add.mutate(input)
+    add.mutate()
+  }
+
+  const hintOf = (feature: DevFeatureDto) => {
+    const row = latestDevRow(feature)
+    const code = feature.module.module_code
+    // A Fitur made from a workbook row carries that row's ID as its code: shown once.
+    const rowCode = row && row.code.toUpperCase() !== code.toUpperCase() ? row.code : null
+    return [code, rowCode, row?.phase_label?.trim()].filter(Boolean).join(' · ')
+  }
+
+  if (recording && features.data) {
+    return (
+      <DevFeatureFormDialog
+        code={code}
+        features={features.data}
+        title={t('phases.recordFeatureTitle')}
+        intro={t('phases.recordFeatureIntro', { phase: phaseName })}
+        onClose={() => setRecording(false)}
+        onSaved={(feature) => {
+          setChosen((list) => [...list, feature.module.id])
+          setRecording(false)
+        }}
+      />
+    )
   }
 
   return (
     <FormDialog
       open
-      title={t('phases.addFeatureTitle', { phase: phase.title ?? '' })}
+      title={t('phases.addFeatureTitle', { phase: phaseName })}
       description={t('phases.addFeatureIntro')}
-      submitLabel={t('phases.addFeature')}
+      submitLabel={
+        chosen.length > 0
+          ? t('phases.addFeatureCount', { count: chosen.length })
+          : t('phases.addFeature')
+      }
       busy={add.isPending}
       onSubmit={submit}
       onCancel={onClose}
     >
-      {available.length > 0 && (
-        <SelectField
-          label={t('fields.feature')}
-          required
-          value={choice}
-          onChange={(e) => {
-            setChoice(e.target.value)
-            setErrors({})
-          }}
-          error={errors.choice}
-          options={[
-            { value: '', label: t('phases.chooseFeature') },
-            ...available.map((m) => ({ value: m.id, label: m.name })),
-            { value: NEW, label: t('phases.newFeature') },
-          ]}
-        />
+      {features.isPending && <LoadingState rows={3} />}
+      {features.isError && <FormAlert message={apiErrorText(t, features.error)} />}
+      {features.isSuccess && available.length === 0 && (
+        <p className="rounded-lg border border-line bg-canvas p-3 text-sm text-ink-muted">
+          {features.data.length === 0 ? t('phases.noRecordedFeature') : t('phases.allFeaturesIn')}
+        </p>
       )}
-      {isNew && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <TextField
-            label={t('phases.featureName')}
-            required
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              setErrors((x) => ({ ...x, name: undefined }))
-            }}
-            error={errors.name}
-            placeholder={t('phases.featureNamePlaceholder')}
-          />
-          <TextField
-            label={t('phases.featureCode')}
-            required
-            value={moduleCode}
-            onChange={(e) => {
-              setModuleCode(e.target.value.toUpperCase())
-              setErrors((x) => ({ ...x, module_code: undefined }))
-            }}
-            error={errors.module_code}
-            hint={t('phases.featureCodeHint')}
-            autoCapitalize="characters"
-            autoComplete="off"
-          />
+      {available.length > 0 && (
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">{t('phases.chooseFeatures')}</legend>
+          <ul className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-line p-3">
+            {available.map((feature) => (
+              <li key={feature.module.id}>
+                <CheckboxField
+                  label={feature.module.name}
+                  hint={hintOf(feature)}
+                  checked={chosen.includes(feature.module.id)}
+                  onChange={() => toggle(feature.module.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
+      {can('module.manage') && features.data && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Button variant="secondary" icon={BookmarkPlus} onClick={() => setRecording(true)}>
+            {t('phases.recordFeature')}
+          </Button>
+          <p className="text-xs text-ink-muted">{t('phases.recordFeatureHint')}</p>
         </div>
       )}
       <FormAlert message={formError} />

@@ -19,6 +19,8 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   'Test case code already exists in this project.': 'codeUsed',
   'Run code already exists in this project.': 'codeUsed',
   'This bug code is already used.': 'codeUsed',
+  'This ID is already used in this project.': 'idUsed',
+  'This feature is already recorded in this project.': 'featureRecorded',
   'An account with this e-mail already exists.': 'emailUsed',
   'Your role cannot move this bug to that status.': 'statusNotAllowed',
   'Your role cannot archive test cases.': 'noPermission',
@@ -36,6 +38,8 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   'An applied import is kept as history.': 'importLocked',
   'This file is not available.': 'fileUnavailable',
   EVIDENCE_REQUIRED: 'evidenceRequired',
+  FEATURE_IN_USE: 'featureInUse',
+  FEATURE_NOT_RECORDED: 'featureNotRecorded',
   'The uploaded file is no longer available.': 'fileUnavailable',
   'File not found in this project': 'fileUnavailable',
   'You cannot delete your own account.': 'selfDelete',
@@ -77,6 +81,8 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   'Only an ADMIN or QA_LEAD can assign a bug': 'assignAdminOnly',
   'Cycle not found in this project': 'notInProject',
   'Module not found in this project': 'notInProject',
+  'Feature not found in this project': 'notInProject',
+  'Unknown feature': 'notInProject',
   'Suite not found in this project': 'notInProject',
   'Not a feature of this table': 'notTableFeature',
   'Choose a file': 'chooseFile',
@@ -129,6 +135,10 @@ type ServerTextKey =
   | 'caseTested'
   | 'commentNotYours'
   | 'commentDeleteNotAllowed'
+  | 'idUsed'
+  | 'featureRecorded'
+  | 'featureInUse'
+  | 'featureNotRecorded'
 
 /** Plain-words text for one server message or detail code, or null when unknown. */
 export function serverText(t: TFunction, message: string | undefined): string | null {

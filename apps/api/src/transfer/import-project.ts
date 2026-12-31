@@ -27,6 +27,7 @@ import {
   type ScenarioKey,
   type TestCasePriority,
   type TestType,
+  type HeldFeature,
   type TransferColumn,
   type TransferMessage,
   type TransferPreviewRow,
@@ -66,6 +67,31 @@ export interface PlannedRow<P> extends TransferPreviewRow {
 export interface Plan<P> {
   rows: PlannedRow<P>[]
   files: { linked: number; inZip: number; missing: number }
+  /** Fitur the file names that are not in Pengembangan yet (ADR 0030); their rows wait. */
+  held?: Map<string, HeldFeature>
+}
+
+/**
+ * A row naming a Fitur that is not recorded in Pengembangan waits (ADR 0030): a typo never
+ * becomes a new Fitur. The preview lists the Fitur so it can be recorded, then checked again.
+ */
+function holdRow<P>(
+  plan: Plan<P>,
+  base: Omit<PlannedRow<P>, 'action'>,
+  module: { code: string; name: string },
+) {
+  plan.held ??= new Map()
+  const known = plan.held.get(module.code)
+  plan.held.set(module.code, {
+    module_code: module.code,
+    name: known?.name ?? module.name.slice(0, 200),
+    rows: (known?.rows ?? 0) + 1,
+  })
+  plan.rows.push({
+    ...base,
+    action: 'SKIP',
+    messages: [msg('warning', 'FEATURE_NOT_RECORDED', module.code)],
+  })
 }
 
 const CODE = /^[A-Z0-9][A-Z0-9_.-]{1,99}$/
@@ -145,25 +171,6 @@ function phaseOf(look: Lookups, text: string | undefined): string | null {
   )
 }
 
-/** A feature folder made by an import when its code is new in the project. */
-async function ensureModule(
-  conn: PoolConnection,
-  projectId: string,
-  module: { code: string; name: string },
-): Promise<string> {
-  await execute(
-    conn,
-    'INSERT IGNORE INTO modules (project_id, module_code, name) VALUES (?, ?, ?)',
-    [projectId, module.code, module.name.slice(0, 200)],
-  )
-  const rows = await select<{ id: string }>(
-    conn,
-    'SELECT id FROM modules WHERE project_id = ? AND module_code = ?',
-    [projectId, module.code],
-  )
-  return String(rows[0]?.id)
-}
-
 function issuesOf(error: { issues: { path: PropertyKey[] }[] }): TransferMessage[] {
   return error.issues.map((issue) => {
     const field = String(issue.path[0] ?? '')
@@ -180,7 +187,6 @@ const labelOf = (code: string | null | undefined, title: string | null | undefin
 
 export interface ScenarioPayload {
   existingId: string | null
-  newModule: { code: string; name: string } | null
   create?: Record<string, unknown>
   update?: Record<string, unknown>
 }
@@ -222,7 +228,6 @@ export async function planScenarios(
     for (const row of rows) existing.set(String(row.case_code).toUpperCase(), row)
   }
   const seen = new Set<string>()
-  const newModules = new Map<string, { code: string; name: string }>()
   const plan: Plan<ScenarioPayload> = { rows: [], files: { linked: 0, inZip: 0, missing: 0 } }
 
   for (const { row, values } of sheet.rows) {
@@ -249,7 +254,6 @@ export async function planScenarios(
     // Feature: the cell, or the folder the import was started from.
     const moduleCode =
       (values.module_code?.trim() || (before ? '' : (options.module ?? ''))).toUpperCase() || null
-    let newModule: ScenarioPayload['newModule'] = null
     if (moduleCode && !look.modules.has(moduleCode)) {
       if (!MODULE.test(moduleCode)) {
         plan.rows.push({
@@ -259,12 +263,8 @@ export async function planScenarios(
         })
         continue
       }
-      newModule = newModules.get(moduleCode) ?? {
-        code: moduleCode,
-        name: values.module_name?.trim() || moduleCode,
-      }
-      newModules.set(moduleCode, newModule)
-      messages.push(msg('info', 'NEW_FEATURE', moduleCode))
+      holdRow(plan, base, { code: moduleCode, name: values.module_name?.trim() || moduleCode })
+      continue
     }
 
     let priority: TestCasePriority | undefined
@@ -324,7 +324,7 @@ export async function planScenarios(
       plan.rows.push({
         ...base,
         action: 'UPDATE',
-        payload: { existingId: String(before.id), newModule, update },
+        payload: { existingId: String(before.id), update },
       })
       continue
     }
@@ -362,7 +362,7 @@ export async function planScenarios(
       })
       continue
     }
-    plan.rows.push({ ...base, action: 'CREATE', payload: { existingId: null, newModule, create } })
+    plan.rows.push({ ...base, action: 'CREATE', payload: { existingId: null, create } })
   }
   await checkFiles(ctx, plan)
   return plan
@@ -374,7 +374,6 @@ export async function applyScenario(ctx: ImportContext, row: PlannedRow<Scenario
   const refs = await ctx.files.resolve(ctx.pool, row.fileCells)
   const reason = `Diimpor dari ${ctx.source.filename}`.slice(0, 500)
   await withTransaction(ctx.pool, async (conn) => {
-    if (payload.newModule) await ensureModule(conn, ctx.project.id, payload.newModule)
     let id = payload.existingId
     if (payload.create) {
       id = await createCase(conn, ctx.c, testCaseCreateSchema.parse(payload.create), reason)
@@ -673,7 +672,6 @@ export async function applyResult(
 export interface BugPayload {
   existingId: string | null
   from: DefectStatus | null
-  newModule: { code: string; name: string } | null
   moduleCode: string | null
   create?: Record<string, unknown>
   update?: Record<string, unknown>
@@ -716,7 +714,6 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
     for (const row of rows) existing.set(String(row.bug_code).toUpperCase(), row)
   }
   const seen = new Set<string>()
-  const newModules = new Map<string, { code: string; name: string }>()
   const plan: Plan<BugPayload> = { rows: [], files: { linked: 0, inZip: 0, missing: 0 } }
   for (const { row, values } of sheet.rows) {
     const messages: TransferMessage[] = []
@@ -761,18 +758,15 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
       if (!status) messages.push(msg('warning', 'UNKNOWN_STATUS', values.status))
     }
     const moduleCode = values.module_code?.trim().toUpperCase() || null
-    let newModule: BugPayload['newModule'] = null
     if (moduleCode && !look.modules.has(moduleCode)) {
       if (!MODULE.test(moduleCode)) {
         messages.push(msg('warning', 'INVALID_FEATURE', moduleCode))
       } else {
-        newModule = newModules.get(moduleCode) ?? { code: moduleCode, name: moduleCode }
-        newModules.set(moduleCode, newModule)
-        messages.push(msg('info', 'NEW_FEATURE', moduleCode))
+        holdRow(plan, base, { code: moduleCode, name: moduleCode })
+        continue
       }
     }
-    const usableModule =
-      moduleCode && (look.modules.has(moduleCode) || newModule) ? moduleCode : null
+    const usableModule = moduleCode && look.modules.has(moduleCode) ? moduleCode : null
     const reporterName = blankToNull(values.reporter)?.slice(0, 255) ?? null
     const reporterContact = blankToNull(values.reporter_contact)?.slice(0, 200) ?? null
 
@@ -812,7 +806,6 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
         payload: {
           existingId: String(before.id),
           from,
-          newModule,
           moduleCode: usableModule,
           update,
           ...(nextStatus ? { status: nextStatus } : {}),
@@ -854,7 +847,6 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
       payload: {
         existingId: null,
         from: null,
-        newModule,
         moduleCode: usableModule,
         create,
         ...(status && status !== 'OPEN' ? { status } : {}),
@@ -874,8 +866,7 @@ export async function applyBug(ctx: ImportContext, row: PlannedRow<BugPayload>) 
   const reason = `Diimpor dari ${ctx.source.filename}`.slice(0, 500)
   await withTransaction(ctx.pool, async (conn) => {
     let moduleId: string | undefined
-    if (payload.newModule) moduleId = await ensureModule(conn, ctx.project.id, payload.newModule)
-    else if (payload.moduleCode) {
+    if (payload.moduleCode) {
       const rows = await select<{ id: string }>(
         conn,
         'SELECT id FROM modules WHERE project_id = ? AND module_code = ?',

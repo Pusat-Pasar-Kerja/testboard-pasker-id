@@ -259,9 +259,9 @@ export const BUG_COLUMNS = [
 ] as const
 
 /**
- * Pengembangan (ADR 0029): the columns of the team's progress workbook, with its own headers in
- * Indonesian, plus the linked features. Values of Tahap, Status and Prioritas are written in the
- * workbook's own words (DEV_WORKBOOK_TERMS).
+ * Pengembangan (ADR 0029, ADR 0030): the columns of the team's progress workbook, with its own
+ * headers in Indonesian, plus the code of the Fitur each row belongs to. Values of Tahap, Status
+ * and Prioritas are written in the workbook's own words (DEV_WORKBOOK_TERMS).
  */
 export const DEV_ITEM_COLUMNS = [
   column('code', 'ID', 'ID', 'text', {
@@ -289,8 +289,8 @@ export const DEV_ITEM_COLUMNS = [
   column('updated_on', 'Update Terakhir', 'Last Updated', 'text', {
     aliases: ['last update', 'terakhir diperbarui', 'tanggal update'],
   }),
-  column('features', 'Fitur Terkait', 'Linked Features', 'lines', {
-    aliases: ['fitur testboard', 'kode fitur', 'linked feature codes'],
+  column('feature_code', 'Kode Fitur', 'Feature Code', 'text', {
+    aliases: ['kode fitur testboard', 'feature code', 'fitur terkait', 'linked features'],
   }),
 ] as const
 
@@ -593,6 +593,19 @@ export interface TransferPreview {
   files: TransferFileCounts
   /** The first rows (TRANSFER_LIMITS.previewRows); counts cover all of them. */
   rows: TransferPreviewRow[]
+  /**
+   * Fitur the file names that are not recorded in Pengembangan yet (ADR 0030). Their rows are
+   * held (SKIP) until someone records them; then the same file is checked again.
+   */
+  held_features: HeldFeature[]
+}
+
+/** A Fitur an import is waiting for: its code and name as the file gives them. */
+export interface HeldFeature {
+  module_code: string
+  name: string
+  /** How many rows of the file wait for it. */
+  rows: number
 }
 
 export interface TransferOutcome {

@@ -36,7 +36,7 @@ export interface ScenarioCountDto {
   tested: number
 }
 
-/** What a feature holds, shown before it is deleted from one Fase or from every Fase. */
+/** What a feature holds, shown before it leaves one Fase or every Fase. */
 export interface FeatureContentsDto {
   /** In the Fase it is deleted from. */
   here: ScenarioCountDto
@@ -44,31 +44,30 @@ export interface FeatureContentsDto {
   everywhere: ScenarioCountDto
   /** The other Fase where this feature also has a folder (id null: "Belum Masuk Fase"). */
   other_phases: { id: IdString | null; title: string | null }[]
-  /** Problems filed under this feature: they stay, and only lose the feature when it goes. */
+  /** Problems filed under this feature: they stay with it. */
   problems: number
-  /**
-   * Whether deleting from this Fase (here) or from every Fase leaves nothing that uses the
-   * feature, so the feature itself goes (and its problems need a place).
-   */
-  removes_feature: { here: boolean; everywhere: boolean }
 }
 
 /**
- * Delete a feature folder from one Fase (an id, or "none" for "Belum Masuk Fase") or from every
- * Fase ("all"). When no folder is left, the feature itself goes and its problems move to
- * `problems_to` (another feature) or keep no feature.
+ * Take a feature out of one Fase (an id, or "none" for "Belum Masuk Fase") or out of every Fase
+ * ("all"). The feature stays recorded in Pengembangan with its progress (ADR 0030).
  */
 export const featureDeleteQuerySchema = z.object({
   scope: z.union([idString, z.literal('none'), z.literal('all')]),
-  problems_to: idString.optional(),
 })
 
 export interface FeatureDeletedDto {
   deleted_scenarios: number
   archived_scenarios: number
-  /** True when no folder was left, so the feature is gone from the project. */
-  feature_removed: boolean
 }
+
+/**
+ * "Hapus Fitur" in Pengembangan (ADR 0030): a Fitur that nothing uses leaves the project with
+ * its progress rows; its problems move to `problems_to` (another Fitur) or keep no Fitur.
+ */
+export const devFeatureDeleteQuerySchema = z.object({
+  problems_to: idString.optional(),
+})
 
 /** What an account has done, shown before it is deleted. */
 export interface AccountHistoryDto {

@@ -286,6 +286,7 @@ export function DataMenu({
       </details>
       {importing && (
         <ImportDialog
+          code={code}
           open
           title={t(`transfer.importTitle.${importing.kind}`)}
           intro={t(`transfer.importIntro.${importing.kind}`)}

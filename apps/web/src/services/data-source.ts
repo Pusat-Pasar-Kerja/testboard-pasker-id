@@ -8,6 +8,7 @@ import type {
   PublicBugDto,
   PublicBugReportInput,
   PublicBugReportingDto,
+  PublicDevProjectDto,
   PublicField,
   PublicReportItem,
   PublicUatDetail,
@@ -132,9 +133,11 @@ import type {
   TransferKind,
   TransferOutcome,
   TransferPreview,
-  DevItemCreateInput,
-  DevItemDto,
-  DevItemUpdateInput,
+  DevFeatureDto,
+  DevFeatureRecordInput,
+  DevPublicInput,
+  DevRowCreateInput,
+  DevRowUpdateInput,
 } from '@testboard/shared'
 import type { ApiClient } from './api-client'
 
@@ -362,12 +365,8 @@ export interface DataSource {
     moduleId: string,
     scope: string,
   ): Promise<FeatureContentsDto>
-  deleteModule(
-    projectCode: string,
-    moduleId: string,
-    scope: string,
-    problemsTo?: string | null,
-  ): Promise<FeatureDeletedDto>
+  /** Takes the Fitur out of one Fase or every Fase; it stays in Pengembangan (ADR 0030). */
+  deleteModule(projectCode: string, moduleId: string, scope: string): Promise<FeatureDeletedDto>
   getPhaseContents(projectCode: string, cycleId: string): Promise<PhaseContentsDto>
   /** moveTo: another Fase, null for "Belum Masuk Fase", undefined when the Fase is empty. */
   deleteCycle(
@@ -679,14 +678,20 @@ export interface DataSource {
 
   // Fase > Fitur > Skenario (ADR 0019) ------------------------------------------------
   getPhaseTree(projectCode: string): Promise<PhaseTreeDto>
-  // ---- Pengembangan (ADR 0029): rows of the progress workbook, heads of features -------
-  listDevItems(projectCode: string): Promise<DevItemDto[]>
-  getDevItem(projectCode: string, itemId: string): Promise<DevItemDto>
-  createDevItem(projectCode: string, input: DevItemCreateInput): Promise<DevItemDto>
-  updateDevItem(projectCode: string, itemId: string, input: DevItemUpdateInput): Promise<DevItemDto>
-  /** The features the row heads afterwards (the whole list). */
-  setDevItemFeatures(projectCode: string, itemId: string, moduleIds: string[]): Promise<DevItemDto>
-  deleteDevItem(projectCode: string, itemId: string): Promise<void>
+  // ---- Pengembangan (ADR 0029, ADR 0030): every Fitur with its progress rows ------------
+  listDevFeatures(projectCode: string): Promise<DevFeatureDto[]>
+  /** "Tambah Fitur" and "Catat di Pengembangan": all of them, or none on a clash. */
+  recordDevFeatures(projectCode: string, input: DevFeatureRecordInput): Promise<DevFeatureDto[]>
+  /** "Hapus Fitur": only a Fitur in no Fase and without scenarios; its problems move. */
+  deleteDevFeature(projectCode: string, moduleId: string, problemsTo: string | null): Promise<void>
+  /** "Tampilkan di Publik" for one Fitur or many. */
+  setDevPublic(projectCode: string, input: DevPublicInput): Promise<{ changed: number }>
+  /** A progress row; returns its Fitur afterwards. */
+  createDevRow(projectCode: string, input: DevRowCreateInput): Promise<DevFeatureDto>
+  updateDevRow(projectCode: string, rowId: string, input: DevRowUpdateInput): Promise<DevFeatureDto>
+  deleteDevRow(projectCode: string, rowId: string): Promise<void>
+  /** Progres Pengembangan on the public home page: only the Fitur switched on. */
+  listPublicDevelopment(): Promise<PublicDevProjectDto[]>
   addPhaseFeature(
     projectCode: string,
     cycleId: string,
@@ -855,10 +860,8 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     deleteSuite: (code, id) => client.delete(`${p(code)}/suites/${seg(id)}`),
     getFeatureContents: (code, id, scope) =>
       client.get(`${p(code)}/modules/${seg(id)}/contents${toQueryString({ scope })}`),
-    deleteModule: (code, id, scope, problemsTo) =>
-      client.delete(
-        `${p(code)}/modules/${seg(id)}${toQueryString({ scope, problems_to: problemsTo ?? undefined })}`,
-      ),
+    deleteModule: (code, id, scope) =>
+      client.delete(`${p(code)}/modules/${seg(id)}${toQueryString({ scope })}`),
     getPhaseContents: (code, id) => client.get(`${p(code)}/cycles/${seg(id)}/contents`),
     deleteCycle: (code, id, moveTo) =>
       client.delete(
@@ -1111,13 +1114,18 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     workshopFileUrl: (id, kind) => client.url(`/workshop/files/${seg(id)}/${kind}`),
 
     getPhaseTree: (code) => client.get(`${p(code)}/phases`),
-    listDevItems: (code) => client.get(`${p(code)}/development`),
-    getDevItem: (code, id) => client.get(`${p(code)}/development/${seg(id)}`),
-    createDevItem: (code, input) => client.post(`${p(code)}/development`, input),
-    updateDevItem: (code, id, input) => client.patch(`${p(code)}/development/${seg(id)}`, input),
-    setDevItemFeatures: (code, id, moduleIds) =>
-      client.put(`${p(code)}/development/${seg(id)}/features`, { module_ids: moduleIds }),
-    deleteDevItem: (code, id) => client.delete(`${p(code)}/development/${seg(id)}`),
+    listDevFeatures: (code) => client.get(`${p(code)}/development`),
+    recordDevFeatures: (code, input) => client.post(`${p(code)}/development/features`, input),
+    deleteDevFeature: (code, id, problemsTo) =>
+      client.delete(
+        `${p(code)}/development/features/${seg(id)}${toQueryString({ problems_to: problemsTo ?? undefined })}`,
+      ),
+    setDevPublic: (code, input) => client.patch(`${p(code)}/development/public`, input),
+    createDevRow: (code, input) => client.post(`${p(code)}/development/rows`, input),
+    updateDevRow: (code, id, input) =>
+      client.patch(`${p(code)}/development/rows/${seg(id)}`, input),
+    deleteDevRow: (code, id) => client.delete(`${p(code)}/development/rows/${seg(id)}`),
+    listPublicDevelopment: () => client.get('/public/development'),
     addPhaseFeature: (code, cycleId, input) =>
       client.post(`${p(code)}/phases/${seg(cycleId)}/features`, input),
     transferPhaseFeatures: (code, input) => client.post(`${p(code)}/phases/transfer`, input),

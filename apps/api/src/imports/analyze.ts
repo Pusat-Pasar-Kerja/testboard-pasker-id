@@ -3,9 +3,9 @@ import {
   CASE_IMPORT_FIELDS,
   detectHeaderRow,
   HEADER_SCAN_ROWS,
-  moduleCodeFromName,
   normalizeHeader,
   parseCsv,
+  suggestSheetFeature,
   type ImportSheetInfo,
   type ImportSourceFormat,
   type ImportSourceKind,
@@ -170,8 +170,15 @@ const METADATA = {
   version: new Set(['versi dokumen', 'versi', 'version']),
 }
 
-/** What the wizard shows per sheet: header guess, sample rows, metadata above the header. */
-export function sheetInfo(sheet: ParsedSheet, format: ImportSourceFormat): ImportSheetInfo {
+/**
+ * What the wizard shows per sheet: header guess, sample rows, metadata above the header, and
+ * the Fitur the sheet most likely stands for among those recorded in Pengembangan.
+ */
+export function sheetInfo(
+  sheet: ParsedSheet,
+  format: ImportSourceFormat,
+  features: readonly { module_code: string; name: string }[] = [],
+): ImportSheetInfo {
   const headerRow = format === 'XLSX' ? detectHeaderRow(sheet.rows) : 1
   const headerIndex = (headerRow ?? 1) - 1
   let referenceDocument: string | null = null
@@ -201,6 +208,6 @@ export function sheetInfo(sheet: ParsedSheet, format: ImportSourceFormat): Impor
       .map((r) => r.slice(0, 60).map((c) => c.slice(0, 200))),
     reference_document: referenceDocument,
     reference_version: referenceVersion,
-    suggested_module_code: moduleCodeFromName(sheet.name),
+    suggested_module_code: suggestSheetFeature(sheet.name, format, features),
   }
 }

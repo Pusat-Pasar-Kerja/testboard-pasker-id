@@ -1,6 +1,6 @@
 import {
   devPhaseGroups,
-  type DevItemDto,
+  type DevFeatureDto,
   type PhaseDto,
   type UatSummaryDto,
 } from '@testboard/shared'
@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ClipboardCheck,
+  ExternalLink,
   FileUp,
   FlaskConical,
   Folder,
@@ -19,6 +20,7 @@ import {
   FolderInput,
   FolderKanban,
   FolderOpen,
+  Globe,
   History,
   Images,
   KeyRound,
@@ -37,13 +39,14 @@ import { Link, NavLink, useLocation, useParams } from 'react-router'
 import { isFeatureDrag, readFeatureDrag, type FeatureDrag } from '../components/phase/feature-drag'
 import { FeatureTransferDialog } from '../components/phase/FeatureTransferDialog'
 import { NO_PHASE } from '../components/phase/PhasePicker'
-import { useDevItems } from '../hooks/development-queries'
+import { useDevFeatures } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { useCurrentUser, useProject, useProjects, useRecoverySummary } from '../hooks/queries'
 import { projectPath } from '../hooks/route-state'
 import { usePhaseTree, usePublicReports, useUats } from '../hooks/structure-queries'
-import { DEV_STATUS_DOT, devPhaseKey } from '../lib/development'
+import { DEV_STATUS_DOT, devFeaturePath, devPhaseKey } from '../lib/development'
 import { groupLabel, hasPhaseContent } from '../lib/uat'
+import { publicHomeHref } from '../lib/workshop'
 
 /** Website administration (ADR 0011, 0017): an Admin sees the projects page only. */
 const ADMIN_ITEMS = [
@@ -327,11 +330,12 @@ function PhaseFolder({
   )
 }
 
-/** One Phase folder of Pengembangan: opens to its modules, each with its status dot. */
+/** One Phase folder of Pengembangan: opens to its Fitur, each with the status of its row. */
 function DevPhaseFolder({
   code,
   label,
-  items,
+  features,
+  manager,
   open,
   active,
   onToggle,
@@ -339,7 +343,8 @@ function DevPhaseFolder({
 }: {
   code: string
   label: string | null
-  items: DevItemDto[]
+  features: DevFeatureDto[]
+  manager: boolean
   open: boolean
   active: boolean
   onToggle: () => void
@@ -366,7 +371,7 @@ function DevPhaseFolder({
           <span className="min-w-0 flex-1 truncate" title={name}>
             {name}
           </span>
-          <Count value={items.length} label={t('nav.moduleCount')} />
+          <Count value={features.length} label={t('nav.featureCount')} />
         </Link>
         <button
           type="button"
@@ -383,30 +388,44 @@ function DevPhaseFolder({
         </button>
       </div>
       {open && (
-        <ul id={listId} aria-label={t('nav.devItemsOf', { name })} className={`${NESTED} mt-0.5`}>
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-1">
-              <NavLink
-                to={projectPath(code, `pengembangan/${item.id}`)}
-                className={(state) => `${childClass(state)} min-w-0 flex-1`}
-                onClick={onNavigate}
-              >
-                <Box aria-hidden="true" className="size-4 shrink-0 text-teal-600" />
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate" title={item.title}>
-                    {item.title}
+        <ul
+          id={listId}
+          aria-label={t('nav.devFeaturesOf', { name })}
+          className={`${NESTED} mt-0.5`}
+        >
+          {features.map((feature) => {
+            // The row of this Phase (rows are newest first); none in "Tanpa Fase" without rows.
+            const row = feature.rows.find((r) => devPhaseKey(r.phase_label) === key) ?? null
+            return (
+              <li key={feature.module.id} className="flex items-center gap-1">
+                <NavLink
+                  to={devFeaturePath(code, feature, manager)}
+                  className={(state) => `${childClass(state)} min-w-0 flex-1`}
+                  onClick={onNavigate}
+                >
+                  <Box aria-hidden="true" className="size-4 shrink-0 text-teal-600" />
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate" title={feature.module.name}>
+                      {feature.module.name}
+                    </span>
+                    <span className="block truncate text-[11px] font-normal text-ink-muted">
+                      {row?.code ?? feature.module.module_code}
+                    </span>
                   </span>
-                  <span className="block truncate text-[11px] font-normal text-ink-muted">
-                    {item.code}
+                  <span className="sr-only">
+                    {row ? t(`codes.devStatus.${row.status}`) : t('development.noProgress')}
                   </span>
+                </NavLink>
+                <span aria-hidden="true" className={SLOT}>
+                  <span
+                    className={`size-2.5 rounded-full ${
+                      row ? DEV_STATUS_DOT[row.status] : 'border border-line-strong'
+                    }`}
+                  />
                 </span>
-                <span className="sr-only">{t(`codes.devStatus.${item.status}`)}</span>
-              </NavLink>
-              <span aria-hidden="true" className={SLOT}>
-                <span className={`size-2.5 rounded-full ${DEV_STATUS_DOT[item.status]}`} />
-              </span>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
       )}
     </li>
@@ -414,32 +433,38 @@ function DevPhaseFolder({
 }
 
 /**
- * PENGEMBANGAN (ADR 0029), above FASE: the rows of the progress workbook by Phase. Every
- * member reads it; a Pengguna sees the group only once there is something in it.
+ * PENGEMBANGAN (ADR 0029, ADR 0030), above FASE: every Fitur of the project, in folders per
+ * Phase of the progress workbook. Every member reads it; the leads also record Fitur here.
  */
 function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () => void }) {
   const { t } = useTranslation()
   const { pathname, search } = useLocation()
-  const { devItemId } = useParams()
+  const { moduleId } = useParams()
   const can = useCan(code)
-  const writer = can('devitem.write')
-  const items = useDevItems(code)
+  const recorder = can('module.manage')
+  const manager = can('case.read')
+  const features = useDevFeatures(code)
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
-  const list = items.data ?? []
-  if (!writer && list.length === 0) return null
+  const list = features.data ?? []
+  if (!recorder && list.length === 0) return null
   const groups = devPhaseGroups(list)
   const base = projectPath(code, 'pengembangan')
   const onList = pathname === base
   const fase = onList ? new URLSearchParams(search).get('fase') : null
-  const opened = list.find((i) => i.id === devItemId)
-  const current = opened ? devPhaseKey(opened.phase_label?.trim() || null) : fase
+  // On a Fitur's page: the folder of its newest row opens.
+  const opened = list.find((f) => f.module.id === moduleId)
+  const current = opened ? devPhaseKey(opened.rows[0]?.phase_label ?? null) : fase
   const isOpen = (key: string) => toggled[key] ?? key === current
   return (
     <div data-tour="group-development">
       <GroupTitle
         action={
-          writer ? (
-            <AddLink to={`${base}?baru=1`} label={t('development.new')} onNavigate={onNavigate} />
+          recorder ? (
+            <AddLink
+              to={`${base}?baru=fitur`}
+              label={t('development.newFeature')}
+              onNavigate={onNavigate}
+            />
           ) : undefined
         }
       >
@@ -452,8 +477,8 @@ function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () =>
         onClick={onNavigate}
       >
         <Boxes aria-hidden="true" className="size-5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{t('nav.allModules')}</span>
-        {items.data && <Count value={list.length} label={t('nav.moduleCount')} />}
+        <span className="min-w-0 flex-1 truncate">{t('nav.allFeatures')}</span>
+        {features.data && <Count value={list.length} label={t('nav.featureCount')} />}
       </Link>
       {groups.length > 0 && (
         <ul className={`${TREE} mt-0.5`} aria-label={t('nav.devPhaseFolders')}>
@@ -464,7 +489,8 @@ function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () =>
                 key={key}
                 code={code}
                 label={group.label}
-                items={group.items}
+                features={group.features}
+                manager={manager}
                 open={isOpen(key)}
                 active={onList && fase === key}
                 onToggle={() => setToggled((prev) => ({ ...prev, [key]: !isOpen(key) }))}
@@ -474,6 +500,29 @@ function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () =>
           })}
         </ul>
       )}
+    </div>
+  )
+}
+
+/**
+ * "Lihat Halaman Publik" at the bottom of the left menu: the public home page in a new tab,
+ * from anywhere in the workspace, to check what the public sees.
+ */
+function PublicPageLink() {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <a
+        href={publicHomeHref()}
+        target="_blank"
+        rel="noopener"
+        className={`${linkClass({ isActive: false })} font-medium text-brand-700`}
+      >
+        <Globe aria-hidden="true" className="size-5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{t('nav.viewPublic')}</span>
+        <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+        <span className="sr-only">{t('a11y.newTab')}</span>
+      </a>
     </div>
   )
 }
@@ -737,7 +786,8 @@ function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
 /**
  * The left panel, like Google Drive, one thing at a time: the project's
  * contents inside a project, the administration under /admin, otherwise my work and the
- * list of projects. Help, accessibility, administration and the account live in the top bar.
+ * list of projects, and the public home page at the bottom. Help, accessibility,
+ * administration and the account live in the top bar.
  */
 export function SidebarNav({
   projectCode,
@@ -760,6 +810,7 @@ export function SidebarNav({
       ) : (
         <HomeNav onNavigate={onNavigate} />
       )}
+      <PublicPageLink />
     </nav>
   )
 }

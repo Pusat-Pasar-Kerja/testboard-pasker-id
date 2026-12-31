@@ -473,7 +473,8 @@ function GuideContent() {
               0: <Shot name="pengembangan" />,
               2: <Shot name="pengembangan-tambah" />,
               3: <Shot name="pengembangan-fitur" />,
-              4: <Shot name="pengembangan-modul" />,
+              5: <Shot name="pengembangan-fase" />,
+              7: <Shot name="pengembangan-publik" />,
             }}
           />
           <p className="mt-6 flex gap-3 rounded-xl bg-info-soft p-4 text-info">
@@ -569,7 +570,7 @@ function GuideContent() {
           title={t('guide.sections.publik')}
           intro={t('guide.publish.intro')}
         >
-          <Steps items={list<Item>('guide.publish.steps')} shots={{ 3: <Shot name="publik" /> }} />
+          <Steps items={list<Item>('guide.publish.steps')} shots={{ 4: <Shot name="publik" /> }} />
           <p className="mt-5 rounded-xl bg-success-soft p-4 text-success">
             {t('guide.publish.sees')}
           </p>

@@ -63,7 +63,7 @@ export function guidePrompts(t: TFunction, locale: Locale): GuidePrompt[] {
   const choices = (labels: Record<string, string>) => Object.values(labels).join(', ')
   const both = (items: string[]) =>
     new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(items)
-  const devKeys = DEV_ITEM_COLUMNS.filter((c) => !c.readOnly && c.key !== 'features').map(
+  const devKeys = DEV_ITEM_COLUMNS.filter((c) => !c.readOnly && c.key !== 'feature_code').map(
     (c) => c.key,
   )
   const menu = t('transfer.menu')
@@ -139,6 +139,7 @@ export function guidePrompts(t: TFunction, locale: Locale): GuidePrompt[] {
       text: t('guide.ai.prompts.workbook.text', {
         columns: headers(DEV_ITEM_COLUMNS, devKeys).join(', '),
         id: header(DEV_ITEM_COLUMNS, 'code'),
+        title: header(DEV_ITEM_COLUMNS, 'title'),
         stage: header(DEV_ITEM_COLUMNS, 'stage'),
         stages: choices(DEV_WORKBOOK_TERMS.stage),
         status: header(DEV_ITEM_COLUMNS, 'status'),

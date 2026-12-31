@@ -20,6 +20,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { StatTile } from '../components/charts/StatTile'
+import { PublicDevelopment } from '../components/public/PublicDevelopment'
 import { RunStatusBadge } from '../components/status/StatusBadges'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { ProgressMeter } from '../components/workshop/ProgressMeter'
@@ -219,8 +220,9 @@ const STEPS: { key: 'gather' | 'scan' | 'answer' | 'photo'; icon: LucideIcon; to
 ]
 
 /**
- * Front page for everyone: the UATs open to the public, the projects whose Bug Reporting is
- * public (with the report form when open), and how to join a group.
+ * Front page for everyone: Progres Pengembangan of the Fitur shown to the public (ADR 0030), the
+ * UATs open to the public, the projects whose Bug Reporting is public (with the report form
+ * when open), and how to join a group.
  */
 export function PublicHomePage() {
   const { t } = useTranslation()
@@ -259,6 +261,8 @@ export function PublicHomePage() {
           </Link>
         </div>
       </section>
+
+      <PublicDevelopment />
 
       {uats.isSuccess && (uats.data.length > 0 || (reporting.data?.length ?? 0) > 0) && (
         <PublicTotals uats={uats.data} reporting={reporting.data ?? []} />

@@ -42,7 +42,7 @@ const COUNT_FIELDS: Record<string, 'files' | 'results' | 'scenarios' | 'steps'> 
 
 const DATE_FIELDS = new Set(['starts_on', 'ends_on', 'preparation_date'])
 const LANGUAGE_FIELDS = new Set(['preferred_locale', 'source_locale', 'site.default_locale'])
-const WORD_FIELDS = new Set(['target', 'scope', 'via', 'reason'])
+const WORD_FIELDS = new Set(['target', 'scope', 'via', 'reason', 'removed_from', 'source'])
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -61,6 +61,9 @@ type CodeGroup =
   | 'executionKind'
   | 'defectSource'
   | 'importMode'
+  | 'devStage'
+  | 'devStatus'
+  | 'devPriority'
 
 /** Which code list a field's value belongs to (the same field name differs per data type). */
 function codeGroupOf(entity: string, field: string): CodeGroup | null {
@@ -90,6 +93,13 @@ function codeGroupOf(entity: string, field: string): CodeGroup | null {
       return entity === 'defect' ? 'defectSource' : null
     case 'mode':
       return entity === 'import_job' ? 'importMode' : null
+    // A progress row of Pengembangan (ADR 0029).
+    case 'stage':
+      return entity === 'dev_item' ? 'devStage' : null
+    case 'status':
+      return entity === 'dev_item' ? 'devStatus' : null
+    case 'priority':
+      return entity === 'dev_item' ? 'devPriority' : null
     default:
       return null
   }
@@ -137,8 +147,9 @@ export function useAuditFormat() {
     }
 
     const refKind = AUDIT_REF_FIELDS[field]
-    if (refKind) {
-      const ids = Array.isArray(value) ? value : [value]
+    // An id field may also hold a word ("removed_from": "all"), which reads as a word below.
+    const ids = Array.isArray(value) ? value : [value]
+    if (refKind && ids.every((id) => /^\d+$/.test(String(id)))) {
       return ids
         .map((id) => entry.refs[auditRefKey(refKind, String(id))] ?? `#${String(id)}`)
         .join(', ')

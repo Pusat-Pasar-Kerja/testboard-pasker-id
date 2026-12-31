@@ -2,13 +2,16 @@ import { z } from 'zod'
 import type { IdString } from './api.js'
 import { codeFromLabel } from './code-labels.js'
 import { longDateId } from './event.js'
-import { emptyCounts, type ModuleRef, type ResultCounts } from './workshop.js'
+import { codeSchema } from './schemas.js'
+import type { ModuleRef, ResultCounts } from './workshop.js'
 
 /**
- * Pengembangan (ADR 0029): the rows of the team's progress workbook ("Update Progress
- * Pengembangan"). Each row heads one or more features (Fitur) in any Fase; its Phase is a
- * label only and binds nothing. Progres and Dev % are typed by the team; QA % and UAT % come
- * from the test results of the linked features once they have scenarios.
+ * Pengembangan (ADR 0029, ADR 0030): the first parent of the project. It lists every Fitur,
+ * the very Fitur that sits in a Fase, with the rows of the team's progress workbook ("Update
+ * Progress Pengembangan"). Each row belongs to one Fitur; a Fitur may have several rows (one
+ * per release). The workbook's Phase is a label only: a Fitur joins a Fase from here, in any
+ * number of Fase. Progres and Dev % are typed by the team; QA % and UAT % come from the
+ * Fitur's test results once it has scenarios.
  */
 
 export const DEV_STAGES = ['BACKLOG', 'DEVELOPMENT', 'PRODUCTION'] as const
@@ -229,8 +232,8 @@ export function comparePhaseLabels(a: string | null, b: string | null): number {
   return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' })
 }
 
-/** Items in the workbook's order: by Phase, then by code (KH-DEV-002 before KH-DEV-010). */
-export function compareDevItems(
+/** Rows in the workbook's order: by Phase, then by ID (KH-DEV-002 before KH-DEV-010). */
+export function compareDevRows(
   a: { phase_label: string | null; code: string },
   b: { phase_label: string | null; code: string },
 ): number {
@@ -239,6 +242,28 @@ export function compareDevItems(
     comparePhaseLabels(phaseOf(a.phase_label), phaseOf(b.phase_label)) ||
     a.code.localeCompare(b.code, 'id', { numeric: true, sensitivity: 'base' })
   )
+}
+
+/** Newest first: the latest Update Terakhir, then the latest edit, then the higher ID. */
+export function compareNewestRows(
+  a: { last_update_on: string | null; updated_at: string; code: string },
+  b: { last_update_on: string | null; updated_at: string; code: string },
+): number {
+  if (a.last_update_on !== b.last_update_on) {
+    if (!a.last_update_on) return 1
+    if (!b.last_update_on) return -1
+    return a.last_update_on < b.last_update_on ? 1 : -1
+  }
+  if (a.updated_at !== b.updated_at) return a.updated_at < b.updated_at ? 1 : -1
+  return b.code.localeCompare(a.code, 'id', { numeric: true, sensitivity: 'base' })
+}
+
+/**
+ * How a workbook row finds its Fitur by name (ADR 0030): upper and lower case and the spaces
+ * do not count. Migration 0023 uses the same rule in SQL.
+ */
+export function featureNameKey(name: string): string {
+  return name.normalize('NFKC').toLocaleLowerCase('id').replace(/\s+/g, ' ').trim()
 }
 
 // ---- Input ----------------------------------------------------------------------------------
@@ -259,7 +284,7 @@ const percent = z
   .nullable()
   .optional()
 
-const devItemFields = {
+const devRowFields = {
   code: z
     .string()
     .trim()
@@ -268,7 +293,6 @@ const devItemFields = {
     .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/, 'Use letters, numbers, dot, dash or underscore')
     .transform((value) => value.toUpperCase()),
   phase_label: optionalText(60),
-  title: z.string().trim().min(1).max(255),
   release_label: optionalText(100),
   product_owner: optionalText(150),
   priority: z.enum(DEV_PRIORITIES).nullable().optional(),
@@ -283,44 +307,52 @@ const devItemFields = {
   last_update_on: z.iso.date().nullable().optional(),
 }
 
-export const devItemCreateSchema = z.object({
-  ...devItemFields,
-  stage: devItemFields.stage.default('BACKLOG'),
-  status: devItemFields.status.default('TODO'),
-  /** Features (Fitur) this row heads. */
-  module_ids: z.array(idString).max(200).default([]),
+/** A progress row of one Fitur ("Tambah Progres"). */
+export const devRowCreateSchema = z.object({
+  module_id: idString,
+  ...devRowFields,
+  stage: devRowFields.stage.default('BACKLOG'),
+  status: devRowFields.status.default('TODO'),
 })
-export type DevItemCreateInput = z.input<typeof devItemCreateSchema>
+export type DevRowCreateInput = z.input<typeof devRowCreateSchema>
 
-export const devItemUpdateSchema = z
-  .object(devItemFields)
+/** A change to a row; another module_id moves the row to that Fitur. */
+export const devRowUpdateSchema = z
+  .object({ module_id: idString, ...devRowFields })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to update')
-export type DevItemUpdateInput = z.input<typeof devItemUpdateSchema>
+export type DevRowUpdateInput = z.input<typeof devRowUpdateSchema>
 
-export const devItemFeaturesSchema = z.object({ module_ids: z.array(idString).max(200) })
-export type DevItemFeaturesInput = z.input<typeof devItemFeaturesSchema>
+/** "Tambah Fitur" in Pengembangan, and "Catat di Pengembangan" from an import preview. */
+export const devFeatureRecordSchema = z.object({
+  features: z
+    .array(
+      z.object({
+        module_code: codeSchema(40),
+        name: z.string().trim().min(1).max(200),
+        description: optionalText(5000),
+      }),
+    )
+    .min(1)
+    .max(100),
+})
+export type DevFeatureRecordInput = z.input<typeof devFeatureRecordSchema>
+
+/** "Tampilkan di Publik" for one Fitur or many at once. */
+export const devPublicSchema = z.object({
+  module_ids: z.array(idString).min(1).max(1000),
+  dev_public: z.boolean(),
+})
+export type DevPublicInput = z.input<typeof devPublicSchema>
 
 // ---- Output ---------------------------------------------------------------------------------
 
-/** One linked feature with its scenarios and their latest results. */
-export interface DevItemFeatureDto {
-  module: ModuleRef
-  /** Its scenarios that are not archived. */
-  scenarios: number
-  /** Each scenario's latest result without a UAT ("Tanpa UAT"). */
-  qa: ResultCounts
-  /** Each scenario's latest result in a UAT. */
-  uat: ResultCounts
-  /** The Fase where the feature has a folder; id null = "Belum masuk fase". */
-  phases: { id: IdString | null; title: string | null }[]
-}
-
-export interface DevItemDto {
+/** One row of the progress workbook, owned by one Fitur. */
+export interface DevRowDto {
   id: IdString
+  module_id: IdString
   code: string
   phase_label: string | null
-  title: string
   release_label: string | null
   product_owner: string | null
   priority: DevPriority | null
@@ -328,22 +360,41 @@ export interface DevItemDto {
   status: DevStatus
   progress_pct: number | null
   dev_pct: number | null
-  /** As typed; shown until the linked features have a result of that kind. */
+  /** As typed; shown until the Fitur has a result of that kind. */
   qa_pct: number | null
   uat_pct: number | null
   target_text: string | null
   follow_up: string | null
   last_update_on: string | null
-  features: DevItemFeatureDto[]
-  /** All scenarios of the linked features together. */
-  tests: { scenarios: number; qa: ResultCounts; uat: ResultCounts }
   updated_at: string
 }
 
+/** The scenarios of a Fitur with each one's latest result. */
+export interface DevTests {
+  /** Its scenarios that are not archived. */
+  scenarios: number
+  /** Each scenario's latest result without a UAT ("Tanpa UAT"). */
+  qa: ResultCounts
+  /** Each scenario's latest result in a UAT. */
+  uat: ResultCounts
+}
+
+/** A Fitur in Pengembangan: the same Fitur as in its Fase, with its progress rows. */
+export interface DevFeatureDto {
+  module: ModuleRef & { description: string | null }
+  /** Shown in Progres Pengembangan on the public home page. */
+  dev_public: boolean
+  /** Newest first (compareNewestRows). */
+  rows: DevRowDto[]
+  tests: DevTests
+  /** The Fase where the Fitur has a folder, in the project's order; id null = "Belum masuk fase". */
+  phases: { id: IdString | null; title: string | null }[]
+}
+
 /**
- * QA % or UAT % as shown. Once the linked features have at least one result of that kind
- * (QA: without a UAT, UAT: in a UAT) it is worked out: scenarios whose latest result is
- * PASSED, out of all their scenarios. Until then the team's own number is shown.
+ * QA % or UAT % as shown. Once the Fitur has at least one result of that kind (QA: without a
+ * UAT, UAT: in a UAT) it is worked out: scenarios whose latest result is PASSED, out of all
+ * its scenarios. Until then the team's own number in the row is shown.
  */
 export interface DevPercent {
   value: number | null
@@ -353,44 +404,76 @@ export interface DevPercent {
 }
 
 export function devPercent(
-  item: Pick<DevItemDto, 'qa_pct' | 'uat_pct' | 'tests'>,
+  row: Pick<DevRowDto, 'qa_pct' | 'uat_pct'> | null,
+  tests: DevTests,
   which: 'qa' | 'uat',
 ): DevPercent {
-  const total = item.tests.scenarios
-  const { passed, tried } = item.tests[which]
+  const total = tests.scenarios
+  const { passed, tried } = tests[which]
   if (total > 0 && tried > 0) {
     return { value: Math.round((passed / total) * 100), auto: true, passed, total }
   }
-  return { value: which === 'qa' ? item.qa_pct : item.uat_pct, auto: false, passed: 0, total: 0 }
+  const typed = row ? (which === 'qa' ? row.qa_pct : row.uat_pct) : null
+  return { value: typed, auto: false, passed: 0, total: 0 }
 }
 
-/** The sum of the features' counts (each scenario belongs to one feature). */
-export function sumDevTests(features: readonly DevItemFeatureDto[]): DevItemDto['tests'] {
-  const add = (into: ResultCounts, from: ResultCounts) => {
-    into.total += from.total
-    into.tried += from.tried
-    into.passed += from.passed
-    into.failed += from.failed
-    into.blocked += from.blocked
-    into.skipped += from.skipped
-  }
-  const tests = { scenarios: 0, qa: emptyCounts(), uat: emptyCounts() }
-  for (const f of features) {
-    tests.scenarios += f.scenarios
-    add(tests.qa, f.qa)
-    add(tests.uat, f.uat)
-  }
-  return tests
+/** The row the Fitur is known by now: its newest one, or null while it has none. */
+export function latestDevRow(feature: Pick<DevFeatureDto, 'rows'>): DevRowDto | null {
+  return feature.rows[0] ?? null
 }
 
-/** The Phase groups of the menu, in order, with their items. */
-export function devPhaseGroups<T extends { phase_label: string | null; code: string }>(
-  items: readonly T[],
-): { label: string | null; items: T[] }[] {
-  const groups = new Map<string | null, T[]>()
-  for (const item of [...items].sort(compareDevItems)) {
-    const key = item.phase_label?.trim() || null
-    groups.set(key, [...(groups.get(key) ?? []), item])
+/**
+ * The Phase folders a Fitur sits in: every Phase its rows name, in order; the folder without
+ * a Phase (null) when no row names one or the Fitur has no row yet.
+ */
+export function devFeaturePhaseLabels(feature: Pick<DevFeatureDto, 'rows'>): (string | null)[] {
+  const labels = [
+    ...new Set(
+      feature.rows.map((r) => r.phase_label?.trim()).filter((l): l is string => Boolean(l)),
+    ),
+  ].sort(comparePhaseLabels)
+  return labels.length > 0 ? labels : [null]
+}
+
+/** The Fitur in the workbook's order: by their first row, Fitur without a row last by name. */
+export function compareDevFeatures(a: DevFeatureDto, b: DevFeatureDto): number {
+  const first = (f: DevFeatureDto) => [...f.rows].sort(compareDevRows)[0] ?? null
+  const fa = first(a)
+  const fb = first(b)
+  if (fa && fb) return compareDevRows(fa, fb) || a.module.name.localeCompare(b.module.name, 'id')
+  if (fa) return -1
+  if (fb) return 1
+  return a.module.name.localeCompare(b.module.name, 'id', { numeric: true, sensitivity: 'base' })
+}
+
+/**
+ * The Phase folders of the menu, in order, each with its Fitur (devFeaturePhaseLabels).
+ */
+export function devPhaseGroups(
+  features: readonly DevFeatureDto[],
+): { label: string | null; features: DevFeatureDto[] }[] {
+  const groups = new Map<string | null, DevFeatureDto[]>()
+  for (const feature of [...features].sort(compareDevFeatures)) {
+    for (const label of devFeaturePhaseLabels(feature)) {
+      groups.set(label, [...(groups.get(label) ?? []), feature])
+    }
   }
-  return [...groups.entries()].map(([label, list]) => ({ label, items: list }))
+  return [...groups.entries()]
+    .sort(([a], [b]) => comparePhaseLabels(a, b))
+    .map(([label, list]) => ({ label, features: list }))
+}
+
+/** A Fitur shown in Progres Pengembangan on the public home page: its name, Phase, stage, target. */
+export interface PublicDevFeatureDto {
+  name: string
+  phase_label: string | null
+  stage: DevStage
+  target_text: string | null
+}
+
+/** One project's Progres Pengembangan for the public: only the Fitur an admin switched on. */
+export interface PublicDevProjectDto {
+  project: { code: string; name: string }
+  counts: Record<DevStage, number>
+  features: PublicDevFeatureDto[]
 }

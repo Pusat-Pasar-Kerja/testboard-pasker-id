@@ -1,5 +1,6 @@
 import {
   adminProjectUpdateSchema,
+  featureNameKey,
   caseBulkSchema,
   phaseTransferSchema,
   DEFECT_REASON_REQUIRED,
@@ -43,10 +44,10 @@ import {
   finishPlan,
   importConfigSchema,
   mergeForMode,
-  moduleCodeFromName,
   parseCsv,
   planRows,
   RECORDABLE_RESULTS,
+  suggestSheetFeature,
   type CheckedCase,
   type ExistingCase,
   type ImportConfig,
@@ -564,20 +565,27 @@ export function createMockDataSource(
   }
   const importJobIn = (projectId: string, jobId: string) =>
     importJobs.find((j) => j.id === jobId && j.projectId === projectId) ?? notFound()
-  const sheetInfoOf = (sheet: PlanSheet): ImportSheetInfo => ({
-    name: sheet.name,
-    hidden: false,
-    row_count: sheet.rows.length,
-    column_count: Math.max(0, ...sheet.rows.map((r) => r.length)),
-    image_count: 0,
-    suggested_header_row: 1,
-    header_cells: sheet.rows[0] ?? [],
-    sample_rows: sheet.rows.slice(1, 4),
-    top_rows: sheet.rows.slice(0, 30),
-    reference_document: null,
-    reference_version: null,
-    suggested_module_code: moduleCodeFromName(sheet.name),
-  })
+  // The Fitur each sheet most likely stands for, among those recorded (ADR 0030).
+  const sheetInfoOf =
+    (job: MockImportJob) =>
+    (sheet: PlanSheet): ImportSheetInfo => ({
+      name: sheet.name,
+      hidden: false,
+      row_count: sheet.rows.length,
+      column_count: Math.max(0, ...sheet.rows.map((r) => r.length)),
+      image_count: 0,
+      suggested_header_row: 1,
+      header_cells: sheet.rows[0] ?? [],
+      sample_rows: sheet.rows.slice(1, 4),
+      top_rows: sheet.rows.slice(0, 30),
+      reference_document: null,
+      reference_version: null,
+      suggested_module_code: suggestSheetFeature(
+        sheet.name,
+        job.format,
+        db.modules.filter((m) => m.projectId === job.projectId),
+      ),
+    })
   const importDto = (job: MockImportJob): ImportJobDto => {
     const counts = job.preview?.counts
     if (job.target === 'DEFECTS') {
@@ -598,7 +606,7 @@ export function createMockDataSource(
         created_by: userRef(job.createdBy),
         created_at: job.created_at,
         completed_at: job.completed_at,
-        sheets: job.sheets.map(sheetInfoOf),
+        sheets: job.sheets.map(sheetInfoOf(job)),
         config: null,
         preview: null,
         result: null,
@@ -626,7 +634,7 @@ export function createMockDataSource(
       created_by: userRef(job.createdBy),
       created_at: job.created_at,
       completed_at: job.completed_at,
-      sheets: job.sheets.map(sheetInfoOf),
+      sheets: job.sheets.map(sheetInfoOf(job)),
       config: job.config,
       preview: job.preview,
       result: job.result,
@@ -658,10 +666,12 @@ export function createMockDataSource(
       const v = row.values
       let moduleId: string | null = null
       if (v.module_code) {
-        let mod = db.modules.find((m) => m.projectId === p.id && m.module_code === v.module_code)
+        // Only Fitur recorded in Pengembangan (ADR 0030); the preview held the other rows.
+        const mod = db.modules.find((m) => m.projectId === p.id && m.module_code === v.module_code)
         if (!mod) {
-          mod = { id: newId(), projectId: p.id, module_code: v.module_code, name: row.sheet }
-          db.modules.push(mod)
+          result.skipped_rows++
+          row.final = 'SKIPPED'
+          continue
         }
         moduleId = mod.id
       }
@@ -785,18 +795,11 @@ export function createMockDataSource(
       }
       if (row.status !== 'VALID') continue
       const v = row.values
-      let mod = db.modules.find(
+      // Only Fitur recorded in Pengembangan (ADR 0030); the preview held the other rows.
+      const mod = db.modules.find(
         (m) => m.projectId === job.projectId && m.module_code === v.module_code,
       )
-      if (!mod) {
-        mod = {
-          id: newId(),
-          projectId: job.projectId,
-          module_code: v.module_code as string,
-          name: v.module_code as string,
-        }
-        db.modules.push(mod)
-      }
+      if (!mod) continue
       if (
         v.suite_name &&
         !suites.some((s) => s.projectId === job.projectId && s.name === v.suite_name)
@@ -1190,10 +1193,6 @@ export function createMockDataSource(
       scenarios: list.length,
       tested: list.filter((c) => resultsOfCase(c.id) > 0).length,
     })
-    const removes = (test: (cycleId: string | null) => boolean) =>
-      !cases.some(
-        (c) => c.case_status === 'ARCHIVED' || !test(c.cycleId ?? null) || resultsOfCase(c.id) > 0,
-      ) && !links.some((cycleId) => !test(cycleId))
     const inScope = scopeTest(scope)
     const others = new Map<string, string | null>()
     for (const cycleId of [...visible.map((c) => c.cycleId ?? null), ...links]) {
@@ -1209,7 +1208,6 @@ export function createMockDataSource(
       })),
       problems: db.defects.filter((d) => d.projectId === projectId && d.moduleId === moduleId)
         .length,
-      removes_feature: { here: removes(inScope), everywhere: removes(scopeTest('all')) },
     }
   }
   const phaseContentsOf = (projectId: string, cycleId: string) => {
@@ -1759,6 +1757,10 @@ export function createMockDataSource(
         if (db.modules.some((m) => m.projectId === p.id && m.module_code === moduleCode)) {
           fail(409, 'CONFLICT', 'module_code', 'Already used')
         }
+        const sameName = db.modules.find(
+          (m) => m.projectId === p.id && featureNameKey(m.name) === featureNameKey(input.name),
+        )
+        if (sameName) fail(409, 'CONFLICT', 'name', `Already recorded as ${sameName.module_code}`)
         const created = {
           id: newId(),
           projectId: p.id,
@@ -1789,6 +1791,17 @@ export function createMockDataSource(
         ) {
           fail(409, 'CONFLICT', 'module_code', 'Already used')
         }
+        const nextName = parsed.data.name
+        const sameName =
+          nextName === undefined
+            ? undefined
+            : db.modules.find(
+                (x) =>
+                  x.projectId === p.id &&
+                  x.id !== target.id &&
+                  featureNameKey(x.name) === featureNameKey(nextName),
+              )
+        if (sameName) fail(409, 'CONFLICT', 'name', `Already recorded as ${sameName.module_code}`)
         if (nextCode) target.module_code = nextCode
         if (parsed.data.name !== undefined) target.name = parsed.data.name
         return { id: target.id, module_code: target.module_code, name: target.name }
@@ -3353,19 +3366,13 @@ export function createMockDataSource(
         requireRole(p.id, 'module.manage')
         return featureContentsOf(p.id, moduleId, scope)
       }),
-    deleteModule: (code, moduleId, scope, problemsTo) =>
+    // Out of one Fase or every Fase; the Fitur stays in Pengembangan (ADR 0030).
+    deleteModule: (code, moduleId, scope) =>
       delay((): FeatureDeletedDto => {
         const p = project(code)
         requireRole(p.id, 'module.manage')
         const feature =
           db.modules.find((m) => m.id === moduleId && m.projectId === p.id) ?? notFound()
-        if (
-          problemsTo &&
-          (problemsTo === moduleId ||
-            !db.modules.some((m) => m.id === problemsTo && m.projectId === p.id))
-        ) {
-          fail(422, 'VALIDATION_ERROR', 'problems_to', 'Feature not found in this project')
-        }
         const inScope = scopeTest(scope)
         const uatIds = new Set(
           db.runCases
@@ -3373,11 +3380,7 @@ export function createMockDataSource(
             .map((rc) => rc.runId)
             .filter((runId) => db.runs.some((r) => r.id === runId && r.kind !== 'ROUTINE')),
         )
-        const out: FeatureDeletedDto = {
-          deleted_scenarios: 0,
-          archived_scenarios: 0,
-          feature_removed: false,
-        }
+        const out: FeatureDeletedDto = { deleted_scenarios: 0, archived_scenarios: 0 }
         for (const c of db.cases.filter((x) => x.projectId === p.id && x.moduleId === feature.id)) {
           if (c.case_status === 'ARCHIVED' || !inScope(c.cycleId ?? null)) continue
           const done = removeCase(p.id, c.id, true)
@@ -3401,20 +3404,6 @@ export function createMockDataSource(
           for (const t of db.tables.filter((x) => x.runId === runId)) {
             t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
           }
-        }
-        const stillUsed =
-          db.cases.some((c) => c.moduleId === feature.id) ||
-          db.phaseFeatures.some((f) => f.moduleId === feature.id)
-        if (!stillUsed) {
-          for (const d of db.defects) {
-            if (d.projectId === p.id && d.moduleId === feature.id) d.moduleId = problemsTo ?? null
-          }
-          keep(db.uatFeatures, (f) => f.moduleId !== feature.id)
-          keep(db.featurePeople, (f) => f.moduleId !== feature.id)
-          for (const t of db.tables) t.moduleIds = t.moduleIds.filter((id) => id !== feature.id)
-          keep(db.devItemFeatures, (l) => l.moduleId !== feature.id)
-          keep(db.modules, (m) => m.id !== feature.id)
-          out.feature_removed = true
         }
         return out
       }),
@@ -3658,8 +3647,6 @@ export function createMockDataSource(
         keep(db.files, (f) => f.projectId !== p.id)
         keep(db.bugReporting, (b) => b.projectId !== p.id)
         keep(db.shortLinks, (l) => l.projectId !== p.id)
-        const rows = new Set(db.devItems.filter((d) => d.projectId === p.id).map((d) => d.id))
-        keep(db.devItemFeatures, (l) => !rows.has(l.itemId))
         keep(db.devItems, (d) => d.projectId !== p.id)
         keep(suites, (s) => s.projectId !== p.id)
         keep(db.projects, (x) => x.id !== p.id)

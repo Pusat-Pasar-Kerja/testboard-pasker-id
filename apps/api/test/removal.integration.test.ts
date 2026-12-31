@@ -119,15 +119,11 @@ describe('a feature', () => {
       here: { scenarios: 2, tested: 1 },
       everywhere: { scenarios: 3, tested: 1 },
       other_phases: [{ id: two, title: 'Fase Fitur 2' }],
-      removes_feature: { here: false, everywhere: false },
+      problems: 0,
     })
 
     const done = await lead.delete(`${P()}/modules/${id}?scope=${one}`)
-    expect(done.json).toEqual({
-      deleted_scenarios: 1,
-      archived_scenarios: 1,
-      feature_removed: false,
-    })
+    expect(done.json).toEqual({ deleted_scenarios: 1, archived_scenarios: 1 })
     expect((await lead.get(`${P()}/test-cases/${untested}`)).status).toBe(404)
     expect((await lead.get(`${P()}/test-cases/${tested}`)).json.case_status).toBe('ARCHIVED')
     expect((await lead.get(`${P()}/test-cases/${elsewhere}`)).json.case_status).toBe('READY')
@@ -137,7 +133,7 @@ describe('a feature', () => {
     expect(after.phases.find((p: { id: string }) => p.id === two).features).toHaveLength(1)
   })
 
-  it('goes completely when nothing uses it any more; its problems move along', async () => {
+  it('leaves its last Fase but stays in Pengembangan with its problems (ADR 0030)', async () => {
     const fase = await phase('FTR-3', 'Fase Fitur 3')
     const keep = await lead.post(`${P()}/modules`, { module_code: 'TETAP', name: 'Fitur tetap' })
     await scenario('PINDAH', 'Satu-satunya skenario', fase)
@@ -148,20 +144,53 @@ describe('a feature', () => {
       evidence: [await lead.proof(project.code)],
     })
     const contents = (await lead.get(`${P()}/modules/${id}/contents?scope=${fase}`)).json
-    expect(contents).toMatchObject({
+    expect(contents).toEqual({
+      here: { scenarios: 1, tested: 0 },
+      everywhere: { scenarios: 1, tested: 0 },
+      other_phases: [],
       problems: 1,
-      removes_feature: { here: true, everywhere: true },
     })
-    expect((await lead.delete(`${P()}/modules/${id}?scope=${fase}&problems_to=${id}`)).status).toBe(
-      422,
-    )
 
-    const done = await lead.delete(`${P()}/modules/${id}?scope=${fase}&problems_to=${keep.json.id}`)
-    expect(done.json).toMatchObject({ deleted_scenarios: 1, feature_removed: true })
+    const done = await lead.delete(`${P()}/modules/${id}?scope=${fase}`)
+    expect(done.json).toEqual({ deleted_scenarios: 1, archived_scenarios: 0 })
+    // Still recorded: it waits in "Belum Masuk Fase" with its problem.
+    expect(await moduleId('PINDAH')).toBe(id)
+    const loose = (await tree()).unassigned.features.find(
+      (f: { module: { module_code: string } }) => f.module.module_code === 'PINDAH',
+    )
+    expect(loose).toMatchObject({ scenarios: 0, problems: 1 })
+    expect((await lead.get(`${P()}/defects/${bug.json.id}`)).json.module).toMatchObject({
+      module_code: 'PINDAH',
+    })
+
+    // Only "Hapus Fitur" in Pengembangan takes it away; its problems move to the chosen Fitur.
+    const gone = await lead.delete(`${P()}/development/features/${id}?problems_to=${keep.json.id}`)
+    expect(gone.status).toBe(204)
     expect(await moduleId('PINDAH')).toBeUndefined()
     expect((await lead.get(`${P()}/defects/${bug.json.id}`)).json.module).toMatchObject({
       module_code: 'TETAP',
     })
+  })
+
+  it('takes no name another feature already has', async () => {
+    const twin = await lead.post(`${P()}/modules`, {
+      module_code: 'TETAP2',
+      name: ' fitur  TETAP ',
+    })
+    expect(twin.status).toBe(409)
+    expect(twin.json.error.details).toEqual([
+      { field: 'name', message: 'Already recorded as TETAP' },
+    ])
+    const other = await lead.post(`${P()}/modules`, { module_code: 'LAIN', name: 'Fitur lain' })
+    const renamed = await lead.patch(`${P()}/modules/${other.json.id}`, { name: 'Fitur Tetap' })
+    expect(renamed.status).toBe(409)
+    expect(renamed.json.error.details).toEqual([
+      { field: 'name', message: 'Already recorded as TETAP' },
+    ])
+    // Its own name in other letters is fine.
+    const same = await lead.patch(`${P()}/modules/${other.json.id}`, { name: 'Fitur Lain' })
+    expect(same.status).toBe(200)
+    expect(same.json.name).toBe('Fitur Lain')
   })
 
   it('keeps a UAT that tested it exactly as it was', async () => {
@@ -181,11 +210,8 @@ describe('a feature', () => {
     })
 
     const done = await lead.delete(`${P()}/modules/${id}?scope=all`)
-    expect(done.json).toMatchObject({
-      deleted_scenarios: 1,
-      archived_scenarios: 1,
-      feature_removed: false,
-    })
+    expect(done.json).toEqual({ deleted_scenarios: 1, archived_scenarios: 1 })
+    expect(await moduleId('GIG')).toBe(id)
     const after = (await lead.get(`${P()}/uats/${uat.id}`)).json
     expect(after).toMatchObject({ features: 1, progress: { total: 1, passed: 1 } })
   })

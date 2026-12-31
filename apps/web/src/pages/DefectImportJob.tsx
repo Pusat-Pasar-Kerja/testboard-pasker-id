@@ -26,7 +26,9 @@ import { useToast } from '../components/ui/toast-context'
 import { useCycles } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { apiErrorText } from '../lib/api-errors'
+import { heldFromSheets } from '../lib/development'
 import { useDataSource } from '../services/use-data-source'
+import { HeldFeatures, RecordHeldDialog } from '../components/development/HeldFeatures'
 import { RowsList } from './ImportJobPage'
 import { ImportStatusBadge } from './ImportsPage'
 
@@ -262,6 +264,7 @@ export function DefectImportJob({ job }: { job: ImportJobDto }) {
   const [stale, setStale] = useState(job.status_code === 'UPLOADED')
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<'apply' | 'cancel' | null>(null)
+  const [recording, setRecording] = useState(false)
   const editable = job.status_code === 'UPLOADED' || job.status_code === 'PREVIEW'
   const done = ['COMPLETED', 'PARTIAL', 'FAILED'].includes(job.status_code)
   const preview = job.defect_preview
@@ -322,6 +325,17 @@ export function DefectImportJob({ job }: { job: ImportJobDto }) {
 
   return (
     <>
+      {recording && preview && (
+        <RecordHeldDialog
+          code={code}
+          held={heldFromSheets(preview.new_modules, draft.sheets, job.source_format)}
+          onClose={() => setRecording(false)}
+          onRecorded={() => {
+            setRecording(false)
+            check.mutate()
+          }}
+        />
+      )}
       <PageHeader
         title={job.original_filename}
         crumbs={[
@@ -458,10 +472,12 @@ export function DefectImportJob({ job }: { job: ImportJobDto }) {
                     {preview.images.total > 0 &&
                       ` · ${t('defectImport.imageCount', { auto: preview.images.auto, total: preview.images.total })}`}
                   </p>
-                  {preview.new_modules.length > 0 && (
-                    <p className="text-xs text-ink-muted">
-                      {t('pages.importJob.newModules', { list: preview.new_modules.join(', ') })}
-                    </p>
+                  {editable && (
+                    <HeldFeatures
+                      code={code}
+                      held={heldFromSheets(preview.new_modules, draft.sheets, job.source_format)}
+                      onRecord={() => setRecording(true)}
+                    />
                   )}
                   <ValueMap
                     title={t('defectImport.statusMap')}

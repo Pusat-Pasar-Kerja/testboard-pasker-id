@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '../../services/api-client'
 import { apiErrorText } from '../../lib/api-errors'
 import type { UploadOptions } from '../../services/data-source'
+import { HeldFeatures, RecordHeldDialog } from '../development/HeldFeatures'
 import { FormAlert } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
 
@@ -50,6 +51,7 @@ function useReason() {
  * it is at that moment.
  */
 export function ImportDialog({
+  code,
   open,
   title,
   intro,
@@ -60,6 +62,8 @@ export function ImportDialog({
   onDone,
   onClose,
 }: {
+  /** The project, for the Fitur an import holds (ADR 0030); none for account imports. */
+  code?: string
   open: boolean
   title: string
   intro: string
@@ -80,6 +84,7 @@ export function ImportDialog({
   const [outcome, setOutcome] = useState<TransferOutcome | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [showUnchanged, setShowUnchanged] = useState(false)
+  const [recording, setRecording] = useState(false)
 
   const errorText = (error: unknown) => {
     if (error instanceof ApiClientError) {
@@ -109,6 +114,7 @@ export function ImportDialog({
   })
 
   const reset = () => {
+    setRecording(false)
     setFile(null)
     setShown(null)
     setOutcome(null)
@@ -147,6 +153,21 @@ export function ImportDialog({
     )
   }
 
+  // Shown in place of the preview, never on top of it (one dialog at a time).
+  if (shown && recording && code) {
+    return (
+      <RecordHeldDialog
+        code={code}
+        held={shown.held_features}
+        onClose={() => setRecording(false)}
+        onRecorded={() => {
+          setRecording(false)
+          if (file) check.mutate(file)
+        }}
+      />
+    )
+  }
+
   if (shown) {
     const changes = shown.counts.CREATE + shown.counts.UPDATE
     const rows = shown.rows.filter((row) => showUnchanged || row.action !== 'UNCHANGED')
@@ -156,7 +177,7 @@ export function ImportDialog({
         title={title}
         description={t('transfer.previewNote')}
         submitLabel={run.isPending ? t('transfer.applying') : t('transfer.apply')}
-        busy={run.isPending}
+        busy={run.isPending || check.isPending}
         onSubmit={() => {
           setProblem(null)
           if (changes === 0) return setProblem(t('transfer.nothing'))
@@ -189,6 +210,14 @@ export function ImportDialog({
         </ul>
         {shown.files.linked + shown.files.uploaded + shown.files.missing > 0 && (
           <p className="text-sm text-ink-muted">{t('transfer.files', { ...shown.files })}</p>
+        )}
+        {code && shown.held_features.length > 0 && (
+          <HeldFeatures
+            code={code}
+            held={shown.held_features}
+            heldRows={shown.held_features.reduce((sum, f) => sum + f.rows, 0)}
+            onRecord={() => setRecording(true)}
+          />
         )}
         <label className="flex items-center gap-2 text-sm">
           <input

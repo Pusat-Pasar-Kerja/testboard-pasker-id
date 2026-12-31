@@ -26,7 +26,7 @@ Copied from the ai-mind-bank v4.7.0._
 
 ## 1. Tentang Proyek / About the Project
 
-- **Apa / What:** alat UAT dan bug tracking Pusat Pasar Kerja (Kemnaker): Pengembangan (induk Fitur dari workbook progres), Fase › Fitur › Skenario, UAT untuk acara uji bersama, Bug Reporting, halaman publik / UAT and bug tracking for Pusat Pasar Kerja
+- **Apa / What:** alat UAT dan bug tracking Pusat Pasar Kerja (Kemnaker): Pengembangan (semua Fitur dicatat di sini dulu, dengan progres dari workbook tim), Fase › Fitur › Skenario, UAT untuk acara uji bersama, Bug Reporting, halaman publik / UAT and bug tracking for Pusat Pasar Kerja
 - **Live:** https://paskerid.kemnaker.go.id/testboard/ · **Repo:** Pusat-Pasar-Kerja/testboard-pasker-id (publik / public)
 - **Pemilik / Owner:** Pemilik produk di Pusat Pasar Kerja / the product owner at Pusat Pasar Kerja
 - **Pembaca / Readers:** Admin dan Super Admin (tim Pasker), Pengguna UAT, peserta meja (kartu QR, banyak yang lanjut usia), publik, pimpinan / admins, UAT users, table participants, the public, leaders

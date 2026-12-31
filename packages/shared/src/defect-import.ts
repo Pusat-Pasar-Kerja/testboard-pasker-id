@@ -220,6 +220,7 @@ export interface DefectImportPreview {
   statuses: LabelCount<DefectStatus | 'SKIP'>[]
   severities: LabelCount<DefectSeverity>[]
   priorities: LabelCount<DefectPriority>[]
+  /** Fitur codes not recorded in Pengembangan yet; their rows are held (ADR 0030). */
   new_modules: string[]
   images: { total: number; auto: number; review: ImportImage[] }
 }
@@ -427,6 +428,19 @@ export function planDefectRows(
     }
   }
 
+  // A Fitur that is not recorded in Pengembangan holds its rows (ADR 0030).
+  for (const row of rows) {
+    const module = row.values.module_code
+    if (row.status !== 'VALID' || !module || knownModules.has(module)) continue
+    row.status = 'ERROR'
+    row.issues.push({
+      field: 'module_code',
+      level: 'error',
+      code: 'FEATURE_NOT_RECORDED',
+      value: module,
+    })
+  }
+
   // A bug code that already exists (e.g. imported before) or appears twice is not re-created.
   const firstByCode = new Map<string, PreparedDefectRow>()
   for (const row of rows) {
@@ -476,12 +490,11 @@ export function planDefectRows(
     ),
     new_modules: [
       ...new Set(
-        rows
-          .filter((r) => r.status === 'VALID' && r.values.module_code)
-          .map((r) => r.values.module_code as string)
-          .filter((code) => !knownModules.has(code)),
+        rows.flatMap((r) =>
+          r.issues.filter((i) => i.code === 'FEATURE_NOT_RECORDED').map((i) => i.value as string),
+        ),
       ),
-    ],
+    ].sort(),
     images: {
       total: images.length,
       auto: images.filter((i) => i.state === 'AUTO' || i.state === 'ASSIGNED').length,

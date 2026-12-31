@@ -56,7 +56,8 @@ const words = (id, en) => ({ id, en })
  * are followed inside the page, so the demo keeps its state): `wait` for text, `follow` or
  * `click` by text, `followFirst` by selector, `type` into the focused field, `pause` in
  * milliseconds. `then` opens another address made from the current one; `ready` is text that
- * must be on screen; `scroll` brings that text into view; `clip` keeps only one element.
+ * must be on screen; `scroll` brings that text into view (to the middle, or just under the page
+ * header with `scrollTo: 'top'`); `clip` keeps only one element.
  */
 const SHOTS = [
   {
@@ -156,26 +157,37 @@ const SHOTS = [
   {
     name: 'pengembangan-tambah',
     view: DESKTOP,
-    path: `${P}/pengembangan?baru=1`,
-    ready: words('Tambah Modul Pengembangan', 'Add a Development Module'),
+    path: `${P}/pengembangan?baru=fitur`,
+    ready: words('Terisi otomatis dari namanya', 'Filled in from the name'),
   },
   {
-    name: 'pengembangan-modul',
-    view: DESKTOP,
-    path: `${P}/pengembangan`,
-    steps: [{ follow: words('DEMO-DEV-002', 'DEMO-DEV-002'), in: 'main' }],
-    ready: words('Fitur Terkait', 'Linked Features'),
-  },
-  {
+    // A Fitur with two progress rows (Fase 1 and Fase 2 of the workbook): its newest row,
+    // DEMO-DEV-008, opens the Fitur page with the progress box above the scenarios.
     name: 'pengembangan-fitur',
     view: DESKTOP,
     path: `${P}/pengembangan`,
+    steps: [{ follow: words('DEMO-DEV-008', 'DEMO-DEV-008'), in: 'main' }],
+    ready: words('Baris Sebelumnya', 'Earlier Rows'),
+  },
+  {
+    name: 'pengembangan-fase',
+    view: DESKTOP,
+    path: `${P}/fase`,
     steps: [
-      { follow: words('DEMO-DEV-001', 'DEMO-DEV-001'), in: 'main' },
-      { wait: words('Fitur Terkait', 'Linked Features') },
-      { click: words('Atur Fitur', 'Manage Features') },
+      { follow: words('Siklus UAT 1 - 2026', 'Siklus UAT 1 - 2026'), in: 'main' },
+      { wait: words('Autentikasi', 'Autentikasi') },
+      { click: words('Masukkan Fitur', 'Add Features') },
     ],
-    ready: words('fitur dipilih', 'chosen'),
+    ready: words('Fitur dari Pengembangan', 'Features from Development'),
+  },
+  {
+    name: 'pengembangan-publik',
+    view: DESKTOP,
+    path: '/publik',
+    ready: words('Progres Pengembangan', 'Development Progress'),
+    // The heading at the top, so the list of Fitur under the tiles is in the picture too.
+    scroll: words('Progres Pengembangan', 'Development Progress'),
+    scrollTo: 'top',
   },
   {
     name: 'publik',
@@ -528,6 +540,22 @@ const scrollToText = (text) => `(() => {
   return false
 })()`
 
+/** Text brought just under the sticky page header, so what follows it fills the picture. */
+const scrollTextToTop = (text) => `(() => {
+  const want = ${js(text)}.trim().toLowerCase()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    if ((walker.currentNode.textContent || '').trim().toLowerCase() === want) {
+      const header = document.querySelector('body header')
+      const edge = header ? header.getBoundingClientRect().bottom : 0
+      const top = walker.currentNode.parentElement.getBoundingClientRect().top
+      window.scrollBy({ top: Math.round(top - edge - 32), behavior: 'instant' })
+      return true
+    }
+  }
+  return false
+})()`
+
 /**
  * After a scroll, no line may sit half under the sticky page header: the page moves down until
  * the cut text shows whole, with a little room under the header.
@@ -620,7 +648,8 @@ async function photograph(cdp, dir, shot, locale) {
     await waitFor(cdp, sessionId, hasText(shot.ready[locale]), `"${shot.ready[locale]}"`)
     if (shot.scroll) {
       const text = shot.scroll[locale]
-      await waitFor(cdp, sessionId, scrollToText(text), `"${text}" to scroll to`)
+      const scroll = shot.scrollTo === 'top' ? scrollTextToTop(text) : scrollToText(text)
+      await waitFor(cdp, sessionId, scroll, `"${text}" to scroll to`)
       await sleep(300)
       await evaluate(cdp, sessionId, ALIGN_TOP)
     }
@@ -684,11 +713,12 @@ const unknown = only.filter((name) => !SHOTS.some((shot) => shot.name === name))
 if (unknown.length) throw new Error(`unknown picture: ${unknown.join(', ')}`)
 const wanted = only.length ? SHOTS.filter((shot) => only.includes(shot.name)) : SHOTS
 
-// Sizes of pictures this run does not take stay as they were.
+// Sizes of pictures this run does not take stay as they were. A one-word name is written without
+// quotes (see the end of this script), so the quotes are optional here.
 const previous = existsSync(manifestFile) ? readFileSync(manifestFile, 'utf8') : ''
 const sizes = {}
 for (const match of previous.matchAll(
-  /'([a-z-]+)': \{ id: \{ width: (\d+), height: (\d+) \}, en: \{ width: (\d+), height: (\d+) \} \}/g,
+  /'?([a-z-]+)'?: \{ id: \{ width: (\d+), height: (\d+) \}, en: \{ width: (\d+), height: (\d+) \} \}/g,
 )) {
   sizes[match[1]] = {
     id: { width: +match[2], height: +match[3] },

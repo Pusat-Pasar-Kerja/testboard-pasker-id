@@ -41,9 +41,30 @@ describe('import wizard (TB-IMP-001)', () => {
     const preview = (await screen.findByRole('heading', { name: 'Pratinjau' })).closest(
       'section',
     ) as HTMLElement
-    expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('1')
-    expect(within(preview).getByText('Tidak valid').nextSibling).toHaveTextContent('1')
+    // WIZ is not recorded in Pengembangan yet: its rows wait until it is (ADR 0030).
+    expect(await within(preview).findByText('Ada Fitur yang Belum Tercatat')).toBeVisible()
+    const held = within(preview).getByRole('list', { name: 'Fitur yang Belum Tercatat' })
+    expect(within(held).getByText('WIZ')).toBeInTheDocument()
+    expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('0')
     expect(await screen.findByText(/Hasil yang Diharapkan: wajib diisi/)).toBeInTheDocument()
+    await user.click(within(preview).getByRole('button', { name: 'Catat di Pengembangan' }))
+    const record = await screen.findByRole('dialog', { name: 'Catat Fitur di Pengembangan' })
+    const name = within(record).getByLabelText(/^Nama Fitur WIZ/)
+    expect(name).toHaveValue('WIZ')
+    await user.clear(name)
+    await user.type(name, 'Formulir Pendaftaran')
+    await user.click(within(record).getByRole('button', { name: 'Catat 1 Fitur' }))
+    expect(
+      await screen.findByText('1 Fitur dicatat di Pengembangan. Berkas diperiksa lagi.'),
+    ).toBeInTheDocument()
+    expect(db.modules.find((m) => m.module_code === 'WIZ')).toMatchObject({
+      name: 'Formulir Pendaftaran',
+    })
+    await waitFor(() =>
+      expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('1'),
+    )
+    expect(within(preview).queryByText('Ada Fitur yang Belum Tercatat')).toBeNull()
+    expect(within(preview).getByText('Tidak valid').nextSibling).toHaveTextContent('1')
 
     await user.click(within(preview).getByRole('button', { name: 'Terapkan Impor' }))
     const dialog = await screen.findByRole('alertdialog')
@@ -63,6 +84,9 @@ describe('import wizard (TB-IMP-001)', () => {
   it('migrates old results into a run when asked', async () => {
     const user = userEvent.setup()
     const { db, dataSource } = withDb()
+    await dataSource.recordDevFeatures('DEMO-KARIR', {
+      features: [{ module_code: 'OLD', name: 'Fitur Lama' }],
+    })
     renderRoute(`${P}/imports`, { dataSource })
     await user.upload(
       await screen.findByLabelText('Pilih File'),

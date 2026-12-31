@@ -2,6 +2,40 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.11.0] - 2026-12-31
+
+Pengembangan kini memakai Fitur yang sama dengan Fase: setiap Fitur proyek dicatat di Pengembangan lebih dulu, lalu dimasukkan ke satu atau beberapa Fase. Ada satu migration (`0023`) yang menambah dua kolom dan memasangkan baris progres v1.10.0 dengan Fitur-nya, tanpa menghapus apa pun.
+
+### Diubah
+
+- **Pengembangan memakai Fitur yang sama dengan Fase** (ADR 0030, menggantikan modul di ADR 0029). Urutannya Pengembangan › Fase › UAT › Bug Reporting.
+  - Setiap baris workbook adalah progres milik satu Fitur. Nama yang muncul dua kali (dua rilis) menjadi satu Fitur dengan dua baris, yang terbaru di atas. Tabel dan unduhan tetap memuat setiap baris dengan ID-nya.
+  - Semua Fitur proyek, termasuk yang sudah ada sebelumnya, tercatat di Pengembangan.
+  - Menu kiri: **Pengembangan › Semua Fitur**, lalu satu folder per Phase yang berisi nama Fitur. Fitur tanpa baris progres atau tanpa Phase ada di **Tanpa Fase**.
+  - Nama Fitur membuka halaman Fitur yang sama seperti dari Fase, dengan kotak **Progres Pengembangan** di atas skenarionya: baris terbaru, persentasenya, dan **Baris Sebelumnya**. QA % dan UAT % dihitung dari skenario Fitur itu sendiri. Pengguna membaca halaman yang sama tanpa tombol ubah. Alamat baris dari v1.10.0 dialihkan ke Fitur-nya.
+  - **Tambah Fitur** dan **Tambah Progres** di Pengembangan, serta Ubah dan Hapus untuk setiap baris progres.
+  - Aplikasi memakai kata "Fitur" di mana pun; "Modul" hanya tersisa di judul kolom Excel "Modul/Fitur".
+- **Masukkan Fitur** di halaman Fase (dulu Tambah Fitur): centang Fitur yang sudah tercatat di Pengembangan, atau tekan **Catat Fitur Baru** lalu Fitur itu langsung tercentang. Fitur yang belum tercatat tidak bisa masuk Fase.
+- **Keluarkan dari Fase** (dulu Hapus Fitur di halaman Fase) mengeluarkan folder Fitur dari Fase itu atau dari semua Fase. Skenario yang belum pernah diuji dihapus, yang sudah diuji diarsipkan bersama hasilnya, dan Fitur tetap tercatat di Pengembangan bersama progres dan masalahnya.
+- **Hapus Fitur** kini hanya ada di Pengembangan, untuk Fitur yang tidak ada di Fase mana pun dan tidak punya skenario. Baris progresnya ikut terhapus, dan masalahnya dipindah ke Fitur lain atau menjadi tanpa Fitur.
+- **Impor Workbook Pengembangan** mencocokkan setiap baris dengan Fitur lewat kolom Kode Fitur, lalu lewat namanya (huruf besar-kecil dan spasi tidak dibedakan); ID KH-DEV tetap. Nama yang belum ada menjadi Fitur baru di Belum Masuk Fase dengan kode ID barisnya. Pratinjau menyebut setiap Fitur baru dan setiap nama yang tulisannya berbeda dari Fitur-nya. Unduhan **Pengembangan (Excel)** memakai kolom yang sama ditambah **Kode Fitur**, sehingga mengimpor unduhan kembali tidak mengubah apa pun.
+- **Impor skenario dan impor masalah** menahan baris yang menyebut Fitur yang belum tercatat. Pratinjau mendaftar Fitur itu dengan tombol **Catat di Pengembangan**; setelah dicatat, berkas diperiksa lagi dan baris yang ditahan ikut masuk. Salah ketik tidak pernah menjadi Fitur baru.
+- **Tambah Fitur** dan **Ubah Fitur** menolak nama yang sudah dipakai Fitur lain, juga bila hanya beda huruf besar-kecil atau spasi, dan menyebut kode Fitur pemiliknya.
+
+### Ditambahkan
+
+- **Progres Pengembangan di Beranda publik**, sebelum Ringkasan Semua UAT. Yang tampil hanya Fitur yang saklar **Tampilkan di Publik**-nya menyala (bawaan mati, dan tidak aktif untuk Fitur tanpa baris progres), dengan nama, Fase, Tahap (Daftar Tunggu, Dalam Pengembangan, Sudah Rilis), dan Target Selesai. Persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil. Halaman Pengembangan punya **Tampilkan Semua** dan **Sembunyikan Semua**.
+- Tombol **Lihat Halaman Publik** di bagian bawah panel kiri ruang kerja, yang membuka halaman publik di tab baru.
+- Panduan: bagian Pengembangan ditulis ulang untuk Fitur, dengan langkah Masukkan ke Fase, **Bila Impor Ditahan Dulu**, dan Tampilkan di Halaman Publik, serta gambar baru untuk dialog Masukkan Fitur dan Beranda publik. Semua gambar diambil ulang karena panel kiri kini memuat tombol Lihat Halaman Publik.
+- Untuk developer: tes integrasi menjalankan migration `0023` dua kali pada data berbentuk v1.10.0 dan memastikan hasilnya sama.
+
+### Diperbaiki
+
+- Impor skenario dan impor masalah dari berkas CSV atau JSON, atau dari sheet bernama "Sheet1", tidak lagi menyarankan Fitur berkode CSV atau SHEET1. Sheet yang namanya sama dengan Fitur yang sudah tercatat langsung memakai Fitur itu.
+- Setelah impor skenario dari Excel diterapkan, jumlah di panel kiri (folder Fase dan Belum Masuk Fase) serta QA % dan UAT % di Pengembangan langsung diperbarui, tanpa perlu membuka halaman lain.
+- Catatan di menu Unduh / Impor kini berbunyi "bisa berisi data pribadi, seperti nama dan email", karena tidak setiap unduhan memuat email.
+- Untuk developer: `npm run guide:screenshots -- <nama>` tidak lagi membuang ukuran gambar lain yang bernama satu kata (misalnya `fase`) saat hanya sebagian gambar diambil ulang.
+
 ## [1.10.0] - 2026-12-30
 
 Bagian baru Pengembangan untuk workbook progres tim, Panduan dengan gambar layar, dan bagian Memakai AI di Panduan untuk yang sudah masuk. Ada satu migration (`0022`) yang hanya menambah dua tabel.

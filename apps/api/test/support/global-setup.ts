@@ -10,7 +10,8 @@ export const TEST_DATABASE = 'testboard_test'
 
 const repoRoot = new URL('../../../../', import.meta.url)
 
-function readCnf(): Record<string, string> {
+/** The local root client settings (never printed): also used by the migration tests. */
+export function readCnf(): Record<string, string> {
   const file = new URL('.local-db/root-client.cnf', repoRoot)
   if (!existsSync(file)) throw new Error('Local database not initialised. Run: npm run db:init')
   const values: Record<string, string> = {}

@@ -13,8 +13,9 @@ export const GUIDE_SHOTS = {
   masalah: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   pengembangan: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   'pengembangan-tambah': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
-  'pengembangan-modul': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   'pengembangan-fitur': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
+  'pengembangan-fase': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
+  'pengembangan-publik': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   publik: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   pengguna: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
 } as const

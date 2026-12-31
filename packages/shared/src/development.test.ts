@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import { isNamedSheet, suggestSheetFeature } from './import.js'
 import {
+  compareNewestRows,
   devCodeFromText,
+  devFeatureRecordSchema,
   devItemCode,
-  devItemCreateSchema,
   devPercent,
   devPhaseGroups,
+  devRowCreateSchema,
   devTargetText,
+  featureNameKey,
   nextDevCode,
   parseDevDate,
   parseDevPercent,
-  sumDevTests,
-  type DevItemFeatureDto,
+  type DevFeatureDto,
+  type DevRowDto,
+  type DevTests,
 } from './development.js'
 import { emptyCounts, type ResultCounts } from './workshop.js'
 
@@ -64,56 +69,66 @@ describe('workbook cells', () => {
   })
 
   it('stores the code in capitals and an empty optional field as nothing', () => {
-    const parsed = devItemCreateSchema.parse({
+    const parsed = devRowCreateSchema.parse({
+      module_id: '7',
       code: 'kh-dev-030',
-      title: ' Kalender Bursa Kerja ',
       phase_label: '  ',
-      stage: 'BACKLOG',
-      status: 'TODO',
       progress_pct: 33.333,
     })
     expect(parsed).toMatchObject({
+      module_id: '7',
       code: 'KH-DEV-030',
-      title: 'Kalender Bursa Kerja',
       phase_label: null,
+      stage: 'BACKLOG',
+      status: 'TODO',
       progress_pct: 33.33,
     })
+  })
+
+  it('records a new Fitur with its code in capitals and its name trimmed', () => {
+    const parsed = devFeatureRecordSchema.parse({
+      features: [{ module_code: 'kh-dev-015', name: ' Kalender Bursa Kerja ' }],
+    })
+    expect(parsed.features[0]).toMatchObject({
+      module_code: 'KH-DEV-015',
+      name: 'Kalender Bursa Kerja',
+    })
+    expect(() => devFeatureRecordSchema.parse({ features: [] })).toThrow()
   })
 })
 
 describe('QA % and UAT %', () => {
-  const feature = (scenarios: number, qa: ResultCounts, uat: ResultCounts): DevItemFeatureDto => ({
-    module: { id: '1', module_code: 'AUTH', name: 'Autentikasi' },
+  const tests = (scenarios: number, qa: ResultCounts, uat: ResultCounts): DevTests => ({
     scenarios,
     qa,
     uat,
-    phases: [],
   })
 
-  it('shows the typed number until the linked features have a result of that kind', () => {
-    const tests = sumDevTests([feature(6, counts({ total: 6 }), counts({ total: 6 }))])
-    expect(devPercent({ qa_pct: 90, uat_pct: null, tests }, 'qa')).toEqual({
+  it("shows the team's number until the Fitur has a result of that kind", () => {
+    const t = tests(6, counts({ total: 6 }), counts({ total: 6 }))
+    expect(devPercent({ qa_pct: 90, uat_pct: null }, t, 'qa')).toEqual({
       value: 90,
       auto: false,
       passed: 0,
       total: 0,
     })
-    expect(devPercent({ qa_pct: 90, uat_pct: null, tests }, 'uat').value).toBeNull()
+    expect(devPercent({ qa_pct: 90, uat_pct: null }, t, 'uat').value).toBeNull()
+    expect(devPercent(null, t, 'qa').value).toBeNull()
   })
 
   it('works it out from the latest results once there is one: passed out of all scenarios', () => {
-    const tests = sumDevTests([
-      feature(6, counts({ total: 6 }), counts({ total: 6, tried: 5, passed: 4, failed: 1 })),
-      feature(4, counts({ total: 4, tried: 1, passed: 1 }), counts({ total: 4 })),
-    ])
-    expect(tests.scenarios).toBe(10)
-    expect(devPercent({ qa_pct: 100, uat_pct: 0, tests }, 'uat')).toEqual({
+    const t = tests(
+      10,
+      counts({ total: 10, tried: 1, passed: 1 }),
+      counts({ total: 10, tried: 5, passed: 4, failed: 1 }),
+    )
+    expect(devPercent({ qa_pct: 100, uat_pct: 0 }, t, 'uat')).toEqual({
       value: 40,
       auto: true,
       passed: 4,
       total: 10,
     })
-    expect(devPercent({ qa_pct: 100, uat_pct: 0, tests }, 'qa')).toEqual({
+    expect(devPercent({ qa_pct: 100, uat_pct: 0 }, t, 'qa')).toEqual({
       value: 10,
       auto: true,
       passed: 1,
@@ -121,27 +136,97 @@ describe('QA % and UAT %', () => {
     })
   })
 
-  it('never divides by zero: features without scenarios keep the typed number', () => {
-    const tests = sumDevTests([feature(0, counts({ tried: 1 }), counts({}))])
-    expect(devPercent({ qa_pct: 50, uat_pct: 20, tests }, 'qa')).toMatchObject({
+  it('never divides by zero: a Fitur without scenarios keeps the typed number', () => {
+    const t = tests(0, counts({ tried: 1 }), counts({}))
+    expect(devPercent({ qa_pct: 50, uat_pct: 20 }, t, 'qa')).toMatchObject({
       value: 50,
       auto: false,
     })
   })
 })
 
+const row = (code: string, phase: string | null, last: string | null = null): DevRowDto => ({
+  id: code,
+  module_id: '1',
+  code,
+  phase_label: phase,
+  release_label: null,
+  product_owner: null,
+  priority: null,
+  stage: 'BACKLOG',
+  status: 'TODO',
+  progress_pct: null,
+  dev_pct: null,
+  qa_pct: null,
+  uat_pct: null,
+  target_text: null,
+  follow_up: null,
+  last_update_on: last,
+  updated_at: '2026-12-30T00:00:00.000Z',
+})
+
+const feature = (id: string, name: string, rows: DevRowDto[]): DevFeatureDto => ({
+  module: { id, module_code: `F${id}`, name, description: null },
+  dev_public: false,
+  rows,
+  tests: { scenarios: 0, qa: emptyCounts(), uat: emptyCounts() },
+  phases: [],
+})
+
 describe('the menu groups', () => {
-  it('orders the Phases as people count them, rows without one last', () => {
+  it('orders the Phases as people count them; a Fitur without a row or Phase sits last', () => {
     const groups = devPhaseGroups([
-      { code: 'KH-DEV-010', phase_label: 'Fase 10' },
-      { code: 'KH-DEV-003', phase_label: null },
-      { code: 'KH-DEV-002', phase_label: 'Fase 2' },
-      { code: 'KH-DEV-001', phase_label: ' Fase 2 ' },
+      feature('1', 'Lowongan', [row('KH-DEV-010', 'Fase 10')]),
+      feature('2', 'Autentikasi', []),
+      feature('3', 'Kalender', [row('KH-DEV-002', 'Fase 2'), row('KH-DEV-007', ' Fase 2 ')]),
+      feature('4', 'Konsol Admin', [row('KH-DEV-001', 'Fase 2'), row('KH-DEV-003', null)]),
     ])
-    expect(groups.map((g) => [g.label, g.items.map((i) => i.code)])).toEqual([
-      ['Fase 2', ['KH-DEV-001', 'KH-DEV-002']],
-      ['Fase 10', ['KH-DEV-010']],
-      [null, ['KH-DEV-003']],
+    expect(groups.map((g) => [g.label, g.features.map((f) => f.module.name)])).toEqual([
+      ['Fase 2', ['Konsol Admin', 'Kalender']],
+      ['Fase 10', ['Lowongan']],
+      [null, ['Autentikasi']],
     ])
+  })
+})
+
+describe('the rows of one Fitur', () => {
+  it('puts the newest first: the latest update, then the latest edit, then the higher ID', () => {
+    const rows = [
+      row('KH-DEV-005', 'Fase 2', '2026-07-06'),
+      row('KH-DEV-007', 'Fase 2', '2026-09-24'),
+      row('KH-DEV-009', 'Fase 2', null),
+    ].sort(compareNewestRows)
+    expect(rows.map((r) => r.code)).toEqual(['KH-DEV-007', 'KH-DEV-005', 'KH-DEV-009'])
+    const same = [row('KH-DEV-006', 'Fase 2'), row('KH-DEV-008', 'Fase 2')].sort(compareNewestRows)
+    expect(same.map((r) => r.code)).toEqual(['KH-DEV-008', 'KH-DEV-006'])
+  })
+
+  it('finds a Fitur by name without minding upper and lower case or spaces', () => {
+    expect(featureNameKey('  Kalender   Bursa KERJA ')).toBe(featureNameKey('kalender bursa kerja'))
+    expect(featureNameKey('Konsol Admin')).not.toBe(featureNameKey('Konsol Admins'))
+  })
+})
+
+describe('the Fitur an import sheet stands for (ADR 0030)', () => {
+  const recorded = [
+    { module_code: 'LOKER', name: 'Lowongan Kerja' },
+    { module_code: 'PROFIL', name: 'Profil Pencari Kerja' },
+  ]
+
+  it('picks a recorded Fitur by its name or by the code made from the sheet name', () => {
+    expect(suggestSheetFeature('  lowongan  kerja ', 'XLSX', recorded)).toBe('LOKER')
+    expect(suggestSheetFeature('Profil', 'XLSX', recorded)).toBe('PROFIL')
+    expect(suggestSheetFeature('Lowongan Kerja', 'CSV', recorded)).toBe('LOKER')
+  })
+
+  it('suggests a new code only for an Excel sheet with a real name', () => {
+    expect(suggestSheetFeature('Lapor Loker', 'XLSX', recorded)).toBe('LL')
+    expect(suggestSheetFeature('CSV', 'CSV', recorded)).toBe('')
+    expect(suggestSheetFeature('JSON', 'JSON', [])).toBe('')
+    expect(suggestSheetFeature('Sheet1', 'XLSX', [])).toBe('')
+    expect(suggestSheetFeature('Lembar 2', 'XLSX', [])).toBe('')
+    expect(isNamedSheet('Lapor Loker', 'XLSX')).toBe(true)
+    expect(isNamedSheet('Sheet', 'XLSX')).toBe(false)
+    expect(isNamedSheet('  ', 'XLSX')).toBe(false)
   })
 })

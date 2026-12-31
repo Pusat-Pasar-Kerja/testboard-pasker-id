@@ -128,3 +128,26 @@ CHANGELOG.md; history before v1.0.0 in short._
   developer dan dilaporkan (`DECISIONS.md`).
 - **Catatan / Notes:** live setelah Pemilik menjalankan `./update.sh` (migrasi 0022), lalu Admin
   mengimpor workbook di Pengembangan.
+
+## v1.11.0 - 2026-12-31
+
+- **Permintaan / Request:** Pemilik menyatakan v1.10.0 "SUDAH LIVE TAPI SALAH": modul di workbook
+  adalah Fitur yang sama dengan yang ada di dalam Fase. Susunannya Pengembangan (induk pertama) ›
+  Fase (induk kedua) › UAT › Bug Reporting, dan Bug Reporting bisa berdiri sendiri atau dilaporkan
+  dari UAT. Satu Fitur boleh ada di beberapa Fase, tetapi wajib tercatat di Pengembangan lebih dulu.
+  Isi workbook tercatat semua, setiap Fitur punya saklar untuk tampil di Beranda publik, ruang kerja
+  punya jalan ke halaman publik, dan Fitur yang sudah ada ikut masuk Pengembangan. Penutupnya:
+  "LANJUTKAN HINGGA SEMUA LENGKAP FITUR MENDUKUNG PENGGUNAAN!"
+- **Perubahan / Change:** Pengembangan memakai Fitur yang sama dengan Fase (migrasi 0023, ADR 0030):
+  menu Semua Fitur dan folder per Phase, kotak Progres Pengembangan di halaman Fitur, Tambah, Ubah,
+  dan Hapus Fitur di Pengembangan, dialog Masukkan Fitur dan tombol Keluarkan dari Fase di halaman
+  Fase. Impor workbook mencocokkan nama dan membuat Fitur baru di Belum Masuk Fase; impor skenario
+  dan masalah menahan baris yang menyebut Fitur yang belum tercatat. Beranda publik mendapat bagian
+  Progres Pengembangan dengan saklar per Fitur, dan panel kiri mendapat tombol Lihat Halaman Publik.
+  Panduan diperbarui (17 gambar per bahasa), dan migrasi 0023 punya tes sendiri.
+- **Persetujuan / Approval:** Pemilik memilih "Seperti Ini", "Satu Fitur, Dua Baris", "Belum Masuk
+  Fase", dan "Pindahkan Otomatis", lalu "Ditahan Dulu", "Fitur", "Fase, Tahap, Target", dan "Sebelum
+  Ringkasan UAT" (2026-12-30). Rincian tampilan diputuskan developer dan dilaporkan
+  (`DECISIONS.md`).
+- **Catatan / Notes:** live setelah Pemilik menjalankan `./update.sh` dan menjawab "YA" untuk
+  migrasi 0023, yang memindahkan baris v1.10.0 ke Fitur tanpa menghapus apa pun.

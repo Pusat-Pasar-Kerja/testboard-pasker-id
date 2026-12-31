@@ -129,3 +129,50 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   in with a table card"). `labels.test.ts` kini juga memeriksa terjemahan Inggris dari setiap label
   Indonesia, berapa pun panjangnya.
   _Long English labels escaped the six-word limit; the test now checks every translation of a label._
+- **Pilihan "induk" tanpa contoh layar disalahpahami (2026-12-31):** v1.10.0 membuat workbook
+  menjadi tabel induk tersendiri, padahal Pemilik memaksudkan Fitur yang sudah ada di Fase. Sebelum
+  membuat tabel baru, tanyakan dengan kata Pemilik sendiri apakah benda itu sama dengan yang sudah
+  ada, dan beri pratinjau layar untuk setiap pilihan.
+  _A "parent" option without a screen preview was misread; ask in the owner's words whether the
+  thing is one that already exists, with a preview for every option._
+- **Benda yang menjadi induk mengubah setiap jalur hapus (2026-12-31):** `dev_items.module_id`
+  (migrasi 0023) memakai `ON DELETE CASCADE`, sedangkan jalur lama Hapus Fitur di Fase (ADR 0028)
+  menghapus Fitur bersama folder Fase terakhirnya, sehingga baris progres akan ikut hilang. Keluar
+  dari Fase kini dipisahkan dari Hapus Fitur, yang hanya ada di Pengembangan dengan syarat tanpa
+  skenario dan tanpa Fase. Setiap jalur hapus diuji dengan data turunannya: baris progres, masalah,
+  dan skenario arsip.
+  _Once a row becomes a parent, every delete path must be revisited; test each with its dependent
+  rows._
+- **Formulir di dalam dialog lain (2026-12-31):** event `submit` React menembus portal mengikuti
+  pohon komponen, jadi menyimpan formulir anak ikut menjalankan `onSubmit` formulir induk.
+  `FormDialog` menghentikan rambatannya (`stopPropagation`), dan dialog bergantian alih-alih
+  bertumpuk.
+  _React submit events bubble through portals; FormDialog stops propagation and dialogs swap
+  instead of stacking._
+- **Usulan dari nama lembar (2026-12-31):** CSV dan JSON tidak punya nama lembar, dan lembar Excel
+  bawaan bernama "Sheet1"; usulan Fitur dari nama itu menghasilkan Fitur palsu. Nama lembar hanya
+  dipakai untuk lembar Excel yang dinamai sendiri.
+  _CSV, JSON and "Sheet1" have no meaningful sheet name; suggest from real sheet names only._
+- **Kunci nama di SQL dan di kode (2026-12-31):** migrasi 0023 mengelompokkan dengan
+  `LOWER(TRIM(REGEXP_REPLACE(title, '[[:space:]]+', ' ')))`, sedangkan `featureNameKey` juga
+  menormalkan NFKC. Hasilnya sama untuk workbook Karirhub (diperiksa dengan skrip), tetapi bisa
+  berbeda untuk huruf khusus. SQL migrasi diuji dengan menjalankannya dua kali di database tes
+  (`development.integration.test.ts`).
+  _The migration's SQL key lacks NFKC; same result for the Karirhub workbook, tested by running the
+  migration SQL twice._
+- **Skrip gambar Panduan (2026-12-31):** tautan baris di tabel Pengembangan adalah ID baris, bukan
+  nama Fitur, jadi langkah `follow` mencari ID (`DEMO-DEV-008`). Bagian yang isinya di bawah
+  judul memakai `scrollTo: 'top'` supaya isinya ikut terlihat.
+  _Table links are row IDs, so follow the ID; scrollTo: 'top' keeps a section's content in the
+  picture._
+- **Berkas buatan skrip yang dibaca ulang oleh skrip itu sendiri (2026-12-31):** skrip gambar
+  Panduan menulis nama satu kata tanpa kutip, seperti Prettier, tetapi membacanya kembali hanya bila
+  berkutip; pengambilan ulang sebagian membuang tujuh gambar dari `shots.gen.ts` dan pemeriksa tipe
+  gagal. Pola bacanya kini menerima kedua bentuk. Setelah mengambil ulang sebagian gambar, periksa
+  `git diff` berkas itu.
+  _The picture script wrote one-word names unquoted but read back only quoted ones, so a partial
+  retake dropped seven entries; it now reads both, and git diff shows such losses._
+- **Nama dari berkas asli terbawa ke tes (2026-12-31):** saat bekerja dengan workbook asli, dua nama
+  Fiturnya sempat tertulis di tes dan komentar. Sebelum commit, cari nama dari berkas asli dengan
+  `git grep` dan ganti dengan nama contoh.
+  _Names from the real workbook slipped into tests; grep for them before committing._

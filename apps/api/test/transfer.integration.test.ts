@@ -117,11 +117,24 @@ describe('scenarios', () => {
                 : '',
     )
     const file = { name: 'skenario.xlsx', data: xlsx([...edited, fresh]) }
+    // CARI is not recorded in Pengembangan yet: its row waits, and no Fitur is made (ADR 0030).
+    const held = await preview('scenarios', file, `?cycle=${fase}`)
+    expect(held.status).toBe(200)
+    expect(held.json.counts).toMatchObject({ CREATE: 0, UPDATE: 1, UNCHANGED: 1, SKIP: 1 })
+    expect(held.json.held_features).toEqual([{ module_code: 'CARI', name: 'Pencarian', rows: 1 }])
+    expect(
+      held.json.rows.find((r: { label: string }) => r.label === 'Cari loker').messages,
+    ).toEqual([{ level: 'warning', code: 'FEATURE_NOT_RECORDED', value: 'CARI' }])
+    const recorded = await lead.post(`${P()}/development/features`, {
+      features: [{ module_code: 'CARI', name: 'Pencarian' }],
+    })
+    expect(recorded.status).toBe(201)
+
+    // Checked again, the row goes in with the rest.
     const shown = await preview('scenarios', file, `?cycle=${fase}`)
     expect(shown.status).toBe(200)
     expect(shown.json.counts).toMatchObject({ CREATE: 1, UPDATE: 1, UNCHANGED: 1, ERROR: 0 })
-    const created = shown.json.rows.find((r: { action: string }) => r.action === 'CREATE')
-    expect(created.messages).toContainEqual({ level: 'info', code: 'NEW_FEATURE', value: 'CARI' })
+    expect(shown.json.held_features).toEqual([])
     // Nothing is written by the preview.
     const before = await lead.get(`${P()}/test-cases?page_size=100`)
     expect(before.json.total).toBe(2)

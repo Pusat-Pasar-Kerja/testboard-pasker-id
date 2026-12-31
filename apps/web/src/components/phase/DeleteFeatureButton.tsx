@@ -1,10 +1,10 @@
 import type { ModuleRef } from '@testboard/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { FolderMinus } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { useModules } from '../../hooks/queries'
+import { invalidateDevelopment } from '../../hooks/development-queries'
 import { projectPath } from '../../hooks/route-state'
 import { invalidateStructure } from '../../hooks/structure-queries'
 import { apiErrorText } from '../../lib/api-errors'
@@ -12,14 +12,13 @@ import { UNASSIGNED_PHASE } from '../../lib/uat'
 import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/Dialog'
-import { SelectField } from '../ui/Form'
 import { useToast } from '../ui/toast-context'
 
 /**
- * "Hapus Fitur" on a feature folder (ADR 0028). It leaves this Fase, or every Fase when the
- * feature is in more than one. Untested scenarios go; tested ones are archived with their
- * results so no UAT report changes. When nothing uses the feature any more it leaves the
- * project, and its problems move to another feature or keep none.
+ * "Keluarkan dari Fase" on a feature folder (ADR 0028, ADR 0030). The feature leaves this Fase,
+ * or every Fase when it is in more than one. Untested scenarios go; tested ones are archived with
+ * their results so no UAT report changes. The feature itself stays recorded in Pengembangan
+ * with its progress and problems; it is deleted from the project there.
  */
 export function DeleteFeatureButton({
   code,
@@ -39,7 +38,6 @@ export function DeleteFeatureButton({
   const scopeName = useId()
   const [open, setOpen] = useState(false)
   const [everywhere, setEverywhere] = useState(false)
-  const [problemsTo, setProblemsTo] = useState('')
   const here = phase.id ?? 'none'
   const contents = useQuery({
     queryKey: ['feature-contents', code, feature.id, here],
@@ -47,36 +45,30 @@ export function DeleteFeatureButton({
     enabled: open,
     staleTime: 0,
   })
-  const modules = useModules(code)
-  const others = (modules.data ?? []).filter((m) => m.id !== feature.id)
 
   const remove = useMutation({
-    mutationFn: () =>
-      ds.deleteModule(code, feature.id, everywhere ? 'all' : here, problemsTo || null),
+    mutationFn: () => ds.deleteModule(code, feature.id, everywhere ? 'all' : here),
     onSuccess: async (done) => {
       setOpen(false)
+      const where = everywhere ? t('removal.feature.everyPhase') : phase.name
       toast.show(
         done.archived_scenarios > 0
           ? t('removal.feature.doneArchived', {
               name: feature.name,
+              phase: where,
               count: done.archived_scenarios,
             })
-          : t('removal.feature.done', { name: feature.name }),
+          : t('removal.feature.done', { name: feature.name, phase: where }),
       )
       navigate(projectPath(code, `fase/${phase.id ?? UNASSIGNED_PHASE}`), { replace: true })
       await invalidateStructure(queryClient, code)
-      await queryClient.invalidateQueries({ queryKey: ['defects', code] })
+      await invalidateDevelopment(queryClient, code)
     },
     onError: (error) => toast.show(apiErrorText(t, error), 'error'),
   })
 
   const data = contents.data
   const count = data ? (everywhere ? data.everywhere : data.here) : null
-  const removesFeature = data
-    ? everywhere
-      ? data.removes_feature.everywhere
-      : data.removes_feature.here
-    : false
   const elsewhere = (data?.other_phases ?? [])
     .map((p) => (p.id === null ? t('phases.unassigned') : (p.title ?? '')))
     .join(', ')
@@ -85,10 +77,9 @@ export function DeleteFeatureButton({
     <>
       <Button
         variant="secondary"
-        icon={Trash2}
+        icon={FolderMinus}
         onClick={() => {
           setEverywhere(false)
-          setProblemsTo('')
           setOpen(true)
         }}
       >
@@ -96,7 +87,7 @@ export function DeleteFeatureButton({
       </Button>
       <ConfirmDialog
         open={open}
-        title={t('removal.feature.title', { name: feature.name })}
+        title={t('removal.feature.title', { name: feature.name, phase: phase.name })}
         confirmLabel={t('removal.feature.confirm')}
         busy={remove.isPending}
         confirmDisabled={!data}
@@ -137,31 +128,22 @@ export function DeleteFeatureButton({
               <p className="text-xs">{t('removal.feature.scopeAllHint', { phases: elsewhere })}</p>
             </fieldset>
           )}
-          {count && (
+          {count && data && (
             <ul className="list-disc space-y-1 pl-5">
               {count.scenarios === 0 && <li>{t('removal.feature.noScenarios')}</li>}
               {count.scenarios - count.tested > 0 && (
                 <li>{t('removal.feature.untested', { count: count.scenarios - count.tested })}</li>
               )}
               {count.tested > 0 && <li>{t('removal.feature.tested', { count: count.tested })}</li>}
-              {data && data.problems > 0 && !removesFeature && (
+              {data.problems > 0 && (
                 <li>{t('removal.feature.problemsStay', { count: data.problems })}</li>
               )}
-              {removesFeature && <li>{t('removal.feature.goneHint')}</li>}
+              <li>{t('removal.feature.staysInDevelopment')}</li>
             </ul>
           )}
-          {data && removesFeature && data.problems > 0 && (
-            <SelectField
-              label={t('removal.feature.problemsTo')}
-              value={problemsTo}
-              onChange={(e) => setProblemsTo(e.target.value)}
-              options={[
-                { value: '', label: t('removal.feature.noFeature') },
-                ...others.map((m) => ({ value: m.id, label: `${m.module_code} - ${m.name}` })),
-              ]}
-            />
+          {data && count && count.scenarios - count.tested > 0 && (
+            <p>{t('removal.irreversible')}</p>
           )}
-          {data && <p>{t('removal.irreversible')}</p>}
         </div>
       </ConfirmDialog>
     </>

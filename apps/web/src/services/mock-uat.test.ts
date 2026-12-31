@@ -96,21 +96,32 @@ describe('Fase > Fitur > Skenario', () => {
       scenarios: 4,
       ready: 3,
     })
-    expect(tree.unassigned).toMatchObject({ id: null, scenarios: 0, uats: 0, features: [] })
+    // Fitur recorded in Pengembangan but in no Fase yet wait in "Belum Masuk Fase".
+    expect(tree.unassigned).toMatchObject({ id: null, scenarios: 0, uats: 0 })
+    expect(tree.unassigned.features.map((f) => f.module.module_code).sort()).toEqual([
+      'DEMO-DEV-006',
+      'DEMO-DEV-007',
+      'DEMO-DEV-009',
+      'DEMO-DEV-010',
+      'DEMO-DEV-011',
+      'DEMO-DEV-012',
+    ])
+    expect(tree.unassigned.features.every((f) => f.scenarios === 0)).toBe(true)
 
+    // A Fitur goes into a Fase only once it is recorded in Pengembangan (ADR 0030).
     await expect(
-      source.addPhaseFeature(MAIN, fase.id, { module_code: 'gig' }),
-    ).rejects.toMatchObject({ status: 422 })
-    const after = await source.addPhaseFeature(MAIN, fase.id, {
-      module_code: 'gig',
-      name: 'Gig Workers',
+      source.addPhaseFeature(MAIN, fase.id, { module_ids: ['999999'] }),
+    ).rejects.toMatchObject({ status: 422, details: [{ message: 'FEATURE_NOT_RECORDED' }] })
+    const [gig] = await source.recordDevFeatures(MAIN, {
+      features: [{ module_code: 'GIG', name: 'Gig Workers' }],
     })
+    const after = await source.addPhaseFeature(MAIN, fase.id, { module_ids: [gig!.module.id] })
     expect(after.phases[0]?.features.find((f) => f.module.module_code === 'GIG')).toMatchObject({
       scenarios: 0,
       ready: 0,
     })
     await expect(
-      source.addPhaseFeature(MAIN, '999999', { module_code: 'GIG' }),
+      source.addPhaseFeature(MAIN, '999999', { module_ids: [gig!.module.id] }),
     ).rejects.toMatchObject({ status: 404 })
   })
 
@@ -1001,7 +1012,10 @@ describe('moving feature folders between Fase (ADR 0020)', () => {
     ).toMatchObject({ scenarios: 4, ready: 3 })
     expect((await source.getUat(MAIN, uat.id)).progress.total).toBe(3)
     // An empty folder is copied as a folder.
-    await source.addPhaseFeature(MAIN, fase.id, { module_code: 'GIG', name: 'Gig Workers' })
+    const [recorded] = await source.recordDevFeatures(MAIN, {
+      features: [{ module_code: 'GIG', name: 'Gig Workers' }],
+    })
+    await source.addPhaseFeature(MAIN, fase.id, { module_ids: [recorded!.module.id] })
     const gig = moduleOf('GIG')
     expect(
       await source.transferPhaseFeatures(MAIN, {
@@ -1051,7 +1065,10 @@ describe('moving feature folders between Fase (ADR 0020)', () => {
       }),
     ).toEqual({ features: 1, scenarios: 5 })
     const after = await source.getPhaseTree(MAIN)
-    expect(after.unassigned.features.map((f) => f.module.module_code)).toEqual(['ADM'])
+    expect(after.unassigned.features.find((f) => f.module.id === adm.id)).toMatchObject({
+      scenarios: 4,
+      ready: 3,
+    })
     expect(after.phases.find((p) => p.id === next.id)?.features).toEqual([])
   })
 

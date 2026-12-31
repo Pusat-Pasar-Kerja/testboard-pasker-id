@@ -483,8 +483,14 @@ describe('import (Milestone 6, demo: CSV/JSON with the shared planner)', () => {
     const config = {
       sheets: [{ name: 'CSV', header_row: 1, mapping: mappingOf(sheet?.header_cells ?? []) }],
     }
+    // IMPOR is not recorded in Pengembangan yet, so its rows wait (ADR 0030).
+    const held = await source.configureImport(MAIN, job.id, config)
+    expect(held.preview?.counts).toMatchObject({ create: 0, invalid: 2 })
+    expect(held.preview?.new_modules).toEqual(['IMPOR'])
+    await source.recordDevFeatures(MAIN, { features: [{ module_code: 'IMPOR', name: 'Impor' }] })
     const preview = await source.configureImport(MAIN, job.id, config)
-    expect(preview.preview?.counts).toMatchObject({ create: 2, duplicate: 1 })
+    expect(preview.preview?.counts).toMatchObject({ create: 2, duplicate: 1, invalid: 0 })
+    expect(preview.preview?.new_modules).toEqual([])
     await source.commitImport(MAIN, job.id)
     await settle()
     const done = await source.getImport(MAIN, job.id)
@@ -502,6 +508,7 @@ describe('import (Milestone 6, demo: CSV/JSON with the shared planner)', () => {
   it('migrates results into a completed run with tester names as text only', async () => {
     const db = createMockDb()
     const source = createMockDataSource({ latencyMs: 0, db })
+    await source.recordDevFeatures(MAIN, { features: [{ module_code: 'MIG', name: 'Migrasi' }] })
     const job = await source.uploadImport(
       MAIN,
       csv([

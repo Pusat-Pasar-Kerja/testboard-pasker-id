@@ -1,4 +1,4 @@
-import { devPercent } from '@testboard/shared'
+import { devPercent, latestDevRow } from '@testboard/shared'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -8,65 +8,114 @@ import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
 
 /**
- * Pengembangan (ADR 0029, owner's request of 30 Dec 2026): the rows of the team's progress
- * workbook head the features of any Fase; the group sits in the left menu above Fase.
+ * Pengembangan (ADR 0030, owner's correction of 30 Dec 2026): every Fitur of the project is
+ * recorded here first and is the same Fitur as in a Fase; each row of the team's progress
+ * workbook belongs to one Fitur. Pengembangan › Fase › UAT › Bug Reporting.
  */
 const P = '/projects/DEMO-KARIR'
+const MAIN = 'DEMO-KARIR'
 
 function setup({ superAdmin = true, userId }: { superAdmin?: boolean; userId?: string } = {}) {
   const db = createMockDb()
   if (userId) db.currentUserId = userId
   const dataSource = createMockDataSource({ latencyMs: 0, db, superAdmin })
-  const project = db.projects.find((p) => p.project_code === 'DEMO-KARIR')!
-  const byCode = (code: string) =>
+  const project = db.projects.find((p) => p.project_code === MAIN)!
+  const feature = (name: string) =>
+    db.modules.find((m) => m.projectId === project.id && m.name === name)!
+  const row = (code: string) =>
     db.devItems.find((i) => i.projectId === project.id && i.code === code)!
-  return { db, dataSource, project, byCode }
+  const fase = db.cycles.find(
+    (c) => c.projectId === project.id && c.title === 'Siklus UAT 1 - 2026',
+  )!
+  return { db, dataSource, project, feature, row, fase }
 }
 
 /**
- * The left menu, once the page has loaded. Browsers read a count as "<label> <n> modul"; the
+ * The left menu, once the page has loaded. Browsers read a count as "<label> <n> Fitur"; the
  * test DOM has no layout, so it joins the parts without spaces.
  */
 const menu = () => screen.findByRole('navigation', { name: 'Navigasi Utama' })
-const counted = (label: string, n: number) => new RegExp(`^${label}\\s*${n}\\s*modul$`)
+const counted = (label: string, n: number, unit = 'Fitur') =>
+  new RegExp(`^${label}\\s*${n}\\s*${unit}$`)
 const tableRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
 
 describe('the Pengembangan list', () => {
-  it('shows the workbook rows, grouped by Phase in the left menu above Fase', async () => {
+  it('lists every Fitur with its workbook rows, in Phase folders above Fase', async () => {
     const user = userEvent.setup()
     const { db, dataSource, project } = setup()
-    const total = db.devItems.filter((i) => i.projectId === project.id).length
-    renderRoute(`${P}/pengembangan`, { dataSource })
+    const rows = db.devItems.filter((i) => i.projectId === project.id).length
+    const features = db.modules.filter((m) => m.projectId === project.id).length
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Pengembangan' })).toBeVisible()
     expect(await screen.findByRole('link', { name: 'DEMO-DEV-001' })).toBeInTheDocument()
-    expect(tableRows()).toHaveLength(total)
+    // One line per workbook row; Autentikasi has two rows (two releases) and both show.
+    expect(tableRows()).toHaveLength(rows)
+    expect(within(screen.getByRole('table')).getAllByText('Autentikasi')).toHaveLength(2)
 
     const nav = within(await menu())
-    const all = await nav.findByRole('link', { name: counted('Semua Modul', total) })
+    const all = await nav.findByRole('link', { name: counted('Semua Fitur', features) })
     const phases = nav.getByRole('link', { name: /^Semua Fase/ })
     expect(all.compareDocumentPosition(phases) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const folders = nav.getByRole('list', { name: 'Fase Pengembangan' })
-    expect(within(folders).getByRole('link', { name: counted('Fase 2', 5) })).toBeInTheDocument()
+    expect(within(folders).getByRole('link', { name: counted('Fase 1', 4) })).toBeInTheDocument()
+    // A Fitur with rows in two Phases sits in both folders.
+    const fase2 = within(folders).getByRole('link', { name: counted('Fase 2', 6) })
+    await user.click(fase2)
+    await waitFor(() => expect(router.state.location.search).toBe('?fase=Fase%202'))
+    const inFase2 = await nav.findByRole('list', { name: 'Fitur di Fase 2' })
+    expect(within(inFase2).getByRole('link', { name: /^Autentikasi\s*DEMO-DEV-008/ })).toBeVisible()
+    await waitFor(() => expect(tableRows()).toHaveLength(6))
 
     // The Phase chips filter the table and the summary tiles.
     const chips = screen.getByRole('group', { name: 'Fase' })
-    await user.click(within(chips).getByRole('button', { name: /^Fase 2/ }))
-    await waitFor(() => expect(tableRows()).toHaveLength(5))
     expect(within(chips).getByRole('button', { name: /^Fase 2/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    await user.click(within(chips).getByRole('button', { name: /^Fase 1/ }))
+    await waitFor(() => expect(tableRows()).toHaveLength(4))
   })
 
-  it('shows QA % and UAT % from the linked features once they have results', async () => {
-    const { dataSource, byCode } = setup()
-    const item = await dataSource.getDevItem('DEMO-KARIR', byCode('DEMO-DEV-001').id)
-    const uat = devPercent(item, 'uat')
-    const qa = devPercent(item, 'qa')
+  it('opens a Fitur on the same page as from its Fase, with Progres Pengembangan first', async () => {
+    const user = userEvent.setup()
+    const { dataSource, feature, fase } = setup()
+    const auth = feature('Autentikasi')
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
+
+    await user.click(await screen.findByRole('link', { name: 'DEMO-DEV-008' }))
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`${P}/fase/${fase.id}/fitur/${auth.id}`),
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Autentikasi' })).toBeVisible()
+    const box = await screen.findByRole('heading', { level: 2, name: 'Progres Pengembangan' })
+    // The newest row first, the older one below it.
+    expect(screen.getByText('DEMO-DEV-008 · Fase 2 · Rilis Q4-2026')).toBeVisible()
+    expect(screen.getByText('Terbaru')).toBeVisible()
+    expect(screen.getByRole('heading', { level: 3, name: 'Baris Sebelumnya' })).toBeVisible()
+    expect(screen.getByText(/^DEMO-DEV-001/)).toBeVisible()
+    // Above the scenarios of the Fitur.
+    const scenarios = screen.getByText(/^Centang skenario untuk menyalinnya/)
+    expect(box.compareDocumentPosition(scenarios) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The Fase it is in, marked as the one on screen.
+    const inBox = within(box.closest('section') as HTMLElement)
+    expect(inBox.getByRole('link', { name: 'Siklus UAT 1 - 2026' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('works out QA % and UAT % from the scenarios of the Fitur once they have results', async () => {
+    const { dataSource, feature } = setup()
+    const auth = (await dataSource.listDevFeatures(MAIN)).find(
+      (f) => f.module.id === feature('Autentikasi').id,
+    )!
+    const latest = latestDevRow(auth)!
+    const uat = devPercent(latest, auth.tests, 'uat')
+    const qa = devPercent(latest, auth.tests, 'qa')
     expect(uat.auto).toBe(true)
-    expect(qa).toMatchObject({ auto: false, value: 100 })
-    renderRoute(`${P}/pengembangan/${item.id}`, { dataSource })
+    expect(qa).toMatchObject({ auto: false, value: 0 })
+    renderRoute(`${P}/pengembangan/fitur/${auth.module.id}`, { dataSource })
 
     const tiles = await screen.findByRole('list', { name: 'Persentase' })
     const uatTile = within(tiles).getByText('UAT %').closest('li') as HTMLElement
@@ -80,48 +129,70 @@ describe('the Pengembangan list', () => {
     expect(within(qaTile).getByText('Diisi tim; belum ada hasil uji untuk dihitung.')).toBeVisible()
   })
 
+  it('opens the Fitur of a row from an old link to that row', async () => {
+    const { dataSource, row, feature, fase } = setup()
+    const { router } = renderRoute(`${P}/pengembangan/${row('DEMO-DEV-002').id}`, { dataSource })
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `${P}/fase/${fase.id}/fitur/${feature('Lowongan Kerja').id}`,
+      ),
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lowongan Kerja' })).toBeVisible()
+  })
+
   it('speaks English too', async () => {
     const dataSource = createMockDataSource({ latencyMs: 0 })
     await dataSource.updateProfile({ preferred_locale: 'en' })
     renderRoute(`${P}/pengembangan`, { dataSource, locale: 'en' })
     expect(await screen.findByRole('heading', { level: 1, name: 'Development' })).toBeVisible()
     const nav = await screen.findByRole('navigation', { name: 'Main Navigation' })
-    expect(await within(nav).findByRole('link', { name: /^All Modules/ })).toBeInTheDocument()
-    expect(await screen.findByRole('columnheader', { name: 'Module/Feature' })).toBeVisible()
+    expect(await within(nav).findByRole('link', { name: /^All Features/ })).toBeInTheDocument()
+    expect(await screen.findByRole('columnheader', { name: 'Feature' })).toBeVisible()
+    expect(
+      screen.getAllByRole('switch', { name: 'Show Autentikasi on the Public Page' }),
+    ).toHaveLength(2)
+    expect(within(nav).getByRole('link', { name: /^View the Public Page/ })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
   })
 })
 
-describe('an Admin manages the modules', () => {
-  it('adds one from the plus in the menu, then lands on its page', async () => {
+describe('an Admin records Fitur and their progress', () => {
+  it('records a Fitur from the plus in the menu; it waits in Belum Masuk Fase', async () => {
     const user = userEvent.setup()
-    const { db, dataSource } = setup()
+    const { db, dataSource, project } = setup()
+    const before = db.modules.filter((m) => m.projectId === project.id).length
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
-    await user.click(await within(await menu()).findByRole('link', { name: 'Tambah Modul' }))
-    const form = await screen.findByRole('dialog', { name: 'Tambah Modul Pengembangan' })
-    expect(within(form).getByLabelText(/^ID/)).toHaveValue('DEMO-DEV-011')
-    await user.type(within(form).getByLabelText(/^Modul\/Fitur/), 'Kalender Bursa Kerja')
-    await user.type(within(form).getByLabelText(/^Fase Pengembangan/), 'Fase 4')
-    await user.click(within(form).getByRole('button', { name: 'Simpan' }))
+    await user.click(await within(await menu()).findByRole('link', { name: 'Tambah Fitur' }))
+    const form = await screen.findByRole('dialog', { name: 'Tambah Fitur' })
+    await user.type(within(form).getByLabelText(/^Nama Fitur/), 'Kalender Bursa Kerja')
+    // The code follows the name until someone types their own.
+    expect(within(form).getByLabelText(/^Kode Fitur/)).toHaveValue('KBK')
+    await user.click(within(form).getByRole('button', { name: 'Simpan Fitur' }))
 
-    expect(await screen.findByText('DEMO-DEV-011 ditambahkan.')).toBeInTheDocument()
-    const added = db.devItems.find((i) => i.code === 'DEMO-DEV-011')!
-    expect(added).toMatchObject({
-      title: 'Kalender Bursa Kerja',
-      phase_label: 'Fase 4',
-      stage: 'BACKLOG',
-      status: 'TODO',
-      last_update_on: todayInJakarta(),
-    })
+    expect(
+      await screen.findByText('Kalender Bursa Kerja dicatat di Pengembangan.'),
+    ).toBeInTheDocument()
+    const added = db.modules.find((m) => m.projectId === project.id && m.module_code === 'KBK')!
+    expect(added).toMatchObject({ name: 'Kalender Bursa Kerja' })
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`${P}/pengembangan/${added.id}`),
+      expect(router.state.location.pathname).toBe(`${P}/fase/tanpa-fase/fitur/${added.id}`),
     )
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Kalender Bursa Kerja' }),
     ).toBeVisible()
     expect(
-      await within(await menu()).findByRole('link', { name: counted('Fase 4', 1) }),
+      screen.getByText(
+        'Fitur ini belum punya progres. Tekan Tambah Progres untuk mencatat baris dari workbook.',
+      ),
+    ).toBeVisible()
+    const nav = within(await menu())
+    expect(
+      await nav.findByRole('link', { name: counted('Semua Fitur', before + 1) }),
     ).toBeInTheDocument()
+    expect(nav.getByRole('link', { name: counted('Tanpa Fase', 1) })).toBeInTheDocument()
 
     // Going back shows the list, not the form again.
     await router.navigate(-1)
@@ -130,88 +201,254 @@ describe('an Admin manages the modules', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('refuses a code that is already used', async () => {
+  it('refuses a name or a code that another Fitur already has', async () => {
     const user = userEvent.setup()
-    renderRoute(`${P}/pengembangan?baru=1`)
-    const form = await screen.findByRole('dialog', { name: 'Tambah Modul Pengembangan' })
-    const code = within(form).getByLabelText(/^ID/)
+    renderRoute(`${P}/pengembangan?baru=fitur`)
+    const form = await screen.findByRole('dialog', { name: 'Tambah Fitur' })
+    await user.type(within(form).getByLabelText(/^Nama Fitur/), '  autentikasi ')
+    const code = within(form).getByLabelText(/^Kode Fitur/)
     await user.clear(code)
-    await user.type(code, 'demo-dev-001')
-    await user.type(within(form).getByLabelText(/^Modul\/Fitur/), 'Duplikat')
-    await user.click(within(form).getByRole('button', { name: 'Simpan' }))
-    expect(await within(form).findByText('Sudah dipakai')).toBeInTheDocument()
-    expect(within(form).getByLabelText(/^ID/)).toHaveAttribute('aria-invalid', 'true')
+    await user.type(code, 'loker')
+    await user.click(within(form).getByRole('button', { name: 'Simpan Fitur' }))
+    expect(await within(form).findByText('Nama ini sudah dipakai Fitur AUTH.')).toBeInTheDocument()
+    expect(within(form).getByText('Sudah dipakai')).toBeInTheDocument()
+    expect(within(form).getByLabelText(/^Kode Fitur/)).toHaveAttribute('aria-invalid', 'true')
   })
 
-  it('edits one, links its features, and deletes it while the features stay', async () => {
+  it('adds a progress row to a Fitur, edits it and deletes it; the Fitur stays', async () => {
     const user = userEvent.setup()
-    const { db, dataSource, project, byCode } = setup()
-    const item = byCode('DEMO-DEV-004')
-    item.last_update_on = '2026-11-20'
-    const { router } = renderRoute(`${P}/pengembangan/${item.id}`, { dataSource })
+    const { db, dataSource, feature, fase } = setup()
+    const lamaran = feature('Lamaran')
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
-    await user.click(await screen.findByRole('button', { name: 'Ubah' }))
-    const form = await screen.findByRole('dialog', { name: 'Ubah DEMO-DEV-004' })
-    expect(within(form).getByLabelText(/^Update Terakhir/)).toHaveValue(todayInJakarta())
-    await user.selectOptions(within(form).getByLabelText(/^Status/), 'Tahap UAT')
-    await user.type(within(form).getByLabelText(/^Tindak Lanjut/), 'Siapkan UAT bersama.')
+    await user.click(await screen.findByRole('button', { name: 'Tambah Progres' }))
+    const form = await screen.findByRole('dialog', { name: 'Tambah Progres Pengembangan' })
+    expect(within(form).getByLabelText(/^ID/)).toHaveValue('DEMO-DEV-013')
+    await user.selectOptions(within(form).getByLabelText(/^Fitur/), 'Lamaran (LAMAR)')
+    await user.type(within(form).getByLabelText(/^Fase Pengembangan/), 'Fase 4')
     await user.click(within(form).getByRole('button', { name: 'Simpan' }))
-    expect(await screen.findByText('DEMO-DEV-004 disimpan.')).toBeInTheDocument()
-    expect(item).toMatchObject({
-      status: 'UAT',
-      follow_up: 'Siapkan UAT bersama.',
+
+    expect(await screen.findByText('DEMO-DEV-013 ditambahkan ke Lamaran.')).toBeInTheDocument()
+    const added = db.devItems.find((i) => i.code === 'DEMO-DEV-013')!
+    expect(added).toMatchObject({
+      moduleId: lamaran.id,
+      phase_label: 'Fase 4',
+      stage: 'BACKLOG',
+      status: 'TODO',
       last_update_on: todayInJakarta(),
     })
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`${P}/fase/${fase.id}/fitur/${lamaran.id}`),
+    )
+    expect(await screen.findByText('DEMO-DEV-013 · Fase 4')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'Atur Fitur' }))
-    const pick = await screen.findByRole('dialog', { name: 'Atur Fitur untuk DEMO-DEV-004' })
-    expect(await within(pick).findByRole('checkbox', { name: /^Konsol Admin/ })).toBeChecked()
-    await user.type(within(pick).getByRole('searchbox', { name: 'Cari' }), 'lamar')
-    await user.click(within(pick).getByRole('checkbox', { name: /^Lamaran/ }))
-    expect(within(pick).getByText('2 fitur dipilih')).toBeInTheDocument()
-    await user.click(within(pick).getByRole('button', { name: 'Simpan' }))
-    expect(await screen.findByText('Fitur untuk DEMO-DEV-004 disimpan.')).toBeInTheDocument()
-    const linked = db.devItemFeatures.filter((l) => l.itemId === item.id).map((l) => l.moduleId)
-    const lamaran = db.modules.find((m) => m.projectId === project.id && m.module_code === 'LAMAR')!
-    expect(linked).toContain(lamaran.id)
-    expect(await screen.findByRole('heading', { level: 3, name: 'Lamaran' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ubah' }))
+    const edit = await screen.findByRole('dialog', { name: 'Ubah DEMO-DEV-013' })
+    await user.selectOptions(within(edit).getByLabelText(/^Status/), 'Tahap UAT')
+    await user.type(within(edit).getByLabelText(/^Tindak Lanjut/), 'Siapkan UAT bersama.')
+    await user.click(within(edit).getByRole('button', { name: 'Simpan' }))
+    expect(await screen.findByText('DEMO-DEV-013 milik Lamaran disimpan.')).toBeInTheDocument()
+    expect(added).toMatchObject({ status: 'UAT', follow_up: 'Siapkan UAT bersama.' })
 
-    await user.click(screen.getByRole('button', { name: 'Hapus' }))
-    const confirm = await screen.findByRole('alertdialog', { name: 'Hapus DEMO-DEV-004?' })
+    await user.click(screen.getByRole('button', { name: 'Hapus DEMO-DEV-013' }))
+    const confirm = await screen.findByRole('alertdialog', { name: 'Hapus DEMO-DEV-013?' })
     expect(within(confirm).getByText(/Fitur, skenario, dan hasil ujinya tetap ada/)).toBeVisible()
-    await user.click(within(confirm).getByRole('button', { name: 'Hapus Modul' }))
-    expect(await screen.findByText('DEMO-DEV-004 dihapus.')).toBeInTheDocument()
-    await waitFor(() => expect(router.state.location.pathname).toBe(`${P}/pengembangan`))
-    expect(db.devItems.some((i) => i.id === item.id)).toBe(false)
-    expect(db.devItemFeatures.some((l) => l.itemId === item.id)).toBe(false)
+    await user.click(within(confirm).getByRole('button', { name: 'Hapus Progres' }))
+    expect(await screen.findByText('DEMO-DEV-013 dihapus.')).toBeInTheDocument()
+    expect(db.devItems.some((i) => i.id === added.id)).toBe(false)
     expect(db.modules.some((m) => m.id === lamaran.id)).toBe(true)
+    expect(await screen.findByText('DEMO-DEV-004 · Fase 1 · Rilis Q3-2026')).toBeVisible()
+  })
+
+  it('chooses which Fitur the public home page shows, one by one or all at once', async () => {
+    const user = userEvent.setup()
+    const { db, dataSource, feature } = setup()
+    renderRoute(`${P}/pengembangan`, { dataSource })
+
+    expect(await screen.findByText('7 dari 11 Fitur tampil di halaman publik')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Lihat di Halaman Publik/ })).toHaveAttribute(
+      'href',
+      '/publik#pengembangan',
+    )
+    const palsu = screen.getByRole('switch', { name: 'Tampilkan Lapor Lowongan Palsu di Publik' })
+    expect(palsu).not.toBeChecked()
+    await user.click(palsu)
+    expect(
+      await screen.findByText('Lapor Lowongan Palsu kini tampil di halaman publik.'),
+    ).toBeInTheDocument()
+    expect(feature('Lapor Lowongan Palsu').dev_public).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: 'Tampilkan Semua' }))
+    const ask = await screen.findByRole('alertdialog', {
+      name: 'Tampilkan 11 Fitur di halaman publik?',
+    })
+    await user.click(within(ask).getByRole('button', { name: 'Tampilkan Semua' }))
+    expect(await screen.findByText('11 Fitur kini tampil di halaman publik.')).toBeInTheDocument()
+    expect(db.modules.filter((m) => m.dev_public)).toHaveLength(11)
+    await user.click(await screen.findByRole('button', { name: 'Sembunyikan Semua' }))
+    expect(
+      await screen.findByText('Semua Fitur disembunyikan dari halaman publik.'),
+    ).toBeInTheDocument()
+    expect(db.modules.some((m) => m.dev_public)).toBe(false)
+  })
+
+  it('adds recorded Fitur to a Fase; taking one out keeps it in Pengembangan', async () => {
+    const user = userEvent.setup()
+    const { db, dataSource, feature, row, fase } = setup()
+    const palsu = feature('Lapor Lowongan Palsu')
+    const { router } = renderRoute(`${P}/fase/${fase.id}`, { dataSource })
+
+    await user.click(await screen.findByRole('button', { name: 'Masukkan Fitur' }))
+    const pick = await screen.findByRole('dialog', {
+      name: 'Masukkan Fitur ke Siklus UAT 1 - 2026',
+    })
+    // Only Fitur recorded in Pengembangan and not in this Fase yet.
+    expect(within(pick).queryByRole('checkbox', { name: /^Autentikasi/ })).toBeNull()
+    await user.click(within(pick).getByRole('checkbox', { name: /^Lapor Lowongan Palsu/ }))
+    await user.click(within(pick).getByRole('button', { name: 'Masukkan 1 Fitur' }))
+    expect(
+      await screen.findByText('1 Fitur dimasukkan ke Siklus UAT 1 - 2026.'),
+    ).toBeInTheDocument()
+    expect(db.phaseFeatures).toContainEqual({ cycleId: fase.id, moduleId: palsu.id })
+
+    await router.navigate(`${P}/fase/${fase.id}/fitur/${palsu.id}`)
+    await user.click(await screen.findByRole('button', { name: 'Keluarkan dari Fase' }))
+    const confirm = await screen.findByRole('alertdialog', {
+      name: 'Keluarkan Lapor Lowongan Palsu dari Siklus UAT 1 - 2026?',
+    })
+    expect(within(confirm).getByText(/tetap tercatat di Pengembangan/)).toBeVisible()
+    await user.click(within(confirm).getByRole('button', { name: 'Keluarkan dari Fase' }))
+    expect(
+      await screen.findByText('Lapor Lowongan Palsu dikeluarkan dari Siklus UAT 1 - 2026.'),
+    ).toBeInTheDocument()
+    expect(db.phaseFeatures.some((f) => f.moduleId === palsu.id)).toBe(false)
+    expect(db.modules.some((m) => m.id === palsu.id)).toBe(true)
+    expect(row('DEMO-DEV-009').moduleId).toBe(palsu.id)
+  })
+
+  it('records a new Fitur from the Fase and ticks it right away', async () => {
+    const user = userEvent.setup()
+    const { db, dataSource, project, fase } = setup()
+    renderRoute(`${P}/fase/${fase.id}`, { dataSource })
+
+    await user.click(await screen.findByRole('button', { name: 'Masukkan Fitur' }))
+    await screen.findByRole('dialog', { name: 'Masukkan Fitur ke Siklus UAT 1 - 2026' })
+    await user.click(screen.getByRole('button', { name: /^Catat Fitur Baru/ }))
+    const record = await screen.findByRole('dialog', { name: 'Catat Fitur Baru di Pengembangan' })
+    await user.type(within(record).getByLabelText(/^Nama Fitur/), 'Gig Workers')
+    await user.click(within(record).getByRole('button', { name: 'Simpan Fitur' }))
+
+    const pick = await screen.findByRole('dialog', {
+      name: 'Masukkan Fitur ke Siklus UAT 1 - 2026',
+    })
+    expect(await within(pick).findByRole('checkbox', { name: /^Gig Workers/ })).toBeChecked()
+    await user.click(within(pick).getByRole('button', { name: 'Masukkan 1 Fitur' }))
+    expect(
+      await screen.findByText('1 Fitur dimasukkan ke Siklus UAT 1 - 2026.'),
+    ).toBeInTheDocument()
+    const gig = db.modules.find((m) => m.projectId === project.id && m.name === 'Gig Workers')!
+    expect(db.phaseFeatures).toContainEqual({ cycleId: fase.id, moduleId: gig.id })
+  })
+
+  it('deletes a Fitur from Pengembangan only when no Fase or scenario holds it', async () => {
+    const user = userEvent.setup()
+    const { db, dataSource, feature } = setup()
+    await expect(
+      dataSource.deleteDevFeature(MAIN, feature('Lowongan Kerja').id, null),
+    ).rejects.toMatchObject({ status: 409, details: [{ message: 'FEATURE_IN_USE' }] })
+
+    const [made] = await dataSource.recordDevFeatures(MAIN, {
+      features: [{ module_code: 'UJIHAPUS', name: 'Uji Hapus' }],
+    })
+    await dataSource.createDevRow(MAIN, { module_id: made!.module.id, code: 'DEMO-DEV-020' })
+    const { router } = renderRoute(`${P}/pengembangan/fitur/${made!.module.id}`, { dataSource })
+
+    await user.click(await screen.findByRole('button', { name: 'Hapus Fitur' }))
+    const confirm = await screen.findByRole('alertdialog', {
+      name: 'Hapus Uji Hapus dari Pengembangan?',
+    })
+    expect(
+      await within(confirm).findByText('1 baris progres ikut dihapus: DEMO-DEV-020.'),
+    ).toBeVisible()
+    await user.click(within(confirm).getByRole('button', { name: 'Hapus Fitur' }))
+    expect(await screen.findByText('Uji Hapus dihapus dari Pengembangan.')).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${P}/pengembangan`))
+    expect(db.modules.some((m) => m.id === made!.module.id)).toBe(false)
+    expect(db.devItems.some((i) => i.code === 'DEMO-DEV-020')).toBe(false)
   })
 })
 
 describe('a Pengguna', () => {
-  it('reads the modules but cannot change them', async () => {
-    const { dataSource, byCode } = setup({ superAdmin: false, userId: '3' })
-    const item = byCode('DEMO-DEV-002')
+  it('reads every Fitur and its progress but cannot change them', async () => {
+    const user = userEvent.setup()
+    const { dataSource, feature } = setup({ superAdmin: false, userId: '3' })
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
     expect(await screen.findByRole('link', { name: 'DEMO-DEV-002' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Tambah Modul' })).toBeNull()
-    expect(within(await menu()).queryByRole('link', { name: 'Tambah Modul' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tambah Fitur' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tambah Progres' })).toBeNull()
+    expect(within(await menu()).queryByRole('link', { name: 'Tambah Fitur' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Unduh/ })).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.queryByText(/tampil di halaman publik/)).toBeNull()
 
-    await router.navigate(`${P}/pengembangan/${item.id}`)
-    expect(await screen.findByRole('heading', { level: 1, name: item.title })).toBeVisible()
+    await user.click(screen.getByRole('link', { name: 'DEMO-DEV-002' }))
+    const loker = feature('Lowongan Kerja')
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`${P}/pengembangan/fitur/${loker.id}`),
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lowongan Kerja' })).toBeVisible()
+    const box = screen.getByRole('heading', { level: 2, name: 'Progres Pengembangan' })
+    expect(box).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Ubah' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Hapus' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Atur Fitur' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ubah Fitur' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hapus Fitur' })).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
+    // The Fase it is in, as text: a Pengguna does not open the Fase folders.
+    const inBox = within(box.closest('section') as HTMLElement)
+    expect(inBox.getByText('Siklus UAT 1 - 2026')).toBeVisible()
+    expect(inBox.queryByRole('link', { name: 'Siklus UAT 1 - 2026' })).toBeNull()
   })
 
-  it('sees no Pengembangan group while the project has no modules', async () => {
+  it('sees every Fitur of the project, also before any progress row', async () => {
     const { db, dataSource, project } = setup({ superAdmin: false, userId: '3' })
     db.devItems = db.devItems.filter((i) => i.projectId !== project.id)
-    renderRoute(`${P}/dashboard`, { dataSource })
+    const features = db.modules.filter((m) => m.projectId === project.id).length
+    renderRoute(`${P}/pengembangan`, { dataSource })
     const nav = within(await menu())
-    expect(await nav.findByRole('link', { name: /^Bug Reporting/ })).toBeVisible()
-    expect(nav.queryByRole('link', { name: /^Semua Modul/ })).toBeNull()
+    expect(
+      await nav.findByRole('link', { name: counted('Semua Fitur', features) }),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(tableRows()).toHaveLength(features))
+    for (const line of tableRows()) {
+      expect(within(line).getByText('Belum Ada Progres')).toBeInTheDocument()
+    }
+  })
+})
+
+describe('the public home page', () => {
+  it('shows only the chosen Fitur, with name, Fase, stage and target', async () => {
+    const { dataSource } = setup({ superAdmin: false })
+    renderRoute('/publik', { dataSource })
+
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Progres Pengembangan' })
+    const section = heading.closest('section') as HTMLElement
+    const totals = screen.queryByRole('heading', {
+      level: 2,
+      name: 'Ringkasan Semua UAT yang Dibuka',
+    })
+    if (totals) {
+      expect(
+        heading.compareDocumentPosition(totals) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+    const inside = within(section)
+    expect(inside.getByRole('heading', { level: 3, name: 'Demo Portal Karier' })).toBeVisible()
+    expect(inside.getAllByText('Autentikasi').length).toBeGreaterThan(0)
+    expect(inside.getAllByText('Notifikasi Lamaran').length).toBeGreaterThan(0)
+    expect(inside.queryByText('Lapor Lowongan Palsu')).toBeNull()
+    expect(inside.getAllByText('Desember 2026').length).toBeGreaterThan(0)
+    // Never percentages, product owners, priorities or follow-ups.
+    expect(section.textContent).not.toMatch(/%|Tim Produk|Kritis|Perbaikan setelah UAT/)
   })
 })

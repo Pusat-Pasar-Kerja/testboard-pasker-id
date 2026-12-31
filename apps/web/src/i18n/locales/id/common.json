@@ -82,11 +82,12 @@
     "uatList": "Daftar UAT",
     "adminPrivacy": "Data Pribadi",
     "development": "Pengembangan",
-    "allModules": "Semua Modul",
-    "moduleCount": "modul",
     "devPhaseFolders": "Fase Pengembangan",
-    "devItemsOf": "Modul di {{name}}",
-    "devNoPhase": "Tanpa Fase"
+    "devNoPhase": "Tanpa Fase",
+    "allFeatures": "Semua Fitur",
+    "featureCount": "Fitur",
+    "devFeaturesOf": "Fitur di {{name}}",
+    "viewPublic": "Lihat Halaman Publik"
   },
   "shell": {
     "skipToContent": "Lewati ke Konten Utama",
@@ -297,7 +298,7 @@
       "recovery_request": "Permintaan Pemulihan Akun",
       "reset_link": "Tautan Ganti Kata Sandi",
       "workshop_table": "Kelompok",
-      "dev_item": "Modul Pengembangan"
+      "dev_item": "Progres Pengembangan"
     },
     "auditAction": {
       "CREATE": "Dibuat",
@@ -952,7 +953,6 @@
         "duplicate": "Duplikat",
         "invalid": "Tidak valid"
       },
-      "newModules": "Fitur Baru: {{list}}",
       "newSuites": "Kelompok Skenario Baru: {{list}}",
       "statusMap": "Pemetaan Status Hasil",
       "statusMapHint": "Label seperti Closed/Open dari Status Uji ulang tidak diterjemahkan otomatis; pilih sendiri atau biarkan tanpa hasil.",
@@ -1254,7 +1254,11 @@
       "selfDelete": "Anda tidak bisa menghapus akun yang sedang dipakai.",
       "caseTested": "Skenario ini sudah punya hasil uji, jadi diarsipkan, bukan dihapus.",
       "commentNotYours": "Hanya penulisnya yang bisa mengubah komentar ini.",
-      "commentDeleteNotAllowed": "Hanya penulisnya atau Admin yang bisa menghapus komentar ini."
+      "commentDeleteNotAllowed": "Hanya penulisnya atau Admin yang bisa menghapus komentar ini.",
+      "idUsed": "ID ini sudah dipakai. Pakai ID lain.",
+      "featureRecorded": "Fitur ini sudah tercatat di Pengembangan.",
+      "featureInUse": "Fitur ini masih ada di Fase atau masih punya skenario, jadi belum bisa dihapus.",
+      "featureNotRecorded": "Fitur ini belum tercatat di Pengembangan. Catat dulu di Pengembangan."
     }
   },
   "form": {
@@ -1376,7 +1380,8 @@
     "BAD_DATE": "tanggal tidak terbaca",
     "ARCHIVED_CASE": "skenario uji sudah diarsipkan",
     "EXISTING_CASE_KEPT": "skenario uji sudah ada, definisinya tidak diubah",
-    "CODE_TAKEN": "kode sudah dipakai saat diterapkan"
+    "CODE_TAKEN": "kode sudah dipakai saat diterapkan",
+    "FEATURE_NOT_RECORDED": "belum tercatat di Pengembangan; catat dulu, lalu periksa lagi"
   },
   "recovery": {
     "help": "Bantuan Masuk",
@@ -1598,7 +1603,7 @@
   },
   "defectImport": {
     "sheetsHint": "Centang sheet yang berisi masalah. Sheet tersembunyi biasanya salinan; biarkan tidak dicentang bila isinya sama.",
-    "moduleHint": "Kode fitur masalah dari sheet ini. Fitur baru dibuat otomatis.",
+    "moduleHint": "Kode Fitur untuk masalah dari sheet ini. Fitur harus sudah tercatat di Pengembangan.",
     "sourceKind": "Sumber Masalah",
     "mapping_one": "Kolom ({{count}} dipetakan)",
     "mapping_other": "Kolom ({{count}} dipetakan)",
@@ -1775,6 +1780,22 @@
       "consent": "Saya setuju laporan ini, termasuk nama dan kontak bila saya isi, disimpan dan dipakai tim untuk menindaklanjutinya.",
       "consentRequired": "Centang persetujuan ini untuk mengirim laporan.",
       "privacyLink": "Baca Kebijakan Privasi"
+    },
+    "development": {
+      "title": "Progres Pengembangan",
+      "subtitle": "Fitur yang sudah rilis, sedang dibangun, dan menunggu giliran, beserta target selesainya.",
+      "featureCount_one": "{{count}} Fitur",
+      "featureCount_other": "{{count}} Fitur",
+      "ofTotal_one": "dari {{total}} Fitur",
+      "ofTotal_other": "dari {{total}} Fitur",
+      "noPhase": "Tanpa Fase",
+      "noTarget": "Belum Ditentukan",
+      "tableCaption": "Progres pengembangan {{phase}}",
+      "col": {
+        "feature": "Fitur",
+        "stage": "Tahap",
+        "target": "Target Selesai"
+      }
     }
   },
   "easy": {
@@ -2316,7 +2337,7 @@
       "penguji": "Untuk Pengguna UAT",
       "admin": "Untuk Admin",
       "peran": "Peran dan Hak Akses",
-      "publik": "Membuka UAT dan Bug Reporting untuk Publik",
+      "publik": "Membuka UAT, Bug Reporting, dan Pengembangan untuk Publik",
       "super-admin": "Untuk Super Admin",
       "istilah": "Kamus Istilah",
       "privasi": "Privasi dan Keamanan",
@@ -2325,7 +2346,7 @@
       "memakai-ai": "Memakai AI"
     },
     "flow": {
-      "intro": "TestBoard membantu Pusat Pasar Kerja menguji layanan bersama pengguna. Proyek disusun seperti Google Drive: Fase berisi folder Fitur, Fitur berisi Skenario. UAT memakai skenario dari satu Fase, dan semua masalah berkumpul di Bug Reporting.",
+      "intro": "TestBoard membantu Pusat Pasar Kerja menguji layanan bersama pengguna. Semua Fitur dicatat dulu di Pengembangan. Proyek lalu disusun seperti Google Drive: Fase berisi folder Fitur, Fitur berisi Skenario. UAT memakai skenario dari satu Fase, dan semua masalah berkumpul di Bug Reporting.",
       "test": {
         "title": "Mencoba",
         "menu": "UAT Saya atau Kartu Meja",
@@ -2357,7 +2378,7 @@
         "menu": "UAT › Peserta, Kelompok",
         "body": "Tambahkan Pengguna UAT, bagi ke kelompok bernomor meja, lalu tugaskan tiap fitur ke kelompok dan pengguna. Hanya yang tercantum yang mengerjakan fitur itu."
       },
-      "development": "Di atas Fase ada Pengembangan: daftar modul dari workbook progres tim pengembang. Satu modul bisa memayungi fitur di Fase mana pun, jadi kemajuan pembuatan dan hasil ujinya terlihat di satu tempat."
+      "development": "Paling atas ada Pengembangan: semua Fitur proyek beserta progres pembuatannya dari workbook tim pengembang. Setiap Fitur dicatat di sini dulu, lalu dimasukkan ke satu atau beberapa Fase untuk diuji."
     },
     "signIn": {
       "intro": "Halaman masuk punya dua pilihan. Pilih yang sesuai dengan Anda.",
@@ -2489,7 +2510,7 @@
         },
         {
           "title": "Isi Folder Fitur dengan Skenario",
-          "body": "Buka Fase, tambahkan folder fitur, lalu tulis skenarionya atau impor dari Excel. Untuk tahap berikutnya, salin atau pindahkan folder fitur utuh: lewat tombol, centang beberapa folder, atau seret ke folder Fase di panel kiri."
+          "body": "Catat Fitur di Pengembangan dulu, lalu buka Fase dan tekan Masukkan Fitur. Tulis skenarionya atau impor dari Excel. Untuk tahap berikutnya, salin atau pindahkan folder fitur utuh: lewat tombol, centang beberapa folder, atau seret ke folder Fase di panel kiri."
         },
         {
           "title": "Buat UAT",
@@ -2540,7 +2561,7 @@
       }
     },
     "publish": {
-      "intro": "UAT dan Bug Reporting masing-masing bisa dibuka untuk umum (tanpa masuk), dengan saklarnya sendiri. Bawaannya semua tersembunyi; Admin memilih data apa saja yang boleh dilihat.",
+      "intro": "UAT, Bug Reporting, dan Progres Pengembangan masing-masing bisa dibuka untuk umum (tanpa masuk), dengan saklarnya sendiri. Bawaannya semua tersembunyi; Admin memilih data apa saja yang boleh dilihat.",
       "steps": [
         {
           "title": "UAT: Buka Tab Publik",
@@ -2551,12 +2572,16 @@
           "body": "Nyalakan saklar Bug Reporting, pilih data masalah yang boleh dilihat, dan bila perlu buka formulir lapor."
         },
         {
+          "title": "Pengembangan: Nyalakan Tampilkan di Publik",
+          "body": "Di halaman Pengembangan, nyalakan saklar Publik pada Fitur yang boleh dilihat, atau tekan Tampilkan Semua. Hanya nama, Fase, tahap, dan target selesai yang tampil. Saklar ini langsung berlaku."
+        },
+        {
           "title": "Lihat Pratinjau",
           "body": "Tekan \"Pratinjau Tampilan Publik\" untuk melihat persis apa yang dilihat umum."
         },
         {
           "title": "Simpan",
-          "body": "Setelah disimpan, UAT dan Bug Reporting muncul di halaman depan publik."
+          "body": "Setelah disimpan, UAT dan Bug Reporting muncul di halaman depan publik, di bawah Progres Pengembangan. Tombol Lihat Halaman Publik di bagian bawah panel kiri membukanya di tab baru."
         }
       ],
       "sees": "Pengunjung hanya melihat data yang dinyalakan, tidak pernah data lain."
@@ -2601,13 +2626,13 @@
         },
         {
           "term": "Fitur",
-          "original": "Module",
-          "meaning": "Folder di dalam Fase untuk satu bagian layanan, mis. Lapor Loker."
+          "original": "Module / Feature",
+          "meaning": "Satu bagian layanan, mis. Lapor Loker. Dicatat di Pengembangan, lalu menjadi folder di satu atau beberapa Fase."
         },
         {
-          "term": "Modul Pengembangan",
-          "original": "Development Item",
-          "meaning": "Satu baris workbook progres tim pengembang. Memayungi satu atau beberapa fitur di Fase mana pun."
+          "term": "Progres Pengembangan",
+          "original": "Development Progress",
+          "meaning": "Satu baris workbook progres tim pengembang. Setiap baris milik satu Fitur; satu Fitur boleh punya beberapa baris."
         },
         {
           "term": "Skenario Uji",
@@ -2735,42 +2760,55 @@
       "uat": "Halaman UAT: kemajuan, peserta, kelompok, masalah masuk, dan tampilan publik, masing-masing dalam tab.",
       "unduh-impor": "Tombol Unduh / Impor: simpan ke Excel, ubah isinya, lalu impor lagi. Selalu ada pratinjau sebelum disimpan.",
       "masalah": "Bug Reporting: semua masalah beserta tingkat dampak dan status perbaikannya.",
-      "pengembangan": "Halaman Pengembangan: progres setiap modul beserta hasil uji fitur yang dipayunginya.",
-      "pengembangan-tambah": "Tambah Modul: isiannya sama dengan kolom workbook progres.",
-      "pengembangan-modul": "Halaman modul: empat persentase, keterangan, dan fitur yang terhubung.",
-      "pengembangan-fitur": "Atur Fitur: centang fitur yang dipayungi modul ini. Fiturnya tetap di Fase masing-masing.",
+      "pengembangan": "Halaman Pengembangan: semua Fitur proyek beserta progresnya. Saklar Publik memilih Fitur yang tampil di halaman publik.",
+      "pengembangan-tambah": "Tambah Fitur: cukup nama dan kodenya. Fitur baru berada di Belum Masuk Fase sampai dimasukkan ke sebuah Fase.",
+      "pengembangan-fitur": "Halaman Fitur: kotak Progres Pengembangan di atas skenario, hasil uji, dan masalahnya.",
       "publik": "Halaman publik UAT: yang dilihat masyarakat, hanya data yang dinyalakan Admin.",
-      "pengguna": "Halaman Pengguna: buat akun dan pilih perannya."
+      "pengguna": "Halaman Pengguna: buat akun dan pilih perannya.",
+      "pengembangan-fase": "Masukkan Fitur: centang Fitur yang sudah tercatat di Pengembangan.",
+      "pengembangan-publik": "Halaman publik: Progres Pengembangan hanya menampilkan nama Fitur, Fase, tahap, dan target selesai."
     },
     "development": {
-      "intro": "Pengembangan memuat daftar modul dari workbook progres tim pengembang, misalnya workbook Karirhub. Satu modul bisa memayungi beberapa fitur di Fase mana pun, jadi kemajuan pembuatan dan hasil ujinya terlihat di satu tempat. Menunya ada di panel kiri proyek, di atas Fase.",
+      "intro": "Pengembangan memuat semua Fitur proyek beserta progres pembuatannya dari workbook tim pengembang, misalnya workbook Karirhub. Setiap Fitur dicatat di sini dulu, lalu dimasukkan ke satu atau beberapa Fase untuk diuji. Menunya ada di panel kiri proyek, di atas Fase.",
       "steps": [
         {
-          "title": "Buka Semua Modul",
-          "body": "Di panel kiri proyek, bagian Pengembangan, tekan Semua Modul. Folder di bawahnya mengelompokkan modul per fase pengembangan, mis. Fase 1."
+          "title": "Buka Semua Fitur",
+          "body": "Di panel kiri proyek, bagian Pengembangan, tekan Semua Fitur. Folder di bawahnya mengelompokkan Fitur menurut kolom Phase di workbook, mis. Fase 1. Fitur yang belum punya Phase ada di Tanpa Fase."
         },
         {
           "title": "Impor Workbook Tim",
-          "body": "Tekan Unduh / Impor › Impor Workbook Pengembangan, lalu pilih berkas Excel tim. Periksa pratinjaunya, lalu tekan Terapkan. Bila diimpor lagi, baris dengan ID yang sama diperbarui, tidak menjadi dobel."
+          "body": "Tekan Unduh / Impor › Impor Workbook Pengembangan, lalu pilih berkas Excel tim. Setiap baris masuk ke Fitur yang namanya sama; nama yang belum ada menjadi Fitur baru di Belum Masuk Fase. Periksa pratinjaunya, lalu tekan Terapkan. Bila diimpor lagi, baris dengan ID yang sama diperbarui, tidak menjadi dobel."
         },
         {
-          "title": "Tambah atau Ubah Modul",
-          "body": "Tekan Tambah Modul, atau tanda + di panel kiri. Untuk mengubah atau menghapus, buka modulnya lalu tekan Ubah atau Hapus."
+          "title": "Tambah Fitur",
+          "body": "Tekan Tambah Fitur, atau tanda + di panel kiri, lalu isi nama dan kodenya. Setiap Fitur dicatat di sini dulu sebelum dimasukkan ke Fase."
         },
         {
-          "title": "Hubungkan dengan Fitur",
-          "body": "Di halaman modul, tekan Atur Fitur, lalu centang fitur yang dipayunginya. Fiturnya tetap di Fase masing-masing; yang berubah hanya tautannya."
+          "title": "Catat Progres",
+          "body": "Buka halaman Fitur, lalu tekan Tambah Progres di kotak Progres Pengembangan. Isiannya sama dengan kolom workbook. Satu Fitur boleh punya beberapa baris progres; yang terbaru tampil paling atas."
         },
         {
           "title": "Baca Persentasenya",
-          "body": "% Progres dan Dev % diisi tim. QA % dihitung dari hasil uji Tanpa UAT, dan UAT % dari hasil uji di UAT: jumlah skenario yang hasil terakhirnya Sesuai dibagi semua skenario fitur yang terhubung. Selama belum ada hasil uji, angka dari tim yang dipakai."
+          "body": "% Progres dan Dev % diisi tim. QA % dihitung dari hasil uji Tanpa UAT, dan UAT % dari hasil uji di UAT: jumlah skenario Fitur itu yang hasil terakhirnya Sesuai, dibagi semua skenarionya. Selama belum ada hasil uji, angka dari tim yang dipakai."
+        },
+        {
+          "title": "Masukkan ke Fase",
+          "body": "Di halaman Fase, tekan Masukkan Fitur, lalu centang Fitur yang sudah tercatat di Pengembangan. Satu Fitur boleh ada di beberapa Fase. Keluarkan dari Fase tidak menghapus Fitur dari Pengembangan."
+        },
+        {
+          "title": "Bila Impor Ditahan Dulu",
+          "body": "Saat mengimpor skenario atau masalah, baris yang menyebut Fitur yang belum tercatat di Pengembangan ditahan dulu, supaya salah ketik tidak menjadi Fitur baru. Pratinjau mendaftar Fitur itu. Tekan Catat di Pengembangan, periksa namanya, lalu simpan; berkas diperiksa lagi dan baris yang ditahan ikut masuk."
+        },
+        {
+          "title": "Tampilkan di Halaman Publik",
+          "body": "Nyalakan saklar Tampilkan di Publik pada Fitur yang boleh dilihat masyarakat, atau tekan Tampilkan Semua di halaman Pengembangan. Halaman publik hanya menampilkan nama Fitur, Fase, tahap, dan target selesai; persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil."
         },
         {
           "title": "Unduh ke Excel",
-          "body": "Unduh / Impor › Pengembangan (Excel) menyimpan semua modul dengan kolom yang sama seperti workbook tim, siap dibagikan."
+          "body": "Unduh / Impor › Pengembangan (Excel) menyimpan semua baris progres dengan kolom yang sama seperti workbook tim, ditambah Kode Fitur, siap dibagikan."
         }
       ],
-      "note": "Admin yang menambah, mengubah, dan menghapus modul. Anggota proyek lainnya bisa melihatnya."
+      "note": "Admin yang menambah, mengubah, dan menghapus Fitur serta progresnya; anggota proyek lainnya bisa melihatnya. Fitur hanya bisa dihapus dari Pengembangan bila sudah tidak ada di Fase mana pun dan tidak punya skenario, supaya bukti uji tidak hilang."
     },
     "ai": {
       "intro": "Aplikasi AI chat, yaitu aplikasi tanya-jawab dengan kecerdasan buatan, bisa membantu menulis skenario, merapikan laporan masalah, meringkas hasil UAT, dan mengisi workbook Pengembangan. TestBoard tidak terhubung ke AI mana pun: Anda menyalin perintah di bawah ke aplikasi AI chat, lalu menyalin hasilnya kembali ke TestBoard. Bagian ini hanya tampil setelah Anda masuk.",
@@ -2830,7 +2868,7 @@
           "title": "Mengisi Workbook Pengembangan",
           "use": "Dari tabel {{file}} dan catatan rapat progres, menjadi baris workbook (CSV) yang siap diimpor kembali.",
           "where": "{{development}} › {{menu}} › {{import}}",
-          "text": "Anda membantu memperbarui workbook progres pengembangan aplikasi.\n\nDi bawah ini ada tabel modul saat ini dan catatan rapat progres. Perbarui tabelnya sesuai catatan, lalu tulis hasilnya sebagai CSV di dalam satu blok kode. Baris pertama berisi judul kolom yang sama dengan tabel saat ini, dalam urutan yang sama. Bila belum ada tabel, pakai judul kolom ini:\n{{columns}}\n\nAturan:\n- Tulis hanya modul yang berubah atau yang baru, satu baris untuk satu modul.\n- {{id}} tidak boleh diubah. Untuk modul baru, lanjutkan nomornya, mis. KH-DEV-023.\n- Salin apa adanya semua isi yang tidak disebut di catatan. Jangan mengosongkan sel yang sudah terisi, karena sel kosong akan menghapus isi lama saat diimpor.\n- Apit setiap sel dengan tanda kutip ganda, supaya koma di dalam sel tetap aman.\n- {{stage}}, pilih salah satu: {{stages}}.\n- {{status}}, pilih salah satu: {{statuses}}.\n- {{priority}}, pilih salah satu: {{priorities}}.\n- Kolom persen diisi angka 0 sampai 100, tanpa tanda %.\n- {{updated}}: tanggal rapat, mis. 20 Juli 2026.\n- Jangan mengarang angka atau tanggal yang tidak ada di catatan.\n- Jangan memakai nama orang; tulis nama tim, mis. Tim Produk.\n\nTabel saat ini:\n[tempel baris dari berkas {{file}} di sini, tanpa kolom yang berisi nama orang]\n\nCatatan rapat:\n[tempel catatan rapat progres di sini, tanpa nama orang]"
+          "text": "Anda membantu memperbarui workbook progres pengembangan aplikasi.\n\nDi bawah ini ada tabel progres saat ini dan catatan rapat progres. Perbarui tabelnya sesuai catatan, lalu tulis hasilnya sebagai CSV di dalam satu blok kode. Baris pertama berisi judul kolom yang sama dengan tabel saat ini, dalam urutan yang sama. Bila belum ada tabel, pakai judul kolom ini:\n{{columns}}\n\nAturan:\n- Tulis hanya baris yang berubah atau yang baru. Satu baris adalah progres satu Fitur.\n- {{id}} tidak boleh diubah. Untuk baris baru, lanjutkan nomornya, mis. KH-DEV-023.\n- Isi kolom {{title}} dengan nama Fitur persis seperti di tabel saat ini, supaya baris masuk ke Fitur yang tepat. Fitur baru boleh memakai nama baru.\n- Salin apa adanya semua isi yang tidak disebut di catatan. Jangan mengosongkan sel yang sudah terisi, karena sel kosong akan menghapus isi lama saat diimpor.\n- Apit setiap sel dengan tanda kutip ganda, supaya koma di dalam sel tetap aman.\n- {{stage}}, pilih salah satu: {{stages}}.\n- {{status}}, pilih salah satu: {{statuses}}.\n- {{priority}}, pilih salah satu: {{priorities}}.\n- Kolom persen diisi angka 0 sampai 100, tanpa tanda %.\n- {{updated}}: tanggal rapat, mis. 20 Juli 2026.\n- Jangan mengarang angka atau tanggal yang tidak ada di catatan.\n- Jangan memakai nama orang; tulis nama tim, mis. Tim Produk.\n\nTabel saat ini:\n[tempel baris dari berkas {{file}} di sini, tanpa kolom yang berisi nama orang]\n\nCatatan rapat:\n[tempel catatan rapat progres di sini, tanpa nama orang]"
         }
       }
     }
@@ -3064,10 +3102,10 @@
       },
       "settings": {
         "title": "Pengaturan Proyek",
-        "what": "Kelompok skenario di proyek ini. Fitur diatur langsung di foldernya, di Fase › Fitur.",
+        "what": "Kelompok skenario di proyek ini. Fitur dicatat di Pengembangan dan diatur di halamannya sendiri.",
         "steps": [
           "Tambahkan kelompok skenario, lalu ubah atau hapus lewat ikon di barisnya; skenarionya tetap ada.",
-          "Untuk mengubah atau menghapus fitur, buka foldernya di Fase › Fitur."
+          "Untuk mengubah Fitur, buka halamannya di Pengembangan atau foldernya di Fase. Fitur dihapus dari Pengembangan."
         ]
       },
       "adminUsers": {
@@ -3129,10 +3167,10 @@
         "what": "Proyek disusun seperti Google Drive: setiap Fase adalah folder, di dalamnya folder Fitur, dan di dalam Fitur ada skenario uji beserta foto layarnya.",
         "steps": [
           "Tekan Fase Baru untuk membuat folder tahap, mis. UAT Tahap 1.",
-          "Buka Fase, tambahkan folder fitur, lalu isi skenarionya atau impor dari Excel.",
+          "Buka Fase, tekan Masukkan Fitur untuk memilih Fitur dari Pengembangan, lalu isi skenarionya atau impor dari Excel.",
           "Untuk tahap berikutnya: centang folder fitur lalu Salin/Pindahkan ke Fase, atau seret folder ke Fase di panel kiri.",
-          "Ubah atau hapus Fase dan Fitur dari halamannya masing-masing. Isi Fase yang dihapus dipindah dulu ke Fase lain, dan skenario yang sudah diuji diarsipkan bersama hasilnya, jadi tidak ada bukti yang hilang.",
-          "Fitur yang belum ada di Fase mana pun, mis. fitur dari impor masalah, ada di Belum Masuk Fase."
+          "Ubah atau hapus Fase dari halamannya. Keluarkan dari Fase tidak menghapus Fitur, karena Fitur tetap tercatat di Pengembangan. Isi Fase yang dihapus dipindah dulu ke Fase lain, dan skenario yang sudah diuji diarsipkan bersama hasilnya, jadi tidak ada bukti yang hilang.",
+          "Fitur yang belum ada di Fase mana pun, mis. Fitur baru dari workbook Pengembangan, ada di Belum Masuk Fase."
         ]
       },
       "uat": {
@@ -3149,13 +3187,13 @@
       },
       "development": {
         "title": "Pengembangan",
-        "what": "Daftar modul dari workbook progres pengembangan tim. Setiap modul memayungi satu atau beberapa Fitur di Fase mana pun, jadi progres pembuatan dan hasil ujinya terlihat di satu tempat.",
+        "what": "Semua Fitur proyek beserta progres pembuatannya dari workbook tim. Setiap Fitur dicatat di sini dulu, lalu dimasukkan ke satu atau beberapa Fase.",
         "steps": [
-          "Admin mengimpor workbook lewat Unduh/Impor. Saat diimpor lagi, baris dengan ID yang sama diperbarui.",
-          "Buka modul, lalu tekan Atur Fitur untuk menghubungkan fitur yang dipayunginya.",
-          "QA % dihitung dari hasil Tanpa UAT dan UAT % dari hasil di UAT. Selama belum ada hasil uji, angka dari tim yang dipakai.",
-          "Progres dan Dev % diisi tim. Ubah atau hapus modul dari halamannya; fitur dan skenarionya tidak ikut terhapus.",
-          "Unduh Excel memberi kolom yang sama dengan workbook, ditambah kolom Fitur Terkait."
+          "Admin mengimpor workbook lewat Unduh / Impor. Setiap baris masuk ke Fitur yang namanya sama; saat diimpor lagi, baris dengan ID yang sama diperbarui.",
+          "Tekan Tambah Fitur untuk mencatat Fitur baru, lalu masukkan ke Fase lewat Masukkan Fitur di halaman Fase.",
+          "Buka sebuah Fitur untuk melihat atau menambah progresnya. QA % dan UAT % dihitung dari hasil uji skenarionya; selama belum ada hasil uji, angka dari tim yang dipakai.",
+          "Nyalakan Tampilkan di Publik supaya Fitur itu muncul di Progres Pengembangan pada halaman publik.",
+          "Hapus Fitur hanya bisa bila Fitur itu sudah tidak ada di Fase mana pun dan tidak punya skenario."
         ]
       }
     },
@@ -3175,7 +3213,7 @@
       },
       "projectMenu": {
         "title": "Panel Kiri",
-        "body": "Seperti Google Drive: Pengembangan berisi modul dari workbook progres, Fase berisi folder Fitur, lalu UAT dan Bug Reporting. Panel ini hanya berisi isi proyek yang sedang dibuka."
+        "body": "Seperti Google Drive: Pengembangan berisi semua Fitur proyek beserta progresnya, Fase berisi folder Fitur, lalu UAT dan Bug Reporting. Panel ini hanya berisi isi proyek yang sedang dibuka."
       },
       "startHere": {
         "title": "Mulai di Sini",
@@ -3227,6 +3265,14 @@
         "OPEN": "Dibuka",
         "DONE": "Selesai",
         "HIDDEN": "Disembunyikan"
+      },
+      "removed_from": {
+        "all": "Semua Fase",
+        "none": "Belum Masuk Fase"
+      },
+      "source": {
+        "development": "Pengembangan",
+        "import": "Impor"
       }
     },
     "field": {
@@ -3365,7 +3411,29 @@
       "auth_remember_days": "Lama \"Selalu Masuk\" (Hari)",
       "recovery_link_hours": "Masa Berlaku Tautan (Jam)",
       "retention_unused_file_days": "Hapus berkas yang tidak dipakai setelah (hari)",
-      "retention_import_days": "Simpan Riwayat Impor Selama (Hari)"
+      "retention_import_days": "Simpan Riwayat Impor Selama (Hari)",
+      "feature": "Fitur",
+      "code": "ID",
+      "phase_label": "Fase Pengembangan",
+      "release_label": "Sprint/Rilis",
+      "product_owner": "Product Owner",
+      "priority": "Prioritas",
+      "stage": "Tahap Saat Ini",
+      "progress_pct": "% Progres",
+      "dev_pct": "Dev %",
+      "qa_pct": "QA %",
+      "uat_pct": "UAT %",
+      "target_text": "Target Selesai",
+      "follow_up": "Tindak Lanjut",
+      "last_update_on": "Update Terakhir",
+      "dev_public": "Tampil di Halaman Publik",
+      "removed_from": "Dikeluarkan dari",
+      "added_to_cycle": "Dimasukkan ke Fase",
+      "deleted_scenarios": "Skenario yang Dihapus",
+      "archived_scenarios": "Skenario yang Diarsipkan",
+      "problems_to": "Masalah Dipindah ke",
+      "dev_rows": "Baris Progres",
+      "source": "Sumber"
     },
     "openItem": "Buka {{name}}"
   },
@@ -3459,7 +3527,8 @@
       "speaking": "Sedang membacakan…",
       "hint": "Memakai suara bawaan perangkat. Pilih teks dulu bila hanya ingin mendengar bagian itu.",
       "unsupported": "Browser ini belum bisa membacakan teks. Coba Chrome, Edge, atau Safari terbaru."
-    }
+    },
+    "newTab": "(terbuka di tab baru)"
   },
   "phases": {
     "title": "Fase",
@@ -3484,16 +3553,13 @@
     "featuresHeading": "Folder Fitur",
     "featuresHint": "Setiap fitur adalah folder berisi skenario uji beserta foto layarnya.",
     "noFeatures": "Belum ada folder fitur di sini.",
-    "addFeature": "Folder Fitur Baru",
-    "addFeatureTitle": "Folder Fitur Baru di {{phase}}",
-    "addFeatureIntro": "Pilih fitur yang sudah ada di proyek, atau buat fitur baru.",
-    "chooseFeature": "Pilih fitur…",
-    "newFeature": "+ Fitur Baru",
+    "addFeature": "Masukkan Fitur",
+    "addFeatureTitle": "Masukkan Fitur ke {{phase}}",
+    "addFeatureIntro": "Pilih Fitur yang sudah tercatat di Pengembangan. Satu Fitur boleh ada di beberapa Fase.",
     "featureName": "Nama Fitur",
     "featureNamePlaceholder": "mis. Lapor Lowongan",
     "featureCode": "Kode Fitur",
     "featureCodeHint": "Huruf besar atau angka, mis. LOKER.",
-    "featureAdded": "Folder fitur ditambahkan ke {{phase}}.",
     "featureCount_one": "{{count}} fitur",
     "featureCount_other": "{{count}} fitur",
     "scenarioCount_one": "{{count}} skenario",
@@ -3549,7 +3615,19 @@
       "moveScenarios_other": "Pindahkan {{count}} skenario ke Fase",
       "copyScenariosHint": "Salinan dibuat di Fase Tujuan dengan kode baru dan foto layarnya; yang Siap tetap Siap.",
       "moveScenariosHint": "Skenario pindah ke Fase Tujuan. UAT yang sudah memakainya tetap menyimpan hasilnya."
-    }
+    },
+    "addFeatureCount_one": "Masukkan {{count}} Fitur",
+    "addFeatureCount_other": "Masukkan {{count}} Fitur",
+    "featureAdded_one": "{{count}} Fitur dimasukkan ke {{phase}}.",
+    "featureAdded_other": "{{count}} Fitur dimasukkan ke {{phase}}.",
+    "chooseAtLeastOne": "Pilih minimal satu Fitur.",
+    "noRecordedFeature": "Belum ada Fitur yang tercatat di Pengembangan. Catat Fitur baru di bawah ini.",
+    "allFeaturesIn": "Semua Fitur di Pengembangan sudah ada di Fase ini. Catat Fitur baru di bawah ini bila perlu.",
+    "chooseFeatures": "Fitur dari Pengembangan",
+    "recordFeature": "Catat Fitur Baru",
+    "recordFeatureHint": "Belum ada di daftar? Catat dulu di Pengembangan; Fitur itu langsung tercentang.",
+    "recordFeatureTitle": "Catat Fitur Baru di Pengembangan",
+    "recordFeatureIntro": "Fitur dicatat di Pengembangan dulu, lalu bisa dimasukkan ke {{phase}}."
   },
   "uat": {
     "title": "UAT",
@@ -3874,7 +3952,7 @@
     "hintXlsx": "Bisa diubah lalu diimpor lagi.",
     "hintZip": "Beserta berkasnya, untuk arsip atau proyek lain.",
     "hintImport": "Ada pratinjau dulu sebelum disimpan.",
-    "personalNote": "Berkas unduhan berisi data pribadi (nama dan email). Simpan dengan aman.",
+    "personalNote": "Berkas unduhan bisa berisi data pribadi, seperti nama dan email. Simpan dengan aman.",
     "import": "Impor",
     "items": {
       "scenarios": "Skenario (Excel)",
@@ -3901,12 +3979,12 @@
       "devitems": "Impor Workbook Pengembangan"
     },
     "importIntro": {
-      "scenarios": "Pakai berkas dari Unduh (Excel atau ZIP). Kode skenario yang sama diperbarui sebagai versi baru, kode baru ditambahkan, dan fitur yang belum ada dibuat otomatis.",
+      "scenarios": "Pakai berkas dari Unduh (Excel atau ZIP). Kode skenario yang sama diperbarui sebagai versi baru dan kode baru ditambahkan. Fitur harus sudah tercatat di Pengembangan; baris dengan Fitur yang belum tercatat ditahan dulu.",
       "results": "Setiap baris menjadi satu percobaan baru. Foto ditautkan dari link TestBoard atau dibaca dari ZIP. Percobaan yang sudah ada dilewati.",
       "bugs": "Kode masalah yang sama diperbarui, kode baru ditambahkan. Perubahan status mengikuti alur status yang sah.",
       "uat": "Dari lembar Peserta dan Kelompok. Peserta dan kelompok ditambah atau diperbarui, tidak ada yang dihapus. Kode kartu meja tidak pernah ikut diunduh atau diimpor.",
       "accounts": "Akun baru dibuat tanpa kata sandi dan diaktifkan dengan tautan dari Super Admin. Peran yang bisa diatur hanya Admin atau Pengguna; Super Admin tidak pernah diubah dari berkas.",
-      "devitems": "Pakai workbook progres pengembangan apa adanya, atau berkas dari Unduh. Baris dengan ID yang sama diperbarui, ID baru ditambahkan, dan tidak ada yang dihapus. Kolom Fitur Terkait (bila ada) mengganti fitur yang terhubung; sel yang kosong tidak mengubahnya."
+      "devitems": "Pakai workbook progres pengembangan apa adanya, atau berkas dari Unduh. Setiap baris masuk ke Fitur yang namanya sama, dan nama yang belum ada menjadi Fitur baru di Belum Masuk Fase. Baris dengan ID yang sama diperbarui, ID baru ditambahkan, dan tidak ada yang dihapus."
     },
     "chooseFile": "Berkas (.xlsx, .csv, atau .zip)",
     "chooseFirst": "Pilih berkasnya dulu.",
@@ -3955,7 +4033,7 @@
       "EXPIRED": "Waktu pratinjau habis. Pilih berkasnya lagi."
     },
     "messages": {
-      "NEW_FEATURE": "Fitur baru akan dibuat: {{value}}",
+      "NEW_FEATURE": "Fitur baru dicatat di Pengembangan (Belum Masuk Fase): {{value}}",
       "PHASE_NOT_FOUND": "Fase \"{{value}}\" tidak ditemukan; skenario masuk Belum masuk Fase.",
       "UNKNOWN_PRIORITY": "Prioritas \"{{value}}\" tidak dikenal; tidak diubah.",
       "UNKNOWN_TYPE": "Jenis \"{{value}}\" tidak dikenal; tidak diubah.",
@@ -3996,8 +4074,10 @@
       "UNKNOWN_STAGE": "Tahap \"{{value}}\" tidak dikenal; tidak diubah.",
       "BAD_PERCENT": "Persen \"{{value}}\" tidak sesuai (0 sampai 100); tidak diubah.",
       "BAD_DATE": "Tanggal \"{{value}}\" tidak terbaca; tidak diubah.",
-      "UNKNOWN_FEATURE": "Fitur \"{{value}}\" tidak ada di proyek ini; tidak dihubungkan.",
-      "PERCENT_AUTO": "QA % dan UAT % dihitung dari hasil uji fitur terkait, jadi angka di berkas tidak dipakai."
+      "PERCENT_AUTO": "QA % dan UAT % dihitung dari hasil uji skenario Fitur ini, jadi angka di berkas tidak dipakai.",
+      "NAME_DIFFERS": "Masuk ke Fitur {{value}}; nama Fitur di aplikasi tidak diubah.",
+      "FEATURE_NOT_RECORDED": "Fitur \"{{value}}\" belum tercatat di Pengembangan; baris ini ditahan dulu.",
+      "FEATURE_CODE_CLASH": "Fitur dengan nama ini sudah memakai kode {{value}} di baris sebelumnya."
     }
   },
   "personalData": {
@@ -4169,9 +4249,9 @@
       "editTitle": "Ubah Fitur {{name}}",
       "editIntro": "Nama dan kode berlaku di semua Fase. Skenario yang sudah ada tetap memakai kodenya sekarang; skenario baru memakai kode yang baru.",
       "saved": "Fitur {{name}} disimpan.",
-      "delete": "Hapus Fitur",
-      "title": "Hapus {{name}}?",
-      "scope": "Hapus dari",
+      "delete": "Keluarkan dari Fase",
+      "title": "Keluarkan {{name}} dari {{phase}}?",
+      "scope": "Keluarkan dari",
       "scopeHere": "{{phase}} saja",
       "scopeAll": "Semua Fase",
       "scopeAllHint": "Fitur ini juga ada di {{phases}}.",
@@ -4182,13 +4262,12 @@
       "noScenarios": "Folder ini tidak berisi skenario.",
       "problemsStay_one": "{{count}} masalah di fitur ini tetap ada di Bug Reporting.",
       "problemsStay_other": "{{count}} masalah di fitur ini tetap ada di Bug Reporting.",
-      "goneHint": "Setelah ini fitur tidak dipakai di mana pun, jadi fiturnya ikut dihapus dari proyek.",
       "problemsTo": "Masalahnya Dipindah ke",
       "noFeature": "Tanpa Fitur",
-      "confirm": "Hapus Fitur",
-      "done": "{{name}} dihapus.",
-      "doneArchived_one": "{{name}} dihapus. {{count}} skenario yang sudah diuji diarsipkan.",
-      "doneArchived_other": "{{name}} dihapus. {{count}} skenario yang sudah diuji diarsipkan.",
+      "confirm": "Keluarkan dari Fase",
+      "done": "{{name}} dikeluarkan dari {{phase}}.",
+      "doneArchived_one": "{{name}} dikeluarkan dari {{phase}}. {{count}} skenario yang sudah diuji diarsipkan.",
+      "doneArchived_other": "{{name}} dikeluarkan dari {{phase}}. {{count}} skenario yang sudah diuji diarsipkan.",
       "problemsHeading": "Masalah di Fitur Ini",
       "problemsCount_one": "{{count}} masalah tercatat untuk fitur ini.",
       "problemsCount_other": "{{count}} masalah tercatat untuk fitur ini.",
@@ -4196,7 +4275,9 @@
       "problemsOpen": "Lihat di Bug Reporting",
       "problemCount_one": "{{count}} masalah",
       "problemCount_other": "{{count}} masalah",
-      "looseHint": "Fitur ini belum ada di Fase mana pun. Pindahkan ke sebuah Fase dengan tombol Pindahkan di foldernya, atau hapus bila tidak dipakai lagi."
+      "looseHint": "Fitur ini belum ada di Fase mana pun. Masukkan ke sebuah Fase lewat Masukkan Fitur di halaman Fase, atau hapus dari Pengembangan bila tidak dipakai lagi.",
+      "everyPhase": "semua Fase",
+      "staysInDevelopment": "Fitur ini tetap tercatat di Pengembangan bersama progres dan masalahnya, dan bisa dimasukkan lagi kapan saja."
     },
     "scenario": {
       "delete": "Hapus",
@@ -4275,13 +4356,12 @@
   },
   "development": {
     "title": "Pengembangan",
-    "subtitle": "Progres setiap modul dari workbook tim, beserta hasil uji fitur yang dipayunginya.",
-    "new": "Tambah Modul",
+    "subtitle": "Semua Fitur proyek ini beserta progres pembuatannya dari workbook tim pengembang.",
     "edit": "Ubah",
-    "emptyTitle": "Belum Ada Modul Pengembangan",
-    "emptyBody": "Impor workbook progres pengembangan lewat menu Unduh/Impor, atau tambahkan modul satu per satu.",
-    "emptyMemberBody": "Admin proyek belum mengisi modul pengembangan.",
-    "noMatchBody": "Tidak ada modul yang cocok dengan pilihan ini.",
+    "emptyTitle": "Belum Ada Fitur",
+    "emptyBody": "Tambahkan Fitur satu per satu, atau impor workbook progres pengembangan lewat Unduh / Impor.",
+    "emptyMemberBody": "Admin proyek belum mencatat Fitur di Pengembangan.",
+    "noMatchBody": "Tidak ada Fitur yang cocok dengan pilihan ini.",
     "auto": "Otomatis",
     "typed": "Diisi Tim",
     "summary": {
@@ -4289,9 +4369,11 @@
       "inDevelopment": "Dalam Pengembangan",
       "averageProgress": "Rata-Rata Progres",
       "heading": "Ringkasan Pengembangan",
-      "total": "Jumlah Modul",
+      "total": "Jumlah Fitur",
       "backlogHint_one": "{{count}} di daftar tunggu",
-      "backlogHint_other": "{{count}} di daftar tunggu"
+      "backlogHint_other": "{{count}} di daftar tunggu",
+      "noProgressHint_one": "{{count}} belum punya progres",
+      "noProgressHint_other": "{{count}} belum punya progres"
     },
     "filters": {
       "phase": "Fase",
@@ -4299,24 +4381,24 @@
       "status": "Status",
       "allStatuses": "Semua Status",
       "search": "Cari",
-      "searchPlaceholder": "ID atau nama modul"
+      "searchPlaceholder": "ID, kode, atau nama Fitur"
     },
     "col": {
       "code": "ID",
-      "title": "Modul/Fitur",
       "phase": "Fase",
       "status": "Status",
       "progress": "Progres",
       "qa": "QA",
       "uat": "UAT",
-      "target": "Target Selesai"
+      "target": "Target Selesai",
+      "feature": "Fitur",
+      "public": "Publik"
     },
     "field": {
       "code": "ID",
       "codeHint": "Kunci untuk impor ulang, mis. KH-DEV-023. Huruf, angka, titik, dan garis.",
       "phase": "Fase Pengembangan",
       "phaseHint": "Mis. Fase 1. Hanya untuk pengelompokan di menu kiri; tidak mengikat Fase uji.",
-      "title": "Modul/Fitur",
       "release": "Sprint/Rilis",
       "owner": "Product Owner",
       "priority": "Prioritas",
@@ -4328,54 +4410,120 @@
       "qa": "QA %",
       "uat": "UAT %",
       "percentHint": "Angka 0 sampai 100.",
-      "autoHint": "Dihitung otomatis begitu fitur terkait punya hasil uji. Sebelum itu, angka ini yang dipakai.",
+      "autoHint": "Dihitung otomatis begitu skenario Fitur ini punya hasil uji. Sebelum itu, angka ini yang dipakai.",
       "target": "Target Selesai",
       "targetHint": "Tulis seperti di workbook, mis. Desember 2026.",
       "followUp": "Tindak Lanjut",
       "lastUpdate": "Update Terakhir",
-      "lastUpdateHint": "Terisi tanggal hari ini setiap kali disimpan; bisa diganti."
+      "lastUpdateHint": "Terisi tanggal hari ini setiap kali disimpan; bisa diganti.",
+      "feature": "Fitur",
+      "featureHint": "Pilih Fitur yang sudah tercatat di Pengembangan. Belum ada? Catat dulu lewat Tambah Fitur.",
+      "chooseFeature": "Pilih Fitur"
     },
     "form": {
-      "newTitle": "Tambah Modul Pengembangan",
+      "newTitle": "Tambah Progres Pengembangan",
       "editTitle": "Ubah {{code}}",
-      "intro": "Isiannya sama dengan kolom workbook progres. Fitur yang dipayungi diatur di halaman modul.",
+      "intro": "Satu baris workbook progres, milik satu Fitur. Isiannya sama dengan kolom workbook.",
       "percentHeading": "Persentase",
-      "created": "{{code}} ditambahkan.",
-      "saved": "{{code}} disimpan."
+      "created": "{{code}} ditambahkan ke {{name}}.",
+      "saved": "{{code}} milik {{name}} disimpan."
     },
     "detail": {
-      "notFound": "Modul pengembangan ini tidak ditemukan.",
-      "infoHeading": "Keterangan",
-      "percentHeading": "Persentase",
-      "percentNote": "QA dihitung dari hasil Tanpa UAT, UAT dari hasil di UAT: skenario yang hasil terakhirnya sesuai, dibagi semua skenario fitur terkait.",
-      "basisAuto": "{{passed}} dari {{total}} skenario sesuai",
-      "basisTyped": "Diisi tim; belum ada hasil uji untuk dihitung.",
-      "basisNone": "Belum diisi.",
-      "featuresHeading": "Fitur Terkait",
-      "featuresIntro": "Fitur di Fase mana pun yang dipayungi modul ini. QA % dan UAT % dihitung dari hasil uji skenarionya.",
-      "featuresEmptyBody": "Belum ada fitur yang terhubung. Hubungkan fitur supaya QA % dan UAT % terisi dari hasil uji.",
-      "manageFeatures": "Atur Fitur",
-      "scenarioCount_one": "{{count}} skenario",
-      "scenarioCount_other": "{{count}} skenario",
-      "openFeature": "Buka {{name}} di {{phase}}",
-      "basisTeam": "Diisi tim."
-    },
-    "features": {
-      "title": "Atur Fitur untuk {{code}}",
-      "intro": "Centang fitur yang dipayungi modul ini. Fitur tetap di Fase-nya; yang berubah hanya tautannya.",
-      "searchPlaceholder": "Cari kode atau nama fitur",
-      "noneBody": "Belum ada fitur di proyek ini. Buat fitur di Fase dulu.",
-      "noMatchBody": "Tidak ada fitur yang cocok.",
-      "saved": "Fitur untuk {{code}} disimpan.",
-      "chosen_one": "{{count}} fitur dipilih",
-      "chosen_other": "{{count}} fitur dipilih"
+      "notFound": "Fitur ini tidak ditemukan di Pengembangan."
     },
     "delete": {
       "button": "Hapus",
       "title": "Hapus {{code}}?",
-      "body": "{{code}} · {{title}} dihapus dari Pengembangan. Fitur, skenario, dan hasil ujinya tetap ada dan tidak berubah.",
-      "confirm": "Hapus Modul",
-      "deleted": "{{code}} dihapus."
+      "body": "Baris progres {{code}} milik {{name}} dihapus. Fitur, skenario, dan hasil ujinya tetap ada.",
+      "confirm": "Hapus Progres",
+      "deleted": "{{code}} dihapus.",
+      "labelFor": "Hapus {{code}}"
+    },
+    "newFeature": "Tambah Fitur",
+    "newRow": "Tambah Progres",
+    "noProgress": "Belum Ada Progres",
+    "noRowFor": "{{name}} belum punya baris progres",
+    "editFor": "Ubah {{code}}",
+    "box": {
+      "heading": "Progres Pengembangan",
+      "latest": "Terbaru",
+      "percentHeading": "Persentase",
+      "percentNote": "QA % dihitung dari hasil Tanpa UAT dan UAT % dari hasil di UAT: skenario Fitur ini yang hasil terakhirnya Sesuai, dibagi semua skenarionya.",
+      "basisNone": "Belum diisi.",
+      "basisTeam": "Diisi tim.",
+      "basisAuto": "{{passed}} dari {{total}} skenario sesuai",
+      "basisTyped": "Diisi tim; belum ada hasil uji untuk dihitung.",
+      "empty": "Fitur ini belum punya progres pengembangan.",
+      "emptyWriter": "Fitur ini belum punya progres. Tekan Tambah Progres untuk mencatat baris dari workbook.",
+      "older": "Baris Sebelumnya",
+      "olderLine": "Progres {{progress}} · Update {{date}}",
+      "phases": "Ada di Fase",
+      "phasesNone": "Belum masuk Fase mana pun."
+    },
+    "public": {
+      "label": "Tampilkan di Publik",
+      "labelFor": "Tampilkan {{name}} di Publik",
+      "needsRow": "Tambahkan progres dulu supaya Fitur ini bisa tampil di publik.",
+      "savedOn": "{{name}} kini tampil di halaman publik.",
+      "savedOff": "{{name}} tidak lagi tampil di halaman publik.",
+      "on": "Tampil di Publik",
+      "shownCount_one": "{{count}} dari {{total}} Fitur tampil di halaman publik",
+      "shownCount_other": "{{count}} dari {{total}} Fitur tampil di halaman publik",
+      "hint": "Yang tampil hanya nama, Fase, tahap, dan target selesai. Persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil.",
+      "view": "Lihat di Halaman Publik",
+      "showAll": "Tampilkan Semua",
+      "hideAll": "Sembunyikan Semua",
+      "showAllTitle_one": "Tampilkan {{count}} Fitur di halaman publik?",
+      "showAllTitle_other": "Tampilkan {{count}} Fitur di halaman publik?",
+      "allOn_one": "{{count}} Fitur kini tampil di halaman publik.",
+      "allOn_other": "{{count}} Fitur kini tampil di halaman publik.",
+      "allOff": "Semua Fitur disembunyikan dari halaman publik."
+    },
+    "featureForm": {
+      "title": "Tambah Fitur",
+      "intro": "Fitur baru dicatat di Pengembangan dan berada di Belum Masuk Fase sampai dimasukkan ke sebuah Fase.",
+      "submit": "Simpan Fitur",
+      "name": "Nama Fitur",
+      "code": "Kode Fitur",
+      "codeHint": "Terisi otomatis dari namanya dan boleh diganti. Huruf besar, angka, titik, atau garis, mis. LOKER.",
+      "description": "Keterangan",
+      "created": "{{name}} dicatat di Pengembangan.",
+      "nameTaken": "Nama ini sudah dipakai Fitur lain.",
+      "nameTakenBy": "Nama ini sudah dipakai Fitur {{code}}.",
+      "codeInvalid": "Pakai 2 sampai 40 huruf besar, angka, titik, atau garis, mis. LOKER."
+    },
+    "hold": {
+      "title": "Ada Fitur yang Belum Tercatat",
+      "body_one": "{{count}} baris ditahan karena memakai Fitur yang belum tercatat di Pengembangan. Catat Fitur itu, lalu periksa lagi; baris yang ditahan ikut masuk.",
+      "body_other": "{{count}} baris ditahan karena memakai Fitur yang belum tercatat di Pengembangan. Catat Fitur itu, lalu periksa lagi; baris yang ditahan ikut masuk.",
+      "bodyFeatures_one": "{{count}} Fitur di berkas ini belum tercatat di Pengembangan, jadi barisnya ditahan dulu. Catat Fitur itu, lalu periksa lagi.",
+      "bodyFeatures_other": "{{count}} Fitur di berkas ini belum tercatat di Pengembangan, jadi barisnya ditahan dulu. Catat Fitur itu, lalu periksa lagi.",
+      "listLabel": "Fitur yang Belum Tercatat",
+      "record": "Catat di Pengembangan",
+      "askAdmin": "Minta Admin proyek mencatat Fitur ini di Pengembangan, lalu impor lagi.",
+      "recordTitle": "Catat Fitur di Pengembangan",
+      "recordIntro": "Periksa nama setiap Fitur. Kodenya diambil dari berkas untuk mencocokkan baris yang ditahan. Setelah disimpan, berkas diperiksa lagi.",
+      "recordSubmit_one": "Catat {{count}} Fitur",
+      "recordSubmit_other": "Catat {{count}} Fitur",
+      "nameFor": "Nama Fitur {{code}}",
+      "rowsWaiting_one": "{{count}} baris menunggu Fitur ini.",
+      "rowsWaiting_other": "{{count}} baris menunggu Fitur ini.",
+      "recorded_one": "{{count}} Fitur dicatat di Pengembangan. Berkas diperiksa lagi.",
+      "recorded_other": "{{count}} Fitur dicatat di Pengembangan. Berkas diperiksa lagi."
+    },
+    "deleteFeature": {
+      "button": "Hapus Fitur",
+      "title": "Hapus {{name}} dari Pengembangan?",
+      "confirm": "Hapus Fitur",
+      "inPhase": "Fitur ini masih ada di {{phases}}. Keluarkan dulu dari setiap Fase, lalu hapus di sini.",
+      "archived": "Fitur ini punya skenario yang sudah diuji lalu diarsipkan. Hasil ujinya disimpan sebagai bukti, jadi Fitur ini tidak bisa dihapus.",
+      "rows_one": "{{count}} baris progres ikut dihapus: {{codes}}.",
+      "rows_other": "{{count}} baris progres ikut dihapus: {{codes}}.",
+      "noRows": "Fitur ini belum punya baris progres.",
+      "public": "Fitur ini tidak tampil lagi di halaman publik.",
+      "problems_one": "{{count}} masalah tercatat untuk Fitur ini. Pilih ke mana masalahnya dipindah.",
+      "problems_other": "{{count}} masalah tercatat untuk Fitur ini. Pilih ke mana masalahnya dipindah.",
+      "done": "{{name}} dihapus dari Pengembangan."
     }
   }
 }

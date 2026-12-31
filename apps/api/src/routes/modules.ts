@@ -1,5 +1,6 @@
 import {
   featureDeleteQuerySchema,
+  featureNameKey,
   moduleCreateSchema,
   moduleUpdateSchema,
   type ModuleDto,
@@ -16,11 +17,26 @@ import {
   withTransaction,
   type Db,
 } from '../db/tx.js'
+import { featureLookup } from '../development/write.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody, parseWith } from '../lib/validation.js'
 import { featureContents, featureScope, removeFeature } from '../removal/feature.js'
 import type { AppEnv } from '../types.js'
+
+/**
+ * A name that another Fitur of the project already has (case and spaces aside) is refused, as in
+ * Pengembangan: the progress workbook finds its Fitur by name (ADR 0030).
+ */
+async function assertFreeName(db: Db, projectId: string, name: string, moduleId?: string) {
+  const { byName } = await featureLookup(db, projectId)
+  const same = byName.get(featureNameKey(name))
+  if (same && same.id !== moduleId) {
+    throw new AppError(409, 'CONFLICT', 'This feature is already recorded in this project.', [
+      { field: 'name', message: `Already recorded as ${same.module_code}` },
+    ])
+  }
+}
 
 async function listModules(db: Db, projectId: string, moduleId?: string): Promise<ModuleDto[]> {
   const rows = await select<{
@@ -48,6 +64,8 @@ export function moduleRoutes(pool: Pool) {
     const project = c.get('project')
     const input = await parseBody(c, moduleCreateSchema)
     const moduleId = await withTransaction(pool, async (conn) => {
+      await execute(conn, 'SELECT id FROM projects WHERE id = ? FOR UPDATE', [project.id])
+      await assertFreeName(conn, project.id, input.name)
       try {
         const result = await execute(
           conn,
@@ -87,6 +105,10 @@ export function moduleRoutes(pool: Pool) {
         [moduleId, project.id],
       )
       if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+      if (input.name !== undefined) {
+        await execute(conn, 'SELECT id FROM projects WHERE id = ? FOR UPDATE', [project.id])
+        await assertFreeName(conn, project.id, input.name, moduleId)
+      }
       try {
         await execute(
           conn,
@@ -123,7 +145,7 @@ export function moduleRoutes(pool: Pool) {
     return c.json(updated)
   })
 
-  /** What deleting the feature from one Fase (scope) or from every Fase would touch. */
+  /** What taking the feature out of one Fase (scope) or out of every Fase would touch. */
   routes.get('/:moduleId/contents', requirePermission('module.manage'), async (c) => {
     const query = parseWith(featureDeleteQuerySchema, c.req.query())
     const moduleId = idParam(c, 'moduleId')
@@ -133,20 +155,16 @@ export function moduleRoutes(pool: Pool) {
     )
   })
 
-  /** Delete a feature folder from one Fase, or the feature from every Fase (ADR 0028). */
+  /**
+   * Take a feature out of one Fase or out of every Fase (ADR 0028). It stays recorded in
+   * Pengembangan (ADR 0030), where it is deleted from the project.
+   */
   routes.delete('/:moduleId', requirePermission('module.manage'), async (c) => {
     const query = parseWith(featureDeleteQuerySchema, c.req.query())
     const moduleId = idParam(c, 'moduleId')
     const project = c.get('project')
     const result = await withTransaction(pool, (conn) =>
-      removeFeature(
-        conn,
-        c,
-        project.id,
-        moduleId,
-        featureScope(query.scope),
-        query.problems_to ?? null,
-      ),
+      removeFeature(conn, c, project.id, moduleId, featureScope(query.scope)),
     )
     return c.json(result)
   })

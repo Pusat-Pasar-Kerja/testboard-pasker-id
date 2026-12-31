@@ -68,16 +68,12 @@ export interface PhaseTreeDto {
   unassigned: PhaseDto
 }
 
-/** Add a feature folder to a Fase; a new code creates the feature in the project. */
+/**
+ * Add feature folders to a Fase: Fitur already recorded in Pengembangan only (ADR 0030). A new
+ * Fitur is recorded in Pengembangan first.
+ */
 export const phaseFeatureSchema = z.object({
-  module_code: z
-    .string()
-    .trim()
-    .min(1)
-    .max(40)
-    .transform((v) => v.toUpperCase())
-    .pipe(z.string().regex(/^[A-Z0-9][A-Z0-9_.-]*$/)),
-  name: z.string().trim().min(1).max(200).optional(),
+  module_ids: z.array(idString).min(1).max(200),
 })
 export type PhaseFeatureInput = z.input<typeof phaseFeatureSchema>
 

@@ -752,33 +752,23 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
         return phaseTree(project.id)
       }),
 
-    /** A feature folder in a Fase: an existing feature of the project, or a new one. */
+    /** Feature folders in a Fase, for Fitur already recorded in Pengembangan (ADR 0030). */
     addPhaseFeature: (code, cycleId, input) =>
       delay(() => {
         const project = deps.project(code)
         deps.requireRole(project.id, 'module.manage')
         const parsed = phaseFeatureSchema.safeParse(input)
         if (!parsed.success) return invalid(parsed.error.issues)
-        const data = parsed.data
+        const ids = [...new Set(parsed.data.module_ids)]
         if (!db.cycles.some((cy) => cy.id === cycleId && cy.projectId === project.id)) notFound()
-        let feature = db.modules.find(
-          (m) => m.projectId === project.id && m.module_code === data.module_code,
-        )
-        if (!feature) {
-          if (!data.name) {
-            return problem(422, 'VALIDATION_ERROR', 'name', 'A new feature needs a name')
-          }
-          feature = {
-            id: newId(),
-            projectId: project.id,
-            module_code: data.module_code,
-            name: data.name,
-          }
-          db.modules.push(feature)
+        // Fitur recorded in Pengembangan only (ADR 0030).
+        if (!ids.every((id) => db.modules.some((m) => m.id === id && m.projectId === project.id))) {
+          return problem(422, 'VALIDATION_ERROR', 'module_ids', 'FEATURE_NOT_RECORDED')
         }
-        const moduleId = feature.id
-        if (!db.phaseFeatures.some((f) => f.cycleId === cycleId && f.moduleId === moduleId)) {
-          db.phaseFeatures.push({ cycleId, moduleId })
+        for (const moduleId of ids) {
+          if (!db.phaseFeatures.some((f) => f.cycleId === cycleId && f.moduleId === moduleId)) {
+            db.phaseFeatures.push({ cycleId, moduleId })
+          }
         }
         return phaseTree(project.id)
       }),

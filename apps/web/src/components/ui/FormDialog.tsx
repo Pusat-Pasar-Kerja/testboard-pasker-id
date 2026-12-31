@@ -39,6 +39,9 @@ export function FormDialog({
   if (!open) return null
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    // A dialog opened from inside another form (React events bubble through portals) must not
+    // submit that form too.
+    event.stopPropagation()
     if (!busy) onSubmit()
   }
   return createPortal(

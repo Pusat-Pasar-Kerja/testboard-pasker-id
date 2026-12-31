@@ -48,25 +48,7 @@ async function featureState(db: Db, projectId: string, moduleId: string) {
   return { feature, cases, links: links.map((l) => String(l.cycle_id)), results }
 }
 
-/**
- * Whether deleting in this scope leaves nothing that uses the feature: no scenario (archived
- * ones and the tested ones that get archived count) and no folder in another Fase.
- */
-function removesFeature(
-  scope: FeatureScope,
-  state: Awaited<ReturnType<typeof featureState>>,
-): boolean {
-  const scenariosLeft = state.cases.some(
-    (row) =>
-      row.case_status === 'ARCHIVED' ||
-      !inScope(scope, row.cycle_id) ||
-      (state.results.get(String(row.id)) ?? 0) > 0,
-  )
-  const foldersLeft = state.links.some((cycleId) => !inScope(scope, cycleId))
-  return !scenariosLeft && !foldersLeft
-}
-
-/** What deleting the feature from one Fase, or from every Fase, would touch. */
+/** What taking the feature out of one Fase, or out of every Fase, would touch. */
 export async function featureContents(
   db: Db,
   projectId: string,
@@ -112,18 +94,14 @@ export async function featureContents(
       title: id === null ? null : (titles.get(id) ?? null),
     })),
     problems: Number(problems?.n ?? 0),
-    removes_feature: {
-      here: removesFeature(scope, state),
-      everywhere: removesFeature({ all: true }, state),
-    },
   }
 }
 
 /**
- * Delete a feature folder from one Fase or from every Fase (ADR 0028). Untested scenarios in
- * scope go; tested ones are archived with their results, so no UAT result or report changes.
- * A UAT left with nothing of this feature stops listing it. When nothing uses the feature any
- * more, the feature itself goes and its problems move to `problemsTo` or keep no feature.
+ * Take a feature out of one Fase or out of every Fase (ADR 0028, ADR 0030). Untested scenarios
+ * in scope go; tested ones are archived with their results, so no UAT result or report changes.
+ * A UAT left with nothing of this feature stops listing it. The feature itself stays recorded in
+ * Pengembangan with its progress; it is deleted from the project there (deleteDevFeature).
  */
 export async function removeFeature(
   conn: PoolConnection,
@@ -131,7 +109,6 @@ export async function removeFeature(
   projectId: string,
   moduleId: string,
   scope: FeatureScope,
-  problemsTo: string | null,
 ): Promise<FeatureDeletedDto> {
   const locked = await selectOne(
     conn,
@@ -139,17 +116,6 @@ export async function removeFeature(
     [moduleId, projectId],
   )
   if (!locked) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-  if (problemsTo !== null) {
-    const target = await selectOne(conn, 'SELECT 1 FROM modules WHERE id = ? AND project_id = ?', [
-      problemsTo,
-      projectId,
-    ])
-    if (!target || String(problemsTo) === String(moduleId)) {
-      throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
-        { field: 'problems_to', message: 'Feature not found in this project' },
-      ])
-    }
-  }
   const state = await featureState(conn, projectId, moduleId)
   if (!scope.all && scope.cycleId !== null) {
     const cycle = await selectOne(
@@ -170,11 +136,7 @@ export async function removeFeature(
     [projectId, moduleId],
   )
 
-  const out: FeatureDeletedDto = {
-    deleted_scenarios: 0,
-    archived_scenarios: 0,
-    feature_removed: false,
-  }
+  const out: FeatureDeletedDto = { deleted_scenarios: 0, archived_scenarios: 0 }
   for (const row of state.cases) {
     if (row.case_status === 'ARCHIVED' || !inScope(scope, row.cycle_id)) continue
     const done = await removeScenario(conn, c, projectId, String(row.id), { archiveIfTested: true })
@@ -218,35 +180,89 @@ export async function removeFeature(
     )
   }
 
-  const stillUsed = await selectOne(
+  // Taken out of a Fase, not deleted: the audit log reads "Diubah" with the scope.
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'module',
+    entityId: String(moduleId),
+    action: 'UPDATE',
+    oldValues: { module_code: state.feature.module_code, name: state.feature.name },
+    newValues: {
+      removed_from: scope.all ? 'all' : (scope.cycleId ?? 'none'),
+      ...out,
+    },
+  })
+  return out
+}
+
+/**
+ * "Hapus Fitur" in Pengembangan (ADR 0030): the Fitur leaves the project with its progress
+ * rows. Only a Fitur that nothing uses can go: no scenario of any status (archived ones keep
+ * test results named) and no Fase folder. Its problems move to `problemsTo` or keep no Fitur.
+ */
+export async function deleteDevFeature(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  moduleId: string,
+  problemsTo: string | null,
+): Promise<void> {
+  const feature = await selectOne<{ module_code: string; name: string }>(
+    conn,
+    'SELECT module_code, name FROM modules WHERE id = ? AND project_id = ? FOR UPDATE',
+    [moduleId, projectId],
+  )
+  if (!feature) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  if (problemsTo !== null) {
+    const target = await selectOne(conn, 'SELECT 1 FROM modules WHERE id = ? AND project_id = ?', [
+      problemsTo,
+      projectId,
+    ])
+    if (!target || String(problemsTo) === String(moduleId)) {
+      throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+        { field: 'problems_to', message: 'Feature not found in this project' },
+      ])
+    }
+  }
+  const used = await selectOne<{ n: number }>(
     conn,
     `SELECT (SELECT COUNT(*) FROM test_cases WHERE module_id = ?)
           + (SELECT COUNT(*) FROM workshop_features WHERE module_id = ?) AS n`,
     [moduleId, moduleId],
   )
-  if (Number((stillUsed as { n: number } | null)?.n ?? 0) === 0) {
-    await execute(conn, 'UPDATE defects SET module_id = ? WHERE project_id = ? AND module_id = ?', [
-      problemsTo,
-      projectId,
-      moduleId,
-    ])
-    await execute(conn, 'DELETE FROM modules WHERE id = ? AND project_id = ?', [
-      moduleId,
-      projectId,
-    ])
-    out.feature_removed = true
+  if (Number(used?.n ?? 0) > 0) {
+    throw new AppError(
+      409,
+      'CONFLICT',
+      'This feature is still in a Fase or has scenarios. Take it out of every Fase first.',
+      [{ field: 'module_id', message: 'FEATURE_IN_USE' }],
+    )
   }
+  const rows = await select<{ item_code: string }>(
+    conn,
+    'SELECT item_code FROM dev_items WHERE project_id = ? AND module_id = ? ORDER BY item_code',
+    [projectId, moduleId],
+  )
+  await execute(conn, 'UPDATE defects SET module_id = ? WHERE project_id = ? AND module_id = ?', [
+    problemsTo,
+    projectId,
+    moduleId,
+  ])
+  await execute(conn, 'DELETE FROM dev_items WHERE project_id = ? AND module_id = ?', [
+    projectId,
+    moduleId,
+  ])
+  await execute(conn, 'DELETE FROM modules WHERE id = ? AND project_id = ?', [moduleId, projectId])
   await writeAudit(conn, c, {
     projectId,
     entityType: 'module',
     entityId: String(moduleId),
     action: 'DELETE',
-    oldValues: { module_code: state.feature.module_code, name: state.feature.name },
-    newValues: {
-      scope: scope.all ? 'all' : (scope.cycleId ?? 'none'),
-      ...out,
-      problems_to: out.feature_removed ? problemsTo : undefined,
+    oldValues: {
+      module_code: feature.module_code,
+      name: feature.name,
+      dev_rows: rows.map((r) => r.item_code),
     },
+    newValues: { problems_to: problemsTo },
   })
-  return out
 }
