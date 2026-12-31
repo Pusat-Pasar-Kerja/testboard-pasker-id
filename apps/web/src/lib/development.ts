@@ -4,29 +4,15 @@ import {
   latestDevRow,
   type DevFeatureDto,
   type DevRowDto,
-  type DevStatus,
   type ImportSourceFormat,
 } from '@testboard/shared'
 import { projectPath } from '../hooks/route-state'
 import { UNASSIGNED_PHASE } from './uat'
 
 /**
- * Pengembangan (ADR 0029, ADR 0030) in the browser: the lines of the table, the status dot of
- * the left menu, the filters and where a Fitur opens. The badges live with the other badges.
+ * Pengembangan (ADR 0029, ADR 0030, ADR 0031) in the browser: the lines of the table, the
+ * filters and where a Fitur opens. The badges live with the other badges.
  */
-
-/** The dot beside a Fitur in the left menu; the status is also read out as text. */
-export const DEV_STATUS_DOT: Record<DevStatus, string> = {
-  TODO: 'bg-line-strong',
-  ON_PROGRESS: 'bg-brand-600',
-  DONE_DEV: 'bg-info',
-  QA: 'bg-info',
-  UAT: 'bg-info',
-  WAITING_RELEASE: 'bg-info',
-  ON_HOLD: 'bg-warning',
-  BUG_FIXING: 'bg-danger',
-  PRODUCTION: 'bg-success',
-}
 
 /** "Fase 1" in the address (?fase=Fase%201); the Fitur without one use this word. */
 export const NO_DEV_PHASE = 'tanpa-fase'

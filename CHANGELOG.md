@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.12.0] - 2026-12-31
+
+Fase kini berada di dalam Pengembangan di menu kiri, sesuai urutan Pengembangan › Fase › UAT › Bug Reporting, dan Panduan kembali bisa dibuka langsung. Tidak ada migration.
+
+### Diubah
+
+- **Fase di dalam Pengembangan** (ADR 0031, menggantikan menu di ADR 0030). Menu kiri proyek kini punya satu kelompok Pengembangan: **Semua Fitur**, lalu **Semua Fase** dan folder setiap Fase beserta Fitur di dalamnya, termasuk **Belum Masuk Fase**. Kelompok Fase tersendiri tidak ada lagi.
+  - Tanda + ada di barisnya masing-masing: **Tambah Fitur** di samping Semua Fitur dan **Fase Baru** di samping Semua Fase.
+  - Semua Fitur tetap memuat setiap Fitur proyek, termasuk Fitur yang sudah masuk Fase.
+  - Folder dari kolom Phase di workbook keluar dari menu. Kolom itu tetap menjadi saringan di Semua Fitur, kini bernama **Fase Pengembangan**, dengan pilihan Semua, setiap Phase, dan **Belum Diisi**. Halaman publik tetap mengelompokkan Fitur menurut kolom itu.
+  - Jejak halaman Semua Fitur dan halaman Fitur tidak lagi memuat langkah Phase, karena Phase hanya saringan.
+  - Pengguna tetap hanya melihat Semua Fitur; Semua Fase dan foldernya untuk Admin.
+- **Panduan, tur, dan bantuan** menyebut letak yang baru (Panel Kiri › Pengembangan › Semua Fase), dan semua gambar Panduan diambil ulang.
+
+### Diperbaiki
+
+- Halaman **Panduan** kini tampil saat dibuka langsung: dimuat ulang, dibuka di tab baru, dari markah, atau dari tautan yang dibagikan. Sejak v1.10.0 halaman itu berakhir di "Halaman Tidak Ditemukan", karena folder gambar Panduan bernama sama dengan alamat halamannya, sehingga server mengalihkan pengunjung ke alamat folder di dalam server. Membuka Panduan dari menu tidak terkena masalah ini.
+- Untuk developer: folder hasil build yang dibuka tanpa garis miring di akhir kini mendapat aplikasi, bukan pengalihan Apache ke `/testboard/apps/web/dist/...` (`DirectorySlash Off` dan `RewriteOptions AllowNoSlash` di `apps/web/public/.htaccess`). `ops/testboard.sh smoke` kini juga membuka Panduan langsung dan gagal bila dialihkan.
+
 ## [1.11.0] - 2026-12-31
 
 Pengembangan kini memakai Fitur yang sama dengan Fase: setiap Fitur proyek dicatat di Pengembangan lebih dulu, lalu dimasukkan ke satu atau beberapa Fase. Ada satu migration (`0023`) yang menambah dua kolom dan memasangkan baris progres v1.10.0 dengan Fitur-nya, tanpa menghapus apa pun.

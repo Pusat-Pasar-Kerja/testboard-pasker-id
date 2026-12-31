@@ -109,13 +109,12 @@ Urutannya (sekitar 3-6 menit):
    `YA`, lalu user dan password admin MySQL (tidak tampil di layar, tidak disimpan).
 4. API dinyalakan ulang dan dicek kesehatannya. Bila tidak sehat, otomatis kembali ke versi
    sebelumnya.
-5. **Uji alamat**: halaman tampil, deep link aman, API lewat Apache, dan 20+ path rahasia
-   (`.git`, `.env`, kode sumber, SQL, ...) harus tertutup. Uji path rahasia dijalankan
-   langsung ke Apache di server (melewati firewall), karena firewall di depan situs
-   menganggap rentetan permintaan `.git`/`.env` sebagai serangan dan bisa memblokir IP
-   penguji. Dari VPS, alamat publik biasanya tidak terjangkau; itu hanya peringatan
-   (`PERLU`), bukan kegagalan. Bila ada yang `TERBUKA`, **jangan go-live**; kirim hasilnya
-   ke pengembang.
+5. **Uji alamat**: halaman tampil, deep link aman, Panduan terbuka langsung tanpa dialihkan, API
+   lewat Apache, dan 20+ path rahasia (`.git`, `.env`, kode sumber, SQL, ...) harus tertutup.
+   Uji path rahasia dijalankan langsung ke Apache di server (melewati firewall), karena firewall
+   di depan situs menganggap rentetan permintaan `.git`/`.env` sebagai serangan dan bisa memblokir
+   IP penguji. Dari VPS, alamat publik biasanya tidak terjangkau; itu hanya peringatan (`PERLU`),
+   bukan kegagalan. Bila ada yang `TERBUKA`, **jangan go-live**; kirim hasilnya ke pengembang.
 
 ## Langkah 5 - Buat Super Admin pertama
 

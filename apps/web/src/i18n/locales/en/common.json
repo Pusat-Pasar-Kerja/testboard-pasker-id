@@ -63,7 +63,6 @@
     },
     "projectList": "My Projects",
     "adminEyebrow": "Website Management",
-    "phases": "Phases",
     "allPhases": "All Phases",
     "uat": "UAT",
     "allUats": "All UATs",
@@ -82,11 +81,8 @@
     "uatList": "UAT List",
     "adminPrivacy": "Personal Data",
     "development": "Development",
-    "devPhaseFolders": "Development Phases",
-    "devNoPhase": "No Phase",
     "allFeatures": "All Features",
     "featureCount": "features",
-    "devFeaturesOf": "Features in {{name}}",
     "viewPublic": "View the Public Page"
   },
   "shell": {
@@ -2360,7 +2356,7 @@
       "example": "Example: the Karirhub project has the phase \"UAT round 1\" with the features Job posting and Gig workers. The Admin makes \"UAT 1\" from it, adds 30 participants in 10 numbered groups, and starts the UAT. Every \"Not as Expected\" answer lands in Bug Reporting for the Admin to review.",
       "phase": {
         "title": "Phase",
-        "menu": "Left Panel › Phases",
+        "menu": "Left Panel › Development › All Phases",
         "body": "A big folder for one stage, e.g. \"UAT round 1\" or \"After go-live\"."
       },
       "features": {
@@ -2506,7 +2502,7 @@
         },
         {
           "title": "Create a Phase",
-          "body": "Left panel › Phases › the + sign. Enter a name and period, e.g. \"UAT round 1\"."
+          "body": "Left panel › Development › the + sign beside All Phases. Enter a name and period, e.g. \"UAT round 1\"."
         },
         {
           "title": "Fill the Feature Folders with Scenarios",
@@ -2769,11 +2765,11 @@
       "pengembangan-publik": "The public page: Development Progress only shows the feature name, phase, stage and target completion."
     },
     "development": {
-      "intro": "Development holds every feature of the project with its build progress from the developers' workbook, such as the Karirhub workbook. Each feature is recorded here first, then added to one or more phases for testing. Its menu is in the project's left panel, above Phases.",
+      "intro": "Development holds every feature of the project with its build progress from the developers' workbook, such as the Karirhub workbook. Each feature is recorded here first, then added to one or more phases for testing. Its menu sits at the top of the project's left panel. Below All Features, admins also see All Phases and a folder for each phase.",
       "steps": [
         {
           "title": "Open All Features",
-          "body": "In the project's left panel, under Development, press All Features. The folders below group the features by the workbook's Phase column, e.g. Fase 1. Features without a Phase are under No Phase."
+          "body": "In the project's left panel, under Development, press All Features. The table can be filtered by Development Phase, the workbook's Phase column, e.g. Fase 1. Those without a Phase are under Not Set."
         },
         {
           "title": "Import the Team's Workbook",
@@ -2781,7 +2777,7 @@
         },
         {
           "title": "Add a Feature",
-          "body": "Press Add Feature, or the + sign in the left panel, then enter its name and code. Every feature is recorded here before it goes into a phase."
+          "body": "Press Add Feature, or the + sign beside All Features in the left panel, then enter its name and code. Every feature is recorded here before it goes into a phase."
         },
         {
           "title": "Record Progress",
@@ -2849,7 +2845,7 @@
         "scenarios": {
           "title": "Writing Test Scenarios",
           "use": "From a requirements document or meeting notes for one feature, into a CSV file ready to import into that feature's folder.",
-          "where": "{{phases}} › feature folder › {{menu}} › {{import}}",
+          "where": "{{development}} › phase folder › feature folder › {{menu}} › {{import}}",
           "text": "You help a testing team write user acceptance test (UAT) scenarios in plain English.\n\nFrom the material below, write the scenarios as CSV inside one code block. The first row holds exactly these column headings, separated by commas, in this order:\n{{columns}}\n\nRules:\n- One row per scenario. Include scenarios that succeed and scenarios that fail, e.g. wrong or empty data.\n- Wrap every cell in double quotes, so commas and line breaks inside a cell stay safe.\n- {{code}}: leave it empty; TestBoard makes the code itself.\n- {{steps}}: one step per line inside the cell, numbered 1., 2., 3.\n- {{expected}}: one sentence that can be checked, e.g. The message Application sent appears.\n- {{priority}}, choose one: {{priorities}}.\n- {{type}}, choose one: {{types}}.\n- {{status}}: {{draft}}.\n- Leave a cell empty when there is no data for it. Do not invent features that are not in the material.\n- Do not use people's names or personal data; use examples such as Job Seeker A.\n- If anything is unclear, write your questions under the code block.\n\nMaterial:\n[paste the requirements document or meeting notes for one feature here]"
         },
         "bug": {
@@ -3204,7 +3200,7 @@
       },
       "projectMenu": {
         "title": "Left Panel",
-        "body": "Like Google Drive: Development holds every feature of the project with its progress, phases hold feature folders, then UATs and Bug Reporting. The panel only shows the project you opened."
+        "body": "Like Google Drive: Development holds All Features with their progress, then All Phases with the feature folders of each phase. Below are UATs and Bug Reporting. The panel only shows the project you opened."
       },
       "startHere": {
         "title": "Start Here",
@@ -4367,12 +4363,12 @@
       "noProgressHint_other": "{{count}} without progress yet"
     },
     "filters": {
-      "phase": "Phase",
-      "allPhases": "All Phases",
+      "phase": "Development Phase",
       "status": "Status",
       "allStatuses": "All Statuses",
       "search": "Search",
-      "searchPlaceholder": "ID, code or feature name"
+      "searchPlaceholder": "ID, code or feature name",
+      "noPhase": "Not Set"
     },
     "col": {
       "code": "ID",
@@ -4389,7 +4385,7 @@
       "code": "ID",
       "codeHint": "The key for importing again, e.g. KH-DEV-023. Letters, numbers, dots and dashes.",
       "phase": "Development Phase",
-      "phaseHint": "E.g. Fase 1. Only groups the left menu; it does not bind a test Phase.",
+      "phaseHint": "E.g. Fase 1, as in the workbook's Phase column. Filters All Features and groups the public page; it does not decide the phase where the feature is tested.",
       "release": "Sprint/Release",
       "owner": "Product Owner",
       "priority": "Priority",

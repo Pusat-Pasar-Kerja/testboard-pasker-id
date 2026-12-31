@@ -6,22 +6,25 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2026-12-31 (v1.11.0 dirilis; live setelah `./update.sh`)._
+_Terakhir diperbarui / Last updated: 2026-12-31 (v1.12.0 dirilis; live setelah `./update.sh`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030),
-  dirilis 2026-12-31 di `develop` dan `main`. Migrasi terakhir `0023_development_features.sql`
-  menambah `dev_items.module_id` dan `modules.dev_public` lalu memasangkan baris v1.10.0 dengan
-  Fitur-nya. Live v1.10.0 (migrasi `0022`) sampai Pemilik menjalankan `./update.sh`; periksa
-  lewat health. Deploy kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang
-  jalan berarti migrasinya lolos.
-  _v1.11.0 is released; the live site stays on v1.10.0 until the owner runs update.sh._
-- **Pengembangan / Development (ADR 0030, menggantikan sebagian ADR 0029):** Fitur (`modules`)
-  dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
-  `dev_items.module_id` (FK CASCADE); Phase hanya label. `dev_item_features` (v1.10.0) tidak
+- **Versi / Version:** v1.12.0 (Fase di dalam Pengembangan di menu kiri, ADR 0031; Panduan yang
+  dibuka langsung tidak lagi dialihkan Apache), dirilis 2026-12-31 di `develop` dan `main`, di atas
+  v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
+  `0023_development_features.sql` menambah `dev_items.module_id` dan `modules.dev_public` lalu
+  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.11.0 dengan migrasi `0023` (2026-12-31);
+  v1.12.0 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat health. Deploy
+  kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
+  migrasinya lolos.
+  _v1.12.0 is released; the live site runs v1.11.0 with migration 0023 until the next update.sh._
+- **Pengembangan / Development (ADR 0030 dan 0031, menggantikan sebagian ADR 0029):** Fitur
+  (`modules`) dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
+  `dev_items.module_id` (FK CASCADE); Phase hanya label dan saringan `?fase=` di Semua Fitur
+  (bernama Fase Pengembangan). `dev_item_features` (v1.10.0) tidak
   dipakai lagi. Shared: `packages/shared/src/development.ts` (`DevFeatureDto`, `featureNameKey`,
   `devPercent(row, tests, kind)`, `latestDevRow`/`compareDevRows`: Update Terakhir, lalu waktu
   simpan, lalu ID), `suggestSheetFeature`/`isNamedSheet` di `import.ts`. API:
@@ -40,7 +43,8 @@ _Terakhir diperbarui / Last updated: 2026-12-31 (v1.11.0 dirilis; live setelah `
   `DevFeatureFormDialog`, `DevRowFormDialog`, `DevPublicSwitch`, `DeleteDevFeatureButton`,
   `HeldFeatures`), `components/public/PublicDevelopment.tsx` (`section#pengembangan` di Beranda
   publik), `lib/development.ts` (`heldFromSheets`, `suggestFeatureCode`), menu `DevelopmentNav`
-  dan tombol Lihat Halaman Publik di `layout/SidebarNav.tsx`, demo `services/mock-development.ts`.
+  (Semua Fitur, lalu Semua Fase dan folder Fase sebagai `children`; ADR 0031) dan tombol Lihat
+  Halaman Publik di `layout/SidebarNav.tsx`, demo `services/mock-development.ts`.
   QA % dan UAT % dari hasil terakhir skenario Fitur itu sendiri (QA tanpa UAT, UAT di dalam UAT);
   tanpa hasil, angka workbook dipakai. Semua anggota membaca; Admin dan QA Lead mengubah.
   _Every Fitur is recorded here first and each workbook row belongs to one; imports hold rows of

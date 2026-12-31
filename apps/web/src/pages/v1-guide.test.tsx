@@ -77,7 +77,10 @@ describe('the guide', () => {
 
     const scenarios = prompts[0]!
     expect(
-      within(scenarios).getByText('Fase › folder fitur › Unduh / Impor › Impor Skenario'),
+      // The Fase sit inside Pengembangan in the left menu (ADR 0031).
+      within(scenarios).getByText(
+        'Pengembangan › folder Fase › folder fitur › Unduh / Impor › Impor Skenario',
+      ),
     ).toBeInTheDocument()
     await user.click(within(scenarios).getByRole('button', { name: 'Salin Perintah' }))
     expect(

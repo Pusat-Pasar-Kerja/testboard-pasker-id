@@ -3,11 +3,18 @@
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+# A folder of the build without the final slash gets the app like any other address. One
+# folder shares its name with a page (panduan/ holds the guide pictures, /panduan is the
+# guide), and Apache's own slash redirect sent visitors to the build's inner address over
+# http (/testboard/apps/web/dist/panduan/), where the app has no page (v1.12.0).
+DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Without this, mod_rewrite skips a folder without the final slash (see DirectorySlash).
+  RewriteOptions AllowNoSlash
 
-  # Real file of the build (index.html, assets/*, brand/*, templates/*).
+  # Real file of the build (index.html, og-image.jpg, assets/*, panduan/*, templates/*).
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 

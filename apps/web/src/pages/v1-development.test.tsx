@@ -40,9 +40,9 @@ const counted = (label: string, n: number, unit = 'Fitur') =>
 const tableRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
 
 describe('the Pengembangan list', () => {
-  it('lists every Fitur with its workbook rows, in Phase folders above Fase', async () => {
+  it('lists every Fitur with its workbook rows; the Fase sit inside Pengembangan', async () => {
     const user = userEvent.setup()
-    const { db, dataSource, project } = setup()
+    const { db, dataSource, project, fase } = setup()
     const rows = db.devItems.filter((i) => i.projectId === project.id).length
     const features = db.modules.filter((m) => m.projectId === project.id).length
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
@@ -53,26 +53,46 @@ describe('the Pengembangan list', () => {
     expect(tableRows()).toHaveLength(rows)
     expect(within(screen.getByRole('table')).getAllByText('Autentikasi')).toHaveLength(2)
 
+    // One group in the owner's order (ADR 0031): Semua Fitur with its +, Semua Fase with its +,
+    // the Fase folders, then UAT. The workbook's Phase column makes no folders of its own.
     const nav = within(await menu())
     const all = await nav.findByRole('link', { name: counted('Semua Fitur', features) })
-    const phases = nav.getByRole('link', { name: /^Semua Fase/ })
-    expect(all.compareDocumentPosition(phases) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    const folders = nav.getByRole('list', { name: 'Fase Pengembangan' })
-    expect(within(folders).getByRole('link', { name: counted('Fase 1', 4) })).toBeInTheDocument()
-    // A Fitur with rows in two Phases sits in both folders.
-    const fase2 = within(folders).getByRole('link', { name: counted('Fase 2', 6) })
-    await user.click(fase2)
-    await waitFor(() => expect(router.state.location.search).toBe('?fase=Fase%202'))
-    const inFase2 = await nav.findByRole('list', { name: 'Fitur di Fase 2' })
-    expect(within(inFase2).getByRole('link', { name: /^Autentikasi\s*DEMO-DEV-008/ })).toBeVisible()
-    await waitFor(() => expect(tableRows()).toHaveLength(6))
+    expect(all).toHaveAttribute('aria-current', 'page')
+    const folderList = nav.getByRole('list', { name: 'Folder Fase' })
+    const order = [
+      all,
+      nav.getByRole('link', { name: 'Tambah Fitur' }),
+      nav.getByRole('link', { name: /^Semua Fase/ }),
+      nav.getByRole('link', { name: 'Fase Baru' }),
+      folderList,
+      nav.getByRole('link', { name: /^Semua UAT/ }),
+    ]
+    order.reduce((before, next) => {
+      expect(before.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      return next
+    })
+    const folders = within(folderList)
+    expect(folders.getByRole('link', { name: new RegExp(`^${fase.title}`) })).toBeInTheDocument()
+    expect(nav.queryByText('Fase', { selector: 'p' })).toBeNull()
+    expect(nav.queryByRole('link', { name: /^Fase 2/ })).toBeNull()
 
-    // The Phase chips filter the table and the summary tiles.
-    const chips = screen.getByRole('group', { name: 'Fase' })
-    expect(within(chips).getByRole('button', { name: /^Fase 2/ })).toHaveAttribute(
+    // The Phase chips filter the table and the summary tiles; Semua Fitur stays the page.
+    const chips = screen.getByRole('group', { name: 'Fase Pengembangan' })
+    expect(within(chips).getByRole('button', { name: 'Semua' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    // A Fitur with rows in two Phases counts in both.
+    await user.click(within(chips).getByRole('button', { name: /^Fase 2/ }))
+    await waitFor(() =>
+      expect(new URLSearchParams(router.state.location.search).get('fase')).toBe('Fase 2'),
+    )
+    await waitFor(() => expect(tableRows()).toHaveLength(6))
+    expect(within(screen.getByRole('table')).getByText('DEMO-DEV-008')).toBeInTheDocument()
+    expect(all).toHaveAttribute('aria-current', 'page')
+    // A Phase is a filter, not a folder: the trail has no step for it.
+    const trail = within(screen.getByRole('navigation', { name: 'Lokasi Halaman' }))
+    expect(trail.queryByText('Fase 2')).toBeNull()
     await user.click(within(chips).getByRole('button', { name: /^Fase 1/ }))
     await waitFor(() => expect(tableRows()).toHaveLength(4))
   })
@@ -192,7 +212,12 @@ describe('an Admin records Fitur and their progress', () => {
     expect(
       await nav.findByRole('link', { name: counted('Semua Fitur', before + 1) }),
     ).toBeInTheDocument()
-    expect(nav.getByRole('link', { name: counted('Tanpa Fase', 1) })).toBeInTheDocument()
+    // It waits in Belum Masuk Fase, the folder of the page on screen.
+    const waiting = within(nav.getByRole('list', { name: 'Fitur di Belum Masuk Fase' }))
+    expect(waiting.getByRole('link', { name: /^Kalender Bursa Kerja/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
 
     // Going back shows the list, not the form again.
     await router.navigate(-1)

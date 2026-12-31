@@ -2,6 +2,8 @@
 
 - Status: Diterima / Accepted (v1.11.0, 2026-12-31). Menggantikan bagian 1, 3, dan 4 ADR 0029 /
   Supersedes parts 1, 3 and 4 of ADR 0029.
+  Bagian 2 diganti ADR 0031 (v1.12.0): Fase di dalam Pengembangan / Part 2 superseded by ADR
+  0031: phases inside Development.
 
 ## Konteks / Context
 

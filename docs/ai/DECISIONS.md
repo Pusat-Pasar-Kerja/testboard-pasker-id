@@ -336,3 +336,63 @@ full design is ADR 0030._
   Halaman Publik. Gambar Beranda publik memperlihatkan daftar Fitur per Fase.
   _The guide gains a step for held imports and mentions the public-page button; the public picture
   shows the features per phase._
+
+## Fase di Dalam Pengembangan / Phases Inside Development (2026-12-31, v1.12.0)
+
+Pemilik bertanya kenapa Semua Fitur belum memuat semua Fitur, lalu mengusulkan "sekalian yang fase
+itu jadi sub-section di bawah 'Pengembangan'" dan meminta pilihannya ditanyakan. Setiap pilihan
+ditanyakan dengan pratinjau menu.
+_The owner asked why All Features did not list every feature yet and suggested making the phases a
+sub-section of Development; every choice was asked with a preview of the menu._
+
+- **Menu kiri: Fase di dalam Pengembangan** (pilihan "Fase di Dalam Pengembangan (Disarankan)").
+  Satu kelompok Pengembangan berisi Semua Fitur, lalu Semua Fase dan folder setiap Fase, termasuk
+  Belum Masuk Fase, sesuai urutan Pengembangan › Fase › UAT › Bug Reporting. Folder dari kolom
+  Phase di Excel hilang dari menu; kolom itu tetap ada di tabel Semua Fitur sebagai saringan ·
+  Pemilik.
+  _One Development group holds All Features, then All Phases and every phase folder, in the order
+  Development › Phase › UAT › Bug Reporting; the folders from the workbook's Phase column leave the
+  menu, and the column stays as a filter of the table._
+- **Semua Fitur di live baru berisi 4 Fitur** karena workbook belum pernah diimpor di live (jawaban
+  "Belum Pernah"). Kodenya sudah memuat setiap Fitur proyek. Pemilik mengimpor workbook sendiri
+  lewat Unduh / Impor; berkas Excel asli tidak pernah masuk repo.
+  _Live lists only 4 features because the workbook was never imported there; the code already lists
+  every feature. The owner imports it in the app; the real Excel never enters the repo._
+- **Impor di live: ganti nama dulu, baru impor** (pilihan "Ya, Sama Semua (Disarankan)" dan "Nama
+  Workbook (Disarankan)"). Keempat Fitur Fase 1 di live adalah modul yang sama dengan empat baris
+  Fase 1 di workbook, tetapi namanya terpotong di 31 huruf, batas nama sheet Excel, sehingga impor
+  biasa membuat 4 Fitur kembar. Pemilik mengganti nama keempatnya persis seperti kolom Modul/Fitur
+  lewat Ubah Fitur (Kode Fitur tetap), lalu mengimpor. Tanpa perubahan kode atau migrasi · Pemilik.
+  _Import on live: rename first. The 4 live Fase 1 features are the workbook's 4 Fase 1 modules, but
+  their names were cut at 31 characters, the Excel sheet-name limit, so a plain import would make 4
+  duplicates. The owner renames them exactly as the Module/Feature column through Edit Feature
+  (codes kept), then imports; no code change or migration._
+- **Satu rilis** (pilihan "Gabung dengan Menu"): perbaikan Panduan yang dibuka langsung ikut v1.12.0
+  bersama menu ini, jadi cukup satu kali `./update.sh` · Pemilik.
+  _The guide fix ships with the menu in v1.12.0, so one update.sh is enough._
+- **Mind bank:** pelajaran Apache tentang folder build yang bernama sama dengan halaman ikut
+  dicatat (pilihan "Tambahkan (Disarankan)") · Pemilik.
+  _The Apache lesson about a build folder named like a page went into the mind bank._
+
+### Rincian dari Developer / Developer Details (2026-12-31, v1.12.0, dilaporkan ke Pemilik)
+
+- **Tanda + di barisnya masing-masing:** Tambah Fitur di samping Semua Fitur dan Fase Baru di
+  samping Semua Fase. Judul Pengembangan tidak punya tanda +.
+  _Each overview row has its own + sign; the group title has none._
+- **Pengguna** hanya melihat Semua Fitur. Semua Fase dan foldernya tetap hanya untuk Admin dan QA
+  Lead, seperti sebelumnya.
+  _Users see only All Features; the phases stay with Admin and QA Lead, as before._
+- **Saringan kolom Phase di Excel bernama Fase Pengembangan**, sama dengan formulir dan riwayat,
+  supaya tidak tertukar dengan Semua Fase di menu. Saringannya memakai pilihan Semua seperti
+  saringan lain, dan baris tanpa Phase ada di Belum Diisi. Judul kolom tabel tetap Fase yang
+  pendek: judul yang lebih panjang mendorong tabel melewati layar laptop 1536 px (diukur).
+  _The filter of the workbook's Phase is called Development Phase, like the form and the history,
+  so it is not mixed up with All Phases in the menu; it starts with All, and rows without a Phase
+  are under Not Set. The table header stays the short Phase, since a longer one pushed the table
+  past the 1536 px laptop screen (measured)._
+- **Jejak halaman** Semua Fitur dan halaman Fitur tidak lagi memuat langkah Phase, karena Phase
+  hanya saringan, bukan folder.
+  _The breadcrumbs no longer carry a Phase step, since a Phase is a filter, not a folder._
+- **Panduan, tur, dan bantuan** menyebut letak baru (Panel Kiri › Pengembangan › Semua Fase), dan
+  semua gambar Panduan diambil ulang.
+  _The guide, tour and help name the new place, and every guide picture was retaken._

@@ -669,7 +669,8 @@ cmd_smoke() {
     printf '%s' "${c:-000}"
   }
 
-  # TB-OPS-001: page, deep link, API through Apache, no folder listing.
+  # TB-OPS-001: page, deep link, the guide loaded directly, API through Apache, no folder
+  # listing.
   check_app() { # check_app LABEL BASE_URL [extra curl args...]
     local label="$1" base="$2" body code loc
     shift 2
@@ -684,6 +685,10 @@ cmd_smoke() {
     if [[ "$loc" == https://*/ ]]; then ok "Alamat tanpa / di akhir langsung ke https ($label)"; else bad "Alamat tanpa / di akhir -> ${loc:-tidak dialihkan} ($label)"; fails=$((fails + 1)); fi
     code="$(status_of "$@" "${base}projects/CONTOH/runs/1")"
     if [ "$code" = "200" ]; then ok "Deep link dimuat ulang tanpa 404 ($label)"; else bad "Deep link -> $code ($label)"; fails=$((fails + 1)); fi
+    # The guide shares its name with the build folder of its pictures (panduan/): loaded
+    # directly it is the app itself, never a redirect to the build's inner address (v1.12.0).
+    code="$(status_of "$@" "${base}panduan")"
+    if [ "$code" = "200" ]; then ok "Panduan dibuka langsung tanpa dialihkan ($label)"; else bad "Panduan dibuka langsung -> $code ($label)"; fails=$((fails + 1)); fi
     body="$(curl -s --max-time 15 "$@" "${base}api/v1/health" 2>/dev/null)" || true
     if grep -q '"status":"ok"' <<<"$body"; then ok "API sehat lewat Apache, $(grep -o '"version":"[^"]*"' <<<"$body") ($label)"; else bad "API lewat Apache tidak menjawab ($label)"; fails=$((fails + 1)); fi
     body="$(curl -s --max-time 15 "$@" "${base}assets/" 2>/dev/null)" || true

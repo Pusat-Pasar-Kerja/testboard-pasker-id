@@ -91,7 +91,6 @@ export function DevelopmentPage() {
   const all = features.data ?? []
   const lines = devLines(all)
   const groups = devPhaseGroups(all)
-  const phaseName = (key: string) => (key === NO_DEV_PHASE ? t('nav.devNoPhase') : key)
   const inPhase = phase ? lines.filter((line) => inDevPhase(line, phase)) : lines
   const scope = [...new Map(inPhase.map((line) => [line.feature.module.id, line.feature])).values()]
   const needle = query.toLocaleLowerCase('id')
@@ -161,6 +160,8 @@ export function DevelopmentPage() {
     },
     {
       key: 'phase',
+      // A short header ("Fase"): the filter above names it Fase Pengembangan, and a longer
+      // header pushes the table past the 1536 px laptop screen (v1.12.0).
       header: t('development.col.phase'),
       render: (line) => line.row?.phase_label ?? t('fields.none'),
       hideBelow: 'xl',
@@ -216,13 +217,9 @@ export function DevelopmentPage() {
       <PageHeader
         title={t('development.title')}
         subtitle={t('development.subtitle')}
-        crumbs={[
-          { label: code, to: projectPath(code) },
-          phase
-            ? { label: t('development.title'), to: projectPath(code, 'pengembangan') }
-            : { label: t('development.title') },
-          ...(phase ? [{ label: phaseName(phase) }] : []),
-        ]}
+        // The Phase chips only filter this list (the menu holds the Fase of TestBoard), so a
+        // chosen Phase is no step of its own in the trail (v1.12.0).
+        crumbs={[{ label: code, to: projectPath(code) }, { label: t('development.title') }]}
         actions={
           (exporter || writer || recorder) && (
             <>
@@ -296,10 +293,9 @@ export function DevelopmentPage() {
                 label={t('development.filters.phase')}
                 value={phase}
                 onChange={(value) => setParam('fase', value)}
-                allLabel={t('development.filters.allPhases')}
                 options={groups.map((g) => ({
                   value: devPhaseKey(g.label),
-                  label: g.label ?? t('nav.devNoPhase'),
+                  label: g.label ?? t('development.filters.noPhase'),
                   count: lines.filter((line) => inDevPhase(line, devPhaseKey(g.label))).length,
                 }))}
               />

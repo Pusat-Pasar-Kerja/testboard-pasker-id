@@ -1,9 +1,9 @@
 # AGENTS.md - TestBoard Pasker ID
 
 Aturan kerja untuk AI dan developer di proyek ini. Setiap aturan ditulis dalam Bahasa Indonesia,
-diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.7.0.
+diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.8.1.
 _Working rules for any AI or developer on this project. Every rule is in Indonesian, then English.
-Copied from the ai-mind-bank v4.7.0._
+Copied from the ai-mind-bank v4.8.1._
 
 > **Baca dulu sebelum mengubah apa pun** / **Read first, before changing anything:**
 >

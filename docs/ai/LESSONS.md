@@ -176,3 +176,14 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   Fiturnya sempat tertulis di tes dan komentar. Sebelum commit, cari nama dari berkas asli dengan
   `git grep` dan ganti dengan nama contoh.
   _Names from the real workbook slipped into tests; grep for them before committing._
+- **Panduan yang dibuka langsung berakhir di "Halaman Tidak Ditemukan" (v1.12.0, 2026-12-31):**
+  folder gambar `public/panduan/` bernama sama dengan halaman `/panduan`. Untuk folder tanpa garis
+  miring di akhir, `mod_rewrite` di `.htaccess` build melewatkan permintaannya, lalu `mod_dir`
+  mengalihkan ke alamat dalam (`/testboard/apps/web/dist/panduan/`, lewat http). Lewat menu tidak
+  terlihat, karena React Router berpindah tanpa memuat ulang. Kini `DirectorySlash Off` dan
+  `RewriteOptions AllowNoSlash` ada di `apps/web/public/.htaccess`, dan uji `smoke` membuka Panduan
+  langsung. Jangan menamai folder build seperti halaman, dan uji setiap halaman publik dengan
+  memuatnya langsung, bukan hanya lewat menu.
+  _A build folder named like a page let Apache's slash redirect send visitors to the inner path;
+  the build's .htaccess now turns that redirect off and lets mod_rewrite see such requests. Test
+  public pages by loading them directly, not only through the menu._

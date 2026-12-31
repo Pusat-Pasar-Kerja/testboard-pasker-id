@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useDevFeatures } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
-import { devFeaturePath, devPhaseKey } from '../lib/development'
+import { devFeaturePath } from '../lib/development'
 
 /**
  * A Fitur opened from Pengembangan (ADR 0030). The people who manage the project land on the
@@ -39,21 +39,16 @@ export function DevFeaturePage() {
   if (!feature) return <EmptyState description={t('development.detail.notFound')} />
   const target = devFeaturePath(code, feature, manager)
   if (target !== pathname) return <Navigate replace to={target} />
-  const phase = feature.rows[0]?.phase_label?.trim() || null
-  const listPath = projectPath(code, 'pengembangan')
 
   return (
     <>
       <PageHeader
         title={feature.module.name}
         subtitle={feature.module.description ?? undefined}
+        // A workbook Phase only filters the list, so it is no step of the trail (v1.12.0).
         crumbs={[
           { label: code, to: projectPath(code) },
-          { label: t('development.title'), to: listPath },
-          {
-            label: phase ?? t('nav.devNoPhase'),
-            to: `${listPath}?fase=${encodeURIComponent(devPhaseKey(phase))}`,
-          },
+          { label: t('development.title'), to: projectPath(code, 'pengembangan') },
           { label: feature.module.name },
         ]}
         actions={

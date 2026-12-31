@@ -151,3 +151,33 @@ CHANGELOG.md; history before v1.0.0 in short._
   (`DECISIONS.md`).
 - **Catatan / Notes:** live setelah Pemilik menjalankan `./update.sh` dan menjawab "YA" untuk
   migrasi 0023, yang memindahkan baris v1.10.0 ke Fitur tanpa menghapus apa pun.
+
+## v1.12.0 - 2026-12-31
+
+- **Permintaan / Request:** Pemilik bertanya, "harusnya di 'Pengembangan' di 'Semua Fitur' itu
+  harusnya ada semua fitur/modul gak sih?", dan mengusulkan "sekalian yang fase itu jadi
+  sub-section di bawah 'Pengembangan'". Saat memeriksa v1.11.0 di live, `/testboard/panduan` yang
+  dibuka langsung ternyata dialihkan ke `/testboard/apps/web/dist/panduan/` dan berakhir di
+  "Halaman Tidak Ditemukan".
+- **Perubahan / Change:** menu kiri punya satu kelompok Pengembangan: Semua Fitur, lalu Semua Fase
+  dan folder setiap Fase (ADR 0031). Folder dari kolom Phase di workbook keluar dari menu; kolom
+  itu tetap menjadi saringan di Semua Fitur, bernama Fase Pengembangan. Panduan, tur, dan
+  bantuan diperbarui, dan semua gambar Panduan diambil ulang. Untuk Panduan,
+  `apps/web/public/.htaccess` mematikan pengalihan garis miring Apache (`DirectorySlash Off`) dan
+  membiarkan aturan SPA melihat folder tanpa garis miring (`RewriteOptions AllowNoSlash`);
+  `ops/testboard.sh smoke` membuka Panduan langsung. Diuji di Apache 2.4.58 lokal (versi yang sama
+  dengan server): aturan lama mengulang galatnya, aturan baru membuka Panduan, gambar, dan tautan
+  `#masuk`, dan semua path rahasia tetap tertutup.
+- **Persetujuan / Approval:** Pemilik memilih "Fase di Dalam Pengembangan (Disarankan)" dan "Gabung
+  dengan Menu" (satu rilis untuk menu dan perbaikan Panduan), menjawab "Belum Pernah" untuk impor
+  workbook di live, dan menyetujui pelajaran Apache masuk mind bank ("Tambahkan (Disarankan)").
+  Untuk impor di live, Pemilik memastikan empat Fitur Fase 1 sama dengan empat baris Fase 1 di
+  workbook ("Ya, Sama Semua (Disarankan)") dan memilih nama dari workbook ("Nama Workbook
+  (Disarankan)"). Rincian tampilan diputuskan developer dan dilaporkan (`DECISIONS.md`).
+- **Catatan / Notes:** Semua Fitur di live baru berisi 4 Fitur karena workbook belum diimpor;
+  kodenya sudah memuat setiap Fitur proyek. Pemilik juga bertanya apakah Fitur yang sudah masuk
+  Fase hilang dari Semua Fitur; jawabannya tidak, Semua Fitur memuat setiap Fitur. Nama keempat
+  Fitur di live terpotong di 31 huruf, jadi namanya diganti dulu sebelum impor supaya tidak ada
+  Fitur kembar; langkahnya di `HANDOFF.md`. Kesalahan
+  Panduan ada sejak v1.10.0, saat folder gambar Panduan ditambahkan. Live setelah `./update.sh`,
+  tanpa migrasi baru.

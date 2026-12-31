@@ -74,7 +74,7 @@ export function guidePrompts(t: TFunction, locale: Locale): GuidePrompt[] {
       title: t('guide.ai.prompts.scenarios.title'),
       use: t('guide.ai.prompts.scenarios.use'),
       where: t('guide.ai.prompts.scenarios.where', {
-        phases: t('nav.phases'),
+        development: t('nav.development'),
         menu,
         import: t('transfer.importTitle.scenarios'),
       }),

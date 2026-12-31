@@ -1,11 +1,5 @@
+import { type PhaseDto, type UatSummaryDto } from '@testboard/shared'
 import {
-  devPhaseGroups,
-  type DevFeatureDto,
-  type PhaseDto,
-  type UatSummaryDto,
-} from '@testboard/shared'
-import {
-  Box,
   Boxes,
   Bug,
   ChartColumn,
@@ -44,7 +38,6 @@ import { useCan } from '../hooks/permissions'
 import { useCurrentUser, useProject, useProjects, useRecoverySummary } from '../hooks/queries'
 import { projectPath } from '../hooks/route-state'
 import { usePhaseTree, usePublicReports, useUats } from '../hooks/structure-queries'
-import { DEV_STATUS_DOT, devFeaturePath, devPhaseKey } from '../lib/development'
 import { groupLabel, hasPhaseContent } from '../lib/uat'
 import { publicHomeHref } from '../lib/workshop'
 
@@ -84,9 +77,13 @@ const childClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-brand-50 font-semibold text-brand-800' : 'text-ink hover:bg-brand-50/60'
   }`
 
+/**
+ * A group title. Its "+" sits flush right, in one column with the "+" of a row, the folder
+ * arrows and the status dots below it.
+ */
 function GroupTitle({ children, action }: { children: string; action?: ReactNode }) {
   return (
-    <div className="mt-5 mb-1 flex min-h-8 items-center justify-between gap-2 px-3">
+    <div className="mt-5 mb-1 flex min-h-8 items-center justify-between gap-2 pl-3">
       <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
         {children}
       </p>
@@ -95,7 +92,7 @@ function GroupTitle({ children, action }: { children: string; action?: ReactNode
   )
 }
 
-/** "+" next to a group title (new Fase, new UAT). */
+/** "+" next to a group title (new UAT) or an overview row (new Fitur, new Fase). */
 function AddLink({
   to,
   label,
@@ -330,176 +327,55 @@ function PhaseFolder({
   )
 }
 
-/** One Phase folder of Pengembangan: opens to its Fitur, each with the status of its row. */
-function DevPhaseFolder({
+/**
+ * PENGEMBANGAN (ADR 0029, ADR 0030, v1.12.0), in the owner's order Pengembangan › Fase › UAT:
+ * Semua Fitur, then, for the people who run the tests, Semua Fase and the Fase folders. The
+ * Phase column of the progress workbook only filters Semua Fitur, so the menu holds one kind
+ * of Fase. Every member reads Semua Fitur; the leads also record Fitur here.
+ */
+function DevelopmentNav({
   code,
-  label,
-  features,
-  manager,
-  open,
-  active,
-  onToggle,
   onNavigate,
+  children,
 }: {
   code: string
-  label: string | null
-  features: DevFeatureDto[]
-  manager: boolean
-  open: boolean
-  active: boolean
-  onToggle: () => void
   onNavigate?: () => void
+  /** Semua Fase and the Fase folders, for the people who run the tests. */
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
-  const key = devPhaseKey(label)
-  const name = label ?? t('nav.devNoPhase')
-  const listId = `dev-phase-${encodeURIComponent(key)}-items`
-  return (
-    <li>
-      <div className="flex items-center gap-1 rounded-lg">
-        <Link
-          to={`${projectPath(code, 'pengembangan')}?fase=${encodeURIComponent(key)}`}
-          aria-current={active ? 'page' : undefined}
-          className={`${childClass({ isActive: active })} min-w-0 flex-1`}
-          onClick={onNavigate}
-        >
-          {open ? (
-            <FolderOpen aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
-          ) : (
-            <Folder aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
-          )}
-          <span className="min-w-0 flex-1 truncate" title={name}>
-            {name}
-          </span>
-          <Count value={features.length} label={t('nav.featureCount')} />
-        </Link>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-label={t(open ? 'nav.collapse' : 'nav.expand', { name })}
-          className={`${SLOT} text-ink-muted hover:bg-brand-50`}
-        >
-          <ChevronDown
-            aria-hidden="true"
-            className={`size-4 transition-transform ${open ? '' : '-rotate-90'}`}
-          />
-        </button>
-      </div>
-      {open && (
-        <ul
-          id={listId}
-          aria-label={t('nav.devFeaturesOf', { name })}
-          className={`${NESTED} mt-0.5`}
-        >
-          {features.map((feature) => {
-            // The row of this Phase (rows are newest first); none in "Tanpa Fase" without rows.
-            const row = feature.rows.find((r) => devPhaseKey(r.phase_label) === key) ?? null
-            return (
-              <li key={feature.module.id} className="flex items-center gap-1">
-                <NavLink
-                  to={devFeaturePath(code, feature, manager)}
-                  className={(state) => `${childClass(state)} min-w-0 flex-1`}
-                  onClick={onNavigate}
-                >
-                  <Box aria-hidden="true" className="size-4 shrink-0 text-teal-600" />
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate" title={feature.module.name}>
-                      {feature.module.name}
-                    </span>
-                    <span className="block truncate text-[11px] font-normal text-ink-muted">
-                      {row?.code ?? feature.module.module_code}
-                    </span>
-                  </span>
-                  <span className="sr-only">
-                    {row ? t(`codes.devStatus.${row.status}`) : t('development.noProgress')}
-                  </span>
-                </NavLink>
-                <span aria-hidden="true" className={SLOT}>
-                  <span
-                    className={`size-2.5 rounded-full ${
-                      row ? DEV_STATUS_DOT[row.status] : 'border border-line-strong'
-                    }`}
-                  />
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </li>
-  )
-}
-
-/**
- * PENGEMBANGAN (ADR 0029, ADR 0030), above FASE: every Fitur of the project, in folders per
- * Phase of the progress workbook. Every member reads it; the leads also record Fitur here.
- */
-function DevelopmentNav({ code, onNavigate }: { code: string; onNavigate?: () => void }) {
-  const { t } = useTranslation()
-  const { pathname, search } = useLocation()
-  const { moduleId } = useParams()
+  const { pathname } = useLocation()
   const can = useCan(code)
   const recorder = can('module.manage')
-  const manager = can('case.read')
   const features = useDevFeatures(code)
-  const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const list = features.data ?? []
-  if (!recorder && list.length === 0) return null
-  const groups = devPhaseGroups(list)
+  if (!recorder && !children && list.length === 0) return null
   const base = projectPath(code, 'pengembangan')
-  const onList = pathname === base
-  const fase = onList ? new URLSearchParams(search).get('fase') : null
-  // On a Fitur's page: the folder of its newest row opens.
-  const opened = list.find((f) => f.module.id === moduleId)
-  const current = opened ? devPhaseKey(opened.rows[0]?.phase_label ?? null) : fase
-  const isOpen = (key: string) => toggled[key] ?? key === current
+  // The list, and for a Pengguna the read-only page of a Fitur (pengembangan/fitur/...).
+  const here = pathname === base || pathname.startsWith(`${base}/`)
   return (
     <div data-tour="group-development">
-      <GroupTitle
-        action={
-          recorder ? (
-            <AddLink
-              to={`${base}?baru=fitur`}
-              label={t('development.newFeature')}
-              onNavigate={onNavigate}
-            />
-          ) : undefined
-        }
-      >
-        {t('nav.development')}
-      </GroupTitle>
-      <Link
-        to={base}
-        aria-current={onList && !fase ? 'page' : undefined}
-        className={linkClass({ isActive: onList && !fase })}
-        onClick={onNavigate}
-      >
-        <Boxes aria-hidden="true" className="size-5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{t('nav.allFeatures')}</span>
-        {features.data && <Count value={list.length} label={t('nav.featureCount')} />}
-      </Link>
-      {groups.length > 0 && (
-        <ul className={`${TREE} mt-0.5`} aria-label={t('nav.devPhaseFolders')}>
-          {groups.map((group) => {
-            const key = devPhaseKey(group.label)
-            return (
-              <DevPhaseFolder
-                key={key}
-                code={code}
-                label={group.label}
-                features={group.features}
-                manager={manager}
-                open={isOpen(key)}
-                active={onList && fase === key}
-                onToggle={() => setToggled((prev) => ({ ...prev, [key]: !isOpen(key) }))}
-                onNavigate={onNavigate}
-              />
-            )
-          })}
-        </ul>
-      )}
+      <GroupTitle>{t('nav.development')}</GroupTitle>
+      <div className="flex items-center gap-1">
+        <Link
+          to={base}
+          aria-current={pathname === base ? 'page' : undefined}
+          className={`${linkClass({ isActive: here })} min-w-0 flex-1`}
+          onClick={onNavigate}
+        >
+          <Boxes aria-hidden="true" className="size-5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">{t('nav.allFeatures')}</span>
+          {features.data && <Count value={list.length} label={t('nav.featureCount')} />}
+        </Link>
+        {recorder && (
+          <AddLink
+            to={`${base}?baru=fitur`}
+            label={t('development.newFeature')}
+            onNavigate={onNavigate}
+          />
+        )}
+      </div>
+      {children}
     </div>
   )
 }
@@ -610,51 +486,47 @@ function ProjectNav({ projectCode, onNavigate }: { projectCode: string; onNaviga
         </li>
       </ul>
 
-      <DevelopmentNav code={projectCode} onNavigate={onNavigate} />
-
-      {manager && (
-        <div data-tour="group-phases">
-          <GroupTitle
-            action={
+      <DevelopmentNav code={projectCode} onNavigate={onNavigate}>
+        {manager && (
+          <div data-tour="group-phases" className="mt-0.5">
+            <div className="flex items-center gap-1">
+              <NavLink
+                to={projectPath(projectCode, 'fase')}
+                end
+                className={(state) => `${linkClass(state)} min-w-0 flex-1`}
+                onClick={onNavigate}
+              >
+                <FolderKanban aria-hidden="true" className="size-5 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{t('nav.allPhases')}</span>
+                {tree.data && <Count value={tree.data.phases.length} label={t('nav.phaseCount')} />}
+              </NavLink>
               <AddLink
                 to={`${projectPath(projectCode, 'fase')}?baru=1`}
                 label={t('phases.new')}
                 onNavigate={onNavigate}
               />
-            }
-          >
-            {t('nav.phases')}
-          </GroupTitle>
-          <NavLink
-            to={projectPath(projectCode, 'fase')}
-            end
-            className={linkClass}
-            onClick={onNavigate}
-          >
-            <FolderKanban aria-hidden="true" className="size-5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{t('nav.allPhases')}</span>
-            {tree.data && <Count value={tree.data.phases.length} label={t('nav.phaseCount')} />}
-          </NavLink>
-          {phases.length > 0 && (
-            <ul className={`${TREE} mt-0.5`} aria-label={t('nav.phaseFolders')}>
-              {phases.map((phase) => {
-                const id = phase.id ?? 'none'
-                return (
-                  <PhaseFolder
-                    key={id}
-                    code={projectCode}
-                    phase={phase}
-                    open={isOpen(id)}
-                    onToggle={() => setToggled((prev) => ({ ...prev, [id]: !isOpen(id) }))}
-                    onNavigate={onNavigate}
-                    onDropFeatures={(drag, target) => setDropped({ drag, target })}
-                  />
-                )
-              })}
-            </ul>
-          )}
-        </div>
-      )}
+            </div>
+            {phases.length > 0 && (
+              <ul className={`${TREE} mt-0.5`} aria-label={t('nav.phaseFolders')}>
+                {phases.map((phase) => {
+                  const id = phase.id ?? 'none'
+                  return (
+                    <PhaseFolder
+                      key={id}
+                      code={projectCode}
+                      phase={phase}
+                      open={isOpen(id)}
+                      onToggle={() => setToggled((prev) => ({ ...prev, [id]: !isOpen(id) }))}
+                      onNavigate={onNavigate}
+                      onDropFeatures={(drag, target) => setDropped({ drag, target })}
+                    />
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+      </DevelopmentNav>
 
       <div data-tour="group-uat">
         <GroupTitle
