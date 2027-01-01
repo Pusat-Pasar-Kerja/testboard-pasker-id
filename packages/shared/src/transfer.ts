@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { ApiErrorCode } from './api.js'
 import { codeLabel, type CodeGroup } from './code-labels.js'
 import { LOCALES, type Locale } from './enums.js'
 import { formatWib } from './report.js'
@@ -612,6 +613,23 @@ export interface TransferOutcome {
   kind: TransferImportKind
   counts: Record<TransferAction, number>
   files: TransferFileCounts
+}
+
+/**
+ * "Terapkan" of a big file (a ZIP with many pictures) can take minutes, longer than the proxy in
+ * front of the server waits. When it is not done after a short wait the answer is 202 with this
+ * job; the work goes on in the background and the web asks for the job until it ends (v1.12.1).
+ */
+export interface TransferJob {
+  job: string
+  state: 'RUNNING' | 'DONE' | 'FAILED'
+  /** Rows of the file handled so far, of all of them. */
+  done: number
+  total: number
+  /** Once DONE. */
+  outcome?: TransferOutcome
+  /** Once FAILED: the error as the API would have answered it. */
+  error?: { status: number; code: ApiErrorCode; message: string }
 }
 
 export const scenarioImportOptionsSchema = z.object({

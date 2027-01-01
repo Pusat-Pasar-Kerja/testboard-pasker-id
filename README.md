@@ -100,4 +100,4 @@ Repo ini **publik**. Jangan commit `.env`, kredensial, workbook UAT asli, screen
 | v1.x         | Hasil tanpa UAT, Unduh / Impor, hapus data pribadi, alat acara UAT, aksesibilitas, tautan pendek, bukti wajib, ubah dan hapus | Selesai (`v1.1.0`-`v1.9.0`, ADR 0021-0028)   |
 | Pengembangan | Bagian Pengembangan dari workbook progres (diluruskan di v1.11.0), Panduan bergambar, Memakai AI                              | Selesai (`v1.10.0`, ADR 0029)                |
 | Fitur        | Pengembangan memakai Fitur yang sama dengan Fase, impor ditahan dulu, Progres Pengembangan di Beranda publik                  | Selesai (`v1.11.0`, ADR 0030)                |
-| Menu         | Fase di dalam Pengembangan, Panduan bisa dibuka langsung                                                                      | Selesai (`v1.12.0`, ADR 0031)                |
+| Menu         | Fase di dalam Pengembangan, Panduan bisa dibuka langsung                                                                      | Selesai (`v1.12.0`, `v1.12.1`, ADR 0031)     |

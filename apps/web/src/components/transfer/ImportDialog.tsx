@@ -72,7 +72,11 @@ export function ImportDialog({
   /** False while a required choice is missing. */
   canCheck?: boolean
   preview: (file: File, upload: UploadOptions) => Promise<TransferPreview>
-  apply: (token: string) => Promise<TransferOutcome>
+  /** `onProgress` is called while a big file goes on in the background (v1.12.1). */
+  apply: (
+    token: string,
+    onProgress?: (done: number, total: number) => void,
+  ) => Promise<TransferOutcome>
   onDone: (outcome: TransferOutcome) => void | Promise<void>
   onClose: () => void
 }) {
@@ -85,6 +89,8 @@ export function ImportDialog({
   const [problem, setProblem] = useState<string | null>(null)
   const [showUnchanged, setShowUnchanged] = useState(false)
   const [recording, setRecording] = useState(false)
+  /** Rows done of a "Terapkan" that went on in the background (a big file, v1.12.1). */
+  const [applied, setApplied] = useState<{ done: number; total: number } | null>(null)
 
   const errorText = (error: unknown) => {
     if (error instanceof ApiClientError) {
@@ -105,7 +111,7 @@ export function ImportDialog({
     onError: (error) => setProblem(errorText(error)),
   })
   const run = useMutation({
-    mutationFn: (token: string) => apply(token),
+    mutationFn: (token: string) => apply(token, (done, total) => setApplied({ done, total })),
     onSuccess: async (result) => {
       setOutcome(result)
       await onDone(result)
@@ -120,6 +126,7 @@ export function ImportDialog({
     setOutcome(null)
     setProblem(null)
     setProgress(0)
+    setApplied(null)
   }
   const close = () => {
     reset()
@@ -176,7 +183,13 @@ export function ImportDialog({
         open
         title={title}
         description={t('transfer.previewNote')}
-        submitLabel={run.isPending ? t('transfer.applying') : t('transfer.apply')}
+        submitLabel={
+          run.isPending
+            ? applied && applied.total > 0
+              ? t('transfer.applyingProgress', applied)
+              : t('transfer.applying')
+            : t('transfer.apply')
+        }
         busy={run.isPending || check.isPending}
         onSubmit={() => {
           setProblem(null)
@@ -185,15 +198,22 @@ export function ImportDialog({
         }}
         onCancel={close}
       >
+        {run.isPending && applied && (
+          <p role="status" className="rounded-xl bg-brand-50 p-3 text-sm text-ink">
+            {t('transfer.applyingLong')}
+          </p>
+        )}
         <p className="text-sm">
           <span className="font-semibold">{shown.filename}</span>{' '}
           <button
             type="button"
+            // Kept still while "Terapkan" runs, like Batal: the progress stays on screen.
+            disabled={run.isPending}
             onClick={() => {
               setShown(null)
               setFile(null)
             }}
-            className="ml-1 font-semibold text-brand-700 underline"
+            className="ml-1 font-semibold text-brand-700 underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('transfer.another')}
           </button>

@@ -161,12 +161,12 @@ const SHOTS = [
     ready: words('Terisi otomatis dari namanya', 'Filled in from the name'),
   },
   {
-    // A Fitur with two progress rows (Fase 1 and Fase 2 of the workbook): its newest row,
-    // DEMO-DEV-008, opens the Fitur page with the progress box above the scenarios.
+    // A Fitur with two progress rows (Fase 1 and Fase 2 of the workbook): its name, the link of
+    // both rows since v1.12.1, opens the Fitur page with the progress box above the scenarios.
     name: 'pengembangan-fitur',
     view: DESKTOP,
     path: `${P}/pengembangan`,
-    steps: [{ follow: words('DEMO-DEV-008', 'DEMO-DEV-008'), in: 'main' }],
+    steps: [{ follow: words('Autentikasi', 'Autentikasi'), in: 'main' }],
     ready: words('Baris Sebelumnya', 'Earlier Rows'),
   },
   {

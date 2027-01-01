@@ -1,9 +1,9 @@
 # AGENTS.md - TestBoard Pasker ID
 
 Aturan kerja untuk AI dan developer di proyek ini. Setiap aturan ditulis dalam Bahasa Indonesia,
-diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.8.1.
+diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.8.2.
 _Working rules for any AI or developer on this project. Every rule is in Indonesian, then English.
-Copied from the ai-mind-bank v4.8.1._
+Copied from the ai-mind-bank v4.8.2._
 
 > **Baca dulu sebelum mengubah apa pun** / **Read first, before changing anything:**
 >
@@ -206,10 +206,12 @@ docs/standards/ is not copied._
   .git/info/exclude; the README links neither; CONTRIBUTING.md points to the handover._
 - **Cara bertanya di proyek ini:** keputusan UX yang rinci diserahkan ke developer (2026-11-24,
   pengguna di atas segalanya) dan dilaporkan. Arah, fitur baru, data dan akun, biaya, serta hapus
-  tetap ditanyakan lewat Putaran Fitur: masalah dan pemakainya, tempat tampil, bentuk dengan
-  pratinjau, dan isi awal.
+  tetap ditanyakan lewat Putaran Fitur: masalah dan pemakainya, apakah sama dengan yang sudah ada
+  (dengan kata-kata Pemilik sendiri), tempat tampil, bentuk dengan pratinjau layar untuk setiap
+  pilihan, dan isi awal.
   _UX details are delegated to the developer (users first) and reported; direction, new features,
-  data and accounts, costs and deletions are still asked through the Feature round._
+  data and accounts, costs and deletions are still asked through the Feature round, which asks
+  whether it is something that already exists and shows a screen preview of every option._
 - **Satu rilis per putaran pengembangan** (2026-12-30): satu commit dan satu tag SemVer untuk
   seluruh putaran. Kerja di branch `develop`; `main` diperbarui otomatis setelah CI hijau (izin
   tetap Pemilik). Server: `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh`.

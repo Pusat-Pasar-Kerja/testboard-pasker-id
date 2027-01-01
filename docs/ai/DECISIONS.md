@@ -396,3 +396,105 @@ sub-section of Development; every choice was asked with a preview of the menu._
 - **Panduan, tur, dan bantuan** menyebut letak baru (Panel Kiri › Pengembangan › Semua Fase), dan
   semua gambar Panduan diambil ulang.
   _The guide, tour and help name the new place, and every guide picture was retaken._
+
+## Pemulihan Alamat Panduan Lama / Recovering the Old Guide Address (2026-12-31, v1.12.1)
+
+Saat memeriksa v1.12.0 di live, browser yang pernah membuka Panduan langsung ketika masih rusak
+ternyata masih dialihkan ke alamat dalam, karena browser menyimpan pengalihan 301 dari Apache.
+_While checking v1.12.0 live, a browser that had opened the guide while it was broken still went
+to the inner path, because browsers keep Apache's 301._
+
+- **Rilis kecil v1.12.1** (pilihan "Rilis Kecil v1.12.1 (Disarankan)"): aplikasi memulihkan alamat
+  lama itu sendiri, jadi tidak ada yang perlu membersihkan cache browser. Baris AGENTS.md yang
+  tertinggal di v1.12.0 ikut masuk · Pemilik.
+  _A small v1.12.1 lets the app recover the old address itself, so nobody has to clear their
+  browser cache; the AGENTS.md line left out of v1.12.0 ships with it._
+- **Mind bank:** pelajaran Apache dilengkapi catatan bahwa browser menyimpan 301 sampai cache-nya
+  dibersihkan (pilihan "Tambahkan (Disarankan)"), rilis v4.8.2 · Pemilik.
+  _The mind bank's Apache lesson gains the note that browsers keep a 301 (v4.8.2)._
+
+## Baris Semua Fitur Bisa Dibuka / Every Feature Row Opens (2026-12-31, v1.12.1)
+
+Pemilik melaporkan: "KOK EACH MODUL/FITUR DI SEMUA FITUR GAKBISA DIKLIK SIH". Hanya kolom ID yang
+menjadi tautan, dan Fitur tanpa baris progres menampilkan "–" di kolom itu.
+_The owner reported that the features in Semua Fitur could not be clicked: only the ID column was
+a link, and a feature without progress rows shows "–" there._
+
+- **Rincian dari developer (UX diserahkan, dilaporkan):** nama Fitur menjadi tautannya, dan klik di
+  bagian lain baris juga membuka halaman Fitur. Semua tabel yang memakai `ResponsiveTable`
+  (skenario di Skenario Uji, folder Fitur, dan UAT, serta Bug Reporting) ikut begitu. Tombol,
+  sakelar, kotak centang, dialog dari baris, klik dengan Ctrl/Shift/Alt/Cmd, dan memilih teks
+  tidak membuka halaman · developer.
+  _The feature name is the link and a click anywhere on the row opens it, in every table on
+  ResponsiveTable; the row's own controls, dialogs opened from it, modifier clicks and text
+  selection do not navigate._
+
+## Hapus Data Karirhub dan Impor Ulang / Reset Karirhub and Import Again (2026-12-31, v1.12.1)
+
+Pemilik bingung dengan impor bertahap dan meminta: "GIMANA KALAU DELETE DULU SEMUA DATANYA TERUS GW
+IMPORT BARU ... DATANYA HARUS SUDAH CLEAN TERMASUK FASE-FITUR/MODUL-UAT-BUG REPORTING, SEMUANYA!!"
+_The owner asked to delete all the data first and import it fresh, clean, for every part._
+
+- **Cara menghapus:** "Hapus Proyek, Buat Ulang (Disarankan)". Backup server dulu, hapus proyek
+  lewat tombol Hapus Proyek (Super Admin), lalu buat lagi dengan kode dan nama yang sama. Pemilik
+  sendiri yang menjalankan di live; developer hanya memberi langkahnya · Pemilik.
+  _Back up, delete the project with Hapus Proyek, create it again with the same code and name; the
+  owner runs it on live._
+- **Skenario Fase 2:** "Versi 3, Paling Lengkap (Disarankan)", yaitu sheet "... 3". CDC Campus 3
+  masuk ke Fitur "CDC - White Label" di Fase 3 · Pemilik.
+  _Phase 2 uses the complete "... 3" sheets; CDC Campus 3 goes to "CDC - White Label" in Phase 3._
+- **Hasil UAT Fase 1:** "Masukkan dengan Nama Penguji" · Pemilik.
+  _Phase 1 results are imported with the testers' names._
+- **Bug Reporting:** ketiganya, "Temuan Gagal UAT Fase 1 (Disarankan)", "Aduan Bug/Error
+  (Disarankan)", dan "Usulan Fitur" · Pemilik.
+  _All three sets: failed Phase 1 findings, bug complaints and feature requests._
+- **Rincian dari developer (dilaporkan):** semua skenario berstatus Siap Diuji; jenis uji di luar
+  daftar TestBoard (Nonfungsional, Keamanan, Audit, Pelaporan) menjadi Lainnya; awalan "[FSD-...]"
+  dipindah ke Referensi Kebutuhan; gambar contoh di skenario menjadi Dokumen Acuan. Hasil tanpa
+  nama penguji ditulis "Tidak tercatat", hasil tanpa tanggal diberi 30 Juli 2026, dan 2 hasil
+  diambil dari Tracker karena file UAT menulisnya Belum Diuji atau kosong. Satu hasil Calendar
+  Service di luar pilihan Pemilik tidak ikut. Tanggal aduan yang terbaca bulan/hari oleh Excel
+  dibalik lagi (5 aduan); aduan dicatat di Fase 1 tanpa Fitur, pelapornya "Pengguna Karirhub".
+  Tingkat Dampak yang kosong (2 masalah) dan Prioritas yang kosong (4 masalah) memakai bawaan
+  TestBoard, yaitu Sedang. Alamat email di isian disamarkan, baris lanjutan digabung, dan gambar
+  kembar dibuang lewat SHA-256 · developer.
+  _All scenarios ready; unknown test types become Lainnya; "[FSD-...]" prefixes move to the
+  requirement reference; sample pictures become reference documents; missing testers are
+  "Tidak tercatat", missing dates 30 July 2026, 2 results come from the Tracker, one Calendar
+  result outside the owner's scope stays out; month/day dates are swapped back; complaints sit in
+  Phase 1 without a feature; 2 blank impacts and 4 blank priorities take the default, Medium;
+  e-mails are masked, continuation rows merged, duplicate pictures dropped by SHA-256._
+- **Tempat berkas:** berkas siap impor dan skrip pembuatnya ada di folder referensi pribadi di luar
+  repo, tidak pernah di git · developer.
+  _The ready files and the script that builds them stay in the private references folder, never
+  in git._
+
+## Impor Besar di Latar Belakang / Big Imports in the Background (2026-12-31, v1.12.1)
+
+Uji coba lokal dengan berkas asli menunjukkan Terapkan butuh 45, 93, dan 131 detik, karena setiap
+gambar dioptimalkan dan diperiksa. Server di depan TestBoard berhenti menunggu setelah sekitar 60
+detik, jadi Pemilik akan melihat galat padahal impornya tetap berjalan, dan mengulang bisa
+mencatat gambar dua kali.
+_A local dry run with the real files took 45, 93 and 131 seconds to apply; the proxy in front
+stops waiting after about 60 seconds, so the owner would see an error while the import went on,
+and trying again could record pictures twice._
+
+- **Rincian dari developer (dilaporkan):** Terapkan menunggu 20 detik. Impor yang selesai dalam
+  waktu itu menjawab seperti biasa; yang belum selesai dilanjutkan di server dan browser
+  menanyakan kemajuannya tiap 2 detik ("Menerapkan 45 dari 90 Baris"). Satu proyek menjalankan
+  satu impor pada satu waktu; menekan Terapkan lagi mengikuti impor yang sama. Pekerjaan disimpan
+  di memori saja (tanpa migrasi); setelah server dimulai ulang, baris yang sudah tertulis tetap
+  ada dan berkas yang sama bisa diperiksa lagi · developer.
+  _Apply waits 20 seconds; a quick import answers as before, a slower one carries on on the server
+  while the browser asks for its progress every 2 seconds. One import per project at a time;
+  pressing again follows the same job. Jobs live in memory only (no migration)._
+- **Impor ulang tanpa gambar ganda (2027-01-01, dilaporkan):** di uji coba yang sama, pratinjau
+  impor ulang akan menyimpan lagi 32 gambar skenario dan 81 gambar masalah yang sudah ada. Kodenya
+  juga tidak memasang gambar baru di baris skenario yang isinya tidak berubah. Kini berkas dikenali
+  dari SHA-256 isinya: yang sudah ada di item itu tidak disimpan lagi, dan gambar baru selalu
+  sampai. Uji coba ulang dengan berkas asli: pratinjau kedua menunjukkan 903 skenario dan 82
+  masalah Tidak Berubah, tanpa gambar baru · developer.
+  _In the same dry run, a second preview would have stored 32 scenario and 81 problem pictures
+  again, and a new picture on an unchanged scenario row never arrived; files are now known by the
+  SHA-256 of their bytes, so existing ones are not stored again and new ones always arrive. A
+  second dry run shows 903 scenarios and 82 problems unchanged, with no new pictures._

@@ -178,6 +178,53 @@ CHANGELOG.md; history before v1.0.0 in short._
   kodenya sudah memuat setiap Fitur proyek. Pemilik juga bertanya apakah Fitur yang sudah masuk
   Fase hilang dari Semua Fitur; jawabannya tidak, Semua Fitur memuat setiap Fitur. Nama keempat
   Fitur di live terpotong di 31 huruf, jadi namanya diganti dulu sebelum impor supaya tidak ada
-  Fitur kembar; langkahnya di `HANDOFF.md`. Kesalahan
-  Panduan ada sejak v1.10.0, saat folder gambar Panduan ditambahkan. Live setelah `./update.sh`,
-  tanpa migrasi baru.
+  Fitur kembar; langkahnya di `HANDOFF.md`. Kesalahan Panduan ada sejak v1.10.0, saat folder
+  gambar Panduan ditambahkan. Live setelah `./update.sh`, tanpa migrasi baru.
+
+## v1.12.1 - 2027-01-01
+
+- **Permintaan / Request:** setelah menjalankan `./update.sh` untuk v1.12.0, Pemilik bertanya apa
+  yang belum selesai, "KAN GW MINTA SEMUA DALAM SATU RILIS!?". Semua isi v1.12.0 sudah live. Saat
+  memeriksa live, browser uji yang pernah membuka Panduan ketika masih rusak ternyata masih
+  dialihkan ke `/testboard/apps/web/dist/panduan/` oleh pengalihan 301 yang tersimpan di browser.
+- **Perubahan / Change:** `apps/web/src/lib/old-address.ts` berjalan paling awal di `main.tsx`:
+  alamat di dalam folder build dikembalikan ke alamat aslinya dengan `history.replaceState`, lalu
+  alamat itu dimuat sekali dengan `fetch(..., { cache: 'reload' })` supaya browser menimpa
+  pengalihan lamanya. AGENTS.md bagian 10 kini memuat pertanyaan "apakah sama dengan yang sudah
+  ada" dan pratinjau layar untuk setiap pilihan, yang tertinggal di v1.12.0.
+- **Persetujuan / Approval:** Pemilik memilih "Rilis Kecil v1.12.1 (Disarankan)" dan menyetujui
+  pelajarannya masuk mind bank ("Tambahkan (Disarankan)").
+- **Catatan / Notes:** server sudah benar sejak v1.12.0 (`curl` mendapat 200); yang tertinggal
+  hanya browser yang menyimpan 301. Di mode demo, alamat lama berpindah sendiri ke Panduan. Live
+  setelah `./update.sh`, tanpa migrasi.
+
+- **Permintaan kedua / Second request:** "KOK EACH MODUL/FITUR DI SEMUA FITUR GAKBISA DIKLIK SIH".
+  Hanya kolom ID yang menjadi tautan, dan Fitur tanpa baris progres menampilkan "–" di sana.
+  _Only the ID column was a link, and features without progress rows show "–" there._
+- **Perubahan / Change:** Semua Fitur bisa dibuka dari nama Fitur atau dari bagian lain barisnya.
+  `ResponsiveTable` mendapat `linkColumn` dan klik baris, jadi tabel skenario dan Bug Reporting ikut
+  bisa diklik. Kontrol di baris, dialog dari baris, klik dengan tombol pengubah, dan memilih teks
+  tidak membuka halaman (`ResponsiveTable.test.tsx`, 5 tes). Ejaan "saklar" menjadi "sakelar".
+  _Rows open from the name or anywhere else on the row, in every ResponsiveTable; controls,
+  dialogs, modifier clicks and text selection do not navigate; "saklar" is spelled "sakelar"._
+- **Permintaan ketiga / Third request:** "GIMANA KALAU DELETE DULU SEMUA DATANYA TERUS GW IMPORT
+  BARU ... SIAPIN DATA YANG SIAP IMPOR, BERIKAN GW STEP-BY-STEP JUGA! CARA DELETE ALL-NYA JUGA".
+  Pemilik memilih hapus proyek lalu buat ulang, skenario Fase 2 versi "... 3", hasil UAT Fase 1
+  dengan nama penguji, dan ketiga set Bug Reporting (DECISIONS.md).
+  _Delete everything and import fresh; the owner's four choices are in DECISIONS.md._
+- **Perubahan / Change:** empat berkas siap impor dibuat di folder referensi pribadi di luar repo
+  (Workbook Pengembangan, Skenario Semua Fase, Hasil UAT Fase 1, Masalah Bug Reporting; tiga yang
+  terakhir berupa ZIP dengan gambarnya), beserta langkah hapus dan impor untuk Pemilik. Uji coba
+  lokal dengan berkas itu mengimpor 20 Fitur, 903 skenario, 90 hasil, dan 82 masalah tanpa galat,
+  tetapi Terapkan butuh sampai 131 detik. Karena itu Terapkan kini dilanjutkan di server setelah 20
+  detik, dengan kemajuan di jendela impor, dan satu proyek menjalankan satu impor pada satu waktu
+  (`apps/api/src/transfer/jobs.ts`, `waitForImport`). Impor ulang ZIP juga tidak lagi menggandakan
+  gambar, dan gambar baru di baris skenario yang tidak berubah kini terpasang.
+  _Four ready files were built outside the repo with the owner's steps; the dry run imported
+  everything without errors but applying took up to 131 seconds, so applying now carries on on
+  the server after 20 seconds, with progress, one import per project at a time._
+- **Persetujuan / Approval:** rincian UX dan cara impor di latar belakang diserahkan ke developer
+  dan dilaporkan; pilihan data dari Pemilik. Pemilik menghapus dan mengimpor sendiri di live
+  setelah `./update.sh` v1.12.1.
+  _UX and the background import were delegated and reported; the data choices are the owner's,
+  who runs the reset on live after updating to v1.12.1._

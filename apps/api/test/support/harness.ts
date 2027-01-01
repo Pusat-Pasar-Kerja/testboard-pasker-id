@@ -42,12 +42,18 @@ export function testConfig(): AppConfig {
  * Real app + pool. Evidence goes to a throwaway temp folder per harness; `scanner`
  * replaces the antivirus step (e.g. to simulate a scan failure).
  */
-export function createHarness(options: { scanner?: Scanner } = {}) {
+export function createHarness(options: { scanner?: Scanner; importWaitMs?: number } = {}) {
   mkdirSync(TEST_STORAGE, { recursive: true })
   const config = { ...testConfig(), storageDir: mkdtempSync(join(TEST_STORAGE, 'run-')) }
   const pool: Pool = createPool(config.db!)
   const files = createFileService(pool, config, { scanner: options.scanner })
-  const app = createApp({ config, pool, files, logError: () => undefined })
+  const app = createApp({
+    config,
+    pool,
+    files,
+    logError: () => undefined,
+    importWaitMs: options.importWaitMs,
+  })
   return { config, pool, app, files }
 }
 

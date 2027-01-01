@@ -48,10 +48,14 @@ describe('the Pengembangan list', () => {
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Pengembangan' })).toBeVisible()
-    expect(await screen.findByRole('link', { name: 'DEMO-DEV-001' })).toBeInTheDocument()
+    const table = within(await screen.findByRole('table'))
+    expect(table.getByText('DEMO-DEV-001')).toBeInTheDocument()
     // One line per workbook row; Autentikasi has two rows (two releases) and both show.
     expect(tableRows()).toHaveLength(rows)
-    expect(within(screen.getByRole('table')).getAllByText('Autentikasi')).toHaveLength(2)
+    expect(table.getAllByText('Autentikasi')).toHaveLength(2)
+    // The name of the Fitur is the link of its row, not the ID (owner, 31 Dec 2026).
+    expect(table.getAllByRole('link', { name: /^Autentikasi/ })).toHaveLength(2)
+    expect(table.queryByRole('link', { name: 'DEMO-DEV-001' })).toBeNull()
 
     // One group in the owner's order (ADR 0031): Semua Fitur with its +, Semua Fase with its +,
     // the Fase folders, then UAT. The workbook's Phase column makes no folders of its own.
@@ -103,7 +107,8 @@ describe('the Pengembangan list', () => {
     const auth = feature('Autentikasi')
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
-    await user.click(await screen.findByRole('link', { name: 'DEMO-DEV-008' }))
+    // A click anywhere on the row opens its Fitur, here on the ID of its newest row (v1.12.1).
+    await user.click(within(await screen.findByRole('table')).getByText('DEMO-DEV-008'))
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${P}/fase/${fase.id}/fitur/${auth.id}`),
     )
@@ -288,7 +293,7 @@ describe('an Admin records Fitur and their progress', () => {
   it('chooses which Fitur the public home page shows, one by one or all at once', async () => {
     const user = userEvent.setup()
     const { db, dataSource, feature } = setup()
-    renderRoute(`${P}/pengembangan`, { dataSource })
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
     expect(await screen.findByText('7 dari 11 Fitur tampil di halaman publik')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /^Lihat di Halaman Publik/ })).toHaveAttribute(
@@ -302,6 +307,8 @@ describe('an Admin records Fitur and their progress', () => {
       await screen.findByText('Lapor Lowongan Palsu kini tampil di halaman publik.'),
     ).toBeInTheDocument()
     expect(feature('Lapor Lowongan Palsu').dev_public).toBe(true)
+    // The switch sits in a row that opens its Fitur when clicked; the switch keeps its own click.
+    expect(router.state.location.pathname).toBe(`${P}/pengembangan`)
 
     await user.click(screen.getByRole('button', { name: 'Tampilkan Semua' }))
     const ask = await screen.findByRole('alertdialog', {
@@ -409,7 +416,8 @@ describe('a Pengguna', () => {
     const { dataSource, feature } = setup({ superAdmin: false, userId: '3' })
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
-    expect(await screen.findByRole('link', { name: 'DEMO-DEV-002' })).toBeInTheDocument()
+    const table = within(await screen.findByRole('table'))
+    expect(table.getByText('DEMO-DEV-002')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tambah Fitur' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Tambah Progres' })).toBeNull()
     expect(within(await menu()).queryByRole('link', { name: 'Tambah Fitur' })).toBeNull()
@@ -417,7 +425,7 @@ describe('a Pengguna', () => {
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByText(/tampil di halaman publik/)).toBeNull()
 
-    await user.click(screen.getByRole('link', { name: 'DEMO-DEV-002' }))
+    await user.click(table.getByRole('link', { name: /^Lowongan Kerja/ }))
     const loker = feature('Lowongan Kerja')
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${P}/pengembangan/fitur/${loker.id}`),
@@ -436,10 +444,11 @@ describe('a Pengguna', () => {
   })
 
   it('sees every Fitur of the project, also before any progress row', async () => {
+    const user = userEvent.setup()
     const { db, dataSource, project } = setup({ superAdmin: false, userId: '3' })
     db.devItems = db.devItems.filter((i) => i.projectId !== project.id)
     const features = db.modules.filter((m) => m.projectId === project.id).length
-    renderRoute(`${P}/pengembangan`, { dataSource })
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
     const nav = within(await menu())
     expect(
       await nav.findByRole('link', { name: counted('Semua Fitur', features) }),
@@ -447,7 +456,18 @@ describe('a Pengguna', () => {
     await waitFor(() => expect(tableRows()).toHaveLength(features))
     for (const line of tableRows()) {
       expect(within(line).getByText('Belum Ada Progres')).toBeInTheDocument()
+      // No row ID yet, so the name is the link that opens the Fitur (owner, 31 Dec 2026).
+      expect(within(line).getByRole('link')).toHaveTextContent(/\S/)
     }
+
+    // A click anywhere on such a row opens its Fitur too.
+    const first = tableRows()[0]!
+    const name = within(first).getByRole('link').textContent
+    const opened = db.modules.find((m) => m.projectId === project.id && m.name === name)!
+    await user.click(within(first).getByText('Belum Ada Progres'))
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`${P}/pengembangan/fitur/${opened.id}`),
+    )
   })
 })
 

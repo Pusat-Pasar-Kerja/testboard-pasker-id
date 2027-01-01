@@ -342,6 +342,8 @@ export function DevelopmentPage() {
               caption={t('development.title')}
               rowKey={(line) => line.key}
               rowLink={(line) => devFeaturePath(code, line.feature, manager)}
+              // The name opens the Fitur: a Fitur without progress rows has no ID yet (v1.12.1).
+              linkColumn="feature"
               primary={(line) => ({ code: line.row?.code, title: line.feature.module.name })}
               cardFields={(line) => (
                 <>

@@ -2769,7 +2769,7 @@
       "steps": [
         {
           "title": "Open All Features",
-          "body": "In the project's left panel, under Development, press All Features. The table can be filtered by Development Phase, the workbook's Phase column, e.g. Fase 1. Those without a Phase are under Not Set."
+          "body": "In the project's left panel, under Development, press All Features. The table can be filtered by Development Phase, the workbook's Phase column, e.g. Fase 1. Those without a Phase are under Not Set. Press a Feature's name, or anywhere else on its row, to open its page."
         },
         {
           "title": "Import the Team's Workbook",
@@ -3980,6 +3980,8 @@
     "uploading": "Uploading {{percent}}%",
     "apply": "Apply",
     "applying": "Applying",
+    "applyingProgress": "Applying {{done}} of {{total}} Rows",
+    "applyingLong": "This file is big, so the server carries on with it, which can take a few minutes. Keep this page open until it is done. If the browser closes, the import still finishes on the server.",
     "another": "Choose Another File",
     "previewNote": "Nothing is saved yet. Check this list, then press Apply.",
     "summary": "Summary",
@@ -4017,7 +4019,8 @@
       "TOO_MANY_FILES": "The ZIP holds too many files.",
       "ARCHIVE_BOMB": "The ZIP is too large once opened.",
       "DEMO_IMPORT": "Importing needs the server. The demo can only download.",
-      "EXPIRED": "The preview timed out. Choose the file again."
+      "EXPIRED": "The preview timed out. Choose the file again.",
+      "BUSY": "Another import of this project is still running. Wait until it is done, then check the file again so nothing is recorded twice."
     },
     "messages": {
       "NEW_FEATURE": "A new feature is recorded in Development (Not in a Phase Yet): {{value}}",

@@ -301,7 +301,9 @@ export function DataMenu({
           preview={(file, upload) =>
             ds.previewImport(code, importing.kind, file, options(importing), upload)
           }
-          apply={(token) => ds.applyImport(code, importing.kind, token, options(importing))}
+          apply={(token, onProgress) =>
+            ds.applyImport(code, importing.kind, token, options(importing), onProgress)
+          }
           onDone={() => queryClient.invalidateQueries()}
           onClose={() => setImporting(null)}
         />

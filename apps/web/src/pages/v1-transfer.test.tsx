@@ -1,5 +1,5 @@
 import type { TransferOutcome, TransferPreview } from '@testboard/shared'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMockDb } from '../mocks/seed'
@@ -167,9 +167,64 @@ describe('Unduh / Impor', () => {
 
     await user.click(within(again).getByRole('button', { name: 'Terapkan' }))
     expect(await screen.findByText('1 ditambah, 1 diperbarui, 1 gagal.')).toBeInTheDocument()
-    expect(apply).toHaveBeenCalledWith(project.project_code, 'scenarios', preview.token, {
-      cycle: cycle.id,
+    expect(apply).toHaveBeenCalledWith(
+      project.project_code,
+      'scenarios',
+      preview.token,
+      { cycle: cycle.id },
+      expect.any(Function),
+    )
+  })
+
+  it('shows how far a big import is while the server carries on with it', async () => {
+    const user = userEvent.setup()
+    const { dataSource, project } = setup()
+    const outcome: TransferOutcome = {
+      kind: 'bugs',
+      counts: { CREATE: 6, UPDATE: 0, UNCHANGED: 0, SKIP: 0, ERROR: 0 },
+      files: { linked: 0, uploaded: 9, missing: 0 },
+    }
+    vi.spyOn(dataSource, 'previewImport').mockResolvedValue({
+      ...preview,
+      kind: 'bugs',
+      filename: 'masalah.zip',
     })
+    let finish!: () => void
+    let report!: (done: number, total: number) => void
+    vi.spyOn(dataSource, 'applyImport').mockImplementation(
+      (_code, _kind, _token, _options, onProgress) =>
+        new Promise<TransferOutcome>((resolve) => {
+          report = (done, total) => onProgress?.(done, total)
+          finish = () => resolve(outcome)
+        }),
+    )
+    renderRoute(`/projects/${project.project_code}/bugs`, { dataSource })
+
+    await user.click(await screen.findByText('Unduh / Impor'))
+    await user.click(screen.getByRole('button', { name: /Impor Masalah/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Impor Masalah' })
+    await user.upload(
+      within(dialog).getByLabelText(/Berkas \(\.xlsx/),
+      new File(['x'], 'masalah.zip'),
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
+    await user.click(await within(dialog).findByRole('button', { name: 'Terapkan' }))
+
+    // A quick import shows no notice; once the server carries on, the notice and the count show.
+    expect(within(dialog).queryByRole('status')).toBeNull()
+    act(() => report(0, 6))
+    expect(await within(dialog).findByRole('status')).toHaveTextContent(
+      'Berkas ini besar, jadi penerapannya dilanjutkan di server',
+    )
+    act(() => report(4, 6))
+    expect(
+      await within(dialog).findByRole('button', { name: 'Menerapkan 4 dari 6 Baris' }),
+    ).toBeDisabled()
+    // Nothing else on the dialog takes the progress off the screen meanwhile.
+    expect(within(dialog).getByRole('button', { name: 'Pilih Berkas Lain' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Batal' })).toBeDisabled()
+    act(() => finish())
+    expect(await screen.findByText('6 ditambah, 0 diperbarui, 0 gagal.')).toBeInTheDocument()
   })
 
   it('asks for the name of a new UAT before importing old results into it', async () => {

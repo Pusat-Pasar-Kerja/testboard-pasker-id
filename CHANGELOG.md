@@ -2,6 +2,23 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.12.1] - 2027-01-01
+
+Perbaikan untuk Semua Fitur, Panduan, dan impor berkas besar. Tidak ada migration.
+
+### Diperbaiki
+
+- **Semua Fitur** bisa diklik lagi. Dulu hanya kolom ID yang menjadi tautan, padahal Fitur yang belum punya baris progres menampilkan "–" di kolom itu, sehingga barisnya tidak bisa dibuka. Kini nama Fitur adalah tautannya, dan klik di bagian lain baris juga membuka halaman Fitur. Tabel skenario (di Skenario Uji, di folder Fitur, dan di halaman UAT) serta tabel Bug Reporting ikut bisa diklik di seluruh barisnya. Tombol, sakelar, dan kotak centang di baris tetap bekerja seperti biasa.
+- Ejaan **sakelar** (KBBI) dipakai di semua teks berbahasa Indonesia, menggantikan "saklar".
+- Browser yang pernah membuka **Panduan** langsung saat halaman itu masih rusak (v1.10.0 sampai v1.11.0) menyimpan pengalihan lama, sehingga tetap berakhir di "Halaman Tidak Ditemukan" walaupun server sudah benar sejak v1.12.0. Kini aplikasi mengenali alamat lama itu, langsung menampilkan Panduan di alamat yang benar, dan meminta browser mengganti pengalihan yang tersimpan. Tidak ada yang perlu membersihkan cache browser.
+- **Impor berkas besar** tidak lagi berakhir dengan pesan galat. Menerapkan ZIP dengan banyak gambar bisa butuh beberapa menit, karena setiap gambar diperiksa dan dikompres, padahal server di depan TestBoard berhenti menunggu setelah sekitar satu menit. Kini impor yang belum selesai setelah 20 detik dilanjutkan di server, dan jendela impor menampilkan kemajuannya ("Menerapkan 45 dari 90 Baris") sampai selesai. Selama itu **Pilih Berkas Lain** ikut terkunci seperti Batal, supaya kemajuannya tetap terlihat. Impor kecil tetap selesai seketika seperti biasa.
+- Satu proyek menjalankan satu impor pada satu waktu, supaya tidak ada baris yang tercatat dua kali. Menekan **Terapkan** lagi saat impor masih berjalan mengikuti impor yang sama; impor lain di proyek itu diminta menunggu sampai selesai.
+- **Impor ulang ZIP** tidak lagi menggandakan gambar. Gambar yang sudah ada di masalah atau skenario dikenali dari isinya, walaupun nama berkasnya lain, jadi pratinjau ulang menunjukkan Tidak Berubah dan hanya gambar baru yang ditambahkan. Gambar baru di baris skenario yang isinya tidak berubah kini benar-benar terpasang; sebelumnya pratinjau menyebutnya akan ditambahkan, tetapi gambarnya tidak masuk.
+- Untuk developer: `apps/web/src/lib/old-address.ts` berjalan paling awal di `main.tsx`. Alamat di dalam folder build (`/testboard/apps/web/dist/...`) dikembalikan ke alamat aslinya sebelum router membacanya, lalu alamat itu dimuat sekali tanpa cache (`fetch` dengan `cache: 'reload'`) supaya pengalihan 301 yang tersimpan di browser tertimpa.
+- Untuk developer: `ResponsiveTable` punya prop `linkColumn` untuk memilih kolom tautan (Semua Fitur memakai `feature`). Klik pada baris membuka `rowLink`, kecuali klik pada kontrol baris itu sendiri, pada sel centang, di dalam dialog yang dibuka dari baris, atau dengan Ctrl, Shift, Alt, maupun Cmd.
+- Untuk developer: `POST /projects/:code/transfer/import/:kind/apply` menjawab 202 dengan `TransferJob` bila belum selesai dalam 20 detik (`ImportJobs`, `apps/api/src/transfer/jobs.ts`; `importWaitMs` di `createApp`, 0 untuk tes). Orang yang memulainya membaca kemajuannya lewat `GET /projects/:code/transfer/import/jobs/:job`. Pekerjaan disimpan di memori proses dan disimpan satu jam setelah selesai. `waitForImport` di web bertanya tiap 2 detik dan bertanya lagi bila jawabannya hilang (paling banyak 5 kali berturut-turut).
+- Untuk developer: `ImportFiles.check` dan `resolve` menerima `AttachedFiles` (id dan `original_sha256` berkas yang sudah terpasang, diisi `markAttached` di `import-project.ts`). Berkas ZIP yang SHA-256-nya sudah ada di item itu, atau disebut dua kali dalam satu baris, tidak disimpan lagi. Baris skenario yang tidak berubah kini membawa `existingId`, sehingga berkas barunya sampai ke skenario.
+
 ## [1.12.0] - 2026-12-31
 
 Fase kini berada di dalam Pengembangan di menu kiri, sesuai urutan Pengembangan › Fase › UAT › Bug Reporting, dan Panduan kembali bisa dibuka langsung. Tidak ada migration.

@@ -23,6 +23,7 @@ import {
 } from './lib/errors.js'
 import { createFileService, type FileService } from './files/pipeline.js'
 import { ImportStore } from './imports/analyze.js'
+import { ImportJobs } from './transfer/jobs.js'
 import { ImportStaging } from './transfer/staging.js'
 import { readAppVersion } from './lib/version.js'
 import { taskRoutes } from './routes/tasks.js'
@@ -52,6 +53,11 @@ export interface AppDeps {
   files?: FileService
   /** Website settings (Super Admin); created from config when omitted. */
   settings?: SettingsService
+  /**
+   * How long "Terapkan" of an import waits before it goes on in the background (v1.12.1);
+   * 20 seconds when omitted, 0 sends every import to the background (tests).
+   */
+  importWaitMs?: number
 }
 
 function publicSettings(all: SiteSettings): PublicSiteSettings {
@@ -75,6 +81,7 @@ export function createApp({
   checkDatabase = async () => 'not_configured',
   files,
   settings = createSettingsService(pool, config),
+  importWaitMs,
 }: AppDeps) {
   const app = new Hono<AppEnv>()
 
@@ -124,7 +131,14 @@ export function createApp({
     const staging = new ImportStaging(config.storageDir)
     api.route(
       '/',
-      projectRoutes(pool, fileService, new ImportStore(config.storageDir), settings, staging),
+      projectRoutes(
+        pool,
+        fileService,
+        new ImportStore(config.storageDir),
+        settings,
+        staging,
+        new ImportJobs(importWaitMs),
+      ),
     )
     api.route('/admin', adminTransferRoutes(pool, fileService, staging))
     api.route('/admin', privacyRoutes(pool))

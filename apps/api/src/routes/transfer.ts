@@ -52,6 +52,7 @@ import {
   type PlannedRow,
 } from '../transfer/import-project.js'
 import { applyAccount, applyUat, planAccounts, planUat } from '../transfer/import-people.js'
+import type { ImportJobs, ImportProgress } from '../transfer/jobs.js'
 import { ImportFiles, readImportSource, SourceError } from '../transfer/source.js'
 import type { ImportStaging } from '../transfer/staging.js'
 import { zipStream, type ZipSource } from '../transfer/zip-stream.js'
@@ -191,15 +192,21 @@ function previewOf<P>(
   }
 }
 
-/** Runs the planned rows one by one; a row that fails is counted and the rest go on. */
+/**
+ * Runs the planned rows one by one; a row that fails is counted and the rest go on. `progress`
+ * tells a "Terapkan" that went on in the background how far it is (v1.12.1).
+ */
 async function applyRows<P>(
   rows: PlannedRow<P>[],
   apply: (row: PlannedRow<P>) => Promise<void>,
+  progress: ImportProgress = { done: 0, total: 0 },
 ): Promise<TransferOutcome['counts']> {
   const counts = emptyTransferCounts()
+  progress.total = rows.length
   for (const row of rows) {
     if (row.action !== 'CREATE' && row.action !== 'UPDATE') {
       counts[row.action] += 1
+      progress.done += 1
       continue
     }
     try {
@@ -209,6 +216,7 @@ async function applyRows<P>(
       if (!(error instanceof AppError)) console.error('[transfer] import row failed', error)
       counts.ERROR += 1
     }
+    progress.done += 1
   }
   return counts
 }
@@ -216,9 +224,15 @@ async function applyRows<P>(
 /**
  * Download and import of a project's data in TestBoard's own files (ADR 0022). Downloads are
  * for the people who manage the project; imports always show a preview before anything is
- * written, and "Terapkan" re-checks the same upload against the current data.
+ * written, and "Terapkan" re-checks the same upload against the current data. A "Terapkan"
+ * that takes long goes on in the background (`jobs`, v1.12.1).
  */
-export function transferRoutes(pool: Pool, files: FileService, staging: ImportStaging) {
+export function transferRoutes(
+  pool: Pool,
+  files: FileService,
+  staging: ImportStaging,
+  jobs: ImportJobs,
+) {
   const routes = new Hono<AppEnv>()
 
   routes.get('/export/:what', requirePermission('report.export'), async (c) => {
@@ -446,6 +460,10 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
     const options = optionsOf(kind, body.options)
     const project = c.get('project')
     const userId = c.get('auth')?.userId as string
+    const owner = { projectId: String(project.id), userId }
+    // Pressed again while this upload is still being applied: follow the same job.
+    const already = jobs.running(owner, body.token)
+    if (already) return c.json(already, 202)
     const staged = await staging.take(body.token, { kind, projectId: project.id, userId })
     if (!staged) {
       throw new AppError(409, 'CONFLICT', 'Upload the file again.', [
@@ -454,50 +472,66 @@ export function transferRoutes(pool: Pool, files: FileService, staging: ImportSt
     }
     const source = readImportSource(staged.bytes, staged.meta.filename)
     const ctx = contextOf(c, source)
-    let counts: TransferOutcome['counts']
-    if (kind === 'uat') {
-      const planned = await planUat(
-        pool,
-        project,
-        String((options as { uat?: string }).uat),
-        source,
-      )
-      await applyUat(pool, c, project, String((options as { uat?: string }).uat), planned.rows)
-      counts = emptyTransferCounts()
-      for (const row of planned.rows) counts[row.action] += 1
-    } else if (kind === 'scenarios') {
-      const planned = await planScenarios(ctx, options as { cycle: string; module?: string })
-      counts = await applyRows(planned.rows, (row) => applyScenario(ctx, row))
-    } else if (kind === 'results') {
-      const resultOptions = options as { destination: 'ROUTINE' | 'NEW_UAT'; uat_name?: string }
-      const planned = await planResults(ctx, resultOptions)
-      const uats =
-        resultOptions.destination === 'NEW_UAT'
-          ? new ImportedUats(ctx, resultOptions.uat_name ?? staged.meta.filename)
-          : null
-      counts = await applyRows(planned.rows, (row) => applyResult(ctx, row, uats))
-      await uats?.finish()
-    } else if (kind === 'devitems') {
-      const planned = await planDevItems(ctx)
-      counts = await applyRows(planned.rows, (row) => applyDevItem(ctx, row))
-    } else {
-      const planned = await planBugs(ctx)
-      counts = await applyRows(planned.rows, (row) => applyBug(ctx, row))
+    const work = async (progress: ImportProgress): Promise<TransferOutcome> => {
+      let counts: TransferOutcome['counts']
+      if (kind === 'uat') {
+        const uatId = String((options as { uat?: string }).uat)
+        const planned = await planUat(pool, project, uatId, source)
+        progress.total = planned.rows.length
+        await applyUat(pool, c, project, uatId, planned.rows)
+        progress.done = planned.rows.length
+        counts = emptyTransferCounts()
+        for (const row of planned.rows) counts[row.action] += 1
+      } else if (kind === 'scenarios') {
+        const planned = await planScenarios(ctx, options as { cycle: string; module?: string })
+        counts = await applyRows(planned.rows, (row) => applyScenario(ctx, row), progress)
+      } else if (kind === 'results') {
+        const resultOptions = options as { destination: 'ROUTINE' | 'NEW_UAT'; uat_name?: string }
+        const planned = await planResults(ctx, resultOptions)
+        const uats =
+          resultOptions.destination === 'NEW_UAT'
+            ? new ImportedUats(ctx, resultOptions.uat_name ?? staged.meta.filename)
+            : null
+        counts = await applyRows(planned.rows, (row) => applyResult(ctx, row, uats), progress)
+        await uats?.finish()
+      } else if (kind === 'devitems') {
+        const planned = await planDevItems(ctx)
+        counts = await applyRows(planned.rows, (row) => applyDevItem(ctx, row), progress)
+      } else {
+        const planned = await planBugs(ctx)
+        counts = await applyRows(planned.rows, (row) => applyBug(ctx, row), progress)
+      }
+      const outcome: TransferOutcome = {
+        kind,
+        counts,
+        files: {
+          linked: ctx.files.linked,
+          uploaded: ctx.files.uploaded,
+          missing: ctx.files.missing,
+        },
+      }
+      await writeAudit(pool, c, {
+        projectId: project.id,
+        entityType: 'project',
+        entityId: project.id,
+        action: 'IMPORT',
+        newValues: { what: kind, filename: staged.meta.filename, ...outcome },
+      })
+      await staging.remove(body.token)
+      return outcome
     }
-    const outcome: TransferOutcome = {
-      kind,
-      counts,
-      files: { linked: ctx.files.linked, uploaded: ctx.files.uploaded, missing: ctx.files.missing },
-    }
-    await writeAudit(pool, c, {
-      projectId: project.id,
-      entityType: 'project',
-      entityId: project.id,
-      action: 'IMPORT',
-      newValues: { what: kind, filename: staged.meta.filename, ...outcome },
+    const answer = await jobs.run(owner, body.token, work)
+    return 'outcome' in answer ? c.json(answer.outcome) : c.json(answer.job, 202)
+  })
+
+  /** How far a "Terapkan" that went on in the background is, for the person who started it. */
+  routes.get('/import/jobs/:job', requirePermission('import.manage'), (c) => {
+    const job = jobs.get(c.req.param('job'), {
+      projectId: String(c.get('project').id),
+      userId: c.get('auth')?.userId as string,
     })
-    await staging.remove(body.token)
-    return c.json(outcome)
+    if (!job) throw new AppError(404, 'NOT_FOUND', 'This import is not running anymore.')
+    return c.json(job)
   })
 
   return routes

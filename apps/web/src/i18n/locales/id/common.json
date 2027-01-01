@@ -2557,7 +2557,7 @@
       }
     },
     "publish": {
-      "intro": "UAT, Bug Reporting, dan Progres Pengembangan masing-masing bisa dibuka untuk umum (tanpa masuk), dengan saklarnya sendiri. Bawaannya semua tersembunyi; Admin memilih data apa saja yang boleh dilihat.",
+      "intro": "UAT, Bug Reporting, dan Progres Pengembangan masing-masing bisa dibuka untuk umum (tanpa masuk), dengan sakelarnya sendiri. Bawaannya semua tersembunyi; Admin memilih data apa saja yang boleh dilihat.",
       "steps": [
         {
           "title": "UAT: Buka Tab Publik",
@@ -2565,11 +2565,11 @@
         },
         {
           "title": "Bug Reporting: Buka Tab Tampilan Publik",
-          "body": "Nyalakan saklar Bug Reporting, pilih data masalah yang boleh dilihat, dan bila perlu buka formulir lapor."
+          "body": "Nyalakan sakelar Bug Reporting, pilih data masalah yang boleh dilihat, dan bila perlu buka formulir lapor."
         },
         {
           "title": "Pengembangan: Nyalakan Tampilkan di Publik",
-          "body": "Di halaman Pengembangan, nyalakan saklar Publik pada Fitur yang boleh dilihat, atau tekan Tampilkan Semua. Hanya nama, Fase, tahap, dan target selesai yang tampil. Saklar ini langsung berlaku."
+          "body": "Di halaman Pengembangan, nyalakan sakelar Publik pada Fitur yang boleh dilihat, atau tekan Tampilkan Semua. Hanya nama, Fase, tahap, dan target selesai yang tampil. Sakelar ini langsung berlaku."
         },
         {
           "title": "Lihat Pratinjau",
@@ -2697,7 +2697,7 @@
       ]
     },
     "bugReporting": {
-      "intro": "Bug Reporting berdiri sendiri di setiap proyek. Isinya masalah dari UAT dan, setelah aplikasi berjalan, laporan dari masyarakat. Bug Reporting punya saklar publik ON/OFF sendiri.",
+      "intro": "Bug Reporting berdiri sendiri di setiap proyek. Isinya masalah dari UAT dan, setelah aplikasi berjalan, laporan dari masyarakat. Bug Reporting punya sakelar publik ON/OFF sendiri.",
       "steps": [
         {
           "title": "Daftar Masalah",
@@ -2709,7 +2709,7 @@
         },
         {
           "title": "Tampilan Publik",
-          "body": "Nyalakan saklar untuk menampilkan daftar masalah di halaman publik, pilih datanya, dan bila perlu buka formulir lapor untuk masyarakat."
+          "body": "Nyalakan sakelar untuk menampilkan daftar masalah di halaman publik, pilih datanya, dan bila perlu buka formulir lapor untuk masyarakat."
         },
         {
           "title": "Perbaikan dan Cek Ulang",
@@ -2756,7 +2756,7 @@
       "uat": "Halaman UAT: kemajuan, peserta, kelompok, masalah masuk, dan tampilan publik, masing-masing dalam tab.",
       "unduh-impor": "Tombol Unduh / Impor: simpan ke Excel, ubah isinya, lalu impor lagi. Selalu ada pratinjau sebelum disimpan.",
       "masalah": "Bug Reporting: semua masalah beserta tingkat dampak dan status perbaikannya.",
-      "pengembangan": "Halaman Pengembangan: semua Fitur proyek beserta progresnya. Saklar Publik memilih Fitur yang tampil di halaman publik.",
+      "pengembangan": "Halaman Pengembangan: semua Fitur proyek beserta progresnya. Sakelar Publik memilih Fitur yang tampil di halaman publik.",
       "pengembangan-tambah": "Tambah Fitur: cukup nama dan kodenya. Fitur baru berada di Belum Masuk Fase sampai dimasukkan ke sebuah Fase.",
       "pengembangan-fitur": "Halaman Fitur: kotak Progres Pengembangan di atas skenario, hasil uji, dan masalahnya.",
       "publik": "Halaman publik UAT: yang dilihat masyarakat, hanya data yang dinyalakan Admin.",
@@ -2769,7 +2769,7 @@
       "steps": [
         {
           "title": "Buka Semua Fitur",
-          "body": "Di panel kiri proyek, bagian Pengembangan, tekan Semua Fitur. Tabelnya bisa disaring menurut Fase Pengembangan, yaitu kolom Phase di workbook, mis. Fase 1. Yang belum punya Phase ada di Belum Diisi."
+          "body": "Di panel kiri proyek, bagian Pengembangan, tekan Semua Fitur. Tabelnya bisa disaring menurut Fase Pengembangan, yaitu kolom Phase di workbook, mis. Fase 1. Yang belum punya Phase ada di Belum Diisi. Tekan nama Fitur, atau bagian lain di barisnya, untuk membuka halaman Fitur itu."
         },
         {
           "title": "Impor Workbook Tim",
@@ -2797,7 +2797,7 @@
         },
         {
           "title": "Tampilkan di Halaman Publik",
-          "body": "Nyalakan saklar Tampilkan di Publik pada Fitur yang boleh dilihat masyarakat, atau tekan Tampilkan Semua di halaman Pengembangan. Halaman publik hanya menampilkan nama Fitur, Fase, tahap, dan target selesai; persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil."
+          "body": "Nyalakan sakelar Tampilkan di Publik pada Fitur yang boleh dilihat masyarakat, atau tekan Tampilkan Semua di halaman Pengembangan. Halaman publik hanya menampilkan nama Fitur, Fase, tahap, dan target selesai; persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil."
         },
         {
           "title": "Unduh ke Excel",
@@ -3061,12 +3061,12 @@
       },
       "bugs": {
         "title": "Bug Reporting",
-        "what": "Semua masalah proyek: dari UAT dan, setelah go-live, dari masyarakat. Admin meninjau laporan publik dan mengatur tampilan publiknya dengan saklar ON/OFF sendiri.",
+        "what": "Semua masalah proyek: dari UAT dan, setelah go-live, dari masyarakat. Admin meninjau laporan publik dan mengatur tampilan publiknya dengan sakelar ON/OFF sendiri.",
         "steps": [
           "Buka satu masalah untuk melihat rincian, foto, dan riwayatnya.",
           "Setiap masalah baru wajib disertai minimal satu foto layar atau berkas sebagai bukti.",
           "Tab Laporan Publik: tinjau laporan masyarakat sebelum tampil.",
-          "Tab Tampilan Publik: nyalakan saklar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya.",
+          "Tab Tampilan Publik: nyalakan sakelar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya.",
           "Admin bisa menghapus masalah yang tercatat keliru; penulis komentar bisa mengubah atau menghapus komentarnya."
         ]
       },
@@ -3773,7 +3773,7 @@
       "typedAtTable": "Diisi di Meja"
     },
     "public": {
-      "bugsElsewhere": "Daftar masalah tampil lewat Bug Reporting, dengan saklar ON/OFF sendiri.",
+      "bugsElsewhere": "Daftar masalah tampil lewat Bug Reporting, dengan sakelar ON/OFF sendiri.",
       "bugsLink": "Atur Bug Reporting Publik"
     },
     "assign": {
@@ -3823,11 +3823,11 @@
     "public": {
       "howTitle": "Cara Membuka Bug Reporting untuk Publik",
       "how": {
-        "step1": "Nyalakan saklar \"Tampilkan Bug Reporting\".",
+        "step1": "Nyalakan sakelar \"Tampilkan Bug Reporting\".",
         "step2": "Pilih data masalah yang boleh dilihat (mulai dari \"Daftar Masalah\").",
         "step3": "Bila perlu, buka formulir lapor agar masyarakat bisa melapor. Setiap laporan Anda tinjau dulu."
       },
-      "mainTitle": "Saklar Publik",
+      "mainTitle": "Sakelar Publik",
       "main": "Tampilkan Bug Reporting di Halaman Publik",
       "mainOn": "Masyarakat bisa melihat daftar masalah sesuai pilihan di bawah.",
       "mainOff": "Tersembunyi. Hanya Admin yang bisa melihat.",
@@ -3989,6 +3989,8 @@
     "uploading": "Mengunggah {{percent}}%",
     "apply": "Terapkan",
     "applying": "Menerapkan",
+    "applyingProgress": "Menerapkan {{done}} dari {{total}} Baris",
+    "applyingLong": "Berkas ini besar, jadi penerapannya dilanjutkan di server dan bisa butuh beberapa menit. Biarkan halaman ini terbuka sampai selesai. Bila browser tertutup, impor tetap selesai di server.",
     "another": "Pilih Berkas Lain",
     "previewNote": "Belum ada yang disimpan. Periksa daftar ini, lalu tekan Terapkan.",
     "summary": "Ringkasan",
@@ -4026,7 +4028,8 @@
       "TOO_MANY_FILES": "ZIP berisi terlalu banyak berkas.",
       "ARCHIVE_BOMB": "ZIP terlalu besar setelah dibuka.",
       "DEMO_IMPORT": "Impor perlu server. Di mode demo hanya bisa mengunduh.",
-      "EXPIRED": "Waktu pratinjau habis. Pilih berkasnya lagi."
+      "EXPIRED": "Waktu pratinjau habis. Pilih berkasnya lagi.",
+      "BUSY": "Impor lain di proyek ini masih berjalan. Tunggu sampai selesai, lalu periksa berkasnya lagi supaya tidak ada yang tercatat dua kali."
     },
     "messages": {
       "NEW_FEATURE": "Fitur baru dicatat di Pengembangan (Belum Masuk Fase): {{value}}",

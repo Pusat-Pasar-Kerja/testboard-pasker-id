@@ -45,6 +45,7 @@ import { phaseRoutes } from './phases.js'
 import { uatRoutes } from './uats.js'
 import { transferRoutes } from './transfer.js'
 import { uatEventRoutes } from './uat-event.js'
+import type { ImportJobs } from '../transfer/jobs.js'
 import type { ImportStaging } from '../transfer/staging.js'
 
 interface ProjectRow {
@@ -103,6 +104,7 @@ export function projectRoutes(
   imports: ImportStore,
   settings: SettingsService,
   staging: ImportStaging,
+  importJobs: ImportJobs,
 ) {
   const routes = new Hono<AppEnv>()
 
@@ -211,7 +213,7 @@ export function projectRoutes(
   scoped.route('/files', fileRoutes(pool, files))
   scoped.route('/executions', executionRoutes(pool))
   scoped.route('/imports', importRoutes(pool, files, imports))
-  scoped.route('/transfer', transferRoutes(pool, files, staging))
+  scoped.route('/transfer', transferRoutes(pool, files, staging, importJobs))
 
   routes.route('/projects/:projectCode', scoped)
   return routes

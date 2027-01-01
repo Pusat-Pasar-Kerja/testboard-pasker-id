@@ -1,101 +1,63 @@
-# Panduan impor data Karirhub (UAT Fase 1, Bug Tracker Fase 1, Draf Fase 2)
+# Panduan hapus dan impor ulang data Karirhub
 
-Panduan ini untuk Super Admin / Admin proyek. Semua langkah dilakukan **di website**
-(`https://paskerid.kemnaker.go.id/testboard/`). Tidak ada perintah server selain update.
-Workbook asli **jangan** diunggah ke GitHub; cukup diunggah lewat halaman Impor Data.
+Panduan ini untuk Super Admin. Urutannya menggantikan impor bertahap lama lewat Impor dari Excel:
+data Karirhub dihapus bersama proyeknya, lalu diisi lagi dari empat berkas dalam format TestBoard
+sendiri. Pilihan datanya tercatat di `docs/ai/DECISIONS.md` (31 Desember 2026).
 
-Urutan di bawah sudah dicoba di laptop dengan ketiga workbook (database uji sementara yang
-langsung dihapus). Hasil yang diharapkan tertulis di setiap langkah.
+Keempat berkas dibuat dari workbook asli di komputer Pemilik dan tidak pernah masuk repo. Salinan
+langkah untuk Pemilik ada di folder yang sama, `0 Baca Dulu - Langkah Hapus dan Impor.txt`.
+
+Urutan ini sudah dicoba lengkap dengan database lokal sementara (1 Januari 2027): semua berkas
+masuk tanpa baris bermasalah, dan Hapus Proyek sesudahnya berhasil.
 
 ## 0. Sebelum mulai
 
-1. VPS sudah di-update ke versi terbaru (`./update.sh`, migration `0008`-`0010` dijawab `YA`).
-2. Masuk sebagai Super Admin, lalu buka **Administrasi > Proyek** dan buat proyek
-   **KARIRHUB** (nama: Karirhub) bila belum ada.
-3. Di proyek Karirhub buka **Siklus Uji** dan buat dua siklus:
-   - `FASE-1` - "UAT Fase 1" (tanggal 30-31 Juli 2026, status Selesai bila mau);
-   - `FASE-2` - "UAT Fase 2".
+1. Server sudah v1.12.1 atau lebih baru (`./update.sh`). Sejak versi ini, Terapkan yang lebih dari
+   20 detik dilanjutkan di server, jadi tidak terpotong batas waktu server di depan Apache.
+2. Masuk sebagai Super Admin. Catat Kode Proyek, Nama Proyek, anggota beserta perannya, dan sakelar
+   publik yang menyala, karena semuanya ikut terhapus.
+3. Backup di VPS:
+   `cd /opt/lampp/htdocs/paskerid/public/testboard && bash ops/testboard.sh backup sebelum-reset`.
+   Baris terakhirnya adalah folder backup; catat untuk `bash ops/testboard.sh restore <folder> --production`.
 
-## 1. UAT Fase 1 (hasil uji 30-31 Juli 2026)
+## 1. Hapus dan buat lagi
 
-File: `V2_UAT Phase 1 (Pengembangan Karirhub) 30_31 Juli 2026.xlsx`
+1. **Beranda Proyek > Hapus Proyek**, ketik Kode Proyek, lalu **Hapus Proyek**. Ikut terhapus:
+   Fase, Fitur, skenario, UAT, hasil uji, masalah, anggota, berkas bukti, tautan pendek, kartu meja,
+   dan pengaturan proyek. Akun pengguna tetap ada, kecuali akun meja UAT.
+2. **Semua Proyek > Buat Proyek** dengan kode dan nama yang sama, lalu **Anggota > Tambah Anggota**
+   untuk setiap anggota.
 
-1. **Impor Data** > pilih **Test case** > unggah file.
-2. Sheet: biarkan 4 sheet yang tercentang (sheet tersembunyi tidak dicentang). Kode modul
-   yang disarankan boleh dipakai apa adanya.
-3. Centang **Pindahkan juga hasil UAT lama**, isi **Nama run** "UAT Fase 1 (30-31 Juli
-   2026)", lalu pilih siklus **UAT Fase 1**.
-4. **Periksa**. Yang diharapkan: 162 test case akan dibuat; status Berhasil Diuji = Berhasil,
-   Gagal Diuji = Gagal, Belum Diuji = Belum diuji; sekitar 110 screenshot terhubung ke barisnya.
-5. **Terapkan impor**. Hasil: run baru dengan 88 hasil uji (65 berhasil, 23 gagal) dan sekitar
-   85 screenshot. Screenshot di baris "Belum Diuji" tidak ikut, karena belum ada hasil uji
-   untuk ditempeli.
+## 2. Impor
 
-## 2. Bug Tracker Fase 1
+| Langkah | Tempat                                                    | Berkas                         | Pratinjau                 | Hasil                                                                                   |
+| ------- | --------------------------------------------------------- | ------------------------------ | ------------------------- | --------------------------------------------------------------------------------------- |
+| 1       | Semua Fitur > Unduh / Impor > Impor Workbook Pengembangan | `1 Workbook Pengembangan.xlsx` | Ditambah 22               | 20 Fitur                                                                                |
+| 2       | Semua Fase > Fase Baru (tiga kali)                        | -                              | -                         | `Fase 1`/`FASE-1` Selesai, `Fase 2`/`FASE-2` Berjalan, `Fase 3`/`FASE-3` Direncanakan   |
+| 3       | Folder setiap Fase > Masukkan Fitur                       | -                              | -                         | Fase 1: KH-DEV-001 sampai 004; Fase 2: 005, 006, 009 sampai 018; Fase 3: 019 sampai 022 |
+| 4       | Semua Skenario > Unduh / Impor > Impor Skenario           | `2 Skenario Semua Fase.zip`    | Ditambah 903, 32 dari ZIP | Fase 1: 162, Fase 2: 595, Fase 3: 146, semua Siap Diuji                                 |
+| 5       | Semua Skenario > Unduh / Impor > Impor Hasil Uji          | `3 Hasil UAT Fase 1.zip`       | Ditambah 90, 125 dari ZIP | 1 UAT Selesai di Fase 1: 65 Sesuai, 25 Tidak Sesuai                                     |
+| 6       | Bug Reporting > Unduh / Impor > Impor Masalah             | `4 Masalah Bug Reporting.zip`  | Ditambah 82, 81 dari ZIP  | 55 Baru Dilaporkan, 27 Selesai                                                          |
 
-File: `Tracker v2 Phase 1 Karirhub Development.xlsx`
-
-1. **Impor Data** > pilih **Bug** > unggah file.
-2. Sheet: 4 sheet modul + **Aduan user (Phase 1)** tercentang. Sheet tersembunyi ("Copy
-   Tracker Aduan User", "List fitur yang done") biarkan tidak dicentang.
-3. **Kode modul**: samakan dengan kode modul langkah 1 untuk sheet yang namanya sama, supaya
-   bug masuk ke modul yang sama dengan test case-nya. Untuk "Aduan user" isi mis. `ADUAN` dan
-   pilih sumber **Laporan pengguna**.
-4. Siklus: **UAT Fase 1**. Biarkan **Tautkan ke hasil uji** tercentang.
-5. **Periksa**. Yang diharapkan: 78 bug akan dibuat (21 dari baris Gagal Diuji + 57 aduan),
-   sekitar 138 baris dilewati (baris berhasil / belum diuji tidak menjadi bug). Cek peta nilai:
-   - Gagal Diuji = Terbuka; Berhasil / Belum Diuji = Lewati;
-   - Not Done = Terbuka; Done = Ditutup; Info = Ditutup (ubah bila maksudnya lain).
-     Baris aduan lanjutan (ID sama tanpa status, hanya screenshot tambahan) otomatis
-     digabung ke aduan pertamanya.
-6. **Terapkan impor**. Hasil: 78 bug, sekitar 19 tertaut ke hasil uji gagal di run Fase 1, dan
-   sekitar 70 screenshot. Screenshot di baris berhasil diuji tidak ikut (itu bukti lulus, bukan
-   bug).
-
-## 3. Draf test case Fase 2
-
-File: `Draft Test Case Phase 2 v.2.xlsx`. Isinya dua versi: sheet terlihat (versi ringkas v.2)
-dan sheet tersembunyi "... 3" (versi lengkap). Keduanya memakai **kode yang sama untuk isi
-yang berbeda**, jadi diimpor dua kali.
-
-### 3a. Versi ringkas v.2
-
-1. **Impor Data** > **Test case** > unggah file.
-2. Centang: Lapor Loker, Lapor Perusahaan (tersembunyi, tapi bagian v.2), Pemberi Kerja
-   Individu, Gig Workers, CDC Campus, Calendar Service. Sheet "... 2" dan "... 3" jangan.
-3. Kode modul (disarankan mengikuti kode di ID UAT): Lapor Loker `LPL`, Lapor Perusahaan
-   `LPP`, Pemberi Kerja Individu `PKI`, Gig Workers `GW`, CDC Campus `CDC`, Calendar
-   Service `CHS`.
-4. **Status test case baru**: **Draf**. Jangan centang **Pindahkan juga hasil UAT lama**.
-5. **Periksa** (diharapkan 254 akan dibuat, tanpa kode bentrok) > **Terapkan impor**.
-
-### 3b. Versi lengkap "... 3"
-
-1. Unggah **file yang sama** lagi (Test case).
-2. Centang hanya: Lapor Loker 3, Lapor Perusahaan 3, Employer Individu 3, Gig Workers 3, CDC
-   Campus 3. Kode modul **sama** dengan 3a (Employer Individu 3 = `PKI`). Nama suite boleh
-   diberi akhiran "(versi lengkap)".
-3. Pengaturan **Bila kode sudah dipakai test case lain**: **Buat dengan kode baru**.
-4. **Periksa**. Diharapkan 706 akan dibuat, dengan 219 baris di daftar **Kode bentrok**
-   (kode 001-0xx yang juga dipakai versi ringkas). Daftar itu menampilkan judul di file
-   berdampingan dengan judul yang sudah ada; ubah per baris bila ada yang mau dilewati.
-5. **Terapkan impor**. Baris yang bentrok mendapat nomor berikutnya di modulnya (mis.
-   UAT-LPL-125 dst.); kode asalnya tercatat di riwayat test case.
-
-### 3c. Merapikan duplikat
-
-1. **Test Case > Cari yang mirip**, pilih modul.
-2. Setiap pasangan ditampilkan berdampingan dengan skor kemiripan dan rujukan FSD yang sama.
-   Pilih **Pertahankan ...** untuk menggabungkan, atau **Bukan duplikat**.
-3. Untuk banyak sekaligus: centang beberapa test case di daftar Test Case > aksi
-   **Gabungkan (duplikat)**.
-4. Pada uji coba, pasangan dengan kemiripan 70% ke atas: LPL 16, LPP 39, PKI 3, GW 2, CDC 1.
-   Pasangan 100% biasanya test case yang sama di versi ringkas dan versi lengkap.
+- Langkah 4: biarkan **Skenario Baru Masuk ke** berisi **Fase Sesuai Kolom Fase di Berkas**. Kolom
+  Fase di berkas dicocokkan dengan Nama Fase atau Kode Singkat, jadi namanya harus `Fase 1`,
+  `Fase 2`, dan `Fase 3` (atau kodenya `FASE-1` sampai `FASE-3`).
+- Langkah 5: **Simpan Hasil sebagai > UAT Baru: Untuk Data Acara Lama**, Nama UAT Baru
+  `UAT Fase 1 (30–31 Juli 2026)`. Berkas ini hanya diterapkan sekali, karena setiap impor UAT Baru
+  membuat UAT yang baru.
+- Langkah 4 sampai 6 butuh 1 sampai 4 menit per berkas di laptop. Setelah 20 detik, jendela impor
+  menampilkan "Menerapkan ... dari ... Baris" sampai **Impor Selesai**.
 
 ## Bila ada yang salah
 
-- Sebelum **Terapkan**, impor bisa dibatalkan tanpa mengubah data.
-- Setelah diterapkan: test case bisa diarsipkan massal (aksi massal **Arsipkan**), bug bisa
-  diubah massal. Setiap impor tercatat di **Log aktivitas**.
-- Backup harian tetap berjalan; sebelum impor besar boleh juga menjalankan
-  `bash ops/testboard.sh backup sebelum-impor` di VPS.
+- Sebelum **Terapkan**, impor bisa dibatalkan tanpa mengubah data. Bila pratinjau berbeda dari tabel
+  di atas, batalkan dulu.
+- "Impor lain di proyek ini masih berjalan": satu proyek menjalankan satu impor pada satu waktu.
+  Tunggu sampai selesai, lalu **Periksa Berkas** lagi.
+- Browser tertutup saat impor berjalan: impornya tetap selesai di server; lihat jumlahnya setelah
+  beberapa menit. Setiap impor tercatat di **Log Aktivitas**. Bila jumlahnya masih kurang, berkas
+  skenario atau masalah boleh diperiksa lagi: yang sudah masuk tertulis **Tidak Berubah**, dan
+  gambar yang sudah ada tidak ditambahkan lagi. Berkas hasil UAT jangan diterapkan lagi.
+- Batas ukuran unggahan di server depan belum pernah dicoba dengan berkas 18 MB. Bila **Periksa
+  Berkas** ditolak karena ukurannya, berhenti di langkah itu.
+- Salah langkah yang besar: hapus proyeknya lagi dan ulangi dari bagian 1, atau pulihkan backup.

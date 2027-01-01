@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2026-12-31 · versi / version v1.12.0 · cabang / branch develop._
+_Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -33,27 +33,33 @@ _Diperbarui / Updated: 2026-12-31 · versi / version v1.12.0 · cabang / branch 
 
 ## Posisi Terakhir / Where It Stands
 
-- v1.12.0 (2026-12-31) memindahkan Fase ke dalam Pengembangan di menu kiri, atas pilihan Pemilik:
-  Semua Fitur, lalu Semua Fase dan folder setiap Fase (ADR 0031). Kolom Phase di workbook kini
-  hanya saringan di Semua Fitur, bernama Fase Pengembangan. Semua Fitur memuat setiap Fitur
-  proyek, termasuk yang sudah masuk Fase. Rinciannya di `CHANGELOG.md` dan `DECISIONS.md`.
-  _v1.12.0 puts the phases inside Development in the left menu (ADR 0031); the workbook's Phase is
-  only a filter now, and All Features lists every feature, those in a phase included._
-- v1.12.0 juga memperbaiki Panduan yang dibuka langsung. Sejak v1.10.0 Apache mengalihkannya ke
-  `/testboard/apps/web/dist/panduan/`, karena folder gambar Panduan bernama sama dengan halamannya.
-  Aturan baru di `apps/web/public/.htaccess` diuji di Apache 2.4.58 lokal, dan uji `smoke` kini
-  membuka Panduan langsung.
-  _It also fixes the guide loaded directly (Apache redirected it to the build's inner path since
-  v1.10.0); tested on a local Apache 2.4.58, and smoke now loads the guide directly._
-- Live: v1.11.0 dengan migrasi 0023 (2026-12-31). v1.12.0 live setelah `./update.sh` berikutnya,
-  tanpa migrasi. Di live, Semua Fitur baru berisi 4 Fitur (Fitur Fase 1), karena workbook belum
-  pernah diimpor di sana.
-  _Live runs v1.11.0 with migration 0023; v1.12.0 goes live with the next update.sh, no migration.
-  Live lists only the 4 features of Fase 1 until the workbook is imported._
+- v1.12.0 (2026-12-31) memindahkan Fase ke dalam Pengembangan di menu kiri (ADR 0031) dan
+  memperbaiki Panduan yang dibuka langsung (`apps/web/public/.htaccess`). Rinciannya di
+  `CHANGELOG.md` dan `DECISIONS.md`.
+  _v1.12.0 puts the phases inside Development (ADR 0031) and fixes the guide loaded directly._
+- v1.12.1 (2027-01-01): browser yang menyimpan pengalihan 301 lama dari Panduan pulih sendiri
+  (`lib/old-address.ts`); setiap baris Semua Fitur, tabel skenario, dan Bug Reporting bisa diklik
+  (`ResponsiveTable` `linkColumn`); Terapkan impor yang lebih dari 20 detik dilanjutkan di server
+  dengan kemajuan di jendela impor, satu impor per proyek (`transfer/jobs.ts`, `waitForImport`);
+  impor ulang ZIP tidak lagi menggandakan gambar (dikenali dari SHA-256, `markAttached`).
+  _v1.12.1: old guide redirects recover, every table row opens, slow imports carry on on the
+  server with progress, one per project, and re-imported ZIPs no longer double their pictures._
+- Data Karirhub akan dihapus dan diimpor ulang oleh Pemilik (pilihan di `DECISIONS.md`). Empat
+  berkas siap impor dan langkahnya (`0 Baca Dulu - Langkah Hapus dan Impor.txt`) ada di folder
+  referensi pribadi `references/Siap Impor/` di luar repo. Skrip pembuatnya,
+  `references/Skrip Siap Impor/build_import.py`, membaca workbook asli yang sama. Uji coba lokal
+  2027-01-01 dengan berkas itu: 20 Fitur, 903 skenario, 90 hasil, 82 masalah, tanpa galat; Hapus
+  Proyek sesudahnya juga berhasil.
+  _The owner will delete and re-import the Karirhub data; the four ready files, the steps and the
+  script live in the private references folder outside the repo. The local dry run imported
+  everything without errors, and deleting the project afterwards worked._
+- Live: v1.12.0 dengan migrasi 0023. v1.12.1 live setelah `./update.sh` berikutnya, tanpa migrasi.
+  _Live runs v1.12.0; v1.12.1 goes live with the next update.sh, no migration._
 
 ## Sedang Dikerjakan / In Progress
 
-- Tidak ada. _Nothing._
+- Tidak ada di kode. Pemilik menjalankan hapus dan impor ulang di live setelah update.
+  _Nothing in the code; the owner runs the reset on live after the update._
 
 ## Sudah Dicoba dan Gagal / Tried and Failed
 
@@ -66,32 +72,28 @@ _Diperbarui / Updated: 2026-12-31 · versi / version v1.12.0 · cabang / branch 
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan `./update.sh`: pastikan health menunjukkan 1.12.0 dan
-   `/testboard/panduan` terbuka langsung tanpa dialihkan (hanya membaca, misalnya
-   `curl -sI <alamat>/panduan`). Bagian Progres Pengembangan baru muncul di Beranda publik setelah
-   ada Fitur yang dinyalakan.
-   _After update.sh: confirm health 1.12.0 and the guide loading directly, read-only._
-2. Putaran berikutnya dimulai dari permintaan Pemilik, lewat Putaran Fitur (`AGENTS.md` bagian 2),
-   dengan pratinjau layar untuk setiap pilihan.
-   _The next round starts from the owner's request, with a screen preview for every option._
+1. Setelah Pemilik menjalankan update: pastikan health menunjukkan 1.12.1, lalu buka
+   `/testboard/panduan` di browser yang masih menyimpan pengalihan lama (hanya membaca).
+   _After the update: confirm health 1.12.1 and the old guide redirect, read-only._
+2. Bila Pemilik melaporkan hasil impor: cocokkan dengan angka di berkas langkahnya. Bila Periksa
+   Berkas gagal karena ukuran (berkas terbesar 18 MB), batas unggahan server depan perlu dicari
+   tahu dulu; hasil UAT tidak bisa dipecah karena setiap impor "UAT Baru" membuat UAT baru.
+   _If the owner reports back, compare with the expected counts; an upload size refusal means the
+   front server's limit must be found first, since the results file cannot be split._
+3. Putaran berikutnya dimulai dari permintaan Pemilik, lewat Putaran Fitur (`AGENTS.md` bagian 2).
+   _The next round starts from the owner's request, through the Feature round._
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `./update.sh` untuk v1.12.0. Tidak ada migrasi, jadi tidak ada pertanyaan "YA".
-  _Run update.sh for v1.12.0; no migration, so no YA question._
-- Mengimpor workbook di live sebagai Admin, setelah `./update.sh` (keputusan di `DECISIONS.md`).
-  _Import the workbook on live as Admin after update.sh: rename the 4 live Fase 1 features exactly
-  as the workbook (codes kept), import, check the preview (22 rows; 18 rows mark 16 new features,
-  none on the Fase 1 rows), then apply: 20 features._
-  1. Ganti nama dulu. Keempat Fitur Fase 1 di live sama dengan empat baris Fase 1 di workbook,
-     tetapi namanya terpotong di 31 huruf. Pengembangan › Semua Fitur › buka Fiturnya › Ubah
-     Fitur, salin Nama Fitur persis dari kolom Modul/Fitur di Excel, Kode Fitur tetap, lalu Simpan.
-  2. Semua Fitur › Unduh / Impor › Impor Workbook Pengembangan, lalu pilih berkas Excel.
-  3. Periksa pratinjau: 22 baris. Tanda "Fitur baru dicatat di Pengembangan (Belum Masuk Fase)" ada
-     di 18 baris untuk 16 nama baru (dua nama punya dua baris), dan tidak ada di empat baris Fase 1.
-     Bila ada, batalkan dan samakan dulu nama Fiturnya.
-  4. Terapkan. Hasilnya 20 Fitur: 4 di Fase 1, 16 di Belum Masuk Fase. Nyalakan Tampilkan di Publik
-     untuk Fitur yang boleh dilihat umum, lalu masukkan Fitur ke Fase lain lewat Masukkan Fitur.
+- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.12.1.
+  Tidak ada migrasi, jadi tidak ada pertanyaan "YA".
+  _Run the update for v1.12.1; no migration, so no YA question._
+- Hapus dan impor ulang Karirhub mengikuti `0 Baca Dulu - Langkah Hapus dan Impor.txt`: backup
+  (`bash ops/testboard.sh backup sebelum-reset`), Hapus Proyek, Buat Proyek dengan kode dan nama
+  yang sama, tambah anggota lagi, impor workbook, buat Fase 1-3 (`FASE-1` sampai `FASE-3`),
+  Masukkan Fitur, lalu impor skenario, hasil UAT Fase 1 (UAT Baru), dan masalah.
+  _Reset Karirhub with the steps file: backup, delete, create again, members, workbook, three
+  phases, add features, then scenarios, Phase 1 results (new UAT) and problems._
 
 ## Jangan Disentuh / Do Not Touch
 
@@ -108,8 +110,12 @@ _Diperbarui / Updated: 2026-12-31 · versi / version v1.12.0 · cabang / branch 
 
 ## Belum Diperiksa / Not Checked
 
-- Halaman live yang butuh login (Pengembangan, impor workbook, saklar publik, menu baru): hanya
-  Pemilik yang login, dan developer memeriksa live dengan membaca saja (health, bundle, halaman
-  publik).
+- Halaman live yang butuh login (Pengembangan, impor, sakelar publik): hanya Pemilik yang login,
+  dan developer memeriksa live dengan membaca saja (health, bundle, halaman publik).
   _Signed-in live pages; only the owner signs in, and live checks only read._
-- v1.12.0 di live (menunggu `./update.sh`). _v1.12.0 on the live site, waiting for update.sh._
+- Batas ukuran unggahan dan batas waktu server di depan Apache belum diketahui. Impor di latar
+  belakang menjawab sebelum 20 detik, jadi batas waktu 60 detik tidak lagi berpengaruh; ukuran
+  unggahan 18 MB belum pernah dicoba di live.
+  _The front server's upload size and timeout limits are unknown; the background import answers
+  within 20 seconds, but an 18 MB upload has never been tried on live._
+- v1.12.1 di live (menunggu `./update.sh`). _v1.12.1 on the live site, waiting for update.sh._

@@ -130,6 +130,7 @@ import type {
   ExportQueryInput,
   PersonalDataErased,
   PersonalDataReport,
+  TransferJob,
   TransferKind,
   TransferOutcome,
   TransferPreview,
@@ -139,7 +140,7 @@ import type {
   DevRowCreateInput,
   DevRowUpdateInput,
 } from '@testboard/shared'
-import type { ApiClient } from './api-client'
+import { ApiClientError, type ApiClient } from './api-client'
 
 /** What "Unduh" can give: one page's data, one UAT, or the whole project as a ZIP. */
 export type ExportWhat = TransferKind | 'all'
@@ -513,12 +514,16 @@ export interface DataSource {
     options: Record<string, string>,
     upload?: UploadOptions,
   ): Promise<TransferPreview>
-  /** "Terapkan": writes what the preview showed, re-checked against the current data. */
+  /**
+   * "Terapkan": writes what the preview showed, re-checked against the current data. A big file
+   * goes on in the background; `onProgress` then tells how many rows are done (v1.12.1).
+   */
   applyImport(
     projectCode: string,
     kind: TransferKind,
     token: string,
     options: Record<string, string>,
+    onProgress?: (done: number, total: number) => void,
   ): Promise<TransferOutcome>
   /** Website accounts (Super Admin). */
   exportAccounts(locale: 'id' | 'en'): Promise<{ blob: Blob; filename: string }>
@@ -820,6 +825,38 @@ function toQueryString(query: object = {}): string {
 const p = (code: string) => `/projects/${encodeURIComponent(code)}`
 const seg = (value: string) => encodeURIComponent(value)
 
+/**
+ * "Terapkan" of a big file that went on in the background (v1.12.1): asks for the job until it
+ * ends. A lost answer or a short network break is asked again, since the work goes on on the
+ * server either way; only a real refusal (such as "not running anymore") ends the wait early.
+ */
+export async function waitForImport(
+  read: () => Promise<TransferJob>,
+  onProgress?: (done: number, total: number) => void,
+  everyMs = 2000,
+): Promise<TransferOutcome> {
+  let misses = 0
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, everyMs))
+    let job: TransferJob
+    try {
+      job = await read()
+      misses = 0
+    } catch (error) {
+      const passing = error instanceof ApiClientError && (error.status === 0 || error.status >= 500)
+      misses += 1
+      if (!passing || misses >= 5) throw error
+      continue
+    }
+    onProgress?.(job.done, job.total)
+    if (job.state === 'DONE' && job.outcome) return job.outcome
+    if (job.state === 'FAILED') {
+      const why = job.error ?? { status: 500, code: 'INTERNAL_ERROR', message: 'Import stopped' }
+      throw new ApiClientError(why.status, why.code, why.message, null)
+    }
+  }
+}
+
 /** Real API adapter (endpoints of docs/06, implemented in apps/api). */
 export function createHttpDataSource(client: ApiClient): DataSource {
   return {
@@ -975,8 +1012,18 @@ export function createHttpDataSource(client: ApiClient): DataSource {
         upload,
       )
     },
-    applyImport: (code, kind, token, options) =>
-      client.post(`${p(code)}/transfer/import/${kind}/apply`, { token, options }),
+    applyImport: async (code, kind, token, options, onProgress) => {
+      const answer = await client.post<TransferOutcome | TransferJob>(
+        `${p(code)}/transfer/import/${kind}/apply`,
+        { token, options },
+      )
+      if (!('job' in answer)) return answer
+      onProgress?.(answer.done, answer.total)
+      return waitForImport(
+        () => client.get<TransferJob>(`${p(code)}/transfer/import/jobs/${seg(answer.job)}`),
+        onProgress,
+      )
+    },
     exportAccounts: async (locale) => {
       const file = await client.download(`/admin/transfer/export/accounts?locale=${locale}`)
       return { blob: file.blob, filename: file.filename ?? 'testboard-akun.xlsx' }

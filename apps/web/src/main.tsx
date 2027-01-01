@@ -16,10 +16,14 @@ import '@fontsource-variable/inter/wght.css'
 import '@fontsource/atkinson-hyperlegible/latin-400.css'
 import '@fontsource/atkinson-hyperlegible/latin-700.css'
 import { startA11y } from './lib/a11y'
+import { leaveBuildFolder } from './lib/old-address'
 import { startAccordionAnimations } from './components/ui/exit'
 import { SiteDefaultLocale } from './components/SiteDefaultLocale'
 import './styles.css'
 
+// Before the router reads the address: browsers that kept the old Apache redirect land in the
+// build folder (v1.12.1).
+leaveBuildFolder()
 startA11y()
 startAccordionAnimations()
 const i18n = createI18n(readStoredLocale() ?? webEnv.defaultLocale)

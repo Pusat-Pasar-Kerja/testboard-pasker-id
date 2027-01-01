@@ -10,6 +10,7 @@ import {
   shortCodeInUrl,
 } from '@testboard/shared'
 import type { Pool } from 'mysql2/promise'
+import { createHash } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { execute, insertedId, select, type Db } from '../db/tx.js'
 import type { FileService } from '../files/pipeline.js'
@@ -125,6 +126,17 @@ export interface FileCheck {
   inZip: string[]
   /** Links and paths that point nowhere usable. */
   missing: string[]
+  /** Files the item already has, or named twice in the row: nothing is added for them. */
+  attached: string[]
+}
+
+/**
+ * The files an existing item already has: their ids, and the SHA-256 of the bytes they were
+ * made from. The same ZIP checked again adds no second copy of its pictures (v1.12.1).
+ */
+export interface AttachedFiles {
+  ids: Set<string>
+  sha: Set<string>
 }
 
 /**
@@ -136,6 +148,8 @@ export class ImportFiles {
   private readonly known = new Map<string, boolean>()
   /** Short file links (…/K7QM, ADR 0026) already looked up: code -> project and file. */
   private readonly shortCodes = new Map<string, { projectId: string; fileId: string } | null>()
+  /** SHA-256 of the ZIP's files by name, worked out once. */
+  private readonly hashes = new Map<string, string>()
   uploaded = 0
   linked = 0
   missing = 0
@@ -199,18 +213,37 @@ export class ImportFiles {
     return short && short.projectId === String(this.project.id) ? short.fileId : null
   }
 
-  /** Preview: what the cells name, without storing anything. */
-  async check(db: Db, cells: (string | undefined)[]): Promise<FileCheck> {
-    const out: FileCheck = { linked: [], inZip: [], missing: [] }
+  /** SHA-256 of a file inside the ZIP, worked out once per upload. */
+  private shaOf(entry: { name: string; bytes: Buffer }): string {
+    let sha = this.hashes.get(entry.name)
+    if (!sha) {
+      sha = createHash('sha256').update(entry.bytes).digest('hex')
+      this.hashes.set(entry.name, sha)
+    }
+    return sha
+  }
+
+  /**
+   * Preview: what the cells name, without storing anything. Files the item already has
+   * (`attached`) and files named twice are set apart, so nothing is added twice.
+   */
+  async check(db: Db, cells: (string | undefined)[], attached?: AttachedFiles): Promise<FileCheck> {
+    const out: FileCheck = { linked: [], inZip: [], missing: [], attached: [] }
     const ids: { id: string; text: string }[] = []
     const foreign: string[] = []
+    const seenSha = new Set<string>()
     const lines = cells.flatMap((cell) => cellLines(cell))
     await this.lookUpShortLinks(db, lines)
     for (const text of lines) {
       const id = this.fileIdOf(text)
+      const entry = id ? null : this.source.file(text)
       if (id) ids.push({ id, text })
-      else if (this.source.file(text) && evidenceTypeFor(text)) out.inZip.push(text)
-      else if (
+      else if (entry && evidenceTypeFor(text)) {
+        const sha = this.shaOf(entry)
+        if (attached?.sha.has(sha) || seenSha.has(sha)) out.attached.push(text)
+        else out.inZip.push(text)
+        seenSha.add(sha)
+      } else if (
         /\/projects\/[^/\s]+\/berkas\/\d+/.test(text) ||
         this.shortCodes.get(shortCodeInUrl(text) ?? '')
       ) {
@@ -221,15 +254,25 @@ export class ImportFiles {
       db,
       ids.map((i) => i.id),
     )
-    for (const { id, text } of ids) (ok.has(id) ? out.linked : out.missing).push(text)
+    const seenIds = new Set<string>()
+    for (const { id, text } of ids) {
+      if (!ok.has(id)) out.missing.push(text)
+      else if (attached?.ids.has(id) || seenIds.has(id)) out.attached.push(text)
+      else out.linked.push(text)
+      seenIds.add(id)
+    }
     // Another project's links: the files themselves come with the ZIP, else they are missing.
-    if (out.inZip.length === 0) out.missing.push(...foreign)
+    if (out.inZip.length + out.attached.length === 0) out.missing.push(...foreign)
     return out
   }
 
   /** Apply: references to link, storing ZIP files first. Missing ones are counted. */
-  async resolve(db: Db, cells: (string | undefined)[]): Promise<EvidenceRef[]> {
-    const check = await this.check(db, cells)
+  async resolve(
+    db: Db,
+    cells: (string | undefined)[],
+    attached?: AttachedFiles,
+  ): Promise<EvidenceRef[]> {
+    const check = await this.check(db, cells, attached)
     const refs: EvidenceRef[] = []
     for (const text of check.linked) {
       const id = this.fileIdOf(text)

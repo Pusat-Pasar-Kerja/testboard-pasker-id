@@ -160,11 +160,48 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   (`development.integration.test.ts`).
   _The migration's SQL key lacks NFKC; same result for the Karirhub workbook, tested by running the
   migration SQL twice._
-- **Skrip gambar Panduan (2026-12-31):** tautan baris di tabel Pengembangan adalah ID baris, bukan
-  nama Fitur, jadi langkah `follow` mencari ID (`DEMO-DEV-008`). Bagian yang isinya di bawah
-  judul memakai `scrollTo: 'top'` supaya isinya ikut terlihat.
-  _Table links are row IDs, so follow the ID; scrollTo: 'top' keeps a section's content in the
-  picture._
+- **Skrip gambar Panduan (2026-12-31, diperbarui v1.12.1):** sejak v1.12.1 tautan baris di tabel
+  Pengembangan adalah nama Fitur, jadi langkah `follow` mencari nama itu (`Autentikasi`), bukan ID
+  baris. Bagian yang isinya di bawah judul memakai `scrollTo: 'top'` supaya isinya ikut terlihat.
+  _Since v1.12.1 the table link is the Fitur name, so follow the name; scrollTo: 'top' keeps a
+  section's content in the picture._
+- **Tautan baris di kolom yang bisa kosong (v1.12.1, 2026-12-31):** tabel Semua Fitur menautkan
+  kolom pertama, yaitu ID baris progres. Fitur yang belum punya baris progres menampilkan "–" di
+  sana, jadi tidak ada yang bisa diklik; di live, semua Fitur masih begitu. Tautan kini memakai
+  kolom yang selalu terisi (`linkColumn`), dan klik di bagian lain baris juga membukanya, kecuali
+  pada tombol, sakelar, dan kotak centangnya sendiri. Tes memeriksa setiap baris punya tautan
+  berteks.
+  _A row link on a column that can be empty ("–") leaves nothing to click; link an always-filled
+  column (linkColumn) and open the row on a click anywhere but its own controls; a test checks
+  that every row has a link with text._
+- **Klik di dialog ikut sampai ke baris tabel (v1.12.1, 2026-12-31):** React meneruskan klik dari
+  portal ke induknya di pohon React, bukan di DOM. Klik di dialog yang dibuka dari sebuah baris
+  ikut sampai ke `onClick` baris itu dan membuka halaman Fitur. Baris kini hanya bereaksi bila
+  target klik memang ada di dalam barisnya (`currentTarget.contains(target)`), dan tesnya gagal
+  bila pemeriksaan itu dihapus.
+  _React bubbles clicks from a portal to its React parent, so a click in a dialog opened from a row
+  reached the row's onClick; the row now acts only when the target is inside it in the DOM._
+- **Terapkan impor melewati batas waktu server di depan (v1.12.1, 2026-12-31):** Terapkan berjalan
+  dalam satu permintaan, dan setiap gambar dioptimalkan (WebP lossless, PNG atau mozjpeg,
+  thumbnail) lalu diperiksa. Dengan berkas asli, Terapkan butuh 45 sampai 131 detik di laptop.
+  Server di depan Apache biasanya berhenti menunggu setelah 60 detik sementara Node tetap bekerja,
+  jadi pengguna melihat galat padahal datanya masuk, dan mengulang bisa mencatat gambar dua kali.
+  Kini Terapkan yang belum selesai dalam 20 detik menjawab 202 dengan job yang ditanyakan browser.
+  Ukur permintaan terberat dengan data sebesar aslinya sebelum rilis, dan jaga setiap permintaan
+  jauh di bawah 60 detik.
+  _One request optimised and checked every picture, taking up to 131 s with the real files, while
+  the proxy stops waiting at about 60 s; the user saw an error although the data went in. A slow
+  apply now answers 202 with a job the browser asks for. Time the heaviest request with real-size
+  data before a release._
+- **Pratinjau "Diperbarui" yang tidak memperbarui apa pun (v1.12.1, 2027-01-01):** baris yang
+  tidak berubah tetapi menyebut berkas dijadikan UPDATE oleh `checkFiles`. Baris masalah membawa
+  id itemnya, jadi setiap impor ulang menyimpan gambar ZIP sebagai berkas baru lagi. Baris skenario
+  tidak membawa id, jadi `applyScenario` berhenti tanpa memasang gambar barunya. Kini setiap baris
+  yang menyangkut item lama membawa id dan daftar berkasnya (`markAttached`), dan berkas ZIP
+  dibandingkan lewat SHA-256. Uji impor ulang dengan ZIP yang sama dan dengan satu gambar baru.
+  _A row that only names files became UPDATE: problem rows stored the same ZIP pictures again on
+  every re-import, scenario rows had no id and dropped new pictures. Rows now carry the item id
+  and its files, compared by SHA-256; test re-imports with the same ZIP and with one new picture._
 - **Berkas buatan skrip yang dibaca ulang oleh skrip itu sendiri (2026-12-31):** skrip gambar
   Panduan menulis nama satu kata tanpa kutip, seperti Prettier, tetapi membacanya kembali hanya bila
   berkutip; pengambilan ulang sebagian membuang tujuh gambar dari `shots.gen.ts` dan pemeriksa tipe
@@ -187,3 +224,13 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   _A build folder named like a page let Apache's slash redirect send visitors to the inner path;
   the build's .htaccess now turns that redirect off and lets mod_rewrite see such requests. Test
   public pages by loading them directly, not only through the menu._
+- **Pengalihan 301 tetap tersimpan di browser (v1.12.1, 2026-12-31):** setelah server diperbaiki,
+  browser yang dulu mendapat 301 dari `/testboard/panduan` tetap dialihkan ke alamat dalam, karena
+  browser menyimpan 301 sampai cache-nya dibersihkan. `curl` tidak menunjukkannya. Di browser itu,
+  `fetch(alamat, { redirect: 'manual' })` memberi `opaqueredirect`, sedangkan dengan
+  `cache: 'no-store'` memberi 200. Perbaikan di server tidak sampai ke browser tersebut, jadi
+  aplikasinya memulihkan sendiri (`lib/old-address.ts`: `history.replaceState`, lalu
+  `fetch(alamat, { cache: 'reload' })`). Periksa perbaikan pengalihan juga di browser yang pernah
+  terkena, bukan hanya dengan `curl`.
+  _Browsers keep a 301 until their cache is cleared, so a server fix does not reach them; recover in
+  the app, and check redirect fixes in an affected browser, not only with curl._

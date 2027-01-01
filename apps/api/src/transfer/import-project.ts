@@ -47,7 +47,7 @@ import { recordExecution } from '../routes/run-cases.js'
 import { applyCaseUpdate, createCase } from '../routes/test-cases.js'
 import type { AppEnv } from '../types.js'
 import { caseForRun, ensureRoutineRunCase, freeRunCode, placeInRun } from '../uat/routine.js'
-import { SourceError, type ImportFiles, type ImportSource } from './source.js'
+import { SourceError, type AttachedFiles, type ImportFiles, type ImportSource } from './source.js'
 
 export interface ImportContext {
   pool: Pool
@@ -62,6 +62,8 @@ export interface PlannedRow<P> extends TransferPreviewRow {
   payload?: P
   /** Cells naming files (links or paths in the ZIP). */
   fileCells: (string | undefined)[]
+  /** Files the existing item already has: the same ones are not added again (v1.12.1). */
+  attached?: AttachedFiles
 }
 
 export interface Plan<P> {
@@ -119,10 +121,50 @@ export function findSheet<K extends string>(
   throw new SourceError('NOT_RECOGNIZED')
 }
 
+/**
+ * The files each item of this kind already has in the project, by item id, so checking the
+ * same file again does not add a second copy of its pictures (v1.12.1).
+ */
+async function attachedFiles(
+  ctx: ImportContext,
+  kind: 'test_case' | 'defect',
+): Promise<Map<string, AttachedFiles>> {
+  const [table, owner] =
+    kind === 'test_case' ? ['test_case_files', 'test_case_id'] : ['defect_files', 'defect_id']
+  const rows = await select<{ owner: string; id: string; sha: string | null }>(
+    ctx.pool,
+    `SELECT l.${owner} AS owner, l.file_object_id AS id, f.original_sha256 AS sha
+       FROM ${table} l JOIN file_objects f ON f.id = l.file_object_id
+      WHERE f.project_id = ? AND f.deleted_at IS NULL`,
+    [ctx.project.id],
+  )
+  const byItem = new Map<string, AttachedFiles>()
+  for (const row of rows) {
+    const key = String(row.owner)
+    const files = byItem.get(key) ?? { ids: new Set<string>(), sha: new Set<string>() }
+    files.ids.add(String(row.id))
+    if (row.sha) files.sha.add(row.sha)
+    byItem.set(key, files)
+  }
+  return byItem
+}
+
+/** Gives each row that changes an existing item the files that item already has. */
+async function markAttached<P extends { existingId: string | null }>(
+  ctx: ImportContext,
+  plan: Plan<P>,
+  kind: 'test_case' | 'defect',
+) {
+  const rows = plan.rows.filter((row) => row.payload?.existingId && row.fileCells.some(Boolean))
+  if (rows.length === 0) return
+  const byItem = await attachedFiles(ctx, kind)
+  for (const row of rows) row.attached = byItem.get(String(row.payload?.existingId))
+}
+
 async function checkFiles<P>(ctx: ImportContext, plan: Plan<P>) {
   for (const row of plan.rows) {
     if (row.action === 'ERROR' || row.action === 'SKIP') continue
-    const check = await ctx.files.check(ctx.pool, row.fileCells)
+    const check = await ctx.files.check(ctx.pool, row.fileCells, row.attached)
     plan.files.linked += check.linked.length
     plan.files.inZip += check.inZip.length
     plan.files.missing += check.missing.length
@@ -309,7 +351,12 @@ export async function planScenarios(
       if (type && type !== before.test_type_code) update.test_type_code = type
       if (status && status !== before.case_status) update.case_status = status
       if (Object.keys(update).length === 0) {
-        plan.rows.push({ ...base, action: 'UNCHANGED' })
+        // Kept with its id: new files in the row still reach the scenario (v1.12.1).
+        plan.rows.push({
+          ...base,
+          action: 'UNCHANGED',
+          payload: { existingId: String(before.id), update: {} },
+        })
         continue
       }
       const parsed = testCaseUpdateSchema.safeParse(update)
@@ -364,6 +411,7 @@ export async function planScenarios(
     }
     plan.rows.push({ ...base, action: 'CREATE', payload: { existingId: null, create } })
   }
+  await markAttached(ctx, plan, 'test_case')
   await checkFiles(ctx, plan)
   return plan
 }
@@ -371,7 +419,7 @@ export async function planScenarios(
 export async function applyScenario(ctx: ImportContext, row: PlannedRow<ScenarioPayload>) {
   const payload = row.payload
   if (!payload) return
-  const refs = await ctx.files.resolve(ctx.pool, row.fileCells)
+  const refs = await ctx.files.resolve(ctx.pool, row.fileCells, row.attached)
   const reason = `Diimpor dari ${ctx.source.filename}`.slice(0, 500)
   await withTransaction(ctx.pool, async (conn) => {
     let id = payload.existingId
@@ -626,7 +674,7 @@ export async function applyResult(
 ) {
   const payload = row.payload
   if (!payload) return
-  const refs = await ctx.files.resolve(ctx.pool, row.fileCells)
+  const refs = await ctx.files.resolve(ctx.pool, row.fileCells, row.attached)
   const testedAt = payload.testedAt ?? new Date().toISOString()
   // A UAT made in this row's transaction disappears with it when the row fails.
   const fresh = Boolean(uats && payload.cycleId && !uats.has(payload.cycleId))
@@ -855,6 +903,7 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
       },
     })
   }
+  await markAttached(ctx, plan, 'defect')
   await checkFiles(ctx, plan)
   return plan
 }
@@ -862,7 +911,7 @@ export async function planBugs(ctx: ImportContext): Promise<Plan<BugPayload>> {
 export async function applyBug(ctx: ImportContext, row: PlannedRow<BugPayload>) {
   const payload = row.payload
   if (!payload) return
-  const refs = await ctx.files.resolve(ctx.pool, row.fileCells)
+  const refs = await ctx.files.resolve(ctx.pool, row.fileCells, row.attached)
   const reason = `Diimpor dari ${ctx.source.filename}`.slice(0, 500)
   await withTransaction(ctx.pool, async (conn) => {
     let moduleId: string | undefined

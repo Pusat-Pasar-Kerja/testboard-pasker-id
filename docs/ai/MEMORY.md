@@ -6,21 +6,23 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2026-12-31 (v1.12.0 dirilis; live setelah `./update.sh`)._
+_Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.1 dirilis; live setelah `./update.sh`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.12.0 (Fase di dalam Pengembangan di menu kiri, ADR 0031; Panduan yang
-  dibuka langsung tidak lagi dialihkan Apache), dirilis 2026-12-31 di `develop` dan `main`, di atas
-  v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
+- **Versi / Version:** v1.12.1 (baris Semua Fitur bisa diklik, Panduan pulih sendiri di browser
+  yang masih menyimpan pengalihan lama, impor besar selesai di latar belakang, impor ulang tanpa
+  gambar ganda), dirilis 2027-01-01 di `develop` dan `main`, di atas v1.12.0 (Fase di dalam
+  Pengembangan di menu kiri, ADR 0031; Panduan yang dibuka langsung tidak lagi dialihkan Apache)
+  dan v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
   `0023_development_features.sql` menambah `dev_items.module_id` dan `modules.dev_public` lalu
-  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.11.0 dengan migrasi `0023` (2026-12-31);
-  v1.12.0 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat health. Deploy
+  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.0 dengan migrasi `0023` (2026-12-31);
+  v1.12.1 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat health. Deploy
   kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
   migrasinya lolos.
-  _v1.12.0 is released; the live site runs v1.11.0 with migration 0023 until the next update.sh._
+  _v1.12.1 is released; the live site runs v1.12.0 with migration 0023 until the next update.sh._
 - **Pengembangan / Development (ADR 0030 dan 0031, menggantikan sebagian ADR 0029):** Fitur
   (`modules`) dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
   `dev_items.module_id` (FK CASCADE); Phase hanya label dan saringan `?fase=` di Semua Fitur
@@ -97,18 +99,18 @@ _Terakhir diperbarui / Last updated: 2026-12-31 (v1.12.0 dirilis; live setelah `
 
 ## Peta Proyek / Project Map
 
-| Bagian / Part        | Lokasi / Location                                              |
-| -------------------- | -------------------------------------------------------------- |
-| Web (React + Vite)   | `apps/web/src` (pages, layout, components, services/mock)      |
-| Teks / Texts         | `apps/web/src/i18n/locales/{id,en}/common.json`                |
-| API (Hono + mysql2)  | `apps/api/src` (routes, uat, imports, files, access)           |
-| Bersama / Shared     | `packages/shared/src` (zod, enum, DTO)                         |
-| Database             | `database/migrations` (MariaDB 10.4), baseline read-only       |
-| Panduan / Guide      | `apps/web/src/pages/GuidePage.tsx`, `components/guide/`        |
-| Gambar Panduan       | `apps/web/public/panduan/{id,en}/*.webp` (dibuat skrip)        |
-| Skrip / Scripts      | `scripts/` (migrate, local-db, guide-screenshots, version-set) |
-| Deploy               | `ops/testboard.sh`, `.htaccess`, `apps/web/public/.htaccess`   |
-| Keputusan arsitektur | `docs/adr/`                                                    |
+| Bagian / Part        | Lokasi / Location                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| Web (React + Vite)   | `apps/web/src` (pages, layout, components, services/mock)                                       |
+| Teks / Texts         | `apps/web/src/i18n/locales/{id,en}/common.json`                                                 |
+| API (Hono + mysql2)  | `apps/api/src` (routes, uat, imports, files, access)                                            |
+| Bersama / Shared     | `packages/shared/src` (zod, enum, DTO)                                                          |
+| Database             | `database/migrations` (MariaDB 10.4), baseline read-only                                        |
+| Panduan / Guide      | `apps/web/src/pages/GuidePage.tsx`, `components/guide/`                                         |
+| Gambar Panduan       | `apps/web/public/panduan/{id,en}/*.webp` (dibuat skrip)                                         |
+| Skrip / Scripts      | `scripts/` (migrate, local-db, guide-screenshots, version-set)                                  |
+| Deploy               | `ops/testboard.sh`, `.htaccess`, `apps/web/public/.htaccess`, `apps/web/src/lib/old-address.ts` |
+| Keputusan arsitektur | `docs/adr/`                                                                                     |
 
 ## Menjalankan dan Memeriksa / Running and Checking
 
@@ -129,3 +131,19 @@ _Terakhir diperbarui / Last updated: 2026-12-31 (v1.12.0 dirilis; live setelah `
 - **Ekspor-impor / Export-import (ADR 0022):** format TestBoard sendiri di `apps/api/src/transfer/`
   (bukan penuntun impor lama); pratinjau lalu "Terapkan" dengan token unggahan 1 jam.
   _Own-format export/import in apps/api/src/transfer; preview, then apply with a 1-hour token._
+- **Impor besar / Big imports (v1.12.1):** "Terapkan" menunggu 20 detik (`IMPORT_WAIT_MS` di
+  `transfer/jobs.ts`); bila belum selesai, API menjawab 202 dengan `TransferJob` dan kerjanya
+  berlanjut di server. Browser bertanya ke `GET /projects/:code/transfer/import/jobs/:job` tiap 2
+  detik (`waitForImport` di `services/data-source.ts`). Satu impor berjalan per proyek (409
+  `BUSY`); catatan job hanya di memori, hilang 1 jam setelah selesai atau saat API dinyalakan
+  ulang. Berkas ZIP yang sudah terpasang di item yang sama dikenali dari SHA-256
+  (`AttachedFiles`, `markAttached`) dan tidak disimpan lagi. Tes: `import-jobs.test.ts`,
+  `transfer-background.integration.test.ts`, `transfer-files-again.integration.test.ts`.
+  _Apply waits 20 s, then answers 202 with a job the browser polls; one import per project; jobs
+  live in memory; ZIP files already on the item are known by SHA-256 and not stored again._
+- **Hapus dan impor ulang Karirhub / Karirhub reset (2026-12-31):** berkas siap impor dan
+  langkahnya ada di luar repo, di `references/Siap Impor/` (dibuat `references/Skrip Siap
+Impor/build_import.py`, karena berisi data asli). Ringkasan untuk developer:
+  `docs/deploy/import-karirhub.md`. Menunggu Pemilik menjalankannya setelah `./update.sh`.
+  _The ready-to-import files and steps live outside the repo (real data); the developer summary is
+  docs/deploy/import-karirhub.md; the owner runs it after updating the server._
