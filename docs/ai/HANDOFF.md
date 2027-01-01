@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch develop._
+_Diperbarui / Updated: 2027-01-01 · versi / version v1.12.2 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -27,16 +27,13 @@ _Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch 
    green CI._
 4. Server: `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` (dijalankan Pemilik).
    Skrip membuat cadangan, build, meminta "YA" bila ada migrasi baru, lalu kembali sendiri ke versi
-   lama bila versi baru tidak sehat. Periksa: `/testboard/api/v1/health`.
+   lama bila versi baru tidak sehat. Periksa: `/testboard/api/v1/health`. Galat tak terduga API
+   tercatat di `/home/testboard/testboard-data/logs/api.log` (baris `unhandled error`).
    _The owner runs update.sh: backup, build, asks only when there are new migrations, rolls back on
-   failure._
+   failure; unexpected API errors are in the API log._
 
 ## Posisi Terakhir / Where It Stands
 
-- v1.12.0 (2026-12-31) memindahkan Fase ke dalam Pengembangan di menu kiri (ADR 0031) dan
-  memperbaiki Panduan yang dibuka langsung (`apps/web/public/.htaccess`). Rinciannya di
-  `CHANGELOG.md` dan `DECISIONS.md`.
-  _v1.12.0 puts the phases inside Development (ADR 0031) and fixes the guide loaded directly._
 - v1.12.1 (2027-01-01): browser yang menyimpan pengalihan 301 lama dari Panduan pulih sendiri
   (`lib/old-address.ts`); setiap baris Semua Fitur, tabel skenario, dan Bug Reporting bisa diklik
   (`ResponsiveTable` `linkColumn`); Terapkan impor yang lebih dari 20 detik dilanjutkan di server
@@ -44,22 +41,28 @@ _Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch 
   impor ulang ZIP tidak lagi menggandakan gambar (dikenali dari SHA-256, `markAttached`).
   _v1.12.1: old guide redirects recover, every table row opens, slow imports carry on on the
   server with progress, one per project, and re-imported ZIPs no longer double their pictures._
+- v1.12.2 (2027-01-01): Hapus Proyek Karirhub di live gagal dengan "Terjadi kesalahan" dan
+  dibatalkan seluruhnya (data live utuh). Penyebabnya kelompok skenario dari impor Excel versi
+  awal yang terhubung ke Fitur (errno 1452, `LESSONS.md`). `removeProject` kini menghapus kartu
+  meja beserta anggotanya, kelompok skenario, Fitur, dan Fase sebelum baris proyek;
+  `project-delete.integration.test.ts` memeriksa setiap tabel yang punya `project_id`.
+  _v1.12.2: the live project delete failed and rolled back because of old scenario groups tied to
+  a feature; the child tables now go before the project row, and a new test checks every table._
 - Data Karirhub akan dihapus dan diimpor ulang oleh Pemilik (pilihan di `DECISIONS.md`). Empat
   berkas siap impor dan langkahnya (`0 Baca Dulu - Langkah Hapus dan Impor.txt`) ada di folder
   referensi pribadi `references/Siap Impor/` di luar repo. Skrip pembuatnya,
   `references/Skrip Siap Impor/build_import.py`, membaca workbook asli yang sama. Uji coba lokal
-  2027-01-01 dengan berkas itu: 20 Fitur, 903 skenario, 90 hasil, 82 masalah, tanpa galat; Hapus
-  Proyek sesudahnya juga berhasil.
+  2027-01-01: 20 Fitur, 903 skenario, 90 hasil, 82 masalah, tanpa galat.
   _The owner will delete and re-import the Karirhub data; the four ready files, the steps and the
-  script live in the private references folder outside the repo. The local dry run imported
-  everything without errors, and deleting the project afterwards worked._
-- Live: v1.12.0 dengan migrasi 0023. v1.12.1 live setelah `./update.sh` berikutnya, tanpa migrasi.
-  _Live runs v1.12.0; v1.12.1 goes live with the next update.sh, no migration._
+  script live in the private references folder outside the repo._
+- Live: v1.12.1 dengan migrasi 0023 (health 2027-01-01). v1.12.2 live setelah `./update.sh`
+  berikutnya, tanpa migrasi.
+  _Live runs v1.12.1; v1.12.2 goes live with the next update.sh, no migration._
 
 ## Sedang Dikerjakan / In Progress
 
-- Tidak ada di kode. Pemilik menjalankan hapus dan impor ulang di live setelah update.
-  _Nothing in the code; the owner runs the reset on live after the update._
+- Tidak ada di kode. Pemilik melanjutkan reset Karirhub di live setelah update ke v1.12.2.
+  _Nothing in the code; the owner carries on with the reset after updating to v1.12.2._
 
 ## Sudah Dicoba dan Gagal / Tried and Failed
 
@@ -69,12 +72,19 @@ _Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch 
   tidak dipakai kode aplikasi lagi. Jebakan lainnya di `LESSONS.md`.
   _The v1.10.0 model was rejected and the v1.11.0 Phase folders were replaced by ADR 0031; revive
   neither without asking. dev_item_features stays as a record of v1.10.0, unused by the app._
+- Menyerahkan isi proyek ke kaskade `DELETE FROM projects` gagal untuk data lama (v1.12.2). Tabel
+  anak dihapus dulu satu per satu; tabel baru yang menunjuk ke Fitur, Fase, atau kartu meja
+  diperiksa oleh `project-delete.integration.test.ts`.
+  _Leaving a project's rows to the cascade failed on old data; child tables go first, and the new
+  test covers new tables too._
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan update: pastikan health menunjukkan 1.12.1, lalu buka
-   `/testboard/panduan` di browser yang masih menyimpan pengalihan lama (hanya membaca).
-   _After the update: confirm health 1.12.1 and the old guide redirect, read-only._
+1. Setelah Pemilik menjalankan update: pastikan health menunjukkan 1.12.2. Setelah Pemilik
+   menghapus proyek, pastikan Karirhub hilang dari `/testboard/api/v1/public/bug-reporting` (hanya
+   membaca).
+   _After the update: confirm health 1.12.2; after the delete, confirm Karirhub is gone from the
+   public list, read-only._
 2. Bila Pemilik melaporkan hasil impor: cocokkan dengan angka di berkas langkahnya. Bila Periksa
    Berkas gagal karena ukuran (berkas terbesar 18 MB), batas unggahan server depan perlu dicari
    tahu dulu; hasil UAT tidak bisa dipecah karena setiap impor "UAT Baru" membuat UAT baru.
@@ -85,15 +95,15 @@ _Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch 
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.12.1.
+- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.12.2.
   Tidak ada migrasi, jadi tidak ada pertanyaan "YA".
-  _Run the update for v1.12.1; no migration, so no YA question._
-- Hapus dan impor ulang Karirhub mengikuti `0 Baca Dulu - Langkah Hapus dan Impor.txt`: backup
-  (`bash ops/testboard.sh backup sebelum-reset`), Hapus Proyek, Buat Proyek dengan kode dan nama
-  yang sama, tambah anggota lagi, impor workbook, buat Fase 1-3 (`FASE-1` sampai `FASE-3`),
-  Masukkan Fitur, lalu impor skenario, hasil UAT Fase 1 (UAT Baru), dan masalah.
-  _Reset Karirhub with the steps file: backup, delete, create again, members, workbook, three
-  phases, add features, then scenarios, Phase 1 results (new UAT) and problems._
+  _Run the update for v1.12.2; no migration, so no YA question._
+- Reset Karirhub mengikuti `0 Baca Dulu - Langkah Hapus dan Impor.txt`, mulai dari Langkah 2
+  (Hapus Proyek) bila backup Langkah 1 sudah dibuat: Buat Proyek dengan kode dan nama yang sama,
+  tambah anggota lagi, impor workbook, buat Fase 1-3 (`FASE-1` sampai `FASE-3`), Masukkan Fitur,
+  lalu impor skenario, hasil UAT Fase 1 (UAT Baru), dan masalah.
+  _Reset Karirhub with the steps file from step 2 when the backup exists: delete, create again,
+  members, workbook, three phases, add features, then scenarios, Phase 1 results and problems._
 
 ## Jangan Disentuh / Do Not Touch
 
@@ -118,4 +128,8 @@ _Diperbarui / Updated: 2027-01-01 · versi / version v1.12.1 · cabang / branch 
   unggahan 18 MB belum pernah dicoba di live.
   _The front server's upload size and timeout limits are unknown; the background import answers
   within 20 seconds, but an 18 MB upload has never been tried on live._
-- v1.12.1 di live (menunggu `./update.sh`). _v1.12.1 on the live site, waiting for update.sh._
+- v1.12.2 di live (menunggu `./update.sh`). Lama Hapus Proyek di live belum diukur. Di database
+  lokal, proyek uji yang lebih besar dari Karirhub (1.000 skenario, 500 hasil, 200 masalah, 1.100
+  berkas, 50.000 catatan log) terhapus dalam 1,6 detik, jauh di bawah batas waktu server depan.
+  _v1.12.2 on the live site, waiting for update.sh; the live delete time is unmeasured, but a local
+  project larger than Karirhub was deleted in 1.6 seconds._

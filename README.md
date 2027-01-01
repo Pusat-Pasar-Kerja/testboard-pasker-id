@@ -84,20 +84,20 @@ Repo ini **publik**. Jangan commit `.env`, kredensial, workbook UAT asli, screen
 
 ## Roadmap
 
-| Milestone    | Isi                                                                                                                           | Status                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| M0           | Repo, tooling, healthcheck API, adaptor mock, format error                                                                    | Selesai (`v0.1.0`)                           |
-| M1           | Design system, AppShell, layar prototype dengan data mock, bilingual                                                          | Selesai (`v0.2.0`)                           |
-| M2           | Auth + session (migration), project member, RBAC, test case CRUD + revisi                                                     | Selesai (`v0.3.0`)                           |
-| M3           | Cycle, run, execution append-only, dashboard latest status                                                                    | Selesai (`v0.4.0`)                           |
-| M4           | Bug tracking + workflow status + riwayat                                                                                      | Selesai (`v0.5.0`)                           |
-| M5           | Pipeline evidence multi-file (scan, optimasi, storage privat)                                                                 | Selesai (`v0.6.0`)                           |
-| M6           | Import XLSX/CSV/JSON (legacy & AI)                                                                                            | Selesai (`v0.7.0`)                           |
-| M7           | Laporan, hardening, deployment VPS                                                                                            | Selesai, berjalan di VPS (`v0.8.x`)          |
-| v1 1-4       | Konsol admin, pemulihan akun, tema, alat data + impor Karirhub                                                                | Selesai (`v0.9.0`-`v0.12.x`)                 |
-| Workshop     | Selalu login, fase publik, kartu meja, Mode Mudah, papan, panduan                                                             | Selesai (`v0.12.3`-`v0.13.0`, ADR 0015-0016) |
-| Overhaul     | Tampilan baru, peran tiga tingkat, anggota meja, susunan seperti Drive, UAT, Bug Reporting                                    | Selesai (`v0.14.0`-`v1.0.0`, ADR 0017-0020)  |
-| v1.x         | Hasil tanpa UAT, Unduh / Impor, hapus data pribadi, alat acara UAT, aksesibilitas, tautan pendek, bukti wajib, ubah dan hapus | Selesai (`v1.1.0`-`v1.9.0`, ADR 0021-0028)   |
-| Pengembangan | Bagian Pengembangan dari workbook progres (diluruskan di v1.11.0), Panduan bergambar, Memakai AI                              | Selesai (`v1.10.0`, ADR 0029)                |
-| Fitur        | Pengembangan memakai Fitur yang sama dengan Fase, impor ditahan dulu, Progres Pengembangan di Beranda publik                  | Selesai (`v1.11.0`, ADR 0030)                |
-| Menu         | Fase di dalam Pengembangan, Panduan bisa dibuka langsung                                                                      | Selesai (`v1.12.0`, `v1.12.1`, ADR 0031)     |
+| Milestone    | Isi                                                                                                                           | Status                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| M0           | Repo, tooling, healthcheck API, adaptor mock, format error                                                                    | Selesai (`v0.1.0`)                                    |
+| M1           | Design system, AppShell, layar prototype dengan data mock, bilingual                                                          | Selesai (`v0.2.0`)                                    |
+| M2           | Auth + session (migration), project member, RBAC, test case CRUD + revisi                                                     | Selesai (`v0.3.0`)                                    |
+| M3           | Cycle, run, execution append-only, dashboard latest status                                                                    | Selesai (`v0.4.0`)                                    |
+| M4           | Bug tracking + workflow status + riwayat                                                                                      | Selesai (`v0.5.0`)                                    |
+| M5           | Pipeline evidence multi-file (scan, optimasi, storage privat)                                                                 | Selesai (`v0.6.0`)                                    |
+| M6           | Import XLSX/CSV/JSON (legacy & AI)                                                                                            | Selesai (`v0.7.0`)                                    |
+| M7           | Laporan, hardening, deployment VPS                                                                                            | Selesai, berjalan di VPS (`v0.8.x`)                   |
+| v1 1-4       | Konsol admin, pemulihan akun, tema, alat data + impor Karirhub                                                                | Selesai (`v0.9.0`-`v0.12.x`)                          |
+| Workshop     | Selalu login, fase publik, kartu meja, Mode Mudah, papan, panduan                                                             | Selesai (`v0.12.3`-`v0.13.0`, ADR 0015-0016)          |
+| Overhaul     | Tampilan baru, peran tiga tingkat, anggota meja, susunan seperti Drive, UAT, Bug Reporting                                    | Selesai (`v0.14.0`-`v1.0.0`, ADR 0017-0020)           |
+| v1.x         | Hasil tanpa UAT, Unduh / Impor, hapus data pribadi, alat acara UAT, aksesibilitas, tautan pendek, bukti wajib, ubah dan hapus | Selesai (`v1.1.0`-`v1.9.0`, `v1.12.2`, ADR 0021-0028) |
+| Pengembangan | Bagian Pengembangan dari workbook progres (diluruskan di v1.11.0), Panduan bergambar, Memakai AI                              | Selesai (`v1.10.0`, ADR 0029)                         |
+| Fitur        | Pengembangan memakai Fitur yang sama dengan Fase, impor ditahan dulu, Progres Pengembangan di Beranda publik                  | Selesai (`v1.11.0`, ADR 0030)                         |
+| Menu         | Fase di dalam Pengembangan, Panduan bisa dibuka langsung                                                                      | Selesai (`v1.12.0`, `v1.12.1`, ADR 0031)              |

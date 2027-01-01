@@ -10,6 +10,7 @@ import { createPool } from '../../src/db/pool.js'
 import { execute, insertedId } from '../../src/db/tx.js'
 import { createFileService } from '../../src/files/pipeline.js'
 import type { Scanner } from '../../src/files/scanner.js'
+import type { ErrorLogger } from '../../src/lib/errors.js'
 import { TEST_DATABASE } from './global-setup.js'
 import { uiPng } from './fixtures.js'
 
@@ -40,9 +41,12 @@ export function testConfig(): AppConfig {
 
 /**
  * Real app + pool. Evidence goes to a throwaway temp folder per harness; `scanner`
- * replaces the antivirus step (e.g. to simulate a scan failure).
+ * replaces the antivirus step (e.g. to simulate a scan failure); `logError` receives the
+ * unexpected errors the app would log (silent by default).
  */
-export function createHarness(options: { scanner?: Scanner; importWaitMs?: number } = {}) {
+export function createHarness(
+  options: { scanner?: Scanner; importWaitMs?: number; logError?: ErrorLogger } = {},
+) {
   mkdirSync(TEST_STORAGE, { recursive: true })
   const config = { ...testConfig(), storageDir: mkdtempSync(join(TEST_STORAGE, 'run-')) }
   const pool: Pool = createPool(config.db!)
@@ -51,7 +55,7 @@ export function createHarness(options: { scanner?: Scanner; importWaitMs?: numbe
     config,
     pool,
     files,
-    logError: () => undefined,
+    logError: options.logError ?? (() => undefined),
     importWaitMs: options.importWaitMs,
   })
   return { config, pool, app, files }

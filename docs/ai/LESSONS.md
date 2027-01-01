@@ -234,3 +234,15 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   terkena, bukan hanya dengan `curl`.
   _Browsers keep a 301 until their cache is cleared, so a server fix does not reach them; recover in
   the app, and check redirect fixes in an affected browser, not only with curl._
+- **Kaskade yang mengosongkan kolom saat induknya sedang dihapus (v1.12.2, 2027-01-01):**
+  `DELETE FROM projects` menghapus Fitur lewat kaskade, lalu ON DELETE SET NULL mengosongkan
+  `test_suites.module_id`. InnoDB memasukkan ulang entri indeks `(project_id, module_id)`,
+  memeriksa `fk_suites_project` terhadap baris proyek yang sudah ditandai terhapus, lalu menolak
+  seluruh penghapusan dengan errno 1452 ("Cannot add or update a child row"). Tes penghapusan
+  lolos karena datanya tidak punya baris seperti itu; data live dari impor lama punya. Hapus tabel
+  anak satu per satu sebelum baris induknya, dan uji penghapusan dengan proyek yang berisi setiap
+  jenis baris, termasuk baris buatan fitur lama.
+  _A cascade from a row being deleted ran ON DELETE SET NULL on a child, re-inserted its composite
+  index entry and failed the check against the half-deleted parent (errno 1452). Empty child tables
+  before the parent row, and test deletes with a project that holds every kind of row, old
+  features included._

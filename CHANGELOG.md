@@ -2,6 +2,15 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.12.2] - 2027-01-01
+
+Perbaikan Hapus Proyek. Tidak ada migration.
+
+### Diperbaiki
+
+- **Hapus Proyek** kini berhasil untuk proyek yang punya kelompok skenario yang terhubung ke Fitur, misalnya hasil impor Excel versi awal. Sebelumnya penghapusan berhenti dengan pesan "Terjadi kesalahan. Silakan coba lagi.", dan proyeknya tetap utuh tanpa ada data yang hilang. Penyebabnya urutan di database: saat proyek sedang dihapus, database mengosongkan kolom Fitur di kelompok skenario, memeriksa kelompok itu terhadap proyeknya yang sedang dihapus, lalu menolak seluruh penghapusan. Kini kelompok skenario, kartu meja beserta anggotanya, Fitur, dan Fase dihapus lebih dulu, baru proyeknya.
+- Untuk developer: `removeProject` (`apps/api/src/removal/project.ts`) kini mengosongkan `workshop_table_members`, `workshop_tables`, `test_suites`, `modules`, dan `test_cycles` proyek sebelum `DELETE FROM projects`. Bila baris proyek sedang dihapus, kaskade `modules` menjalankan ON DELETE SET NULL pada `test_suites.module_id` dan memasukkan ulang entri indeks `ix_suites_project_module (project_id, module_id)`. InnoDB lalu memeriksa `fk_suites_project` terhadap baris proyek yang sudah ditandai terhapus dan gagal dengan errno 1452 (`ER_NO_REFERENCED_ROW_2`). Tes baru `project-delete.integration.test.ts` mengisi dua proyek dengan setiap jenis baris, menghapus satu, lalu memeriksa setiap tabel yang punya kolom `project_id`: proyek yang dihapus tidak menyisakan baris, dan proyek lain tidak berubah. `createHarness` menerima `logError` supaya tes bisa menangkap galat tak terduga.
+
 ## [1.12.1] - 2027-01-01
 
 Perbaikan untuk Semua Fitur, Panduan, dan impor berkas besar. Tidak ada migration.

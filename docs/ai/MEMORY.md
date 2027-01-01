@@ -6,23 +6,24 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.1 dirilis; live setelah `./update.sh`)._
+_Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.2 dirilis; live setelah `./update.sh`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.12.1 (baris Semua Fitur bisa diklik, Panduan pulih sendiri di browser
-  yang masih menyimpan pengalihan lama, impor besar selesai di latar belakang, impor ulang tanpa
-  gambar ganda), dirilis 2027-01-01 di `develop` dan `main`, di atas v1.12.0 (Fase di dalam
+- **Versi / Version:** v1.12.2 (Hapus Proyek berhasil untuk proyek yang punya kelompok skenario
+  terhubung ke Fitur), dirilis 2027-01-01 di `develop` dan `main`, di atas v1.12.1 (baris Semua
+  Fitur bisa diklik, Panduan pulih sendiri di browser yang masih menyimpan pengalihan lama, impor
+  besar selesai di latar belakang, impor ulang tanpa gambar ganda), v1.12.0 (Fase di dalam
   Pengembangan di menu kiri, ADR 0031; Panduan yang dibuka langsung tidak lagi dialihkan Apache)
   dan v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
   `0023_development_features.sql` menambah `dev_items.module_id` dan `modules.dev_public` lalu
-  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.0 dengan migrasi `0023` (2026-12-31);
-  v1.12.1 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat health. Deploy
-  kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
-  migrasinya lolos.
-  _v1.12.1 is released; the live site runs v1.12.0 with migration 0023 until the next update.sh._
+  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.1 dengan migrasi `0023` (health
+  2027-01-01); v1.12.2 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat
+  health. Deploy kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang
+  jalan berarti migrasinya lolos.
+  _v1.12.2 is released; the live site runs v1.12.1 with migration 0023 until the next update.sh._
 - **Pengembangan / Development (ADR 0030 dan 0031, menggantikan sebagian ADR 0029):** Fitur
   (`modules`) dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
   `dev_items.module_id` (FK CASCADE); Phase hanya label dan saringan `?fase=` di Semua Fitur
@@ -67,7 +68,12 @@ _Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.1 dirilis; live setelah `
   "Deleting" di `mock-data-source.ts`. Web: `components/phase/Delete*Button`,
   `components/development/DeleteDev*Button`, `FeatureFormDialog`, `components/bugs/CommentItem`,
   `components/admin/AccountActions`, `ProjectActions`. Fitur tanpa skenario dan folder tampil di Belum Masuk Fase (`phaseTree`).
-  _Deletes live in apps/api/src/removal; every delete dialog explains its effect first._
+  Hapus Proyek (`removal/project.ts`) mengosongkan tabel anaknya satu per satu, termasuk kelompok
+  skenario, kartu meja, Fitur, dan Fase, sebelum `DELETE FROM projects`; kaskade dari baris proyek
+  yang sedang dihapus ditolak MariaDB (v1.12.2, `LESSONS.md`).
+  `test/project-delete.integration.test.ts` memeriksa setiap tabel yang punya kolom `project_id`.
+  _Deletes live in apps/api/src/removal; every delete dialog explains its effect first. Deleting a
+  project empties its child tables in a fixed order before the project row (v1.12.2)._
 - **Bukti wajib / Required evidence (ADR 0027):** aturan di skema bersama (`EVIDENCE_REQUIRED`):
   `executionCreateSchema` (FAILED), `defectCreateSchema`, `workshopResultSchema`,
   `workshopBugSchema`, `publicBugReportSchema.files`. Impor memakai `executionRecordSchema` dan
@@ -144,6 +150,9 @@ _Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.1 dirilis; live setelah `
 - **Hapus dan impor ulang Karirhub / Karirhub reset (2026-12-31):** berkas siap impor dan
   langkahnya ada di luar repo, di `references/Siap Impor/` (dibuat `references/Skrip Siap
 Impor/build_import.py`, karena berisi data asli). Ringkasan untuk developer:
-  `docs/deploy/import-karirhub.md`. Menunggu Pemilik menjalankannya setelah `./update.sh`.
+  `docs/deploy/import-karirhub.md`. Percobaan pertama di v1.12.1 (2027-01-01) berhenti di Hapus
+  Proyek karena kelompok skenario dari impor Excel versi awal; penghapusannya dibatalkan seluruhnya,
+  jadi data live tetap utuh. Menunggu Pemilik menjalankannya lagi setelah `./update.sh` ke v1.12.2.
   _The ready-to-import files and steps live outside the repo (real data); the developer summary is
-  docs/deploy/import-karirhub.md; the owner runs it after updating the server._
+  docs/deploy/import-karirhub.md. The first try on v1.12.1 stopped at the project delete (old
+  scenario groups) and rolled back; the owner runs it again after updating to v1.12.2._

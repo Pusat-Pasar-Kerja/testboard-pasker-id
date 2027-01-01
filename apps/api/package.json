@@ -1,6 +1,6 @@
 {
   "name": "@testboard/api",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "private": true,
   "description": "TestBoard Pasker ID backend API (Hono + Node.js)",
   "type": "module",

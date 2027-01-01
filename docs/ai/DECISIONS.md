@@ -498,3 +498,18 @@ and trying again could record pictures twice._
   again, and a new picture on an unchanged scenario row never arrived; files are now known by the
   SHA-256 of their bytes, so existing ones are not stored again and new ones always arrive. A
   second dry run shows 903 scenarios and 82 problems unchanged, with no new pictures._
+
+## Hapus Proyek dengan Data Lama / Deleting a Project with Old Data (2027-01-01, v1.12.2)
+
+Hapus Proyek Karirhub di live berhenti dengan "Terjadi kesalahan. Silakan coba lagi.". Database
+membatalkan seluruh penghapusannya, jadi data live tetap utuh.
+_Deleting the live Karirhub stopped with the generic error; the database rolled the whole deletion
+back, so the live data is intact._
+
+- **Rilis kecil v1.12.2 tanpa bertanya dulu (2027-01-01, dilaporkan):** perbaikan kecil yang tidak
+  mengubah makna (AGENTS.md bagian 2) dan menghalangi reset yang sudah disetujui Pemilik. Kartu
+  meja beserta anggotanya, kelompok skenario, Fitur, dan Fase kini dihapus lebih dulu, baru baris
+  proyeknya. Isi yang ikut terhapus tetap sama seperti sebelumnya · developer.
+  _A small fix that keeps the meaning and blocked the approved reset, released directly and
+  reported; the child tables now go before the project row, and what a project delete removes is
+  unchanged._

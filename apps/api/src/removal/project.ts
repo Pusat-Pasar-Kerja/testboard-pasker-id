@@ -12,6 +12,12 @@ import type { AppEnv } from '../types.js'
  * problem and file in it. The code is typed again first. Rows go in an order the database's
  * safety rules accept (results before their scenarios, links before their files); the stored
  * files are removed from the disk once the deletion has committed (`purgeStoredFiles`).
+ *
+ * Every table that points at a feature, a Fase or a table card is emptied here, before the
+ * project row. Left to the cascade of `DELETE FROM projects`, MariaDB would first empty the
+ * feature column of a scenario group (ON DELETE SET NULL), check that group against its project,
+ * find the project half deleted and refuse the whole deletion (errno 1452). The scenario groups
+ * of the first Excel import did exactly that on the live Karirhub (v1.12.2).
  */
 export async function removeProject(
   conn: PoolConnection,
@@ -77,6 +83,14 @@ export async function removeProject(
   await execute(conn, 'UPDATE test_cases SET merged_into_id = NULL WHERE project_id = ?', p)
   await execute(conn, 'DELETE FROM test_cases WHERE project_id = ?', p)
   await execute(conn, 'DELETE FROM test_runs WHERE project_id = ?', p)
+  // The groups and their people go before the table cards' accounts they belong to.
+  await execute(
+    conn,
+    `DELETE m FROM workshop_table_members m JOIN workshop_tables t ON t.id = m.table_id
+      WHERE t.project_id = ?`,
+    p,
+  )
+  await execute(conn, 'DELETE FROM workshop_tables WHERE project_id = ?', p)
   // Table cards are accounts of their own; they go with their groups.
   if (groups.length > 0) {
     await execute(
@@ -86,6 +100,10 @@ export async function removeProject(
     )
   }
   await execute(conn, 'DELETE FROM file_objects WHERE project_id = ?', p)
+  // Scenario groups, then features and Fase, while the project row still stands (see above).
+  await execute(conn, 'DELETE FROM test_suites WHERE project_id = ?', p)
+  await execute(conn, 'DELETE FROM modules WHERE project_id = ?', p)
+  await execute(conn, 'DELETE FROM test_cycles WHERE project_id = ?', p)
   await execute(conn, 'DELETE FROM projects WHERE id = ?', p)
   await writeAudit(conn, c, {
     projectId: null,

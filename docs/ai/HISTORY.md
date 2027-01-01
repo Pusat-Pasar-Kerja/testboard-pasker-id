@@ -228,3 +228,30 @@ CHANGELOG.md; history before v1.0.0 in short._
   setelah `./update.sh` v1.12.1.
   _UX and the background import were delegated and reported; the data choices are the owner's,
   who runs the reset on live after updating to v1.12.1._
+
+## v1.12.2 - 2027-01-01
+
+- **Permintaan / Request:** setelah `./update.sh` ke v1.12.1, Pemilik menekan Hapus Proyek untuk
+  Karirhub: "Masa waktu hapus proyek munculnya ini [Terjadi kesalahan. Silakan coba lagi.]".
+  Halaman publik menunjukkan proyeknya masih utuh (78 masalah, UAT Fase 1), jadi penghapusannya
+  dibatalkan seluruhnya oleh database, bukan terpotong di tengah.
+  _Deleting the live Karirhub project failed with the generic error; the public pages showed the
+  project intact, so the database rolled the whole deletion back._
+- **Perubahan / Change:** tes sementara yang mengisi satu proyek dengan setiap jenis baris
+  memunculkan galat yang sama di database lokal: errno 1452 pada `DELETE FROM projects`, dari
+  kelompok skenario (`test_suites`) yang terhubung ke Fitur. Kelompok seperti itu dibuat impor
+  Excel versi awal, sumber data Karirhub di live, dan tidak ada di uji coba impor v1.12.1.
+  `removeProject` kini menghapus anggota dan kartu meja, kelompok skenario, Fitur, dan Fase sebelum
+  baris proyek. Tes tetap `project-delete.integration.test.ts` mengisi dua proyek, menghapus satu,
+  lalu memeriksa setiap tabel yang punya `project_id`; dengan kode lama tes itu gagal dengan galat
+  yang sama.
+  _A test project holding every kind of row reproduced errno 1452 from scenario groups tied to a
+  feature, which only the early Excel import made; the deletion now empties those tables before
+  the project row, and the new test fails on the old code with the same error._
+- **Persetujuan / Approval:** perbaikan kecil tanpa mengubah makna, dirilis langsung sebagai
+  v1.12.2 dan dilaporkan, karena menghalangi reset Karirhub yang sudah disetujui.
+  _A small fix that keeps the meaning, released directly and reported, since it blocked the
+  approved Karirhub reset._
+- **Catatan / Notes:** tanpa migrasi. Pemilik menjalankan `./update.sh` lagi, lalu melanjutkan
+  dari Langkah 2 (Hapus Proyek); backup Langkah 1 yang sudah dibuat tetap berlaku.
+  _No migration; the owner updates again and carries on from step 2._

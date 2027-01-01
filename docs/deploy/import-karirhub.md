@@ -8,12 +8,15 @@ Keempat berkas dibuat dari workbook asli di komputer Pemilik dan tidak pernah ma
 langkah untuk Pemilik ada di folder yang sama, `0 Baca Dulu - Langkah Hapus dan Impor.txt`.
 
 Urutan ini sudah dicoba lengkap dengan database lokal sementara (1 Januari 2027): semua berkas
-masuk tanpa baris bermasalah, dan Hapus Proyek sesudahnya berhasil.
+masuk tanpa baris bermasalah, dan Hapus Proyek sesudahnya berhasil. Proyek uji coba itu belum punya
+kelompok skenario dari impor Excel versi awal, sedangkan Karirhub di live punya. Hapus Proyek untuk
+proyek seperti itu baru berhasil sejak v1.12.2.
 
 ## 0. Sebelum mulai
 
-1. Server sudah v1.12.1 atau lebih baru (`./update.sh`). Sejak versi ini, Terapkan yang lebih dari
-   20 detik dilanjutkan di server, jadi tidak terpotong batas waktu server di depan Apache.
+1. Server sudah v1.12.2 atau lebih baru (`./update.sh`). Sejak v1.12.1, Terapkan yang lebih dari
+   20 detik dilanjutkan di server, jadi tidak terpotong batas waktu server di depan Apache. Sejak
+   v1.12.2, Hapus Proyek berhasil untuk proyek yang punya kelompok skenario terhubung ke Fitur.
 2. Masuk sebagai Super Admin. Catat Kode Proyek, Nama Proyek, anggota beserta perannya, dan sakelar
    publik yang menyala, karena semuanya ikut terhapus.
 3. Backup di VPS:
@@ -24,7 +27,11 @@ masuk tanpa baris bermasalah, dan Hapus Proyek sesudahnya berhasil.
 
 1. **Beranda Proyek > Hapus Proyek**, ketik Kode Proyek, lalu **Hapus Proyek**. Ikut terhapus:
    Fase, Fitur, skenario, UAT, hasil uji, masalah, anggota, berkas bukti, tautan pendek, kartu meja,
-   dan pengaturan proyek. Akun pengguna tetap ada, kecuali akun meja UAT.
+   dan pengaturan proyek. Akun pengguna tetap ada, kecuali akun meja UAT. Bila yang muncul "Terjadi
+   kesalahan. Silakan coba lagi.", muat ulang Semua Proyek. Bila proyeknya sudah tidak ada,
+   penghapusannya selesai. Bila masih ada, penghapusannya dibatalkan seluruhnya dan tidak ada data
+   yang hilang; berhenti di sini. Sebab galatnya tercatat di log API server
+   (`/home/testboard/testboard-data/logs/api.log`, baris `unhandled error`).
 2. **Semua Proyek > Buat Proyek** dengan kode dan nama yang sama, lalu **Anggota > Tambah Anggota**
    untuk setiap anggota.
 
