@@ -1,21 +1,27 @@
-import type { SuiteDto } from '@testboard/shared'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { BulkCreateResult, SuiteDto } from '@testboard/shared'
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BulkAddPanel } from '../components/bulk/BulkAddPanel'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FormAlert, SelectField, TextField } from '../components/ui/Form'
 import { FormDialog } from '../components/ui/FormDialog'
+import { ManyTabs, type AddMode } from '../components/ui/ManyTabs'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan } from '../hooks/permissions'
 import { useModules, useSuites } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
 import type { TFunction } from 'i18next'
 import { apiErrorText } from '../lib/api-errors'
+import { bulkAddText } from '../lib/bulk-report'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 import { TeamTabs } from './MembersPage'
@@ -48,6 +54,13 @@ const toInput = (form: SuiteForm) => ({
   reference_document: form.reference_document.trim() || null,
   reference_version: form.reference_version.trim() || null,
 })
+
+/** After a group changes or goes: the list, and the scenarios that show their group. */
+const refreshSuites = (queryClient: QueryClient, code: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['suites', code] }),
+    queryClient.invalidateQueries({ queryKey: ['test-cases', code] }),
+  ])
 
 /** The fields of a scenario group, for adding one and for editing one. */
 function SuiteFields({
@@ -109,11 +122,7 @@ function SuiteActions({ code, suite }: { code: string; suite: SuiteDto }) {
   const [deleting, setDeleting] = useState(false)
   const [form, setForm] = useState<SuiteForm>(EMPTY_SUITE)
   const [nameError, setNameError] = useState<string>()
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['suites', code] }),
-      queryClient.invalidateQueries({ queryKey: ['test-cases', code] }),
-    ])
+  const refresh = () => refreshSuites(queryClient, code)
   const save = useMutation({
     mutationFn: () => ds.updateSuite(code, suite.id, toInput(form)),
     onSuccess: async (saved) => {
@@ -200,6 +209,17 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
   const queryClient = useQueryClient()
   const suites = useSuites(code)
   const [form, setForm] = useState<SuiteForm>(EMPTY_SUITE)
+  // Add one group, or many at once from rows copied out of Excel or the template (ADR 0032).
+  const [mode, setMode] = useState<AddMode>('one')
+  const [manyBusy, setManyBusy] = useState(false)
+  const list = suites.data ?? []
+  // Ticking is for the roles that may delete groups (the same permission as adding them).
+  const picked = useRowSelection<SuiteDto>(
+    list,
+    (suite) => suite.id,
+    { row: (suite) => t('bulk.selectRow', { code: suite.name }), all: t('bulk.selectAll') },
+    code,
+  )
 
   const create = useMutation({
     mutationFn: () => ds.createSuite(code, toInput(form)),
@@ -210,17 +230,45 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
     },
   })
 
+  // The same report as the Add dialogs (FormDialog); the new groups show in the list above, and
+  // the panel starts empty again, so nothing can be added twice.
+  const addedMany = (result: BulkCreateResult) => {
+    toast.show(bulkAddText(t, result))
+    setMode('one')
+    void queryClient.invalidateQueries({ queryKey: ['suites', code] })
+  }
+
   return (
     <Section title={t('pages.projectSettings.suites')}>
       {suites.isPending && <LoadingState rows={3} />}
       {suites.isError && <ErrorState error={suites.error} onRetry={() => void suites.refetch()} />}
-      {suites.isSuccess && suites.data.length === 0 && (
+      {/* Outside the list, so the report stays when the last group is deleted. */}
+      {manage && (
+        <BulkTools
+          noun="suites"
+          ids={picked.ids}
+          onClear={picked.clear}
+          onChanged={() => refreshSuites(queryClient, code)}
+          remove={{ run: (ids, dryRun) => ds.bulkDelete(code, 'suites', { ids, dry_run: dryRun }) }}
+        />
+      )}
+      {suites.isSuccess && list.length === 0 && (
         <EmptyState description={t('pages.projectSettings.noSuites')} />
       )}
-      {suites.isSuccess && suites.data.length > 0 && (
+      {suites.isSuccess && list.length > 0 && manage && (
+        <SelectAllRow selection={picked.selection} />
+      )}
+      {suites.isSuccess && list.length > 0 && (
         <ul className="divide-y divide-line">
-          {suites.data.map((s) => (
+          {list.map((s) => (
             <li key={s.id} className="flex items-center gap-3 py-2 text-sm">
+              {manage && (
+                <SelectBox
+                  checked={picked.selection.isSelected(s)}
+                  onChange={() => picked.selection.onToggle(s)}
+                  label={t('bulk.selectRow', { code: s.name })}
+                />
+              )}
               <span className="min-w-0 flex-1">
                 <span className="font-medium">{s.name}</span>
                 {s.module && (
@@ -242,28 +290,48 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
         </ul>
       )}
       {manage && (
-        <form
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault()
-            if (form.name.trim()) create.mutate()
-          }}
-          className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2"
-        >
-          <SuiteFields code={code} form={form} onChange={setForm} />
-          <div className="sm:col-span-2">
-            <FormAlert message={create.isError ? apiMessage(t, create.error) : null} />
-          </div>
-          <div className="sm:col-span-2 sm:flex sm:justify-end">
-            <Button
-              type="submit"
-              icon={Plus}
-              loading={create.isPending}
-              className="w-full sm:w-auto"
-            >
-              {t('pages.projectSettings.addSuite')}
-            </Button>
-          </div>
-        </form>
+        <div className="mt-5 space-y-4 border-t border-line pt-5">
+          {/* The same two tabs as the Add dialogs, for the form under the list. */}
+          <ManyTabs
+            mode={mode}
+            onChange={setMode}
+            disabled={manyBusy || create.isPending}
+            label={t('pages.projectSettings.addSuite')}
+          >
+            {mode === 'many' ? (
+              <BulkAddPanel
+                list="suites"
+                run={(rows, dryRun) => ds.bulkCreate(code, 'suites', { rows, dry_run: dryRun })}
+                onDone={addedMany}
+                onCancel={() => setMode('one')}
+                onBusy={setManyBusy}
+              />
+            ) : (
+              <form
+                onSubmit={(event: FormEvent) => {
+                  event.preventDefault()
+                  if (form.name.trim()) create.mutate()
+                }}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+              >
+                <SuiteFields code={code} form={form} onChange={setForm} />
+                <div className="sm:col-span-2">
+                  <FormAlert message={create.isError ? apiMessage(t, create.error) : null} />
+                </div>
+                <div className="sm:col-span-2 sm:flex sm:justify-end">
+                  <Button
+                    type="submit"
+                    icon={Plus}
+                    loading={create.isPending}
+                    className="w-full sm:w-auto"
+                  >
+                    {t('pages.projectSettings.addSuite')}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </ManyTabs>
+        </div>
       )}
     </Section>
   )

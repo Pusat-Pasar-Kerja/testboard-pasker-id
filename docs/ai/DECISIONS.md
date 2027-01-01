@@ -513,3 +513,98 @@ back, so the live data is intact._
   _A small fix that keeps the meaning and blocked the approved reset, released directly and
   reported; the child tables now go before the project row, and what a project delete removes is
   unchanged._
+
+## Data Karirhub Tanpa Kembar / Karirhub Data Without Duplicates (2027-01-01)
+
+Setelah menghapus proyek di live, Pemilik menilai berkas siap impor yang pertama belum bersih:
+"COBA DIBERSIHIN DULU DATANYA SAMPE TUNTAS! GAK ADA DUPLICATE!". Setiap Fitur harus berisi
+skenario, dan Bug Reporting "berdiri sendiri tetapi bisa saja dikaitkan dengan fase dan/atau
+fitur/modul". Pemilik juga meminta folder proyek dirapikan.
+_After deleting the live project, the owner found the first ready files not clean enough: no
+duplicates at all, scenarios inside every feature, and problems that stand alone but may link to a
+phase or feature. The owner also asked for a tidy project folder._
+
+- **Masalah kembar:** "Gabungkan Jadi Satu (Disarankan)". Kode yang lebih lama dipakai, kedua isi
+  laporan disimpan menurut urutan tanggal, semua foto disimpan, status mengikuti laporan terakhir,
+  dan tingkat dampak serta prioritas diambil yang lebih tinggi. Pasangannya ADU-KH-001 + 033,
+  002 + 037, 003 + 034, 042 + 053, 047 + 048, 051 + 054, serta BUG-UAT-INV-KL-045 + 047 dan
+  048 + 049. Jumlahnya turun dari 82 menjadi 74 masalah · Pemilik.
+  _Twin problems are merged: the older code stays, both reports are kept in date order with every
+  picture, the status follows the latest report, and the higher impact and priority win; 82
+  problems become 74._
+- **Aduan pengguna:** "Berdiri Sendiri, Fitur Bila Jelas (Disarankan)". Aduan dan usulan tidak
+  diberi Fase. Hanya empat yang dikaitkan ke Fitur karena namanya jelas sama: ADU-KH-011 dan 013
+  ke KH-DEV-001, ADU-KH-039 ke KH-DEV-002, dan ADU-KH-040 ke KH-DEV-008 (Role Admin). Temuan gagal
+  UAT tetap di Fase 1 bersama Fiturnya · Pemilik.
+  _Complaints stand alone without a phase; only four link to a feature whose name is plainly the
+  same; failed UAT findings stay in Phase 1 with their feature._
+- **Fitur tanpa skenario:** "Biarkan Kosong Dulu (Disarankan)". Sebelas Fitur yang tidak punya
+  skenario di sumber mana pun tetap masuk ke Fase-nya dengan 0 skenario; tidak ada skenario yang
+  dikarang · Pemilik.
+  _Eleven features with no scenarios in any source join their phase empty; nothing is invented._
+- **Susunan folder:** "Susunan Baru Lengkap (Disarankan)". Repo pindah ke `Aplikasi/`; data tim ke
+  `Data Karirhub/` (`1 Sumber dari Tim`, `2 Ekspor Live 1 Januari 2027`, `3 Siap Impor`, `Skrip`);
+  rancangan awal dan pratinjau lama ke `Arsip/`. Spesifikasi yang isinya sama persis disimpan satu
+  saja; tidak ada berkas lain yang dihapus (ADR 0001) · Pemilik.
+  _The repo moves to Aplikasi/, the team's data to Data Karirhub/, the early design and old
+  previews to Arsip/; only a byte-identical copy of the specification was removed._
+- **Rincian dari developer (dilaporkan):** satu baris progres per Fitur. Yang dipakai baris yang
+  diperbarui terakhir (KH-DEV-007 dan KH-DEV-008, 24 September 2026), sedangkan KH-DEV-005 dan
+  KH-DEV-006 (6 Juli 2026) dilepas, jadi kode Fitur Calendar Holiday Services menjadi KH-DEV-007
+  dan Role Admin menjadi KH-DEV-008. Judul 248 skenario KH-DEV-009 diberi awalan "Lapor Loker:"
+  atau "Lapor Perusahaan:", karena kedua formulir punya 61 pasang judul yang sama. Titik di akhir
+  123 judul dihapus. Sepuluh judul yang diawali nama kolom sistem (misalnya
+  `monthly_approved_quota`) tetap berhuruf kecil, karena itu nama teknis. Aktor dan Kategori
+  sudah seragam. Prioritas yang kosong di laporan kedua tidak dihitung sebagai penilaian. Foto
+  yang isinya sama persis di dua laporan disimpan sekali (81 menjadi 78 berkas, 73 foto berbeda,
+  tidak ada yang hilang). Aduan tentang usulan kini "Diusulkan", bukan "Diadukan" · developer.
+  _One progress row per feature, the latest kept, so Calendar becomes KH-DEV-007 and Role Admin
+  KH-DEV-008; the Lapor Loker and Lapor Perusahaan titles get a prefix (61 same-title pairs);
+  final periods go; titles that start with a field name stay lower case; a blank priority is not
+  an assessment; identical pictures in merged reports are kept once, none lost._
+
+## Aksi Massal di Setiap Daftar / Bulk Actions on Every List (2027-01-01)
+
+Pemilik bertanya kenapa website belum punya sistem bulk untuk CRUD dan memintanya di semua daftar.
+Dari 18 daftar, hanya Bug Reporting, Skenario Uji, dan Skenario di dalam UAT yang punya kotak
+centang, dan belum ada Hapus Sekaligus di daftar mana pun. Putaran Fitur dengan pratinjau layar:
+_The owner asked why the site had no bulk CRUD and wanted it on every list. Of 18 lists only Bug
+Reporting, the scenario list and the scenarios inside a UAT had checkboxes, and none could delete
+many at once. Feature round with screen previews:_
+
+- **Bentuk:** "Kotak Centang Selalu Tampil (Disarankan)". Bilah seperti Bug Reporting dipasang di
+  setiap daftar: jumlah terpilih, Ubah Sekaligus, Hapus Sekaligus, Batal Pilih, dan Pilih Semua
+  Hasil Saringan. Di HP bilahnya menempel di bawah layar (mind bank `mutu.md` bagian 12) · Pemilik.
+  _Always-visible checkboxes and the Bug Reporting bar on every list, pinned to the bottom on
+  phones._
+- **Hapus Sekaligus:** "Sama dengan Hapus Satu per Satu (Disarankan)". Setiap item mengikuti aturan
+  tombol Hapus-nya sendiri (ADR 0028): yang sudah diuji diarsipkan beserta buktinya, isi Fase
+  dipindah ke Fase tujuan yang dipilih di dialog. Dialog menyebut jumlah dan akibatnya lebih dulu;
+  item yang tidak bisa dihapus dilewati dan disebut alasannya. Untuk Proyek dan Akun, Super Admin
+  mengetik jumlahnya dulu · Pemilik.
+  _Each item follows its own delete rules; the dialog names the count and consequences first;
+  refused items are skipped with the reason; projects and accounts need the count typed._
+- **Tambah Sekaligus:** "Tempel atau Impor, dengan Pratinjau (Disarankan)". Anggota Proyek, Fase,
+  UAT, Proyek, dan Kelompok Skenario bisa ditambah banyak sekaligus: tempel baris dari Excel atau
+  unggah templat, lalu periksa pratinjau sebelum ditambahkan. Daftar lain sudah punya impor atau
+  Buat Banyak · Pemilik.
+  _Members, phases, UATs, projects and scenario groups gain paste-from-Excel or template import
+  with a preview; the other lists already had an import or a create-many form._
+- **Detail yang diputuskan developer (diserahkan Pemilik, dilaporkan di v1.13.0):**
+  _Developer details (delegated by the owner, reported with v1.13.0): verbs follow the single
+  buttons (Remove, Discard, Delete); changes that cut access ask first; the signed-in account is
+  skipped when a selection would switch it off or change its role, enforced by the server and the
+  demo; members have no bulk edit (one task each); a UAT added without feature codes gets every
+  feature folder of its phase._
+  - Kata kerja mengikuti tombol satu per satu: Keluarkan Sekaligus untuk Anggota Proyek, Peserta
+    UAT, Skenario di UAT, dan Folder Fitur di Fase (tidak ada yang hilang, dialognya tidak menyebut
+    "tidak bisa dikembalikan"); Buang Sekaligus untuk Laporan Publik; Hapus Sekaligus di daftar
+    lain.
+  - Perubahan yang memutus akses ditanyakan dulu dengan kata-kata dialog satu per satu: arsipkan
+    proyek, nonaktifkan akun, ganti peran di situs, serta nonaktifkan atau aktifkan lagi kartu meja.
+  - Akun Super Admin yang sedang dipakai dilewati bila pilihan akan menonaktifkan akun atau
+    mengganti perannya, seperti saat menghapus; aturannya di server dan mode demo, bukan hanya di
+    halaman.
+  - Anggota Proyek tidak punya Ubah Sekaligus: setiap anggota punya satu tugas (ADR 0019).
+  - UAT yang ditambahkan tanpa Kode Fitur mendapat semua folder Fitur di Fase-nya, termasuk Fitur
+    yang hanya punya skenario di Fase itu.

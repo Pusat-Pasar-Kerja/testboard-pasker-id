@@ -1,35 +1,66 @@
-import type { PhaseDto } from '@testboard/shared'
+import { CYCLE_STATUSES, type PhaseDto } from '@testboard/shared'
+import { useQueryClient } from '@tanstack/react-query'
 import { FileUp, Folder, FolderInput, ListChecks, Plus, FlaskConical } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { PhaseFormDialog } from '../components/phase/PhaseFormDialog'
 import { CycleStatusBadge } from '../components/status/StatusBadges'
 import { Button, ButtonLink } from '../components/ui/Button'
+import { SelectField } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
-import { usePhaseTree } from '../hooks/structure-queries'
+import { invalidateStructure, usePhaseTree } from '../hooks/structure-queries'
+import { useRowSelection } from '../hooks/use-row-selection'
+import { useDataSource } from '../services/use-data-source'
 import { formatDate, toLocale } from '../lib/format'
 import { hasPhaseContent, UNASSIGNED_PHASE } from '../lib/uat'
 import { NotFoundPage } from './NotFoundPage'
 
+type SavedPhase = PhaseDto & { id: string }
+const isSaved = (phase: PhaseDto): phase is SavedPhase => phase.id !== null
+const nameOf = (phase: PhaseDto) => phase.title ?? phase.cycle_code ?? ''
+
 /** One Fase as a folder card: name, status, period and what is inside. */
-function PhaseFolderCard({ code, phase }: { code: string; phase: PhaseDto }) {
+function PhaseFolderCard({
+  code,
+  phase,
+  select,
+}: {
+  code: string
+  phase: PhaseDto
+  /** The checkbox for bulk actions (ADR 0032); the folder of scenarios without a Fase has none. */
+  select?: { checked: boolean; onChange: () => void; label: string }
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const unassigned = phase.id === null
+  // Each date stays whole on one line; only the dash may break.
   const period =
-    phase.starts_on || phase.ends_on
-      ? `${phase.starts_on ? formatDate(phase.starts_on, locale) : '…'} – ${
-          phase.ends_on ? formatDate(phase.ends_on, locale) : '…'
-        }`
-      : null
+    phase.starts_on || phase.ends_on ? (
+      <>
+        <span className="whitespace-nowrap">
+          {phase.starts_on ? formatDate(phase.starts_on, locale) : '…'}
+        </span>{' '}
+        –{' '}
+        <span className="whitespace-nowrap">
+          {phase.ends_on ? formatDate(phase.ends_on, locale) : '…'}
+        </span>
+      </>
+    ) : null
   const ready = phase.features.reduce((sum, f) => sum + f.ready, 0)
   return (
     <li
       className={`relative flex flex-col gap-3 rounded-xl border p-5 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
-        unassigned ? 'border-dashed border-line-strong bg-canvas' : 'border-line bg-surface'
+        unassigned
+          ? 'border-dashed border-line-strong bg-canvas'
+          : select?.checked
+            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500'
+            : 'border-line bg-surface'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -58,7 +89,17 @@ function PhaseFolderCard({ code, phase }: { code: string; phase: PhaseDto }) {
             {unassigned && <p className="text-sm text-ink-muted">{t('phases.unassignedHint')}</p>}
           </div>
         </div>
-        {phase.status_code && <CycleStatusBadge status={phase.status_code} />}
+        {(phase.status_code || select) && (
+          <div className="flex shrink-0 items-start gap-2">
+            {phase.status_code && <CycleStatusBadge status={phase.status_code} />}
+            {/* Above the link that covers the card, so it can be ticked without opening it. */}
+            {select && (
+              <div className="relative z-10 -mt-2 -mr-2">
+                <SelectBox {...select} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
         <li className="inline-flex items-center gap-1.5">
@@ -91,9 +132,12 @@ function PhaseFolderCard({ code, phase }: { code: string; phase: PhaseDto }) {
 export function PhasesPage() {
   const { t } = useTranslation()
   const code = useProjectCode()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const can = useCan(code)
   const manager = can('run.write')
   const tree = usePhaseTree(code, manager)
+  const [moveTo, setMoveTo] = useState('')
   const [params, setParams] = useSearchParams()
   const creating = params.get('baru') === '1'
   const setCreating = (open: boolean) =>
@@ -107,9 +151,27 @@ export function PhasesPage() {
       { replace: true },
     )
 
-  if (!manager) return <NotFoundPage />
   const phases = tree.data?.phases ?? []
   const unassigned = tree.data?.unassigned
+  const picked = useRowSelection<SavedPhase>(
+    phases.filter(isSaved),
+    (phase) => phase.id,
+    { row: (phase) => t('bulk.selectRow', { code: nameOf(phase) }), all: t('bulk.selectAll') },
+    code,
+  )
+  // Where the contents of the deleted Fase go: a Fase that stays, or "Belum Masuk Fase".
+  const targets = [
+    ...phases
+      .filter(isSaved)
+      .filter((phase) => !picked.ids.includes(phase.id))
+      .map((phase) => ({ value: phase.id, label: nameOf(phase) })),
+    { value: 'none', label: t('bulk.deleteDialog.targetPhaseNone') },
+  ]
+  const target = targets.some((option) => option.value === moveTo)
+    ? moveTo
+    : (targets[0]?.value ?? 'none')
+
+  if (!manager) return <NotFoundPage />
 
   return (
     <>
@@ -144,13 +206,66 @@ export function PhasesPage() {
           }
         />
       )}
+      <BulkTools
+        noun="phases"
+        ids={picked.ids}
+        onClear={picked.clear}
+        onChanged={() => invalidateStructure(queryClient, code)}
+        edit={{
+          fields: [
+            {
+              key: 'status_code',
+              label: t('bulk.editFields.status'),
+              options: CYCLE_STATUSES.map((s) => ({
+                value: s,
+                label: t(`codes.cycleStatus.${s}`),
+              })),
+            },
+          ],
+          run: (ids, _field, value) =>
+            ds.bulkUpdate(code, 'phases', {
+              ids,
+              changes: { status_code: value as (typeof CYCLE_STATUSES)[number] },
+            }),
+        }}
+        remove={{
+          run: (ids, dryRun) =>
+            ds.bulkDelete(code, 'phases', { ids, dry_run: dryRun, options: { move_to: target } }),
+          choiceKey: target,
+          onOpen: () => setMoveTo(''),
+          choices: (
+            <SelectField
+              label={t('bulk.deleteDialog.targetPhase')}
+              required
+              hint={t('bulk.deleteDialog.targetPhaseHint')}
+              value={target}
+              onChange={(event) => setMoveTo(event.target.value)}
+              options={targets}
+            />
+          ),
+        }}
+      />
+      {tree.isSuccess && phases.length > 0 && <SelectAllRow selection={picked.selection} />}
       {tree.isSuccess && (phases.length > 0 || hasPhaseContent(unassigned)) && (
         <ul
           aria-label={t('phases.title')}
           className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
         >
           {phases.map((phase) => (
-            <PhaseFolderCard key={phase.id} code={code} phase={phase} />
+            <PhaseFolderCard
+              key={phase.id}
+              code={code}
+              phase={phase}
+              select={
+                isSaved(phase)
+                  ? {
+                      checked: picked.selection.isSelected(phase),
+                      onChange: () => picked.selection.onToggle(phase),
+                      label: t('bulk.selectRow', { code: nameOf(phase) }),
+                    }
+                  : undefined
+              }
+            />
           ))}
           {unassigned && hasPhaseContent(unassigned) && (
             <PhaseFolderCard code={code} phase={unassigned} />

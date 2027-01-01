@@ -14,6 +14,7 @@ import { useToast } from '../ui/toast-context'
 /**
  * Create a project (Super Admin; the creator becomes its Admin) or edit an existing one's
  * code, name and description. Render it only while open so the fields start fresh each time.
+ * Creating also offers Banyak Sekaligus: rows pasted or read from the template (ADR 0032).
  */
 export function ProjectFormDialog({
   project,
@@ -134,6 +135,19 @@ export function ProjectFormDialog({
       busy={save.isPending}
       onSubmit={submit}
       onCancel={onClose}
+      many={
+        project
+          ? undefined
+          : {
+              list: 'projects',
+              run: (rows, dryRun) => ds.adminBulkCreateProjects({ rows, dry_run: dryRun }),
+              // Many projects, so no project is opened afterwards; both lists show them.
+              onDone: () => {
+                onClose()
+                void refresh()
+              },
+            }
+      }
     >
       <TextField
         label={t('pages.adminProjects.code')}

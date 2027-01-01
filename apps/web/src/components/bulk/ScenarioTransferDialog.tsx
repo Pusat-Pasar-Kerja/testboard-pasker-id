@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { invalidateStructure } from '../../hooks/structure-queries'
 import { apiErrorText } from '../../lib/api-errors'
+import { inSteps, mergeUpdates } from '../../lib/bulk-steps'
 import { useDataSource } from '../../services/use-data-source'
 import { NO_PHASE, PhasePicker } from '../phase/PhasePicker'
 import { FormAlert } from '../ui/Form'
@@ -32,16 +33,22 @@ export function ScenarioTransferDialog({
   const [target, setTarget] = useState('')
   const [error, setError] = useState<string | null>(null)
   const send = useMutation({
+    // A selection larger than one request takes goes in steps.
     mutationFn: () =>
-      ds.bulkTestCases(
-        code,
-        mode === 'copy'
-          ? { action: 'copy_to_phase', case_ids: ids, cycle_id: target }
-          : {
-              action: 'move_to_phase',
-              case_ids: ids,
-              cycle_id: target === NO_PHASE ? null : target,
-            },
+      inSteps(
+        ids,
+        (part) =>
+          ds.bulkTestCases(
+            code,
+            mode === 'copy'
+              ? { action: 'copy_to_phase', case_ids: part, cycle_id: target }
+              : {
+                  action: 'move_to_phase',
+                  case_ids: part,
+                  cycle_id: target === NO_PHASE ? null : target,
+                },
+          ),
+        mergeUpdates,
       ),
     onSuccess: async (result) => {
       await invalidateStructure(queryClient, code)

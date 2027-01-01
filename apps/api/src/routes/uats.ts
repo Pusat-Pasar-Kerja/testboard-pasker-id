@@ -25,6 +25,7 @@ import type { Context } from 'hono'
 import { Hono } from 'hono'
 import type { Pool, PoolConnection } from 'mysql2/promise'
 import { randomBytes } from 'node:crypto'
+import type { z } from 'zod'
 import { requirePermission } from '../access/project-access.js'
 import { revokeUserSessions } from '../auth/sessions.js'
 import {
@@ -72,7 +73,13 @@ import {
 import { applyDefectStatus } from './defects-write.js'
 import { nextRunCode } from './runs-write.js'
 import { shortLinksFor } from '../links/short-links.js'
-import { deleteUatKeepingResults } from '../uat/delete.js'
+import { removeParticipant } from '../removal/participant.js'
+import { removeTable } from '../removal/table.js'
+import { removeUat } from '../removal/uat.js'
+
+export type UatCreateBody = z.output<typeof uatCreateSchema>
+export type ParticipantUpdateBody = z.output<typeof uatParticipantUpdateSchema>
+export type TableUpdateBody = z.output<typeof workshopTableUpdateSchema>
 
 const invalid = (field: string, message: string) =>
   new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [{ field, message }])
@@ -176,6 +183,225 @@ export async function insertGroup(
   return id
 }
 
+/** A new UAT in a Fase of the project, with the features it tests (ADR 0019). Returns its id. */
+export async function createUat(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  input: UatCreateBody,
+): Promise<string> {
+  const cycle = await selectOne<{ id: string }>(
+    conn,
+    'SELECT id FROM test_cycles WHERE id = ? AND project_id = ?',
+    [input.cycle_id, projectId],
+  )
+  if (!cycle) throw invalid('cycle_id', 'Cycle not found in this project')
+  const moduleIds = await assertModules(conn, projectId, input.module_ids)
+  const code = await nextRunCode(conn, projectId)
+  const result = await execute(
+    conn,
+    `INSERT INTO test_runs (project_id, cycle_id, run_code, name, starts_at, ends_at, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      projectId,
+      input.cycle_id,
+      code,
+      input.name,
+      input.starts_at ? new Date(input.starts_at) : null,
+      input.ends_at ? new Date(input.ends_at) : null,
+      c.get('auth')?.userId ?? null,
+    ],
+  )
+  const id = insertedId(result)
+  await setUatFeatures(conn, id, moduleIds)
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'test_run',
+    entityId: id,
+    action: 'CREATE',
+    newValues: {
+      name: input.name,
+      cycle_id: input.cycle_id,
+      module_ids: moduleIds,
+      run_code: code,
+    },
+  })
+  return id
+}
+
+/**
+ * Change one participant of a UAT: the name of someone without an account, or the group, which
+ * must be a group of the same UAT (422). Returns whether anything changed.
+ */
+export async function updateParticipant(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  uatId: string,
+  participantId: string,
+  input: ParticipantUpdateBody,
+): Promise<boolean> {
+  const uat = await loadUat(conn, projectId, uatId)
+  const row = await selectOne<{
+    id: string
+    display_name: string
+    user_id: string | null
+    table_id: string | null
+  }>(
+    conn,
+    'SELECT id, display_name, user_id, table_id FROM workshop_table_members WHERE id = ? AND run_id = ?',
+    [participantId, uat.id],
+  )
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  if (input.group_id) {
+    const group = await selectOne(
+      conn,
+      'SELECT 1 FROM workshop_tables WHERE id = ? AND run_id = ?',
+      [input.group_id, uat.id],
+    )
+    if (!group) throw invalid('group_id', 'Group not found in this UAT')
+  }
+  await execute(
+    conn,
+    `UPDATE workshop_table_members
+        SET table_id = CASE WHEN ? = 1 THEN ? ELSE table_id END,
+            display_name = CASE WHEN ? IS NOT NULL AND user_id IS NULL THEN ? ELSE display_name END
+      WHERE id = ?`,
+    [
+      input.group_id === undefined ? 0 : 1,
+      input.group_id ?? null,
+      input.name ?? null,
+      input.name ?? null,
+      participantId,
+    ],
+  )
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'test_run',
+    entityId: String(uat.id),
+    action: 'UPDATE',
+    newValues: { member: row.display_name, ...input },
+  })
+  const currentGroup = row.table_id === null ? null : String(row.table_id)
+  return (
+    (input.group_id !== undefined && (input.group_id ?? null) !== currentGroup) ||
+    (input.name !== undefined && row.user_id === null && input.name !== row.display_name)
+  )
+}
+
+/**
+ * Change one group's card (ADR 0016, 0019): name, number, validity, features and people, a new
+ * code, or blocked and allowed again; a new code or a block signs its devices out at once.
+ * Returns whether the card changed; features and people that are sent count as a change.
+ */
+export async function updateTable(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  uatId: string,
+  tableId: string,
+  input: TableUpdateBody,
+): Promise<boolean> {
+  const uat = await loadUat(conn, projectId, uatId)
+  const runId = String(uat.id)
+  const moduleIds = input.module_ids ? await assertModules(conn, projectId, input.module_ids) : null
+  const before = await selectOne<TableRow>(
+    conn,
+    'SELECT * FROM workshop_tables WHERE id = ? AND run_id = ? FOR UPDATE',
+    [tableId, runId],
+  )
+  if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  const validFrom =
+    input.valid_from === undefined
+      ? before.valid_from
+      : input.valid_from
+        ? new Date(input.valid_from)
+        : null
+  const validUntil = input.valid_until ? new Date(input.valid_until) : before.valid_until
+  if (validFrom && validFrom >= validUntil) {
+    throw invalid('valid_until', 'The card must end after it starts')
+  }
+  const name = input.name ?? before.name
+  const tableNumber = input.table_number === undefined ? before.table_number : input.table_number
+  const code = input.regenerate_code ? await freeAccessCode(conn) : before.access_code
+  try {
+    await execute(
+      conn,
+      `UPDATE workshop_tables
+          SET name = ?, table_number = ?, access_code = ?, valid_from = ?, valid_until = ?,
+              revoked_at = CASE WHEN ? = 1 THEN COALESCE(revoked_at, UTC_TIMESTAMP(3))
+                                WHEN ? = 0 THEN NULL ELSE revoked_at END
+        WHERE id = ?`,
+      [
+        name,
+        tableNumber,
+        code,
+        validFrom,
+        validUntil,
+        input.revoked === true ? 1 : -1,
+        input.revoked === false ? 0 : -1,
+        tableId,
+      ],
+    )
+  } catch (error) {
+    if (isDuplicateKey(error)) throw duplicateName()
+    throw error
+  }
+  if (input.name) {
+    await execute(conn, 'UPDATE users SET display_name = ? WHERE id = ?', [
+      input.name,
+      before.user_id,
+    ])
+  }
+  if (moduleIds) await setTableModules(conn, tableId, moduleIds)
+  const membersBefore = (await tableMemberRows(conn, [tableId])).get(tableId) ?? []
+  if (input.members) await saveGroupMembers(conn, c, projectId, runId, tableId, input.members)
+  // A new code or a blocked card signs every device of this group out right away; a
+  // shorter validity shortens the open sessions too.
+  if (input.regenerate_code || input.revoked === true) {
+    await revokeUserSessions(conn, String(before.user_id))
+  } else if (input.valid_until) {
+    await execute(
+      conn,
+      `UPDATE user_sessions SET expires_at = LEAST(expires_at, ?)
+        WHERE user_id = ? AND revoked_at IS NULL`,
+      [validUntil, before.user_id],
+    )
+  }
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'workshop_table',
+    entityId: tableId,
+    action: input.revoked === true ? 'REVOKE' : 'UPDATE',
+    oldValues: {
+      name: before.name,
+      table_number: before.table_number,
+      member_names: membersBefore.map((m) => m.display_name),
+      valid_from: iso(before.valid_from),
+      valid_until: iso(before.valid_until),
+      revoked: Boolean(before.revoked_at),
+    },
+    newValues: {
+      ...input,
+      members: undefined,
+      member_names: input.members?.map((m) => m.name),
+      module_ids: moduleIds ?? undefined,
+    },
+  })
+  const time = (date: Date | null) => (date ? date.getTime() : null)
+  return (
+    name !== before.name ||
+    tableNumber !== before.table_number ||
+    code !== before.access_code ||
+    time(validFrom) !== time(before.valid_from) ||
+    time(validUntil) !== time(before.valid_until) ||
+    (input.revoked === true && before.revoked_at === null) ||
+    (input.revoked === false && before.revoked_at !== null) ||
+    moduleIds !== null ||
+    input.members !== undefined
+  )
+}
+
 /** Problems that belong to a UAT: reported by its groups, or found in its scenarios. */
 export const UAT_BUGS_WHERE = `d.project_id = ? AND (
      d.reported_by IN (SELECT user_id FROM workshop_tables WHERE run_id = ?)
@@ -223,45 +449,7 @@ export function uatRoutes(pool: Pool) {
   routes.post('/', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const input = await parseBody(c, uatCreateSchema)
-    const cycle = await selectOne<{ id: string }>(
-      pool,
-      'SELECT id FROM test_cycles WHERE id = ? AND project_id = ?',
-      [input.cycle_id, project.id],
-    )
-    if (!cycle) throw invalid('cycle_id', 'Cycle not found in this project')
-    const moduleIds = await assertModules(pool, project.id, input.module_ids)
-    const runId = await withTransaction(pool, async (conn) => {
-      const code = await nextRunCode(conn, project.id)
-      const result = await execute(
-        conn,
-        `INSERT INTO test_runs (project_id, cycle_id, run_code, name, starts_at, ends_at, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          project.id,
-          input.cycle_id,
-          code,
-          input.name,
-          input.starts_at ? new Date(input.starts_at) : null,
-          input.ends_at ? new Date(input.ends_at) : null,
-          c.get('auth')?.userId ?? null,
-        ],
-      )
-      const id = insertedId(result)
-      await setUatFeatures(conn, id, moduleIds)
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_run',
-        entityId: id,
-        action: 'CREATE',
-        newValues: {
-          name: input.name,
-          cycle_id: input.cycle_id,
-          module_ids: moduleIds,
-          run_code: code,
-        },
-      })
-      return id
-    })
+    const runId = await withTransaction(pool, (conn) => createUat(conn, c, project.id, input))
     return c.json(await uatDetail(pool, project.id, runId), 201)
   })
 
@@ -352,46 +540,13 @@ export function uatRoutes(pool: Pool) {
 
   routes.patch('/:runId/participants/:participantId', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
+    // Looked up before the body is read, so a wrong UAT stays "not found" whatever is sent.
     const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
     const participantId = idParam(c, 'participantId')
     const input = await parseBody(c, uatParticipantUpdateSchema)
-    await withTransaction(pool, async (conn) => {
-      const row = await selectOne<{ id: string; display_name: string; user_id: string | null }>(
-        conn,
-        'SELECT id, display_name, user_id FROM workshop_table_members WHERE id = ? AND run_id = ?',
-        [participantId, uat.id],
-      )
-      if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      if (input.group_id) {
-        const group = await selectOne(
-          conn,
-          'SELECT 1 FROM workshop_tables WHERE id = ? AND run_id = ?',
-          [input.group_id, uat.id],
-        )
-        if (!group) throw invalid('group_id', 'Group not found in this UAT')
-      }
-      await execute(
-        conn,
-        `UPDATE workshop_table_members
-            SET table_id = CASE WHEN ? = 1 THEN ? ELSE table_id END,
-                display_name = CASE WHEN ? IS NOT NULL AND user_id IS NULL THEN ? ELSE display_name END
-          WHERE id = ?`,
-        [
-          input.group_id === undefined ? 0 : 1,
-          input.group_id ?? null,
-          input.name ?? null,
-          input.name ?? null,
-          participantId,
-        ],
-      )
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_run',
-        entityId: String(uat.id),
-        action: 'UPDATE',
-        newValues: { member: row.display_name, ...input },
-      })
-    })
+    await withTransaction(pool, (conn) =>
+      updateParticipant(conn, c, project.id, String(uat.id), participantId, input),
+    )
     const rows = await participantRows(pool, String(uat.id))
     const updated = rows.find((r) => String(r.id) === participantId)
     if (!updated) throw new AppError(404, 'NOT_FOUND', 'Not found.')
@@ -403,24 +558,11 @@ export function uatRoutes(pool: Pool) {
     requirePermission('run.write'),
     async (c) => {
       const project = c.get('project')
-      const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
+      const runId = idParam(c, 'runId')
       const participantId = idParam(c, 'participantId')
-      await withTransaction(pool, async (conn) => {
-        const row = await selectOne<{ display_name: string }>(
-          conn,
-          'SELECT display_name FROM workshop_table_members WHERE id = ? AND run_id = ?',
-          [participantId, uat.id],
-        )
-        if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-        await execute(conn, 'DELETE FROM workshop_table_members WHERE id = ?', [participantId])
-        await writeAudit(conn, c, {
-          projectId: project.id,
-          entityType: 'test_run',
-          entityId: String(uat.id),
-          action: 'UPDATE',
-          oldValues: { member: row.display_name },
-        })
-      })
+      await withTransaction(pool, (conn) =>
+        removeParticipant(conn, c, project.id, runId, participantId),
+      )
       return c.body(null, 204)
     },
   )
@@ -589,23 +731,7 @@ export function uatRoutes(pool: Pool) {
   routes.delete('/:runId', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const runId = idParam(c, 'runId')
-    const result = await withTransaction(pool, async (conn) => {
-      const done = await deleteUatKeepingResults(
-        conn,
-        project.id,
-        runId,
-        c.get('auth')?.userId ?? null,
-      )
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_run',
-        entityId: runId,
-        action: 'DELETE',
-        oldValues: { name: done.name, run_code: done.run_code },
-        newValues: { moved_results: done.moved_results, moved_scenarios: done.moved_scenarios },
-      })
-      return done
-    })
+    const result = await withTransaction(pool, (conn) => removeUat(conn, c, project.id, runId))
     const answer: UatDeleted = {
       moved_results: result.moved_results,
       moved_scenarios: result.moved_scenarios,
@@ -678,96 +804,12 @@ export function uatRoutes(pool: Pool) {
 
   routes.patch('/:runId/groups/:tableId', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
+    // Looked up before the body is read, so a wrong UAT stays "not found" whatever is sent.
     const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
     const runId = String(uat.id)
     const tableId = idParam(c, 'tableId')
     const input = await parseBody(c, workshopTableUpdateSchema)
-    const moduleIds = input.module_ids
-      ? await assertModules(pool, project.id, input.module_ids)
-      : null
-    await withTransaction(pool, async (conn) => {
-      const before = await selectOne<TableRow>(
-        conn,
-        'SELECT * FROM workshop_tables WHERE id = ? AND run_id = ? FOR UPDATE',
-        [tableId, runId],
-      )
-      if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      const validFrom =
-        input.valid_from === undefined
-          ? before.valid_from
-          : input.valid_from
-            ? new Date(input.valid_from)
-            : null
-      const validUntil = input.valid_until ? new Date(input.valid_until) : before.valid_until
-      if (validFrom && validFrom >= validUntil) {
-        throw invalid('valid_until', 'The card must end after it starts')
-      }
-      const code = input.regenerate_code ? await freeAccessCode(conn) : before.access_code
-      try {
-        await execute(
-          conn,
-          `UPDATE workshop_tables
-              SET name = ?, table_number = ?, access_code = ?, valid_from = ?, valid_until = ?,
-                  revoked_at = CASE WHEN ? = 1 THEN COALESCE(revoked_at, UTC_TIMESTAMP(3))
-                                    WHEN ? = 0 THEN NULL ELSE revoked_at END
-            WHERE id = ?`,
-          [
-            input.name ?? before.name,
-            input.table_number === undefined ? before.table_number : input.table_number,
-            code,
-            validFrom,
-            validUntil,
-            input.revoked === true ? 1 : -1,
-            input.revoked === false ? 0 : -1,
-            tableId,
-          ],
-        )
-      } catch (error) {
-        if (isDuplicateKey(error)) throw duplicateName()
-        throw error
-      }
-      if (input.name) {
-        await execute(conn, 'UPDATE users SET display_name = ? WHERE id = ?', [
-          input.name,
-          before.user_id,
-        ])
-      }
-      if (moduleIds) await setTableModules(conn, tableId, moduleIds)
-      const membersBefore = (await tableMemberRows(conn, [tableId])).get(tableId) ?? []
-      if (input.members) await saveGroupMembers(conn, c, project.id, runId, tableId, input.members)
-      // A new code or a blocked card signs every device of this group out right away; a
-      // shorter validity shortens the open sessions too.
-      if (input.regenerate_code || input.revoked === true) {
-        await revokeUserSessions(conn, String(before.user_id))
-      } else if (input.valid_until) {
-        await execute(
-          conn,
-          `UPDATE user_sessions SET expires_at = LEAST(expires_at, ?)
-            WHERE user_id = ? AND revoked_at IS NULL`,
-          [validUntil, before.user_id],
-        )
-      }
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'workshop_table',
-        entityId: tableId,
-        action: input.revoked === true ? 'REVOKE' : 'UPDATE',
-        oldValues: {
-          name: before.name,
-          table_number: before.table_number,
-          member_names: membersBefore.map((m) => m.display_name),
-          valid_from: iso(before.valid_from),
-          valid_until: iso(before.valid_until),
-          revoked: Boolean(before.revoked_at),
-        },
-        newValues: {
-          ...input,
-          members: undefined,
-          member_names: input.members?.map((m) => m.name),
-          module_ids: moduleIds ?? undefined,
-        },
-      })
-    })
+    await withTransaction(pool, (conn) => updateTable(conn, c, project.id, runId, tableId, input))
     const [updated] = await listTables(pool, project.id, { runId }, tableId)
     return c.json(updated)
   })
@@ -775,41 +817,9 @@ export function uatRoutes(pool: Pool) {
   /** Remove a group that never answered anything; one with answers can only be blocked. */
   routes.delete('/:runId/groups/:tableId', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
-    const uat = await loadUat(pool, project.id, idParam(c, 'runId'))
+    const runId = idParam(c, 'runId')
     const tableId = idParam(c, 'tableId')
-    await withTransaction(pool, async (conn) => {
-      const row = await selectOne<TableRow>(
-        conn,
-        'SELECT * FROM workshop_tables WHERE id = ? AND run_id = ? FOR UPDATE',
-        [tableId, uat.id],
-      )
-      if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      const used = await selectOne<{ n: number }>(
-        conn,
-        `SELECT (SELECT COUNT(*) FROM test_executions WHERE tester_id = ?)
-              + (SELECT COUNT(*) FROM defects WHERE reported_by = ?)
-              + (SELECT COUNT(*) FROM defect_confirmations WHERE user_id = ?) AS n`,
-        [row.user_id, row.user_id, row.user_id],
-      )
-      if (Number(used?.n ?? 0) > 0) {
-        throw new AppError(409, 'CONFLICT', 'This table already has answers; block it instead.', [
-          { field: 'table', message: 'HAS_ACTIVITY' },
-        ])
-      }
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'workshop_table',
-        entityId: tableId,
-        action: 'DELETE',
-        oldValues: { name: row.name },
-      })
-      // Its people stay in the UAT without a group (ON DELETE SET NULL); removing the account
-      // removes the group, its features and its sessions (cascade).
-      await execute(conn, 'DELETE FROM users WHERE id = ? AND auth_provider = ?', [
-        row.user_id,
-        'WORKSHOP',
-      ])
-    })
+    await withTransaction(pool, (conn) => removeTable(conn, c, project.id, runId, tableId))
     return c.body(null, 204)
   })
 

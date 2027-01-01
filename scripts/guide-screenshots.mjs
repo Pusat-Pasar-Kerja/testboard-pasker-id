@@ -54,8 +54,8 @@ const words = (id, en) => ({ id, en })
 /**
  * The pictures. `path` opens a page; `steps` then act inside it like a person would (links
  * are followed inside the page, so the demo keeps its state): `wait` for text, `follow` or
- * `click` by text, `followFirst` by selector, `type` into the focused field, `pause` in
- * milliseconds. `then` opens another address made from the current one; `ready` is text that
+ * `click` by text, `followFirst` by selector, `focusFirst` to put the cursor in a field (a click
+ * from a script does not), `type` into the focused field, `pause` in milliseconds. `then` opens another address made from the current one; `ready` is text that
  * must be on screen; `scroll` brings that text into view (to the middle, or just under the page
  * header with `scrollTo: 'top'`); `clip` keeps only one element.
  */
@@ -201,6 +201,63 @@ const SHOTS = [
     view: DESKTOP,
     path: '/admin/users',
     ready: words('Demo Penguji 1', 'Demo Penguji 1'),
+  },
+  {
+    // Banyak Sekaligus (ADR 0032): two UAT cards ticked, and the bar above the list names the
+    // count with Ubah Sekaligus, Hapus Sekaligus and Batal Pilih.
+    name: 'massal-pilih',
+    view: DESKTOP,
+    path: `${P}/uat`,
+    steps: [
+      { followFirst: 'main ul.grid > li:nth-child(1) input[type="checkbox"]' },
+      { followFirst: 'main ul.grid > li:nth-child(2) input[type="checkbox"]' },
+    ],
+    ready: words('2 dipilih', '2 selected'),
+  },
+  {
+    // Hapus Sekaligus checks first on the server and names what happens before anything goes.
+    name: 'massal-hapus',
+    view: DESKTOP,
+    path: `${P}/uat`,
+    steps: [
+      { followFirst: 'main ul.grid > li:nth-child(1) input[type="checkbox"]' },
+      { followFirst: 'main ul.grid > li:nth-child(2) input[type="checkbox"]' },
+      { click: words('Hapus Sekaligus', 'Delete Selected'), in: 'main' },
+    ],
+    ready: words('akan dihapus.', 'will be deleted.'),
+  },
+  {
+    // Tambah Banyak Sekaligus (ADR 0032): rows pasted from a spreadsheet, each checked before
+    // anything is added. Two are ready, one phase exists already and one is pasted twice.
+    name: 'massal-tambah',
+    // Taller than a laptop screen, so the whole dialog fits, down to Tambah.
+    view: { ...DESKTOP, height: 920 },
+    path: `${P}/fase`,
+    steps: [
+      { click: words('Fase Baru', 'New Phase'), in: 'main' },
+      { click: words('Banyak Sekaligus', 'Many at Once') },
+      { focusFirst: '[role=dialog] textarea' },
+      {
+        type: words(
+          [
+            'Kode Fase\tNama Fase\tStatus\tTanggal Mulai\tTanggal Selesai',
+            'FASE-2\tSiklus UAT 2 - 2027\tDirencanakan\t01/02/2027\t28/02/2027',
+            'FASE-3\tSiklus UAT 3 - 2027\tDirencanakan\t01/03/2027\t31/03/2027',
+            'SIKLUS-1-2026\tSiklus UAT 1 - 2026\tBerjalan\t\t',
+            'FASE-3\tSiklus UAT 3 - 2027\tDirencanakan\t\t',
+          ].join('\n'),
+          [
+            'Phase Code\tPhase Name\tStatus\tStart Date\tEnd Date',
+            'FASE-2\tSiklus UAT 2 - 2027\tPlanned\t01/02/2027\t28/02/2027',
+            'FASE-3\tSiklus UAT 3 - 2027\tPlanned\t01/03/2027\t31/03/2027',
+            'SIKLUS-1-2026\tSiklus UAT 1 - 2026\tActive\t\t',
+            'FASE-3\tSiklus UAT 3 - 2027\tPlanned\t\t',
+          ].join('\n'),
+        ),
+      },
+      { click: words('Periksa', 'Check') },
+    ],
+    ready: words('2 siap · 2 dilewati', '2 ready · 2 skipped'),
   },
 ]
 
@@ -580,6 +637,14 @@ const clickFirst = (selector) => `(() => {
   return true
 })()`
 
+/** The first element that matches, focused, so that typing goes into it. */
+const focusFirst = (selector) => `(() => {
+  const target = document.querySelector(${js(selector)})
+  if (!target) return false
+  target.focus()
+  return document.activeElement === target
+})()`
+
 /** The app shows its first screen, or the run stops at once with the page's own error. */
 async function checkAppStarts(cdp, dir) {
   const tab = await openTab(cdp, dir, DESKTOP)
@@ -631,9 +696,12 @@ async function photograph(cdp, dir, shot, locale) {
         await waitFor(cdp, sessionId, byText(text, step.in), `a link or button "${text}"`)
       } else if (step.followFirst) {
         await waitFor(cdp, sessionId, clickFirst(step.followFirst), step.followFirst)
+      } else if (step.focusFirst) {
+        await waitFor(cdp, sessionId, focusFirst(step.focusFirst), step.focusFirst)
       } else if (step.type) {
-        // Into the field that has the focus, as typing would.
-        await cdp.send('Input.insertText', { text: step.type }, sessionId)
+        // Into the field that has the focus, as typing would (one text, or one per language).
+        const text = typeof step.type === 'string' ? step.type : step.type[locale]
+        await cdp.send('Input.insertText', { text }, sessionId)
       } else if (step.pause) {
         // Lets a short message (a toast) go away before the picture.
         await sleep(step.pause)

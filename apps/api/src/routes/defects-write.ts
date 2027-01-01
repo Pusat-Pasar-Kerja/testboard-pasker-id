@@ -15,7 +15,6 @@ import {
   type DefectCommentDto,
   type DefectField,
   type DefectStatus,
-  roleCan,
 } from '@testboard/shared'
 import type { Context } from 'hono'
 import type { z } from 'zod'
@@ -40,6 +39,7 @@ import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
 import { assertAttachable, linkFiles, unlinkFile } from '../files/attach.js'
 import { editedAt, loadDefectDetail } from './defects.js'
+import { removeComment } from '../removal/comment.js'
 import { removeDefect } from '../removal/defect.js'
 
 /** DEC-08: reporter and assignee are always members of the project. VIEWER cannot own a bug. */
@@ -623,24 +623,9 @@ export function defectWriteRoutes(pool: Pool) {
     requirePermission('defect.comment'),
     async (c) => {
       const project = c.get('project')
-      await withTransaction(pool, async (conn) => {
-        const comment = await loadComment(conn, project.id, c)
-        if (!comment.mine && !roleCan(project.role, 'defect.delete')) {
-          throw new AppError(
-            403,
-            'FORBIDDEN',
-            'Only the writer or an Admin can delete this comment.',
-          )
-        }
-        await execute(conn, 'DELETE FROM defect_comments WHERE id = ?', [comment.commentId])
-        await writeAudit(conn, c, {
-          projectId: project.id,
-          entityType: 'defect_comment',
-          entityId: comment.commentId,
-          action: 'DELETE',
-          oldValues: { defect_id: comment.defectId },
-        })
-      })
+      const defectId = idParam(c, 'defectId')
+      const commentId = idParam(c, 'commentId')
+      await withTransaction(pool, (conn) => removeComment(conn, c, project, defectId, commentId))
       return c.body(null, 204)
     },
   )

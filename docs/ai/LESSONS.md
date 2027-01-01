@@ -246,3 +246,69 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   index entry and failed the check against the half-deleted parent (errno 1452). Empty child tables
   before the parent row, and test deletes with a project that holds every kind of row, old
   features included._
+- **Folder repo dipindah (2027-01-01):** di Windows, npm membuat tautan workspace
+  `node_modules/@testboard/{api,shared,web}` sebagai junction ke alamat lengkap, dan
+  `.local-db/data/my.ini` menyimpan alamat lengkap folder data. Setelah folder repo dipindah,
+  keduanya masih menunjuk ke alamat lama. Buat ulang junction-nya (`npm install`, atau
+  `mklink /J` per paket) dan ganti alamat di `my.ini`, lalu jalankan `npm run db:start` dan satu
+  tes integrasi sebelum bekerja lagi.
+  _npm workspace links on Windows are junctions to absolute paths, and my.ini holds the data
+  folder's absolute path; after moving the repo, recreate the junctions, fix my.ini, then start
+  the database and run one integration test._
+- **Dua pratinjau hapus bersamaan di mode demo (v1.13.0, 2027-01-01):** React StrictMode
+  menjalankan efek dua kali, jadi dua pratinjau (`dry_run`) berjalan bersamaan. Setiap pratinjau
+  menyimpan salinan data, menunggu `setTimeout`, lalu mengembalikan salinannya, sehingga yang satu
+  mengembalikan data di tengah pekerjaan yang lain dan item terbaca "tidak ditemukan". Selama aksi
+  massal berjalan, jeda demo kini selesai sebagai microtask, jadi satu aksi massal beserta
+  pengembaliannya tidak bisa disela (`mock-bulk.test.ts` menjalankan dua pratinjau bersamaan).
+  _StrictMode ran two dry runs at once and each restored its snapshot in the middle of the other;
+  while a bulk action runs the demo delay resolves as a microtask, so nothing can interleave._
+- **Pratinjau hapus di mode demo mengganti objeknya (v1.13.0):** pratinjau (`dry_run`) di demo
+  menyimpan salinan data dengan `structuredClone`, lalu memasang salinan itu kembali. Sesudah
+  dialog Hapus Sekaligus dibuka, objek yang dipegang tes sebelumnya sudah bukan objek di data demo.
+  Tes mencari itemnya lagi (misalnya `feature('Lamaran')`) setiap kali memeriksa, tidak memakai
+  variabel lama.
+  _A demo dry run puts cloned data back in place, so objects a test held before the dialog are
+  stale; look items up again after it._
+- **Bilah lengket tersembunyi di balik header (v1.13.0):** header situs lengket di `top-0`
+  setinggi 4,25rem, jadi bilah dengan `sticky top-2` tergeser ke bawah header saat halaman
+  digulir. Bilah aksi massal kini `sm:top-20`, tepat di bawah header.
+  _A sticky bar at top-2 slid under the sticky site header; top-20 clears it._
+- **jsdom tidak punya `File.arrayBuffer()` maupun `Blob.stream()` (v1.13.0):** pembaca berkas
+  Tambah Sekaligus memakai keduanya. Tes memasang `arrayBuffer` lewat `FileReader`, dan pembaca
+  ZIP membuat `ReadableStream` sendiri dari byte-nya untuk `DecompressionStream`; TypeScript
+  meminta `ReadableStream<BufferSource>`, bukan `ReadableStream<Uint8Array>`.
+  _jsdom lacks both; the test adds arrayBuffer through FileReader and the reader builds its own
+  ReadableStream, typed ReadableStream<BufferSource>._
+- **Sel kosong tidak ditulis di xlsx buatan sendiri (v1.13.0):** `buildXlsx` melewati sel kosong,
+  jadi baris yang dibaca ulang berakhir di sel terakhir yang berisi. Pembaca menganggap sel yang
+  tidak ada sebagai kosong.
+  _buildXlsx omits empty cells, so a row read back ends at its last filled cell._
+- **Panel Browser memotong tampilan 375 px (v1.13.0):** bila panelnya lebih sempit dari 375 px,
+  gambar layarnya hanya menampilkan sebagian lebar, padahal halamannya tidak bisa digeser
+  (`scrollWidth` 375). Untuk memeriksa tiga ukuran, pakai browser tanpa layar dengan
+  `Emulation.setDeviceMetricsOverride`, seperti `scripts/guide-screenshots.mjs`.
+  _A Browser pane narrower than 375 px shows part of the width in its screenshots; check the three
+  sizes with a headless browser instead._
+- **Akses proyek di mode demo harus sama dengan server (v1.13.0):** `project()` di demo dulu
+  hanya menerima anggota, padahal server juga menerima Admin dan Super Admin. Di Keluarkan
+  Sekaligus, Super Admin yang ikut memilih akunnya sendiri keluar lebih dulu, lalu anggota
+  berikutnya dilewati dengan alasan "tidak ditemukan". Aturan akses demo kini memakai
+  `managesAll()` seperti daftar proyeknya. Aksi massal yang mengubah akses pemanggilnya sendiri
+  di tengah jalan perlu tes sendiri.
+  _The demo project lookup accepted members only, unlike the server; a Super Admin removing
+  themselves first made the next members "not found". It now uses managesAll() as the project
+  list does; bulk runs that change the caller's own access need their own test._
+- **Python di Windows menulis CRLF (v1.13.0):** `Path.write_text()` dan `open(..., "w")`
+  mengubah `\n` menjadi `\r\n`, jadi berkas yang disunting dengan skrip gagal di
+  `prettier --check`. Tulis dengan `newline="\n"` atau sebagai byte, lalu jalankan
+  `npx prettier --check .` sebelum `npm run check`.
+  _Python on Windows writes CRLF in text mode; write with newline="\n" or as bytes, then run
+  prettier --check._
+- **Vitest ikut menjalankan tes di `dist` (v1.13.0):** Vitest di proyek ini (v5) tidak lagi
+  melewati folder `dist` secara bawaan, dan build `packages/shared` dulu ikut mengompilasi
+  `src/*.test.ts`. Setelah `npm run build`, tes paket bersama berjalan dua kali (113 tes, padahal
+  82). `tsconfig.build.json` kini mengecualikan `src/**/*.test.ts`; periksa dengan
+  `npx vitest list --filesOnly`.
+  _Vitest v5 here also runs test files in dist, and the shared build compiled its tests, so they
+  ran twice after a build; the build config now leaves the tests out._

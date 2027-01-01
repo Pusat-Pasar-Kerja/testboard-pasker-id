@@ -3,6 +3,7 @@ import {
   defectEditableFields,
   defectTransitionsFor,
   type DefectActor,
+  type DefectCommentDto,
   type DefectDetail,
   type DefectLinkedExecution,
   type DefectStatus,
@@ -25,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { CommentItem } from '../components/bugs/CommentItem'
 import { DeleteDefectButton } from '../components/bugs/DeleteDefectButton'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { AttachmentsPanel } from '../components/evidence/AttachmentsPanel'
 import {
   DefectPriorityBadge,
@@ -37,11 +39,13 @@ import { ConfirmDialog } from '../components/ui/Dialog'
 import { FormAlert, TextArea, TextField } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
 import { DescriptionList, Section } from '../components/ui/Section'
+import { SelectAllRow } from '../components/ui/SelectBox'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan, useDefectActor } from '../hooks/permissions'
 import { invalidateDefectData, useCurrentUser, useDefect } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import { formatDateTime, formatShortDateTime, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
@@ -362,6 +366,26 @@ export function BugDetailPage() {
   const ds = useDataSource()
   const queryClient = useQueryClient()
   const none = t('fields.none')
+  const isMine = (comment: DefectCommentDto) =>
+    Boolean(me.data && comment.author?.id === me.data.id)
+  // The writer deletes their own comment, the people who manage the project any (ADR 0028).
+  const mayDelete = (comment: DefectCommentDto) =>
+    (isMine(comment) && can('defect.comment')) || can('defect.delete')
+  const commentLabel = (comment: DefectCommentDto) =>
+    t('bulk.selectRow', {
+      code: `${t('bulk.nouns.comments', { count: 1 })} ${comment.author?.display_name ?? none} · ${formatDateTime(comment.created_at, locale)}`,
+    })
+  // Hapus Sekaligus (ADR 0032): only the comments this person may delete get a checkbox, so
+  // "Pilih Semua" never picks one that would only be skipped.
+  const deletable = (defect.data?.comments ?? []).filter(mayDelete)
+  const pickedComments = useRowSelection<DefectCommentDto>(
+    deletable,
+    (comment) => comment.id,
+    { row: commentLabel, all: t('bulk.selectAll') },
+    bugId,
+  )
+  const canBulkComments = can('defect.comment')
+  const pickingComments = canBulkComments && deletable.length > 0
 
   if (defect.isPending) return <LoadingState rows={6} />
   if (defect.isError) {
@@ -451,24 +475,57 @@ export function BugDetailPage() {
           </Section>
 
           <Section title={t('pages.bugDetail.comments')}>
+            {/* Stays mounted when the last comment is gone, so the outcome can still be read. */}
+            {canBulkComments && (
+              <BulkTools
+                noun="comments"
+                ids={pickedComments.ids}
+                onClear={pickedComments.clear}
+                // The same refresh as deleting one comment (CommentItem).
+                onChanged={() => invalidateDefectData(queryClient, code)}
+                remove={{
+                  run: (ids, dryRun) =>
+                    ds.bulkDelete(code, 'comments', {
+                      ids,
+                      dry_run: dryRun,
+                      options: { defect_id: d.id },
+                    }),
+                }}
+              />
+            )}
             {d.comments.length === 0 ? (
               <p className="text-sm text-ink-muted">{t('pages.bugDetail.noComments')}</p>
             ) : (
-              <ul className="space-y-4">
-                {d.comments.map((comment) => {
-                  const mine = Boolean(me.data && comment.author?.id === me.data.id)
-                  return (
-                    <CommentItem
-                      key={comment.id}
-                      code={code}
-                      defectId={d.id}
-                      comment={comment}
-                      canEdit={mine && can('defect.comment')}
-                      canDelete={(mine && can('defect.comment')) || can('defect.delete')}
-                    />
-                  )
-                })}
-              </ul>
+              <>
+                {pickingComments && <SelectAllRow selection={pickedComments.selection} />}
+                <ul className="space-y-4">
+                  {d.comments.map((comment) => {
+                    const mine = isMine(comment)
+                    const deletes = mayDelete(comment)
+                    return (
+                      <CommentItem
+                        key={comment.id}
+                        code={code}
+                        defectId={d.id}
+                        comment={comment}
+                        canEdit={mine && can('defect.comment')}
+                        canDelete={deletes}
+                        select={
+                          !pickingComments
+                            ? undefined
+                            : deletes
+                              ? {
+                                  checked: pickedComments.selection.isSelected(comment),
+                                  onChange: () => pickedComments.selection.onToggle(comment),
+                                  label: commentLabel(comment),
+                                }
+                              : null
+                        }
+                      />
+                    )
+                  })}
+                </ul>
+              </>
             )}
             {can('defect.comment') && <CommentForm code={code} defectId={d.id} />}
           </Section>

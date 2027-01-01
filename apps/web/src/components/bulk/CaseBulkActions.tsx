@@ -1,10 +1,16 @@
-import { TEST_CASE_PRIORITIES, type BulkResult, type CaseBulkInput } from '@testboard/shared'
+import {
+  MERGE_MAX,
+  TEST_CASE_PRIORITIES,
+  type BulkResult,
+  type CaseBulkInput,
+} from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, FolderInput } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModules } from '../../hooks/queries'
 import { apiErrorText } from '../../lib/api-errors'
+import { inSteps, mergeUpdates } from '../../lib/bulk-steps'
 import { useDataSource } from '../../services/use-data-source'
 import { BULK_SELECT } from '../ui/BulkBar'
 import { Button } from '../ui/Button'
@@ -57,25 +63,31 @@ export function CaseBulkActions({
   const needsValue = action in valueOptions
 
   const apply = useMutation({
-    mutationFn: async (): Promise<BulkResult> => {
-      const input: CaseBulkInput =
-        action === 'ready' || action === 'draft'
-          ? {
-              action: 'set_status',
-              case_ids: ids,
-              case_status: action === 'ready' ? 'READY' : 'DRAFT',
-            }
-          : action === 'archive'
-            ? { action: 'archive', case_ids: ids }
-            : action === 'set_module'
-              ? { action: 'set_module', case_ids: ids, module_code: value }
-              : {
-                  action: 'set_priority',
-                  case_ids: ids,
-                  priority_code: value as (typeof TEST_CASE_PRIORITIES)[number],
+    // "Pilih Semua Hasil Saringan" can hold more than one request takes: send it in steps.
+    mutationFn: (): Promise<BulkResult> =>
+      inSteps(
+        ids,
+        (part) => {
+          const input: CaseBulkInput =
+            action === 'ready' || action === 'draft'
+              ? {
+                  action: 'set_status',
+                  case_ids: part,
+                  case_status: action === 'ready' ? 'READY' : 'DRAFT',
                 }
-      return ds.bulkTestCases(code, input)
-    },
+              : action === 'archive'
+                ? { action: 'archive', case_ids: part }
+                : action === 'set_module'
+                  ? { action: 'set_module', case_ids: part, module_code: value }
+                  : {
+                      action: 'set_priority',
+                      case_ids: part,
+                      priority_code: value as (typeof TEST_CASE_PRIORITIES)[number],
+                    }
+          return ds.bulkTestCases(code, input)
+        },
+        mergeUpdates,
+      ),
     onSuccess: async (result) => {
       setConfirmArchive(false)
       await Promise.all(
@@ -103,7 +115,8 @@ export function CaseBulkActions({
     'draft',
     'set_module',
     'set_priority',
-    ...(ids.length >= 2 ? (['merge'] as const) : []),
+    // A merge keeps one scenario and folds in at most MERGE_MAX others.
+    ...(ids.length >= 2 && ids.length <= MERGE_MAX + 1 ? (['merge'] as const) : []),
     'archive',
   ]
   return (

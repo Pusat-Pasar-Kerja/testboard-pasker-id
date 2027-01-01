@@ -2,28 +2,14 @@ import { fileAttachSchema } from '@testboard/shared'
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
-import { selectOne, withTransaction, type Db } from '../db/tx.js'
+import { withTransaction } from '../db/tx.js'
 import { assertAttachable, linkFiles, unlinkFile } from '../files/attach.js'
 import { attachedFiles } from '../files/dto.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
-import { removeExecution } from '../removal/execution.js'
+import { loadExecution, removeExecutionChecked } from '../removal/execution.js'
 import type { AppEnv } from '../types.js'
-
-async function loadExecution(db: Db, projectId: string, executionId: string) {
-  const row = await selectOne<{ id: string; tester_id: string | null; run_status: string }>(
-    db,
-    `SELECT e.id, e.tester_id, r.status_code AS run_status
-       FROM test_executions e
-       JOIN test_run_cases trc ON trc.id = e.run_case_id
-       JOIN test_runs r ON r.id = trc.test_run_id
-      WHERE e.id = ? AND r.project_id = ?`,
-    [executionId, projectId],
-  )
-  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-  return row
-}
 
 /**
  * Evidence on an existing attempt: the tester who recorded it (or a lead) may add files
@@ -88,13 +74,7 @@ export function executionRoutes(pool: Pool) {
   routes.delete('/:executionId', requirePermission('execution.manage'), async (c) => {
     const project = c.get('project')
     const executionId = idParam(c, 'executionId')
-    await withTransaction(pool, async (conn) => {
-      const execution = await loadExecution(conn, project.id, executionId)
-      if (execution.run_status === 'LOCKED') {
-        throw new AppError(409, 'CONFLICT', 'The run is locked and cannot be changed.')
-      }
-      await removeExecution(conn, c, project.id, executionId)
-    })
+    await withTransaction(pool, (conn) => removeExecutionChecked(conn, c, project.id, executionId))
     return c.body(null, 204)
   })
 

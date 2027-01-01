@@ -29,6 +29,7 @@ import { readAppVersion } from './lib/version.js'
 import { taskRoutes } from './routes/tasks.js'
 import { createSettingsService, type SettingsService } from './settings/service.js'
 import { adminRoutes } from './routes/admin.js'
+import { adminBulkRoutes } from './routes/bulk.js'
 import { authRoutes } from './routes/auth.js'
 import { healthRoutes } from './routes/health.js'
 import { projectRoutes } from './routes/projects.js'
@@ -143,6 +144,7 @@ export function createApp({
     api.route('/admin', adminTransferRoutes(pool, fileService, staging))
     api.route('/admin', privacyRoutes(pool))
     api.route('/admin', adminRoutes(pool, settings, fileService))
+    api.route('/admin/bulk', adminBulkRoutes(pool, fileService))
     api.route('/admin', recoveryAdminRoutes(pool, settings))
   } else {
     api.all('*', () => {

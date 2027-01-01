@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { SelectAllRow } from './SelectBox'
 
 /** Optional row selection for bulk actions (a checkbox column / a checkbox beside each card). */
 export interface RowSelection<T> {
@@ -166,6 +167,12 @@ export function ResponsiveTable<T>({
         </table>
       </div>
 
+      {/* The cards have no header row, so Pilih Semua sits above them. */}
+      {selection && (
+        <div className="@3xl:hidden">
+          <SelectAllRow selection={selection} />
+        </div>
+      )}
       <ul className="space-y-3 @3xl:hidden" aria-label={caption}>
         {rows.map((row) => {
           const head = primary(row)

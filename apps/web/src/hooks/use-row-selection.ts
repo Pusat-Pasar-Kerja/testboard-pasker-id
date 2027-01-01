@@ -48,5 +48,11 @@ export function useRowSelection<T>(
     rows: [...selected.values()],
     selection,
     clear: () => update(new Map()),
+    /** Adds these rows (Pilih Semua Hasil Saringan, ADR 0032); rows already chosen stay. */
+    selectRows: (more: T[]) => {
+      const next = new Map(selected)
+      for (const row of more) next.set(key(row), row)
+      update(next)
+    },
   }
 }

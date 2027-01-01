@@ -1,4 +1,10 @@
-import type { UatDetailDto, WorkshopTableDto, WorkshopTableState } from '@testboard/shared'
+import {
+  BULK_DELETE_PERMISSIONS,
+  BULK_UPDATE_PERMISSIONS,
+  type UatDetailDto,
+  type WorkshopTableDto,
+  type WorkshopTableState,
+} from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Ban,
@@ -15,6 +21,8 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useCan } from '../../../hooks/permissions'
+import { useRowSelection } from '../../../hooks/use-row-selection'
 import { useWorkshopTables } from '../../../hooks/workshop-queries'
 import { invalidateStructure } from '../../../hooks/structure-queries'
 import { apiErrorText, apiFieldErrors } from '../../../lib/api-errors'
@@ -22,11 +30,13 @@ import { formatShortDateTime, toLocale } from '../../../lib/format'
 import { groupLabel } from '../../../lib/uat'
 import { fromLocalInput, spacedCode, toLocalInput } from '../../../lib/workshop'
 import { useDataSource } from '../../../services/use-data-source'
+import { BulkTools } from '../../bulk/BulkTools'
 import { Badge, type Tone } from '../../ui/Badge'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/Dialog'
 import { FormAlert, TextField } from '../../ui/Form'
 import { FormDialog } from '../../ui/FormDialog'
+import { SelectAllRow, SelectBox } from '../../ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../../ui/States'
 import { TableMembersEditor, type MemberRowState } from './TableMembersEditor'
 import { useToast } from '../../ui/toast-context'
@@ -323,17 +333,38 @@ function BulkDialog({
 
 type Pending = { kind: 'code' | 'revoke' | 'restore' | 'delete'; table: WorkshopTableDto }
 
-/** Groups (kelompok) of a UAT with their table number: cards to print, codes, features, people. */
+/** The two choices of "Kartu" in Ubah Sekaligus (the bar's choice is empty until one is made). */
+const BLOCK = 'block'
+const ALLOW = 'allow'
+
+/**
+ * Groups (kelompok) of a UAT with their table number: cards to print, codes, features, people.
+ * Several cards can be blocked, let in again or deleted at once (ADR 0032).
+ */
 export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const ds = useDataSource()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const can = useCan(code)
   const tables = useWorkshopTables(code, uat.id)
   const [dialog, setDialog] = useState<{ table?: WorkshopTableDto } | null>(null)
   const [bulk, setBulk] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
+  // The same permissions the server asks for, so nobody is offered what it would refuse.
+  const canEdit = can(BULK_UPDATE_PERMISSIONS.tables)
+  const canDelete = can(BULK_DELETE_PERMISSIONS.tables)
+  const canPick = canEdit || canDelete
+  const picked = useRowSelection<WorkshopTableDto>(
+    tables.data ?? [],
+    (table) => table.id,
+    {
+      row: (table) => t('bulk.selectRow', { code: groupLabel(t, table) }),
+      all: t('bulk.selectAll'),
+    },
+    `${code}|${uat.id}`,
+  )
   const act = useMutation({
     mutationFn: async (p: Pending) => {
       if (p.kind === 'delete') return ds.deleteWorkshopTable(code, uat.id, p.table.id)
@@ -381,119 +412,201 @@ export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
       </div>
       {tables.isPending && <LoadingState rows={4} />}
       {tables.isError && <ErrorState error={tables.error} onRetry={() => void tables.refetch()} />}
+      {/* Mounted whatever the list shows, so the report stays after the last table is gone. */}
+      {canPick && (
+        <BulkTools
+          noun="tables"
+          ids={picked.ids}
+          onClear={picked.clear}
+          onChanged={() => invalidateStructure(queryClient, code)}
+          edit={
+            canEdit
+              ? {
+                  fields: [
+                    {
+                      key: 'revoked',
+                      label: t('bulk.editFields.card'),
+                      // The words of each card's own buttons, and their question first: a
+                      // blocked card signs every device of its table out, and a card let in
+                      // again works with the same code while it is valid.
+                      options: [
+                        { value: BLOCK, label: t('workshop.tables.revoke') },
+                        { value: ALLOW, label: t('workshop.tables.restore') },
+                      ],
+                      confirm: (value, count) => {
+                        const kind = value === BLOCK ? 'blockTables' : 'allowTables'
+                        return {
+                          title: t(`bulk.confirmEdit.${kind}.title`, { count }),
+                          body: t(`bulk.confirmEdit.${kind}.body`),
+                          action: t(`bulk.confirmEdit.${kind}.action`),
+                          tone: value === BLOCK ? 'danger' : 'primary',
+                        }
+                      },
+                    },
+                  ],
+                  run: (ids, _field, value) =>
+                    ds.bulkUpdate(code, 'tables', {
+                      ids,
+                      changes: { revoked: value === BLOCK },
+                      options: { uat_id: uat.id },
+                    }),
+                }
+              : undefined
+          }
+          remove={
+            canDelete
+              ? {
+                  // A table that already answered is skipped (HAS_ACTIVITY), as with its own
+                  // Hapus button: its answers are evidence.
+                  run: (ids, dryRun) =>
+                    ds.bulkDelete(code, 'tables', {
+                      ids,
+                      dry_run: dryRun,
+                      options: { uat_id: uat.id },
+                    }),
+                }
+              : undefined
+          }
+        />
+      )}
       {tables.isSuccess && tables.data.length === 0 && (
         <EmptyState description={t('workshop.tables.empty')} />
       )}
+      {tables.isSuccess && tables.data.length > 0 && canPick && (
+        <SelectAllRow selection={picked.selection} />
+      )}
       {tables.isSuccess && tables.data.length > 0 && (
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {tables.data.map((table) => (
-            <li
-              key={table.id}
-              className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  {table.table_number !== null && (
-                    <span
-                      className="inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-700 text-white"
-                      aria-hidden="true"
-                    >
-                      <span className="text-[9px] leading-none font-semibold uppercase">
-                        {t('uat.groups.tableShort')}
-                      </span>
-                      <span className="text-lg leading-none font-bold tabular-nums">
-                        {table.table_number}
-                      </span>
-                    </span>
+          {tables.data.map((table) => {
+            const ticked = canPick && picked.selection.isSelected(table)
+            return (
+              <li
+                key={table.id}
+                className={`flex flex-col gap-3 rounded-xl border p-4 shadow-xs ${
+                  ticked
+                    ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500'
+                    : 'border-line bg-surface'
+                }`}
+              >
+                {/* The checkbox sits outside the row that wraps on a phone, so it always stays
+                    in the corner, level with the table number. */}
+                <div className="flex items-start gap-2">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-h-11 min-w-0 items-center gap-3">
+                      {table.table_number !== null && (
+                        <span
+                          className="inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-700 text-white"
+                          aria-hidden="true"
+                        >
+                          <span className="text-[9px] leading-none font-semibold uppercase">
+                            {t('uat.groups.tableShort')}
+                          </span>
+                          <span className="text-lg leading-none font-bold tabular-nums">
+                            {table.table_number}
+                          </span>
+                        </span>
+                      )}
+                      <p className="min-w-0 text-lg font-semibold break-words">
+                        {groupLabel(t, table)}
+                      </p>
+                    </div>
+                    <Badge
+                      tone={STATE_TONE[table.state]}
+                      label={t(`workshop.tables.state.${table.state}`)}
+                    />
+                  </div>
+                  {canPick && (
+                    <SelectBox
+                      checked={ticked}
+                      onChange={() => picked.selection.onToggle(table)}
+                      label={t('bulk.selectRow', { code: groupLabel(t, table) })}
+                    />
                   )}
-                  <p className="text-lg font-semibold">{groupLabel(t, table)}</p>
                 </div>
-                <Badge
-                  tone={STATE_TONE[table.state]}
-                  label={t(`workshop.tables.state.${table.state}`)}
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <p>
-                  <span className="block text-xs text-ink-muted">{t('workshop.tables.code')}</span>
-                  <span className="font-mono text-2xl font-bold tracking-widest">
-                    {spacedCode(table.access_code)}
-                  </span>
-                </p>
-                <p className="text-sm text-ink-muted">
-                  <Smartphone aria-hidden="true" className="mr-1 inline size-4" />
-                  {t('workshop.tables.devices', { count: table.devices })}
-                  <br />
-                  {t('workshop.tables.until', {
-                    date: formatShortDateTime(table.valid_until, locale),
-                  })}
-                </p>
-              </div>
-              <p className="text-sm">
-                <span className="font-semibold">{t('workshop.tables.features')}: </span>
-                {table.modules.map((m) => m.name).join(', ') || t('workshop.tables.noFeatures')}
-              </p>
-              {table.member_names.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <p>
+                    <span className="block text-xs text-ink-muted">
+                      {t('workshop.tables.code')}
+                    </span>
+                    <span className="font-mono text-2xl font-bold tracking-widest">
+                      {spacedCode(table.access_code)}
+                    </span>
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    <Smartphone aria-hidden="true" className="mr-1 inline size-4" />
+                    {t('workshop.tables.devices', { count: table.devices })}
+                    <br />
+                    {t('workshop.tables.until', {
+                      date: formatShortDateTime(table.valid_until, locale),
+                    })}
+                  </p>
+                </div>
                 <p className="text-sm">
-                  <span className="font-semibold">{t('workshop.tables.members')}: </span>
-                  {table.member_names.join(', ')}
+                  <span className="font-semibold">{t('workshop.tables.features')}: </span>
+                  {table.modules.map((m) => m.name).join(', ') || t('workshop.tables.noFeatures')}
                 </p>
-              )}
-              <ProgressMeter counts={table.progress} size="sm" />
-              <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
-                <Button variant="ghost" icon={Pencil} onClick={() => setDialog({ table })}>
-                  {t('workshop.tables.edit')}
-                </Button>
-                <Link
-                  to={`/cetak/kartu/${encodeURIComponent(code)}/${uat.id}?meja=${table.id}`}
-                  target="_blank"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-                >
-                  <Printer aria-hidden="true" className="size-4" />
-                  {t('workshop.tables.printCard')}
-                </Link>
-                <Link
-                  to={`/cetak/lembar/${encodeURIComponent(code)}/${uat.id}/${table.id}`}
-                  target="_blank"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-                >
-                  <FileText aria-hidden="true" className="size-4" />
-                  {t('workshop.tables.printSheet')}
-                </Link>
-                <Button
-                  variant="ghost"
-                  icon={KeyRound}
-                  onClick={() => setPending({ kind: 'code', table })}
-                >
-                  {t('workshop.tables.newCode')}
-                </Button>
-                {table.state === 'REVOKED' ? (
-                  <Button
-                    variant="ghost"
-                    icon={CircleCheck}
-                    onClick={() => setPending({ kind: 'restore', table })}
-                  >
-                    {t('workshop.tables.restore')}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    icon={Ban}
-                    onClick={() => setPending({ kind: 'revoke', table })}
-                  >
-                    {t('workshop.tables.revoke')}
-                  </Button>
+                {table.member_names.length > 0 && (
+                  <p className="text-sm">
+                    <span className="font-semibold">{t('workshop.tables.members')}: </span>
+                    {table.member_names.join(', ')}
+                  </p>
                 )}
-                <Button
-                  variant="ghost"
-                  icon={Trash2}
-                  onClick={() => setPending({ kind: 'delete', table })}
-                >
-                  {t('workshop.tables.delete')}
-                </Button>
-              </div>
-            </li>
-          ))}
+                <ProgressMeter counts={table.progress} size="sm" />
+                <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
+                  <Button variant="ghost" icon={Pencil} onClick={() => setDialog({ table })}>
+                    {t('workshop.tables.edit')}
+                  </Button>
+                  <Link
+                    to={`/cetak/kartu/${encodeURIComponent(code)}/${uat.id}?meja=${table.id}`}
+                    target="_blank"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                  >
+                    <Printer aria-hidden="true" className="size-4" />
+                    {t('workshop.tables.printCard')}
+                  </Link>
+                  <Link
+                    to={`/cetak/lembar/${encodeURIComponent(code)}/${uat.id}/${table.id}`}
+                    target="_blank"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                  >
+                    <FileText aria-hidden="true" className="size-4" />
+                    {t('workshop.tables.printSheet')}
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    icon={KeyRound}
+                    onClick={() => setPending({ kind: 'code', table })}
+                  >
+                    {t('workshop.tables.newCode')}
+                  </Button>
+                  {table.state === 'REVOKED' ? (
+                    <Button
+                      variant="ghost"
+                      icon={CircleCheck}
+                      onClick={() => setPending({ kind: 'restore', table })}
+                    >
+                      {t('workshop.tables.restore')}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      icon={Ban}
+                      onClick={() => setPending({ kind: 'revoke', table })}
+                    >
+                      {t('workshop.tables.revoke')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    icon={Trash2}
+                    onClick={() => setPending({ kind: 'delete', table })}
+                  >
+                    {t('workshop.tables.delete')}
+                  </Button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
       {dialog && (

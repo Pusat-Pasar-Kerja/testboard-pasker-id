@@ -459,6 +459,20 @@ function GuideContent() {
             ))}
           </ul>
           <Shot name="unduh-impor" className="mt-6" />
+
+          {/* Many items at once (ADR 0032): the same bar on every list, and Add Many. */}
+          <h3 id="banyak-sekaligus" className="mt-10 scroll-mt-24 text-xl font-semibold">
+            {t('guide.admin.bulkTitle')}
+          </h3>
+          <p className="mt-2 mb-4 text-ink-muted">{t('guide.admin.bulkIntro')}</p>
+          <Steps
+            items={list<Item>('guide.admin.bulkSteps')}
+            shots={{
+              0: <Shot name="massal-pilih" />,
+              2: <Shot name="massal-hapus" />,
+              3: <Shot name="massal-tambah" />,
+            }}
+          />
         </Section>
 
         <Section

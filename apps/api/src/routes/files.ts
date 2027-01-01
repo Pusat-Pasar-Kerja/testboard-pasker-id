@@ -10,7 +10,6 @@ import {
   type EvidenceItem,
   type FileDto,
   type FileFailureReason,
-  type FileUsage,
   type Paginated,
 } from '@testboard/shared'
 import busboy from 'busboy'
@@ -24,20 +23,19 @@ import type { ReadableStream as NodeReadableStream } from 'node:stream/web'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import { requirePermission } from '../access/project-access.js'
-import { execute, insertedId, select, selectOne, type Db } from '../db/tx.js'
-import { FILE_SELECT, toFileDto, type FileRow } from '../files/dto.js'
+import { execute, insertedId, select, selectOne } from '../db/tx.js'
+import { FILE_SELECT, loadFile, toFileDto, usagesOf, type FileRow } from '../files/dto.js'
 import type { FileService } from '../files/pipeline.js'
 import { MIME_FOR_EXTENSION } from '../files/sniff.js'
 import { BUCKET, STORAGE_BACKEND } from '../files/storage.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, pageParams } from '../lib/validation.js'
+import { removeFile } from '../removal/file.js'
 import type { AppEnv } from '../types.js'
 
 /** Maximum accepted size of any single evidence file (largest per-type limit). */
 const MAX_FILE_BYTES = Math.max(...EVIDENCE_TYPES.map((t) => EVIDENCE_RULES[t].maxBytes))
-
-const isLead = (role: string) => role === 'ADMIN' || role === 'QA_LEAD'
 
 /** Name safe for display/storage metadata: no paths, no control characters, bounded. */
 function cleanFilename(name: string): string {
@@ -63,75 +61,6 @@ function downloadName(row: FileRow): string {
   const storedExt = row.object_key.replace(/\.gz$/, '').split('.').pop() ?? ''
   const base = row.original_filename.replace(/\.[A-Za-z0-9]{1,10}$/, '')
   return `${base}.${storedExt}`
-}
-
-async function loadFile(db: Db, projectId: string, fileId: string) {
-  const row = await selectOne<FileRow>(
-    db,
-    `${FILE_SELECT} WHERE f.id = ? AND f.project_id = ? AND f.deleted_at IS NULL`,
-    [fileId, projectId],
-  )
-  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-  return row
-}
-
-/** Where each file is used (Evidence Center links). */
-async function usagesOf(db: Db, fileIds: string[]): Promise<Map<string, FileUsage[]>> {
-  const map = new Map<string, FileUsage[]>()
-  if (fileIds.length === 0) return map
-  const marks = fileIds.map(() => '?').join(', ')
-  const add = (id: string, usage: FileUsage) => {
-    const list = map.get(String(id)) ?? []
-    list.push(usage)
-    map.set(String(id), list)
-  }
-  const [executions, defects, cases] = await Promise.all([
-    select<{
-      file_id: string
-      run_id: string
-      run_code: string
-      run_case_id: string
-      case_code: string
-      attempt_number: number
-    }>(
-      db,
-      `SELECT l.file_object_id AS file_id, r.id AS run_id, r.run_code, trc.id AS run_case_id,
-              tc.case_code, e.attempt_number
-         FROM execution_files l
-         JOIN test_executions e ON e.id = l.execution_id
-         JOIN test_run_cases trc ON trc.id = e.run_case_id
-         JOIN test_runs r ON r.id = trc.test_run_id
-         JOIN test_cases tc ON tc.id = trc.test_case_id
-        WHERE l.file_object_id IN (${marks})`,
-      fileIds,
-    ),
-    select<{ file_id: string; defect_id: string; bug_code: string }>(
-      db,
-      `SELECT l.file_object_id AS file_id, d.id AS defect_id, d.bug_code
-         FROM defect_files l JOIN defects d ON d.id = l.defect_id
-        WHERE l.file_object_id IN (${marks})`,
-      fileIds,
-    ),
-    select<{ file_id: string; case_id: string; case_code: string }>(
-      db,
-      `SELECT l.file_object_id AS file_id, tc.id AS case_id, tc.case_code
-         FROM test_case_files l JOIN test_cases tc ON tc.id = l.test_case_id
-        WHERE l.file_object_id IN (${marks})`,
-      fileIds,
-    ),
-  ])
-  for (const e of executions) {
-    add(e.file_id, {
-      kind: 'EXECUTION',
-      label: `${e.run_code} / ${e.case_code} #${e.attempt_number}`,
-      path: `runs/${e.run_id}/cases/${e.run_case_id}`,
-    })
-  }
-  for (const d of defects)
-    add(d.file_id, { kind: 'DEFECT', label: d.bug_code, path: `bugs/${d.defect_id}` })
-  for (const t of cases)
-    add(t.file_id, { kind: 'TEST_CASE', label: t.case_code, path: `test-cases/${t.case_id}` })
-  return map
 }
 
 interface Incoming {
@@ -475,28 +404,8 @@ export function fileRoutes(pool: Pool, files: FileService) {
   /** Remove an upload that was never attached (cancelled or mistaken). Soft delete. */
   routes.delete('/:fileId', requirePermission('file.upload'), async (c) => {
     const project = c.get('project')
-    const row = await loadFile(pool, project.id, idParam(c, 'fileId'))
-    const userId = c.get('auth')?.userId ?? ''
-    if (!isLead(project.role) && String(row.uploaded_by) !== userId) {
-      throw new AppError(403, 'FORBIDDEN', 'Only the uploader or a lead can remove this file.')
-    }
-    const usages = await usagesOf(pool, [String(row.id)])
-    if ((usages.get(String(row.id)) ?? []).length > 0) {
-      throw new AppError(
-        409,
-        'CONFLICT',
-        'This file is attached as evidence and cannot be removed.',
-      )
-    }
-    await execute(pool, 'UPDATE file_objects SET deleted_at = UTC_TIMESTAMP(3) WHERE id = ?', [
-      row.id,
-    ])
-    await writeAudit(pool, c, {
-      projectId: project.id,
-      entityType: 'file',
-      entityId: String(row.id),
-      action: 'DELETE',
-    })
+    // On the pool, as before: no transaction around the soft delete and its audit row.
+    await removeFile(pool, c, project, idParam(c, 'fileId'))
     return c.body(null, 204)
   })
 

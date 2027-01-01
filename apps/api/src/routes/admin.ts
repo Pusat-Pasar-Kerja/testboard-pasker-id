@@ -18,9 +18,11 @@ import {
   type SiteSettingKey,
   type SiteSettingsDto,
 } from '@testboard/shared'
+import type { Context } from 'hono'
 import { Hono } from 'hono'
-import type { Pool } from 'mysql2/promise'
-import { requireAdmin, requireSuperAdmin } from '../auth/middleware.js'
+import type { Pool, PoolConnection } from 'mysql2/promise'
+import type { z } from 'zod'
+import { requireAdmin, requireAuth, requireSuperAdmin } from '../auth/middleware.js'
 import { hashPassword } from '../auth/passwords.js'
 import { revokeUserSessions } from '../auth/sessions.js'
 import {
@@ -60,7 +62,7 @@ interface UserRow {
   link_expires_at: Date | null
 }
 
-async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUserDto[]> {
+export async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUserDto[]> {
   const like = q ? `%${q.replace(/[\\%_]/g, '\\$&')}%` : null
   const rows = await select<UserRow>(
     db,
@@ -103,6 +105,176 @@ async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUser
   }))
 }
 
+export type AccountUpdateBody = z.output<typeof adminUserUpdateSchema>
+export type ProjectAdminUpdateBody = z.output<typeof adminProjectUpdateSchema>
+
+/**
+ * Change one account (ADR 0011, 0017): name, e-mail, active or not, and its website role. The
+ * permanent Super Admin keeps its role, e-mail and access (403), one active Super Admin always
+ * remains (409) and an e-mail is used once (409). Returns whether anything changed.
+ */
+export async function updateAccount(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  userId: string,
+  input: AccountUpdateBody,
+): Promise<boolean> {
+  const actor = requireAuth(c)
+  const before = (await listUsers(conn, userId))[0]
+  if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  // The owner account is set on the server only and can never be revoked here (ADR 0011).
+  const changesRole =
+    input.system_role !== undefined && input.system_role !== (before.system_role ?? 'NONE')
+  const changesEmail =
+    input.email !== undefined && input.email.toLowerCase() !== before.email.toLowerCase()
+  if (before.is_permanent && (changesRole || input.is_active === false || changesEmail)) {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'The permanent Super Admin cannot be revoked or deactivated.',
+      [{ field: 'user', message: 'PERMANENT_SUPER_ADMIN' }],
+    )
+  }
+  const removesSuperAdmin = before.is_super_admin && (changesRole || input.is_active === false)
+  if (removesSuperAdmin) {
+    const admins = await select(
+      conn,
+      `SELECT r.user_id FROM user_system_roles r JOIN users u ON u.id = r.user_id
+        WHERE r.role_code = 'SUPER_ADMIN' AND u.is_active = 1 FOR UPDATE`,
+    )
+    if (admins.length <= 1) {
+      throw new AppError(409, 'CONFLICT', 'At least one active Super Admin must remain.')
+    }
+  }
+  if (changesEmail) {
+    const taken = await selectOne(conn, 'SELECT 1 FROM users WHERE email = ? AND id <> ?', [
+      input.email,
+      userId,
+    ])
+    if (taken) {
+      throw new AppError(409, 'CONFLICT', 'An account with this e-mail already exists.', [
+        { field: 'email', message: 'Already used' },
+      ])
+    }
+  }
+  await execute(
+    conn,
+    `UPDATE users SET display_name = COALESCE(?, display_name), email = COALESCE(?, email),
+            is_active = COALESCE(?, is_active)
+      WHERE id = ?`,
+    [
+      input.display_name ?? null,
+      changesEmail ? (input.email ?? null) : null,
+      input.is_active === undefined ? null : input.is_active ? 1 : 0,
+      userId,
+    ],
+  )
+  // One website role at a time: User (none), Admin or Super Admin (ADR 0017).
+  if (changesRole && input.system_role) {
+    await execute(
+      conn,
+      "DELETE FROM user_system_roles WHERE user_id = ? AND role_code IN ('SUPER_ADMIN', 'ADMIN')",
+      [userId],
+    )
+    if (input.system_role !== 'NONE') {
+      await execute(
+        conn,
+        'INSERT INTO user_system_roles (user_id, role_code, granted_by) VALUES (?, ?, ?)',
+        [userId, input.system_role, actor.userId],
+      )
+    }
+  }
+  // A deactivated account is signed out everywhere immediately.
+  if (input.is_active === false) await revokeUserSessions(conn, userId)
+  await writeAudit(conn, c, {
+    projectId: null,
+    entityType: 'user',
+    entityId: userId,
+    action: 'UPDATE',
+    oldValues: {
+      display_name: before.display_name,
+      email: before.email,
+      is_active: before.is_active,
+      system_role: before.system_role ?? 'NONE',
+    },
+    newValues: input,
+  })
+  return (
+    (input.display_name !== undefined && input.display_name !== before.display_name) ||
+    changesEmail ||
+    (input.is_active !== undefined && input.is_active !== before.is_active) ||
+    changesRole
+  )
+}
+
+/**
+ * Change one project from Administrasi: code, name, description, and archived or not. A code
+ * is used once (409). Returns whether anything changed.
+ */
+export async function updateProjectAdmin(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  input: ProjectAdminUpdateBody,
+): Promise<boolean> {
+  const before = await selectOne<{
+    project_code: string
+    name: string
+    description: string | null
+    is_archived: number
+  }>(
+    conn,
+    'SELECT project_code, name, description, is_archived FROM projects WHERE id = ? FOR UPDATE',
+    [projectId],
+  )
+  if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  try {
+    await execute(
+      conn,
+      `UPDATE projects SET project_code = COALESCE(?, project_code),
+              name = COALESCE(?, name),
+              description = IF(?, ?, description),
+              is_archived = COALESCE(?, is_archived)
+        WHERE id = ?`,
+      [
+        input.project_code ?? null,
+        input.name ?? null,
+        input.description !== undefined ? 1 : 0,
+        input.description ?? null,
+        input.is_archived === undefined ? null : input.is_archived ? 1 : 0,
+        projectId,
+      ],
+    )
+  } catch (error) {
+    if (isDuplicateKey(error)) {
+      throw new AppError(409, 'CONFLICT', 'Project code already exists.', [
+        { field: 'project_code', message: 'Already used' },
+      ])
+    }
+    throw error
+  }
+  const wasArchived = Number(before.is_archived) === 1
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'project',
+    entityId: projectId,
+    action: input.is_archived === true ? 'ARCHIVE' : 'UPDATE',
+    oldValues: {
+      project_code: before.project_code,
+      name: before.name,
+      description: before.description,
+      is_archived: wasArchived,
+    },
+    newValues: input,
+  })
+  return (
+    (input.project_code !== undefined && input.project_code !== before.project_code) ||
+    (input.name !== undefined && input.name !== before.name) ||
+    (input.description !== undefined && (input.description ?? null) !== before.description) ||
+    (input.is_archived !== undefined && input.is_archived !== wasArchived)
+  )
+}
+
 /**
  * Website-level administration (ADR 0004, 0017). The project list is for Admins and Super
  * Admins; user accounts, settings and the activity log are for the Super Admin only.
@@ -110,7 +282,8 @@ async function listUsers(db: Db, userId?: string, q?: string): Promise<AdminUser
 export function adminRoutes(pool: Pool, settings: SettingsService, files?: FileService) {
   const routes = new Hono<AppEnv>()
   routes.use('*', async (c, next) => {
-    if (/\/admin\/projects(\/|$)/.test(c.req.path)) requireAdmin(c)
+    // Projects, one by one or in bulk, are for Admins; everything else is for the Super Admin.
+    if (/\/admin\/(bulk\/)?projects(\/|$)/.test(c.req.path)) requireAdmin(c)
     else requireSuperAdmin(c)
     await next()
   })
@@ -166,90 +339,10 @@ export function adminRoutes(pool: Pool, settings: SettingsService, files?: FileS
   })
 
   routes.patch('/users/:userId', async (c) => {
-    const actor = requireSuperAdmin(c)
+    requireSuperAdmin(c)
     const userId = idParam(c, 'userId')
     const input = await parseBody(c, adminUserUpdateSchema)
-    await withTransaction(pool, async (conn) => {
-      const before = (await listUsers(conn, userId))[0]
-      if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      // The owner account is set on the server only and can never be revoked here (ADR 0011).
-      const changesRole =
-        input.system_role !== undefined && input.system_role !== (before.system_role ?? 'NONE')
-      const changesEmail =
-        input.email !== undefined && input.email.toLowerCase() !== before.email.toLowerCase()
-      if (before.is_permanent && (changesRole || input.is_active === false || changesEmail)) {
-        throw new AppError(
-          403,
-          'FORBIDDEN',
-          'The permanent Super Admin cannot be revoked or deactivated.',
-          [{ field: 'user', message: 'PERMANENT_SUPER_ADMIN' }],
-        )
-      }
-      const removesSuperAdmin = before.is_super_admin && (changesRole || input.is_active === false)
-      if (removesSuperAdmin) {
-        const admins = await select(
-          conn,
-          `SELECT r.user_id FROM user_system_roles r JOIN users u ON u.id = r.user_id
-            WHERE r.role_code = 'SUPER_ADMIN' AND u.is_active = 1 FOR UPDATE`,
-        )
-        if (admins.length <= 1) {
-          throw new AppError(409, 'CONFLICT', 'At least one active Super Admin must remain.')
-        }
-      }
-      if (changesEmail) {
-        const taken = await selectOne(conn, 'SELECT 1 FROM users WHERE email = ? AND id <> ?', [
-          input.email,
-          userId,
-        ])
-        if (taken) {
-          throw new AppError(409, 'CONFLICT', 'An account with this e-mail already exists.', [
-            { field: 'email', message: 'Already used' },
-          ])
-        }
-      }
-      await execute(
-        conn,
-        `UPDATE users SET display_name = COALESCE(?, display_name), email = COALESCE(?, email),
-                is_active = COALESCE(?, is_active)
-          WHERE id = ?`,
-        [
-          input.display_name ?? null,
-          changesEmail ? (input.email ?? null) : null,
-          input.is_active === undefined ? null : input.is_active ? 1 : 0,
-          userId,
-        ],
-      )
-      // One website role at a time: User (none), Admin or Super Admin (ADR 0017).
-      if (changesRole && input.system_role) {
-        await execute(
-          conn,
-          "DELETE FROM user_system_roles WHERE user_id = ? AND role_code IN ('SUPER_ADMIN', 'ADMIN')",
-          [userId],
-        )
-        if (input.system_role !== 'NONE') {
-          await execute(
-            conn,
-            'INSERT INTO user_system_roles (user_id, role_code, granted_by) VALUES (?, ?, ?)',
-            [userId, input.system_role, actor.userId],
-          )
-        }
-      }
-      // A deactivated account is signed out everywhere immediately.
-      if (input.is_active === false) await revokeUserSessions(conn, userId)
-      await writeAudit(conn, c, {
-        projectId: null,
-        entityType: 'user',
-        entityId: userId,
-        action: 'UPDATE',
-        oldValues: {
-          display_name: before.display_name,
-          email: before.email,
-          is_active: before.is_active,
-          system_role: before.system_role ?? 'NONE',
-        },
-        newValues: input,
-      })
-    })
+    await withTransaction(pool, (conn) => updateAccount(conn, c, userId, input))
     const [user] = await listUsers(pool, userId)
     return c.json(user)
   })
@@ -383,57 +476,7 @@ export function adminRoutes(pool: Pool, settings: SettingsService, files?: FileS
   routes.patch('/projects/:projectId', async (c) => {
     const projectId = idParam(c, 'projectId')
     const input = await parseBody(c, adminProjectUpdateSchema)
-    await withTransaction(pool, async (conn) => {
-      const before = await selectOne<{
-        project_code: string
-        name: string
-        description: string | null
-        is_archived: number
-      }>(
-        conn,
-        'SELECT project_code, name, description, is_archived FROM projects WHERE id = ? FOR UPDATE',
-        [projectId],
-      )
-      if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      try {
-        await execute(
-          conn,
-          `UPDATE projects SET project_code = COALESCE(?, project_code),
-                  name = COALESCE(?, name),
-                  description = IF(?, ?, description),
-                  is_archived = COALESCE(?, is_archived)
-            WHERE id = ?`,
-          [
-            input.project_code ?? null,
-            input.name ?? null,
-            input.description !== undefined ? 1 : 0,
-            input.description ?? null,
-            input.is_archived === undefined ? null : input.is_archived ? 1 : 0,
-            projectId,
-          ],
-        )
-      } catch (error) {
-        if (isDuplicateKey(error)) {
-          throw new AppError(409, 'CONFLICT', 'Project code already exists.', [
-            { field: 'project_code', message: 'Already used' },
-          ])
-        }
-        throw error
-      }
-      await writeAudit(conn, c, {
-        projectId,
-        entityType: 'project',
-        entityId: projectId,
-        action: input.is_archived === true ? 'ARCHIVE' : 'UPDATE',
-        oldValues: {
-          project_code: before.project_code,
-          name: before.name,
-          description: before.description,
-          is_archived: Number(before.is_archived) === 1,
-        },
-        newValues: input,
-      })
-    })
+    await withTransaction(pool, (conn) => updateProjectAdmin(conn, c, projectId, input))
     const [project] = await adminProjects(projectId)
     return c.json(project)
   })

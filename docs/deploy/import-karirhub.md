@@ -2,15 +2,20 @@
 
 Panduan ini untuk Super Admin. Urutannya menggantikan impor bertahap lama lewat Impor dari Excel:
 data Karirhub dihapus bersama proyeknya, lalu diisi lagi dari empat berkas dalam format TestBoard
-sendiri. Pilihan datanya tercatat di `docs/ai/DECISIONS.md` (31 Desember 2026).
+sendiri. Pilihan datanya tercatat di `docs/ai/DECISIONS.md` (31 Desember 2026 dan 1 Januari 2027).
 
-Keempat berkas dibuat dari workbook asli di komputer Pemilik dan tidak pernah masuk repo. Salinan
-langkah untuk Pemilik ada di folder yang sama, `0 Baca Dulu - Langkah Hapus dan Impor.txt`.
+Keempat berkas dibuat dari workbook asli di komputer Pemilik dan tidak pernah masuk repo. Letaknya
+di samping folder aplikasi, di `Data Karirhub/3 Siap Impor/`, bersama langkah untuk Pemilik
+(`0 Baca Dulu - Langkah Hapus dan Impor.txt`). Skrip pembuatnya `Data Karirhub/Skrip/build_import.py`.
+
+Datanya sudah dibersihkan (1 Januari 2027): satu baris progres per Fitur, tidak ada dua skenario
+berjudul sama dalam satu Fitur, laporan masalah yang sama digabung, serta aduan pengguna berdiri
+sendiri tanpa Fase dan hanya dikaitkan ke Fitur bila namanya jelas sama.
 
 Urutan ini sudah dicoba lengkap dengan database lokal sementara (1 Januari 2027): semua berkas
-masuk tanpa baris bermasalah, dan Hapus Proyek sesudahnya berhasil. Proyek uji coba itu belum punya
-kelompok skenario dari impor Excel versi awal, sedangkan Karirhub di live punya. Hapus Proyek untuk
-proyek seperti itu baru berhasil sejak v1.12.2.
+masuk tanpa baris bermasalah, impor ulang tidak mengubah apa pun, dan Hapus Proyek sesudahnya
+bersih. Hapus Proyek untuk proyek yang punya kelompok skenario dari impor Excel versi awal baru
+berhasil sejak v1.12.2; Karirhub di live sudah dihapus dengan versi itu.
 
 ## 0. Sebelum mulai
 
@@ -37,14 +42,14 @@ proyek seperti itu baru berhasil sejak v1.12.2.
 
 ## 2. Impor
 
-| Langkah | Tempat                                                    | Berkas                         | Pratinjau                 | Hasil                                                                                   |
-| ------- | --------------------------------------------------------- | ------------------------------ | ------------------------- | --------------------------------------------------------------------------------------- |
-| 1       | Semua Fitur > Unduh / Impor > Impor Workbook Pengembangan | `1 Workbook Pengembangan.xlsx` | Ditambah 22               | 20 Fitur                                                                                |
-| 2       | Semua Fase > Fase Baru (tiga kali)                        | -                              | -                         | `Fase 1`/`FASE-1` Selesai, `Fase 2`/`FASE-2` Berjalan, `Fase 3`/`FASE-3` Direncanakan   |
-| 3       | Folder setiap Fase > Masukkan Fitur                       | -                              | -                         | Fase 1: KH-DEV-001 sampai 004; Fase 2: 005, 006, 009 sampai 018; Fase 3: 019 sampai 022 |
-| 4       | Semua Skenario > Unduh / Impor > Impor Skenario           | `2 Skenario Semua Fase.zip`    | Ditambah 903, 32 dari ZIP | Fase 1: 162, Fase 2: 595, Fase 3: 146, semua Siap Diuji                                 |
-| 5       | Semua Skenario > Unduh / Impor > Impor Hasil Uji          | `3 Hasil UAT Fase 1.zip`       | Ditambah 90, 125 dari ZIP | 1 UAT Selesai di Fase 1: 65 Sesuai, 25 Tidak Sesuai                                     |
-| 6       | Bug Reporting > Unduh / Impor > Impor Masalah             | `4 Masalah Bug Reporting.zip`  | Ditambah 82, 81 dari ZIP  | 55 Baru Dilaporkan, 27 Selesai                                                          |
+| Langkah | Tempat                                                    | Berkas                         | Pratinjau                 | Hasil                                                                                     |
+| ------- | --------------------------------------------------------- | ------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------- |
+| 1       | Semua Fitur > Unduh / Impor > Impor Workbook Pengembangan | `1 Workbook Pengembangan.xlsx` | Ditambah 20               | 20 Fitur, satu baris progres per Fitur                                                    |
+| 2       | Semua Fase > Fase Baru (tiga kali)                        | -                              | -                         | `Fase 1`/`FASE-1` Selesai, `Fase 2`/`FASE-2` Berjalan, `Fase 3`/`FASE-3` Direncanakan     |
+| 3       | Folder setiap Fase > Masukkan Fitur                       | -                              | -                         | Fase 1: KH-DEV-001 sampai 004; Fase 2: 007 sampai 018; Fase 3: 019 sampai 022             |
+| 4       | Semua Skenario > Unduh / Impor > Impor Skenario           | `2 Skenario Semua Fase.zip`    | Ditambah 903, 32 dari ZIP | Fase 1: 162, Fase 2: 595, Fase 3: 146, semua Siap Diuji                                   |
+| 5       | Semua Skenario > Unduh / Impor > Impor Hasil Uji          | `3 Hasil UAT Fase 1.zip`       | Ditambah 90, 125 dari ZIP | 1 UAT Selesai di Fase 1: 65 Sesuai, 25 Tidak Sesuai                                       |
+| 6       | Bug Reporting > Unduh / Impor > Impor Masalah             | `4 Masalah Bug Reporting.zip`  | Ditambah 74, 78 dari ZIP  | 50 Baru Dilaporkan, 24 Selesai; 23 temuan di Fase 1, 51 aduan tanpa Fase (4 dengan Fitur) |
 
 - Langkah 4: biarkan **Skenario Baru Masuk ke** berisi **Fase Sesuai Kolom Fase di Berkas**. Kolom
   Fase di berkas dicocokkan dengan Nama Fase atau Kode Singkat, jadi namanya harus `Fase 1`,

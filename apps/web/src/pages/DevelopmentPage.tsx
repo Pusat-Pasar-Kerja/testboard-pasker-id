@@ -3,6 +3,8 @@ import {
   devPercent,
   devPhaseGroups,
   latestDevRow,
+  type BulkResult,
+  type BulkSkipped,
   type DevFeatureDto,
   type DevStage,
 } from '@testboard/shared'
@@ -11,6 +13,7 @@ import { Boxes, ExternalLink, Eye, EyeOff, Gauge, Hammer, Plus, Rocket } from 'l
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { StatTile } from '../components/charts/StatTile'
 import { DevFeatureFormDialog } from '../components/development/DevFeatureFormDialog'
 import { DevPublicSwitch } from '../components/development/DevPublicSwitch'
@@ -23,6 +26,7 @@ import { Button } from '../components/ui/Button'
 import { ChipFilter } from '../components/ui/ChipFilter'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FilterBar, SearchField, SelectFilter } from '../components/ui/Filters'
+import { SelectField } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
 import { ResponsiveTable, type Column } from '../components/ui/ResponsiveTable'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
@@ -30,6 +34,8 @@ import { useToast } from '../components/ui/toast-context'
 import { invalidateDevelopment, useDevFeatures } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
+import { invalidateStructure } from '../hooks/structure-queries'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import {
   averageProgress,
@@ -60,8 +66,13 @@ export function DevelopmentPage() {
   const recorder = can('module.manage')
   const manager = can('case.read')
   const exporter = can('report.export')
+  // Ticking Fitur (ADR 0032) is for the roles that may show them publicly or delete them.
+  const bulk = writer || recorder
   const features = useDevFeatures(code)
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const [problemsTo, setProblemsTo] = useState('')
   const [params, setParams] = useSearchParams()
   const phase = params.get('fase') ?? ''
   const status = params.get('status') ?? ''
@@ -109,6 +120,62 @@ export function DevelopmentPage() {
   const percent = (value: number | null) =>
     value === null ? t('fields.none') : formatPercent(value, locale, 2)
   const statusCount = (s: string) => inPhase.filter((line) => line.row?.status === s).length
+
+  // A line is a workbook row or a Fitur without one, but the bulk actions work on the Fitur:
+  // every line of a Fitur with several rows is ticked together. A new filter starts afresh.
+  const picked = useRowSelection<DevLine>(
+    shown,
+    (line) => line.feature.module.id,
+    {
+      row: (line) => t('bulk.selectRow', { code: line.feature.module.name }),
+      all: t('bulk.selectAll'),
+    },
+    JSON.stringify([code, phase, status, query]),
+  )
+  const ticked = new Set(picked.ids)
+
+  /**
+   * Halaman Publik through the endpoint of the switch (ADR 0030). A Fitur without a progress row
+   * has nothing to show (the switch waits for its first row), so it is not sent when showing
+   * and is reported as skipped with the reason.
+   */
+  const setPublic = async (ids: string[], value: string): Promise<BulkResult> => {
+    const on = value === 'show'
+    const byId = new Map(all.map((f) => [f.module.id, f]))
+    const skipped: BulkSkipped[] = []
+    const send: string[] = []
+    for (const id of ids) {
+      const feature = byId.get(id)
+      if (!feature) skipped.push({ id, code: '', reason: 'NOT_FOUND' })
+      else if (on && feature.rows.length === 0) {
+        skipped.push({ id, code: feature.module.module_code, reason: 'NO_PROGRESS' })
+      } else send.push(id)
+    }
+    if (send.length === 0) return { updated: 0, unchanged: 0, skipped }
+    const { changed } = await ds.setDevPublic(code, { module_ids: send, dev_public: on })
+    return { updated: changed, unchanged: send.length - changed, skipped }
+  }
+
+  // Where the problems of the deleted Fitur go, as in the single delete: a Fitur that stays
+  // (never a ticked one, which is deleted too), or none.
+  const problemTargets = [
+    { value: '', label: t('bulk.deleteDialog.targetFeatureNone') },
+    ...all
+      .filter((f) => !ticked.has(f.module.id))
+      .sort((a, b) => a.module.name.localeCompare(b.module.name, 'id', { numeric: true }))
+      .map((f) => ({ value: f.module.id, label: `${f.module.module_code} - ${f.module.name}` })),
+  ]
+  const problemsTarget = problemTargets.some((option) => option.value === problemsTo)
+    ? problemsTo
+    : ''
+
+  // The refresh of the single delete (DeleteDevFeatureButton): problems may change Fitur.
+  const refreshAfterBulk = () =>
+    Promise.all([
+      invalidateDevelopment(queryClient, code),
+      invalidateStructure(queryClient, code),
+      queryClient.invalidateQueries({ queryKey: ['defects', code] }),
+    ])
 
   const newButtons = (
     <>
@@ -334,12 +401,61 @@ export function DevelopmentPage() {
               />
             </FilterBar>
           </div>
+          {/* Outside the list, so the report stays when the last shown Fitur is deleted. */}
+          {bulk && (
+            <BulkTools
+              noun="dev_features"
+              ids={picked.ids}
+              onClear={picked.clear}
+              onChanged={refreshAfterBulk}
+              edit={
+                writer
+                  ? {
+                      fields: [
+                        {
+                          key: 'dev_public',
+                          label: t('bulk.editFields.public'),
+                          options: [
+                            { value: 'show', label: t('bulk.editFields.show') },
+                            { value: 'hide', label: t('bulk.editFields.hide') },
+                          ],
+                        },
+                      ],
+                      run: (ids, _field, value) => setPublic(ids, value),
+                    }
+                  : undefined
+              }
+              remove={
+                recorder
+                  ? {
+                      run: (ids, dryRun) =>
+                        ds.bulkDelete(code, 'dev_features', {
+                          ids,
+                          dry_run: dryRun,
+                          options: { problems_to: problemsTarget || null },
+                        }),
+                      choiceKey: problemsTarget,
+                      onOpen: () => setProblemsTo(''),
+                      choices: (
+                        <SelectField
+                          label={t('bulk.deleteDialog.targetFeature')}
+                          value={problemsTarget}
+                          onChange={(event) => setProblemsTo(event.target.value)}
+                          options={problemTargets}
+                        />
+                      ),
+                    }
+                  : undefined
+              }
+            />
+          )}
           {shown.length === 0 ? (
             <EmptyState filtered description={t('development.noMatchBody')} />
           ) : (
             <ResponsiveTable
               rows={shown}
               caption={t('development.title')}
+              selection={bulk ? picked.selection : undefined}
               rowKey={(line) => line.key}
               rowLink={(line) => devFeaturePath(code, line.feature, manager)}
               // The name opens the Fitur: a Fitur without progress rows has no ID yet (v1.12.1).

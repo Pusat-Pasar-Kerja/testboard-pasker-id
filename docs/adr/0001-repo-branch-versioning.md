@@ -29,6 +29,11 @@
   - **major** hanya untuk perubahan yang tidak cocok dengan versi sebelumnya (`v2.0.0`).
 - Nomor versi tampil di kaki halaman (`__APP_VERSION__` dari `apps/web/package.json`) dan di `GET /api/v1/health`.
 
+## Pembaruan 1 Januari 2027: Susunan Folder
+
+- Atas pilihan Pemilik, root repo pindah dari `workspace/v1.0` ke folder `Aplikasi/`. Isi `references/` dipindah ke folder di samping repo, tetap di luar git: workbook asli ke `Data Karirhub/1 Sumber dari Tim/`, berkas siap impor ke `Data Karirhub/3 Siap Impor/` dengan skripnya di `Data Karirhub/Skrip/`, dan rancangan awal (blueprint, spesifikasi, SQL lama) ke `Arsip/Rancangan Awal November 2026/`.
+- Aturan keputusan 1 tetap berlaku: tidak ada workbook asli, ekspor live, atau data penguji yang masuk repo.
+
 ## Konsekuensi
 
 - Default branch GitHub menjadi `develop` sampai `main` dibuat pada rilis pertama.

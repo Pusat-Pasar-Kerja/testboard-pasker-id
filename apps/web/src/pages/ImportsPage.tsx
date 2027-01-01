@@ -1,18 +1,22 @@
 import type { ImportJobDto, ImportJobStatus, ImportTarget } from '@testboard/shared'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Download, FileSpreadsheet, LoaderCircle, UploadCloud } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { Badge, type Tone } from '../components/ui/Badge'
 import { FormAlert } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Pagination } from '../components/ui/Pagination'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
 import { useImports } from '../hooks/queries'
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
+import { useSelectMatching } from '../hooks/use-select-matching'
 import { formatShortDateTime, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
@@ -169,14 +173,28 @@ function Uploader({ code }: { code: string }) {
   )
 }
 
-function JobItem({ code, job }: { code: string; job: ImportJobDto }) {
+function JobItem({
+  code,
+  job,
+  select,
+}: {
+  code: string
+  job: ImportJobDto
+  /** The checkbox for Hapus Sekaligus (ADR 0032), beside the card as on the other lists. */
+  select: { checked: boolean; onChange: () => void; label: string }
+}) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   return (
-    <li>
+    <li className="flex items-start gap-2 sm:items-center">
+      <SelectBox {...select} />
       <Link
         to={projectPath(code, `imports/${job.id}`)}
-        className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 shadow-xs hover:border-brand-200 hover:shadow-sm sm:flex-row sm:items-center"
+        className={`flex min-w-0 flex-1 flex-col gap-2 rounded-xl border p-4 shadow-xs hover:shadow-sm sm:flex-row sm:items-center ${
+          select.checked
+            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500'
+            : 'border-line bg-surface hover:border-brand-200'
+        }`}
       >
         <FileSpreadsheet aria-hidden="true" className="size-6 shrink-0 text-ink-muted" />
         <span className="min-w-0 flex-1">
@@ -207,10 +225,28 @@ function JobItem({ code, job }: { code: string; job: ImportJobDto }) {
 export function ImportsPage() {
   const { t } = useTranslation()
   const code = useProjectCode()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const can = useCan(code)
+  // Hapus Sekaligus asks for the same permission as the page itself (and the single delete).
   const allowed = can('import.manage')
   const { page, setPage } = useUrlFilters([] as const)
   const jobs = useImports(code, { page })
+  // The history has no filter: the selection lasts while the person pages through it.
+  const picked = useRowSelection<ImportJobDto>(
+    jobs.data?.data ?? [],
+    (job) => job.id,
+    {
+      row: (job) => t('bulk.selectRow', { code: job.original_filename }),
+      all: t('bulk.selectPage'),
+    },
+    code,
+  )
+  const matching = useSelectMatching(
+    jobs.data?.total,
+    (pageNumber, pageSize) => ds.listImports(code, { page: pageNumber, page_size: pageSize }),
+    picked.selectRows,
+  )
 
   return (
     <>
@@ -230,11 +266,33 @@ export function ImportsPage() {
             {jobs.isSuccess && jobs.data.total === 0 && (
               <EmptyState description={t('pages.imports.empty')} />
             )}
+            {/* Stays mounted when the history empties, so the outcome can still be read. */}
+            <BulkTools
+              noun="imports"
+              ids={picked.ids}
+              onClear={picked.clear}
+              matching={matching}
+              // The same refresh as deleting one import on its own page.
+              onChanged={() => queryClient.invalidateQueries({ queryKey: ['imports', code] })}
+              remove={{
+                run: (ids, dryRun) => ds.bulkDelete(code, 'imports', { ids, dry_run: dryRun }),
+              }}
+            />
             {jobs.isSuccess && jobs.data.total > 0 && (
               <>
+                <SelectAllRow selection={picked.selection} />
                 <ul className="space-y-3">
                   {jobs.data.data.map((job) => (
-                    <JobItem key={job.id} code={code} job={job} />
+                    <JobItem
+                      key={job.id}
+                      code={code}
+                      job={job}
+                      select={{
+                        checked: picked.selection.isSelected(job),
+                        onChange: () => picked.selection.onToggle(job),
+                        label: t('bulk.selectRow', { code: job.original_filename }),
+                      }}
+                    />
                   ))}
                 </ul>
                 <Pagination

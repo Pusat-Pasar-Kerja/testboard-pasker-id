@@ -255,3 +255,35 @@ CHANGELOG.md; history before v1.0.0 in short._
 - **Catatan / Notes:** tanpa migrasi. Pemilik menjalankan `./update.sh` lagi, lalu melanjutkan
   dari Langkah 2 (Hapus Proyek); backup Langkah 1 yang sudah dibuat tetap berlaku.
   _No migration; the owner updates again and carries on from step 2._
+
+## v1.13.0 - 2027-01-02
+
+- **Permintaan / Request:** Pemilik mengunduh ekspor Karirhub dan menilai berkas siap impor yang
+  pertama belum bersih: "COBA DIBERSIHIN DULU DATANYA SAMPE TUNTAS! GAK ADA DUPLICATE!". Dalam pesan
+  berikutnya Pemilik meminta tiga hal lagi: folder proyek dirapikan ("BERANTAKAN BANGEEET"), sistem
+  bulk untuk CRUD di semua daftar ("HARUSNYA KAN INI DI-IMPLEMENT DI SEMUA BULK INI"), dan aturan
+  itu dimasukkan ke mind bank.
+  _The owner found the first ready files not clean enough, then asked for a tidy project folder,
+  bulk add, edit and delete on every list, and the rule in the mind bank._
+- **Perubahan / Change:** berkas siap impor dibangun ulang tanpa kembar (20 Fitur, 903 skenario,
+  90 hasil, 74 masalah) dan diuji impor dua kali di database lokal; folder ditata menjadi
+  `Aplikasi/`, `Data Karirhub/`, dan `Arsip/`; mind bank v4.11.0 memuat aturan aksi massal
+  (`skills/website/references/mutu.md` bagian 12). Di aplikasi: kotak centang dan bilah yang sama
+  di setiap daftar, Ubah Sekaligus, Hapus Sekaligus dengan pratinjau akibat dari server
+  (`dry_run`), dan Tambah Banyak Sekaligus dari tempelan Excel atau templat dengan pratinjau per
+  baris (ADR 0032). Kata kerjanya sama dengan tombol satu per satu (Keluarkan, Buang, Hapus);
+  perubahan yang memutus akses (menonaktifkan akun, mengarsipkan proyek, menonaktifkan kartu
+  meja) ditanyakan dulu; akun Super Admin sendiri dilewati di Ubah Sekaligus. Ikut diperbaiki:
+  daftar Laporan Publik diperbarui setelah masalah dihapus, dan Admin di mode demo tetap bisa
+  membuka proyek setelah mengeluarkan dirinya. Tanpa migrasi.
+  _The ready files were rebuilt without duplicates and imported twice locally; the folder was
+  reorganised; the mind bank gained the bulk rule; the app gained checkboxes and one bar on every
+  list, bulk edit, bulk delete with a server-side preview, and Add Many with a per-row preview.
+  Verbs match the single buttons, changes that cut access ask first, and the Super Admin's own
+  account is skipped; the public report list now refreshes after problem deletes, and demo
+  admins keep a project open after removing themselves. No migration._
+- **Persetujuan / Approval:** empat pilihan data dan susunan folder, lalu tiga pilihan aksi massal
+  (bentuk, cara hapus, cara tambah), semuanya opsi yang disarankan dan tercatat di `DECISIONS.md`
+  (2027-01-01). Rincian tampilan diserahkan ke developer dan dilaporkan.
+  _Four data and folder choices, then three bulk choices, all the recommended options, recorded in
+  DECISIONS.md; layout details were delegated and reported._

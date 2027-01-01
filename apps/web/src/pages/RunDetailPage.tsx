@@ -21,7 +21,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Trash2,
   UserCheck,
   X,
   type LucideIcon,
@@ -29,6 +28,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { StatTile } from '../components/charts/StatTile'
 import { StatusBar } from '../components/charts/StatusBar'
 import { ExecutionStatusBadge, RunStatusBadge } from '../components/status/StatusBadges'
@@ -52,7 +52,9 @@ import {
 } from '../hooks/queries'
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { useUat } from '../hooks/structure-queries'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
+import { inSteps } from '../lib/bulk-steps'
 import {
   formatDateTime,
   formatNumber,
@@ -316,22 +318,23 @@ function AddCasesPanel({
   )
 }
 
-function BulkBar({
+/**
+ * Tugaskan in the bulk bar (ADR 0032): gives the selected scenarios to one person, or to
+ * nobody. Keluarkan dari UAT is the bar's Hapus Sekaligus, checked by the server first.
+ */
+function AssignBar({
   code,
   run,
-  rows,
+  ids,
   members,
-  canAssign,
-  canRemove,
   defaultAssignee,
   onDone,
 }: {
   code: string
   run: TestRunDetail
-  rows: RunCaseRow[]
+  /** The selected run cases. */
+  ids: string[]
   members: MemberDto[]
-  canAssign: boolean
-  canRemove: boolean
   defaultAssignee: string
   onDone: () => void
 }) {
@@ -340,12 +343,16 @@ function BulkBar({
   const toast = useToast()
   const queryClient = useQueryClient()
   const [assignee, setAssignee] = useState(defaultAssignee)
-  const [confirmRemove, setConfirmRemove] = useState(false)
-  const ids = rows.map((row) => row.run_case_id)
 
   const assign = useMutation({
+    // A large UAT goes in steps, like every bulk action (ADR 0032); the counts are added up.
     mutationFn: () =>
-      ds.assignRunCases(code, run.id, { run_case_ids: ids, assigned_to: assignee || null }),
+      inSteps(
+        ids,
+        (part) =>
+          ds.assignRunCases(code, run.id, { run_case_ids: part, assigned_to: assignee || null }),
+        (total, next) => ({ updated: total.updated + next.updated }),
+      ),
     onSuccess: async (result) => {
       await invalidateRunData(queryClient, code, run.id)
       const name = members.find((m) => m.user.id === assignee)?.user.display_name
@@ -359,78 +366,25 @@ function BulkBar({
     onError: (error) => toast.show(apiErrorText(t, error), 'error'),
   })
 
-  const remove = useMutation({
-    mutationFn: async () => {
-      for (const id of ids) await ds.removeRunCase(code, run.id, id)
-    },
-    onSuccess: async () => {
-      setConfirmRemove(false)
-      await invalidateRunData(queryClient, code, run.id)
-      toast.show(t('pages.runDetail.removed', { count: ids.length }))
-      onDone()
-    },
-    onError: async (error) => {
-      setConfirmRemove(false)
-      await invalidateRunData(queryClient, code, run.id)
-      toast.show(apiErrorText(t, error), 'error')
-    },
-  })
-
   return (
-    <div
-      role="region"
-      aria-label={t('pages.runDetail.selected', { count: rows.length })}
-      className="mb-4 flex animate-fade-in flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3"
-    >
-      <span className="mr-auto text-sm font-semibold text-brand-800">
-        {t('pages.runDetail.selected', { count: rows.length })}
-      </span>
-      {canAssign && (
-        <>
-          <select
-            aria-label={t('pages.runDetail.addAssignee')}
-            className={INLINE_SELECT}
-            value={assignee}
-            onChange={(e) => setAssignee(e.target.value)}
-          >
-            <option value="">{t('pages.runDetail.unassigned')}</option>
-            {members.map((m) => (
-              <option key={m.user.id} value={m.user.id}>
-                {m.user.display_name}
-              </option>
-            ))}
-          </select>
-          <Button icon={UserCheck} loading={assign.isPending} onClick={() => assign.mutate()}>
-            {t('pages.runDetail.assignApply')}
-          </Button>
-        </>
-      )}
-      {canRemove && (
-        <Button
-          variant="secondary"
-          icon={Trash2}
-          onClick={() =>
-            rows.some((row) => row.attempts > 0)
-              ? toast.show(t('pages.runDetail.removeBlocked'))
-              : setConfirmRemove(true)
-          }
-        >
-          {t('pages.runDetail.removeSelected')}
-        </Button>
-      )}
-      <Button variant="ghost" icon={X} onClick={onDone}>
-        {t('actions.cancel')}
+    <>
+      <select
+        aria-label={t('pages.runDetail.addAssignee')}
+        className={INLINE_SELECT}
+        value={assignee}
+        onChange={(e) => setAssignee(e.target.value)}
+      >
+        <option value="">{t('pages.runDetail.unassigned')}</option>
+        {members.map((m) => (
+          <option key={m.user.id} value={m.user.id}>
+            {m.user.display_name}
+          </option>
+        ))}
+      </select>
+      <Button icon={UserCheck} loading={assign.isPending} onClick={() => assign.mutate()}>
+        {t('pages.runDetail.assignApply')}
       </Button>
-      <ConfirmDialog
-        open={confirmRemove}
-        title={t('pages.runDetail.removeTitle', { count: rows.length })}
-        body={t('pages.runDetail.removeBody')}
-        confirmLabel={t('pages.runDetail.removeSelected')}
-        busy={remove.isPending}
-        onConfirm={() => remove.mutate()}
-        onCancel={() => setConfirmRemove(false)}
-      />
-    </div>
+    </>
   )
 }
 
@@ -439,34 +393,22 @@ export function RunDetailPage() {
   const locale = toLocale(i18n.resolvedLanguage)
   const code = useProjectCode()
   const { runId = '' } = useParams()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const run = useRun(code, runId)
   const me = useCurrentUser()
   const members = useMembers(code)
   const can = useCan(code)
   const filters = useUrlFilters(['status', 'assignee'] as const)
-  // A Pengguna's own group decides which scenarios are theirs (ADR 0019).
-  const uat = useUat(code, runId, !can('run.write') && Boolean(runId))
-  const [adding, setAdding] = useState(false)
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const none = t('fields.none')
-
-  if (run.isPending) return <LoadingState rows={6} />
-  if (run.isError) {
-    return run.error instanceof ApiClientError && run.error.status === 404 ? (
-      <NotFoundPage reason="item" />
-    ) : (
-      <ErrorState error={run.error} onRetry={() => void run.refetch()} />
-    )
-  }
-  const r = run.data
-  const myId = me.data?.id ?? ''
-  const people = assignable(members.data)
-  const open = r.status_code === 'PLANNED' || r.status_code === 'ACTIVE'
   const canWrite = can('run.write')
-  const canAssign = can('run.assign') && r.status_code !== 'LOCKED'
-  const canRemove = canWrite && open
-  const canSelect = canAssign || canRemove
   const isLead = canWrite
+  // A Pengguna's own group decides which scenarios are theirs (ADR 0019).
+  const uat = useUat(code, runId, !isLead && Boolean(runId))
+  const [adding, setAdding] = useState(false)
+  // A finished assignment starts the bulk tools afresh, so an older delete report goes.
+  const [round, setRound] = useState(0)
+  const none = t('fields.none')
+  const myId = me.data?.id ?? ''
 
   const assigneeOf = (row: RunCaseRow) => row.assigned_to?.id ?? ''
   // A Pengguna sees the scenarios of the features they are listed for (through their group
@@ -479,7 +421,9 @@ export function RunDetailPage() {
     !groupCodes ||
     assigneeOf(row) === myId ||
     (row.module_code !== null && groupCodes.has(row.module_code))
-  const rows = r.run_cases.filter(
+  // The rows the filters show, worked out before the early returns below because the
+  // selection hook needs them on every render.
+  const rows = (run.data?.run_cases ?? []).filter(
     (row) =>
       mine(row) &&
       (!filters.values.status || row.latest_status === filters.values.status) &&
@@ -490,7 +434,29 @@ export function RunDetailPage() {
             ? !row.assigned_to
             : assigneeOf(row) === filters.values.assignee)),
   )
-  const chosen = r.run_cases.filter((row) => selected.has(row.run_case_id))
+  const picked = useRowSelection<RunCaseRow>(
+    rows,
+    (row) => row.run_case_id,
+    { row: (row) => t('bulk.selectRow', { code: row.case_code }), all: t('bulk.selectAll') },
+    // Another UAT or filter starts a fresh selection, so nothing hidden is changed by accident.
+    JSON.stringify([code, runId, filters.values]),
+  )
+
+  if (run.isPending) return <LoadingState rows={6} />
+  if (run.isError) {
+    return run.error instanceof ApiClientError && run.error.status === 404 ? (
+      <NotFoundPage reason="item" />
+    ) : (
+      <ErrorState error={run.error} onRetry={() => void run.refetch()} />
+    )
+  }
+  const r = run.data
+  const people = assignable(members.data)
+  const open = r.status_code === 'PLANNED' || r.status_code === 'ACTIVE'
+  const canAssign = can('run.assign') && r.status_code !== 'LOCKED'
+  // Only an open UAT takes scenarios out, like adding them; the server also checks each one.
+  const canRemove = canWrite && open
+  const canSelect = canAssign || canRemove
   const rate = passRate(r.counts)
   const workspace = (row: RunCaseRow) => projectPath(code, `runs/${r.id}/cases/${row.run_case_id}`)
   const untried = r.run_cases.filter((row) => row.latest_status === 'NOT_RUN')
@@ -500,8 +466,6 @@ export function RunDetailPage() {
         ? untried[0]
         : (untried.find((row) => assigneeOf(row) === myId) ?? untried.find(mine))
       : undefined
-  const visibleIds = rows.map((row) => row.run_case_id)
-  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id))
 
   return (
     <>
@@ -624,177 +588,177 @@ export function RunDetailPage() {
           title={t('pages.runDetail.casesHeading')}
           description={t('pages.runDetail.snapshotNote')}
         >
-          {r.run_cases.length === 0 ? (
-            <EmptyState description={t('pages.runDetail.empty')} />
-          ) : (
-            <>
-              <FilterBar onReset={filters.active ? filters.reset : undefined}>
-                <SelectFilter
-                  label={t('filters.status')}
-                  value={filters.values.status}
-                  onChange={(value) => filters.setFilter('status', value)}
-                  options={EXECUTION_STATUSES.map((s) => ({
-                    value: s,
-                    label: `${t(`codes.execution.${s}`)} (${r.counts[s]})`,
-                  }))}
-                />
-                <SelectFilter
-                  label={t('pages.runDetail.assigneeFilter')}
-                  value={filters.values.assignee}
-                  onChange={(value) => filters.setFilter('assignee', value)}
-                  options={[
-                    ...(myId ? [{ value: 'me', label: t('pages.runDetail.myTasks') }] : []),
-                    { value: 'none', label: t('pages.runDetail.unassigned') },
-                    ...people.map((m) => ({ value: m.user.id, label: m.user.display_name })),
-                  ]}
-                />
-              </FilterBar>
+          {r.run_cases.length > 0 && (
+            <FilterBar onReset={filters.active ? filters.reset : undefined}>
+              <SelectFilter
+                label={t('filters.status')}
+                value={filters.values.status}
+                onChange={(value) => filters.setFilter('status', value)}
+                options={EXECUTION_STATUSES.map((s) => ({
+                  value: s,
+                  label: `${t(`codes.execution.${s}`)} (${r.counts[s]})`,
+                }))}
+              />
+              <SelectFilter
+                label={t('pages.runDetail.assigneeFilter')}
+                value={filters.values.assignee}
+                onChange={(value) => filters.setFilter('assignee', value)}
+                options={[
+                  ...(myId ? [{ value: 'me', label: t('pages.runDetail.myTasks') }] : []),
+                  { value: 'none', label: t('pages.runDetail.unassigned') },
+                  ...people.map((m) => ({ value: m.user.id, label: m.user.display_name })),
+                ]}
+              />
+            </FilterBar>
+          )}
 
-              {canSelect && chosen.length > 0 && (
-                <BulkBar
+          {/* Outside the list's own branches, so the report stays after the last scenario
+              leaves the UAT. */}
+          {canSelect && (
+            <BulkTools
+              key={round}
+              noun="run_cases"
+              ids={picked.ids}
+              onClear={picked.clear}
+              // What the single remove refreshes: this UAT, the UAT lists and the figures.
+              onChanged={() => invalidateRunData(queryClient, code, r.id)}
+              remove={
+                canRemove
+                  ? {
+                      // A scenario with results stays (HAS_RESULTS) and a closed UAT refuses
+                      // (RUN_CLOSED): the dialog names both from the server's check.
+                      // "Keluarkan dari UAT": the dialog says the scenario stays and can come back.
+                      run: (ids, dryRun) =>
+                        ds.bulkDelete(code, 'run_cases', {
+                          ids,
+                          dry_run: dryRun,
+                          options: { uat_id: r.id },
+                        }),
+                    }
+                  : undefined
+              }
+            >
+              {canAssign && (
+                <AssignBar
                   code={code}
                   run={r}
-                  rows={chosen}
+                  ids={picked.ids}
                   members={people}
-                  canAssign={canAssign}
-                  canRemove={canRemove}
                   defaultAssignee={people.find((m) => m.role_code === 'TESTER')?.user.id ?? ''}
-                  onDone={() => setSelected(new Set())}
+                  onDone={() => {
+                    picked.clear()
+                    setRound((value) => value + 1)
+                  }}
                 />
               )}
+            </BulkTools>
+          )}
 
-              {rows.length === 0 ? (
-                <EmptyState filtered description={t('pages.runDetail.emptyFiltered')} />
-              ) : (
-                <ResponsiveTable<RunCaseRow>
-                  caption={t('pages.runDetail.casesHeading')}
-                  rows={rows}
-                  rowKey={(row) => row.run_case_id}
-                  rowLink={workspace}
-                  selection={
-                    canSelect
-                      ? {
-                          isSelected: (row) => selected.has(row.run_case_id),
-                          onToggle: (row) =>
-                            setSelected((prev) => {
-                              const next = new Set(prev)
-                              if (next.has(row.run_case_id)) next.delete(row.run_case_id)
-                              else next.add(row.run_case_id)
-                              return next
-                            }),
-                          onToggleAll: () =>
-                            setSelected((prev) => {
-                              const next = new Set(prev)
-                              for (const id of visibleIds) {
-                                if (allVisibleSelected) next.delete(id)
-                                else next.add(id)
-                              }
-                              return next
-                            }),
-                          allSelected: allVisibleSelected,
-                          someSelected: visibleIds.some((id) => selected.has(id)),
-                          rowLabel: (row) =>
-                            t('pages.runDetail.selectRow', { code: row.case_code }),
-                          allLabel: t('pages.runDetail.selectAll'),
-                        }
-                      : undefined
-                  }
-                  primary={(row) => ({ code: row.case_code, title: row.title })}
-                  cardFields={(row) => (
+          {r.run_cases.length === 0 ? (
+            <EmptyState description={t('pages.runDetail.empty')} />
+          ) : rows.length === 0 ? (
+            <EmptyState filtered description={t('pages.runDetail.emptyFiltered')} />
+          ) : (
+            <ResponsiveTable<RunCaseRow>
+              caption={t('pages.runDetail.casesHeading')}
+              rows={rows}
+              rowKey={(row) => row.run_case_id}
+              rowLink={workspace}
+              selection={canSelect ? picked.selection : undefined}
+              primary={(row) => ({ code: row.case_code, title: row.title })}
+              cardFields={(row) => (
+                <>
+                  <ExecutionStatusBadge status={row.latest_status} />
+                  <span className="text-xs text-ink-muted">
+                    {row.assigned_to?.display_name ?? t('pages.runDetail.unassigned')} ·{' '}
+                    {t('fields.attempts')} {row.attempts}
+                  </span>
+                </>
+              )}
+              columns={[
+                {
+                  key: 'code',
+                  header: t('fields.caseCode'),
+                  render: (row) => row.case_code,
+                  className: 'whitespace-nowrap',
+                },
+                {
+                  key: 'title',
+                  header: t('fields.title'),
+                  className: 'min-w-48',
+                  render: (row) => (
                     <>
-                      <ExecutionStatusBadge status={row.latest_status} />
-                      <span className="text-xs text-ink-muted">
-                        {row.assigned_to?.display_name ?? t('pages.runDetail.unassigned')} ·{' '}
-                        {t('fields.attempts')} {row.attempts}
+                      {row.title}
+                      <span className="block text-xs text-ink-muted">
+                        {t('fields.version')} {row.case_version}
                       </span>
                     </>
-                  )}
-                  columns={[
-                    {
-                      key: 'code',
-                      header: t('fields.caseCode'),
-                      render: (row) => row.case_code,
-                      className: 'whitespace-nowrap',
-                    },
-                    {
-                      key: 'title',
-                      header: t('fields.title'),
-                      className: 'min-w-48',
-                      render: (row) => (
-                        <>
-                          {row.title}
-                          <span className="block text-xs text-ink-muted">
-                            {t('fields.version')} {row.case_version}
-                          </span>
-                        </>
-                      ),
-                    },
-                    {
-                      key: 'assignee',
-                      header: t('fields.assignee'),
-                      render: (row) =>
-                        row.assigned_to ? (
-                          <span
-                            className={
-                              row.assigned_to.id === myId ? 'font-semibold text-brand-800' : ''
-                            }
+                  ),
+                },
+                {
+                  key: 'assignee',
+                  header: t('fields.assignee'),
+                  render: (row) =>
+                    row.assigned_to ? (
+                      <span
+                        className={
+                          row.assigned_to.id === myId ? 'font-semibold text-brand-800' : ''
+                        }
+                      >
+                        {row.assigned_to.display_name}
+                      </span>
+                    ) : (
+                      <span className="text-ink-muted">{t('pages.runDetail.unassigned')}</span>
+                    ),
+                  hideBelow: 'lg',
+                },
+                {
+                  key: 'status',
+                  header: t('fields.status'),
+                  render: (row) => <ExecutionStatusBadge status={row.latest_status} />,
+                },
+                {
+                  key: 'attempts',
+                  header: t('fields.attempts'),
+                  render: (row) => <span className="tabular-nums">{row.attempts}</span>,
+                },
+                {
+                  key: 'tested',
+                  header: t('fields.lastTested'),
+                  render: (row) =>
+                    row.last_tested_at ? (
+                      <span className="text-ink-muted tabular-nums">
+                        {formatShortDateTime(row.last_tested_at, locale)}
+                      </span>
+                    ) : (
+                      none
+                    ),
+                  className: 'whitespace-nowrap',
+                  hideBelow: 'xl',
+                },
+                {
+                  key: 'bugs',
+                  header: t('fields.linkedBugs'),
+                  render: (row) =>
+                    row.defect_codes.length === 0 ? (
+                      none
+                    ) : (
+                      <span className="flex flex-col gap-0.5">
+                        {row.defect_codes.map((bug) => (
+                          <Link
+                            key={bug}
+                            to={`${projectPath(code, 'bugs')}?q=${encodeURIComponent(bug)}`}
+                            className="text-xs font-semibold text-brand-700 hover:underline"
                           >
-                            {row.assigned_to.display_name}
-                          </span>
-                        ) : (
-                          <span className="text-ink-muted">{t('pages.runDetail.unassigned')}</span>
-                        ),
-                      hideBelow: 'lg',
-                    },
-                    {
-                      key: 'status',
-                      header: t('fields.status'),
-                      render: (row) => <ExecutionStatusBadge status={row.latest_status} />,
-                    },
-                    {
-                      key: 'attempts',
-                      header: t('fields.attempts'),
-                      render: (row) => <span className="tabular-nums">{row.attempts}</span>,
-                    },
-                    {
-                      key: 'tested',
-                      header: t('fields.lastTested'),
-                      render: (row) =>
-                        row.last_tested_at ? (
-                          <span className="text-ink-muted tabular-nums">
-                            {formatShortDateTime(row.last_tested_at, locale)}
-                          </span>
-                        ) : (
-                          none
-                        ),
-                      className: 'whitespace-nowrap',
-                      hideBelow: 'xl',
-                    },
-                    {
-                      key: 'bugs',
-                      header: t('fields.linkedBugs'),
-                      render: (row) =>
-                        row.defect_codes.length === 0 ? (
-                          none
-                        ) : (
-                          <span className="flex flex-col gap-0.5">
-                            {row.defect_codes.map((bug) => (
-                              <Link
-                                key={bug}
-                                to={`${projectPath(code, 'bugs')}?q=${encodeURIComponent(bug)}`}
-                                className="text-xs font-semibold text-brand-700 hover:underline"
-                              >
-                                {bug}
-                              </Link>
-                            ))}
-                          </span>
-                        ),
-                      hideBelow: 'xl',
-                    },
-                  ]}
-                />
-              )}
-            </>
+                            {bug}
+                          </Link>
+                        ))}
+                      </span>
+                    ),
+                  hideBelow: 'xl',
+                },
+              ]}
+            />
           )}
         </Section>
       </div>

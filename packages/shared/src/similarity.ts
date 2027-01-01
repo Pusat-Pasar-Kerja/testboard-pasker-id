@@ -162,11 +162,14 @@ export interface SimilarCasePair extends SimilarityScore {
 
 const idString = z.string().regex(/^\d{1,20}$/)
 
+/** The most scenarios folded into one in a single merge. */
+export const MERGE_MAX = 20
+
 /** Keep `target_id`; every source is archived and points to it (merged_into). */
 export const testCaseMergeSchema = z
   .object({
     target_id: idString,
-    source_ids: z.array(idString).min(1).max(20),
+    source_ids: z.array(idString).min(1).max(MERGE_MAX),
   })
   .refine((v) => !v.source_ids.includes(v.target_id), {
     path: ['source_ids'],

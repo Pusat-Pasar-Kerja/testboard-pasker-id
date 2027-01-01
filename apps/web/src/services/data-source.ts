@@ -38,6 +38,15 @@ import type {
   WorkshopTableUpdate,
   SessionDeviceDto,
   BulkResult,
+  BulkCreateInput,
+  BulkCreateKind,
+  BulkCreateResult,
+  BulkDeleteInput,
+  BulkDeleteKind,
+  BulkDeleteResult,
+  BulkSiteKind,
+  BulkUpdateInput,
+  BulkUpdateKind,
   CaseBulkInput,
   DefectImportConfigInput,
   ImportTarget,
@@ -453,6 +462,29 @@ export interface DataSource {
   updateDefect(projectCode: string, defectId: string, input: DefectInput): Promise<DefectDetail>
   /** Edit or move many bugs; refused ones are reported, not applied (ADR 0013). */
   bulkDefects(projectCode: string, input: DefectBulkInput): Promise<BulkResult>
+  /**
+   * Delete many items of one list (ADR 0032), each through its own delete rules; with
+   * dry_run the server only reports what would happen. At most BULK_MAX ids per call.
+   */
+  bulkDelete(
+    projectCode: string,
+    kind: BulkDeleteKind,
+    input: BulkDeleteInput,
+  ): Promise<BulkDeleteResult>
+  /** Change one field of many items of one list (ADR 0032). */
+  bulkUpdate(projectCode: string, kind: BulkUpdateKind, input: BulkUpdateInput): Promise<BulkResult>
+  /** Add many rows at once from a pasted or uploaded sheet (ADR 0032). */
+  bulkCreate(
+    projectCode: string,
+    kind: BulkCreateKind,
+    input: BulkCreateInput,
+  ): Promise<BulkCreateResult>
+  /** Projects and accounts (Administrasi): delete many, Super Admin only. */
+  adminBulkDelete(kind: BulkSiteKind, input: BulkDeleteInput): Promise<BulkDeleteResult>
+  /** Projects and accounts: change one field of many. */
+  adminBulkUpdate(kind: BulkSiteKind, input: BulkUpdateInput): Promise<BulkResult>
+  /** Add many projects at once. */
+  adminBulkCreateProjects(input: BulkCreateInput): Promise<BulkCreateResult>
   changeDefectStatus(
     projectCode: string,
     defectId: string,
@@ -957,6 +989,12 @@ export function createHttpDataSource(client: ApiClient): DataSource {
       client.post(`${p(code)}/defects`, input, { 'Idempotency-Key': idempotencyKey }),
     updateDefect: (code, id, input) => client.patch(`${p(code)}/defects/${seg(id)}`, input),
     bulkDefects: (code, input) => client.post(`${p(code)}/defects/bulk`, input),
+    bulkDelete: (code, kind, input) => client.post(`${p(code)}/bulk/${seg(kind)}/delete`, input),
+    bulkUpdate: (code, kind, input) => client.post(`${p(code)}/bulk/${seg(kind)}/update`, input),
+    bulkCreate: (code, kind, input) => client.post(`${p(code)}/bulk/${seg(kind)}/create`, input),
+    adminBulkDelete: (kind, input) => client.post(`/admin/bulk/${seg(kind)}/delete`, input),
+    adminBulkUpdate: (kind, input) => client.post(`/admin/bulk/${seg(kind)}/update`, input),
+    adminBulkCreateProjects: (input) => client.post('/admin/bulk/projects/create', input),
     changeDefectStatus: (code, id, change) =>
       client.post(`${p(code)}/defects/${seg(id)}/status`, change),
     addDefectComment: (code, id, body) =>

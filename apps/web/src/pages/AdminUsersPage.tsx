@@ -8,16 +8,19 @@ import { AccountsMenu } from '../components/transfer/AccountsMenu'
 import { ValidityBar } from '../components/recovery/ValidityBar'
 import { Badge } from '../components/ui/Badge'
 import { AccountActions } from '../components/admin/AccountActions'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FilterBar, SearchField } from '../components/ui/Filters'
 import { FormAlert, TextField } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import type { TFunction } from 'i18next'
 import { useAdminUsers, useCurrentUser } from '../hooks/queries'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import { ApiClientError } from '../services/api-client'
 import type { SystemRoleChoice } from '../services/data-source'
@@ -168,7 +171,16 @@ function CreateUserForm() {
   )
 }
 
-function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
+function UserRow({
+  user,
+  isMe,
+  select,
+}: {
+  user: AdminUserDto
+  isMe: boolean
+  /** The checkbox for bulk actions (ADR 0032). */
+  select: { checked: boolean; onChange: () => void; label: string }
+}) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const toast = useToast()
@@ -198,7 +210,10 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
   })
 
   return (
-    <li className="flex flex-col gap-3 py-3 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+    // The checkbox has its own column. A wide list puts name and buttons beside it in one row;
+    // a narrow one puts the buttons under the name, in line with it.
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 py-3 @4xl:grid-cols-[auto_minmax(0,1fr)_auto] @4xl:items-center">
+      <SelectBox {...select} />
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {user.display_name}
@@ -236,7 +251,7 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
           </div>
         )}
       </div>
-      <div className="flex flex-wrap gap-2 @4xl:shrink-0 @4xl:justify-end">
+      <div className="col-start-2 flex flex-wrap gap-2 @4xl:col-start-3 @4xl:justify-end">
         <Button
           variant="secondary"
           icon={Link2}
@@ -318,10 +333,20 @@ function UserRow({ user, isMe }: { user: AdminUserDto; isMe: boolean }) {
 
 export function AdminUsersPage() {
   const { t } = useTranslation()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const me = useCurrentUser()
   const [q, setQ] = useState('')
   const isSuperAdmin = Boolean(me.data?.is_super_admin)
   const users = useAdminUsers(q, isSuperAdmin)
+  // The page is the Super Admin's, like every change of an account, so the checkboxes are too
+  // (ADR 0032). A new search starts a fresh selection, so no account out of view is changed.
+  const picked = useRowSelection<AdminUserDto>(
+    users.data ?? [],
+    (user) => user.id,
+    { row: (user) => t('bulk.selectRow', { code: user.display_name }), all: t('bulk.selectAll') },
+    q,
+  )
 
   if (!isSuperAdmin) return <NotFoundPage reason="item" />
   return (
@@ -349,12 +374,96 @@ export function AdminUsersPage() {
           {users.isSuccess && users.data.length === 0 && (
             <EmptyState filtered description={t('pages.adminUsers.empty')} />
           )}
+          <BulkTools
+            noun="users"
+            ids={picked.ids}
+            onClear={picked.clear}
+            // Like the account's own Hapus: an account shows in every project and UAT, and the
+            // Super Admin's own role may have changed, so everything is refreshed.
+            onChanged={() => queryClient.invalidateQueries()}
+            edit={{
+              // In the order of the row: the website role first, then switching it off or on.
+              fields: [
+                {
+                  key: 'system_role',
+                  label: t('bulk.editFields.siteRole'),
+                  options: ROLE_CHOICES.map((role) => ({
+                    value: role,
+                    label: t(`codes.systemRole.${role}`),
+                  })),
+                  // The row asks before every role change; so does the bar, with the same help.
+                  confirm: (value, count) => {
+                    const role = value as SystemRoleChoice
+                    return {
+                      title: t('bulk.confirmEdit.roleUsers.title', {
+                        count,
+                        role: t(`codes.systemRole.${role}`),
+                      }),
+                      body: t(`codes.systemRoleHelp.${role}`),
+                      action: t('bulk.confirmEdit.roleUsers.action'),
+                      tone: 'primary',
+                    }
+                  },
+                },
+                {
+                  key: 'is_active',
+                  label: t('bulk.editFields.active'),
+                  options: [
+                    { value: 'false', label: t('pages.adminUsers.deactivate') },
+                    { value: 'true', label: t('pages.adminUsers.activate') },
+                  ],
+                  confirm: (value, count) =>
+                    value === 'false'
+                      ? {
+                          title: t('bulk.confirmEdit.deactivateUsers.title', { count }),
+                          body: t('bulk.confirmEdit.deactivateUsers.body'),
+                          action: t('bulk.confirmEdit.deactivateUsers.action'),
+                        }
+                      : null,
+                },
+              ],
+              // The signed-in account is left alone by the server (OWN_ACCOUNT): switching it
+              // off or changing its role would end or cut short this very session.
+              run: (ids, field, value) =>
+                ds.adminBulkUpdate('users', {
+                  ids,
+                  changes:
+                    field === 'is_active'
+                      ? { is_active: value === 'true' }
+                      : { system_role: value as SystemRoleChoice },
+                }),
+            }}
+            remove={{
+              // Accounts that have worked are retired and the Super Admin's own account is
+              // skipped, each by the rules of its own Hapus; the dialog names them first.
+              needsCount: true,
+              run: (ids, dryRun, confirmCount) =>
+                ds.adminBulkDelete('users', {
+                  ids,
+                  dry_run: dryRun,
+                  // The number the Super Admin typed; the server refuses a smaller one.
+                  options: { confirm_count: confirmCount },
+                }),
+            }}
+          />
           {users.isSuccess && users.data.length > 0 && (
-            <ul className="@container divide-y divide-line">
-              {users.data.map((user) => (
-                <UserRow key={user.id} user={user} isMe={user.id === me.data?.id} />
-              ))}
-            </ul>
+            <>
+              <SelectAllRow selection={picked.selection} />
+              <ul className="@container divide-y divide-line">
+                {users.data.map((user) => (
+                  <UserRow
+                    key={user.id}
+                    user={user}
+                    isMe={user.id === me.data?.id}
+                    select={{
+                      checked: picked.selection.isSelected(user),
+                      onChange: () => picked.selection.onToggle(user),
+                      label: t('bulk.selectRow', { code: user.display_name }),
+                    }}
+                  />
+                ))}
+              </ul>
+            </>
           )}
         </Section>
       </div>

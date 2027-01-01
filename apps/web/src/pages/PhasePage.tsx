@@ -1,4 +1,11 @@
-import { CYCLE_STATUSES, type CycleStatus, type PhaseDto } from '@testboard/shared'
+import {
+  CYCLE_STATUSES,
+  type BulkDeleteResult,
+  type BulkSkipped,
+  type CycleStatus,
+  type PhaseDto,
+  type PhaseFeatureDto,
+} from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Copy,
@@ -14,6 +21,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { startFeatureDrag } from '../components/phase/feature-drag'
 import { DeletePhaseButton } from '../components/phase/DeletePhaseButton'
 import { FeatureFolderDialog } from '../components/phase/FeatureFolderDialog'
@@ -27,12 +35,15 @@ import { ConfirmDialog } from '../components/ui/Dialog'
 import { SelectField } from '../components/ui/Form'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
+import { invalidateDevelopment } from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { useCycles } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { invalidateStructure, usePhaseTree, useUats } from '../hooks/structure-queries'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import { formatDate, toLocale } from '../lib/format'
 import { UNASSIGNED_PHASE } from '../lib/uat'
@@ -41,142 +52,152 @@ import { NotFoundPage } from './NotFoundPage'
 
 /**
  * The feature folders of a Fase, like sub-folders in Google Drive (ADR 0020): open one, tick
- * several to copy or move them to another Fase at once, use the button on a folder, or drag
- * folders onto a Fase in the left panel.
+ * several to copy or move them to another Fase at once or take them out of it (ADR 0032), use
+ * the button on a folder, or drag folders onto a Fase in the left panel.
  */
 function FeatureFolders({
   code,
   phase,
   canMove,
+  canRemove,
 }: {
   code: string
   phase: PhaseDto
+  /** Copy or move folders to another Fase. */
   canMove: boolean
+  /** Take folders out of this Fase (Keluarkan dari Fase). */
+  canRemove: boolean
 }) {
   const { t } = useTranslation()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const base = `fase/${phase.id ?? UNASSIGNED_PHASE}`
-  const [selected, setSelected] = useState<string[]>([])
+  // The scope of the single "Keluarkan dari Fase" on this page: this Fase, or Belum Masuk Fase.
+  const scope = phase.id ?? 'none'
+  const bulk = canMove || canRemove
+  const picked = useRowSelection<PhaseFeatureDto>(
+    phase.features,
+    (feature) => feature.module.id,
+    {
+      row: (feature) => t('bulk.selectRow', { code: feature.module.name }),
+      all: t('bulk.selectAll'),
+    },
+    `${code}|${scope}`,
+  )
   const [transfer, setTransfer] = useState<{
     features: { id: string; name: string }[]
     mode: 'move' | 'copy'
   } | null>(null)
-  if (phase.features.length === 0) {
-    return <p className="text-sm text-ink-muted">{t('phases.noFeatures')}</p>
+  // A folder dragged onto another Fase meanwhile is no longer here, so it drops out of the count.
+  const here = new Map(phase.features.map((f) => [f.module.id, f]))
+  const ids = picked.ids.filter((id) => here.has(id))
+  const chosen = ids.map((id) => ({ id, name: here.get(id)?.module.name ?? '' }))
+
+  /**
+   * Keluarkan dari Fase for the ticked folders, through the single delete's own rules. In Belum
+   * Masuk Fase a folder without scenarios is a Fitur that is in no Fase at all: there is nothing
+   * to take out (its page offers Hapus Fitur instead), so it is skipped rather than reported as
+   * done while it stays on screen.
+   */
+  const takeOut = async (list: string[], dryRun: boolean): Promise<BulkDeleteResult> => {
+    const skipped: BulkSkipped[] = []
+    const send: string[] = []
+    for (const id of list) {
+      const folder = here.get(id)
+      if (phase.id === null && folder && folder.scenarios === 0) {
+        skipped.push({ id, code: folder.module.module_code, reason: 'NOT_IN_A_PHASE' })
+      } else send.push(id)
+    }
+    if (send.length === 0) return { outcomes: {}, effects: {}, skipped }
+    const result = await ds.bulkDelete(code, 'phase_features', {
+      ids: send,
+      dry_run: dryRun,
+      options: { scope },
+    })
+    return { ...result, skipped: [...skipped, ...result.skipped] }
   }
-  const chosen = phase.features
-    .filter((f) => selected.includes(f.module.id))
-    .map((f) => ({ id: f.module.id, name: f.module.name }))
-  const toggle = (id: string) =>
-    setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
+
   return (
     // The number of columns follows the room the folders really have, not the screen.
     <div className="@container space-y-3">
-      {canMove && chosen.length > 0 && (
-        <div
-          role="region"
-          aria-label={t('phases.transfer.selected', { count: chosen.length })}
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3"
+      {/* Outside the list, so the report stays when the last folder leaves the Fase. */}
+      {bulk && (
+        <BulkTools
+          noun="phase_features"
+          ids={ids}
+          onClear={picked.clear}
+          // The refresh of the single "Keluarkan dari Fase" (DeleteFeatureButton).
+          onChanged={() =>
+            Promise.all([
+              invalidateStructure(queryClient, code),
+              invalidateDevelopment(queryClient, code),
+            ])
+          }
+          remove={
+            canRemove
+              ? {
+                  run: takeOut,
+                  // Named like the single dialog: "Keluarkan … dari Siklus UAT 1 - 2026?"
+                  titleValues: {
+                    phase: phase.id === null ? t('phases.unassigned') : (phase.title ?? ''),
+                  },
+                }
+              : undefined
+          }
         >
-          <span className="mr-auto text-sm font-semibold text-brand-800">
-            {t('phases.transfer.selected', { count: chosen.length })}
-          </span>
-          <Button
-            variant="secondary"
-            icon={Copy}
-            onClick={() => setTransfer({ features: chosen, mode: 'copy' })}
-          >
-            {t('phases.transfer.bulkCopy')}
-          </Button>
-          <Button
-            icon={FolderInput}
-            onClick={() => setTransfer({ features: chosen, mode: 'move' })}
-          >
-            {t('phases.transfer.bulkMove')}
-          </Button>
-          <Button variant="ghost" onClick={() => setSelected([])}>
-            {t('phases.transfer.clear')}
-          </Button>
-        </div>
-      )}
-      <ul
-        aria-label={t('phases.featuresHeading')}
-        className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-3"
-      >
-        {phase.features.map((feature) => {
-          const id = feature.module.id
-          const name = feature.module.name
-          const isSelected = selected.includes(id)
-          return (
-            <li
-              key={id}
-              draggable={canMove}
-              onDragStart={(event) =>
-                startFeatureDrag(event, {
-                  from: phase.id,
-                  features: isSelected ? chosen : [{ id, name }],
-                })
-              }
-              className={`relative flex items-center gap-3 rounded-xl border bg-surface p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
-                isSelected ? 'border-brand-600 ring-2 ring-brand-200' : 'border-line'
-              }`}
-            >
-              {canMove && (
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() => toggle(id)}
-                  aria-label={t('phases.transfer.select', { name })}
-                  className="relative z-10 size-5 shrink-0 accent-brand-700"
-                />
-              )}
-              <span
-                aria-hidden="true"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"
+          {canMove && (
+            <>
+              <Button
+                variant="secondary"
+                icon={Copy}
+                onClick={() => setTransfer({ features: chosen, mode: 'copy' })}
               >
-                <Folder className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                {/* Up to two lines: a cut-off name is hard to recognise. */}
-                <Link
-                  to={projectPath(code, `${base}/fitur/${id}`)}
-                  title={name}
-                  className="line-clamp-2 font-semibold break-words after:absolute after:inset-0 after:rounded-xl focus:outline-none"
-                >
-                  {name}
-                </Link>
-                <p className="text-xs text-ink-muted">
-                  {feature.module.module_code} ·{' '}
-                  {t('phases.scenarioCount', { count: feature.scenarios })}
-                  {feature.scenarios > 0 &&
-                    ` · ${t('phases.readyCount', { count: feature.ready })}`}
-                  {/* A folder without scenarios says why it is there (ADR 0028). */}
-                  {feature.scenarios === 0 &&
-                    feature.problems > 0 &&
-                    ` · ${t('removal.feature.problemCount', { count: feature.problems })}`}
-                </p>
-              </div>
-              {canMove && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setTransfer({ features: [{ id, name }], mode: 'move' })}
-                    aria-label={t('phases.transfer.open', { name })}
-                    title={t('phases.transfer.open', { name })}
-                    className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50"
-                  >
-                    <FolderInput aria-hidden="true" className="size-5" />
-                  </button>
-                  <GripVertical
-                    aria-hidden="true"
-                    className="hidden size-4 shrink-0 text-ink-muted sm:block"
-                  />
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {canMove && <p className="text-xs text-ink-muted">{t('phases.transfer.dragHint')}</p>}
+                {t('phases.transfer.bulkCopy')}
+              </Button>
+              <Button
+                icon={FolderInput}
+                onClick={() => setTransfer({ features: chosen, mode: 'move' })}
+              >
+                {t('phases.transfer.bulkMove')}
+              </Button>
+            </>
+          )}
+        </BulkTools>
+      )}
+      {phase.features.length === 0 ? (
+        <p className="text-sm text-ink-muted">{t('phases.noFeatures')}</p>
+      ) : (
+        <>
+          {bulk && <SelectAllRow selection={picked.selection} />}
+          <ul
+            aria-label={t('phases.featuresHeading')}
+            className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-3"
+          >
+            {phase.features.map((feature) => (
+              <FeatureFolderCard
+                key={feature.module.id}
+                code={code}
+                base={base}
+                phase={phase}
+                feature={feature}
+                canMove={canMove}
+                chosen={chosen}
+                select={
+                  bulk
+                    ? {
+                        checked: picked.selection.isSelected(feature),
+                        onChange: () => picked.selection.onToggle(feature),
+                        label: t('bulk.selectRow', { code: feature.module.name }),
+                      }
+                    : undefined
+                }
+                onTransfer={(features) => setTransfer({ features, mode: 'move' })}
+              />
+            ))}
+          </ul>
+          {canMove && <p className="text-xs text-ink-muted">{t('phases.transfer.dragHint')}</p>}
+        </>
+      )}
       {transfer && (
         <FeatureTransferDialog
           code={code}
@@ -184,10 +205,99 @@ function FeatureFolders({
           features={transfer.features}
           initialMode={transfer.mode}
           onClose={() => setTransfer(null)}
-          onDone={() => setSelected([])}
+          onDone={picked.clear}
         />
       )}
     </div>
+  )
+}
+
+/** One feature folder: its name opens it; the checkbox sits above the link that covers it. */
+function FeatureFolderCard({
+  code,
+  base,
+  phase,
+  feature,
+  canMove,
+  chosen,
+  select,
+  onTransfer,
+}: {
+  code: string
+  base: string
+  phase: PhaseDto
+  feature: PhaseFeatureDto
+  canMove: boolean
+  /** The ticked folders: dragging a ticked folder takes all of them along. */
+  chosen: { id: string; name: string }[]
+  select?: { checked: boolean; onChange: () => void; label: string }
+  onTransfer: (features: { id: string; name: string }[]) => void
+}) {
+  const { t } = useTranslation()
+  const id = feature.module.id
+  const name = feature.module.name
+  const ticked = select?.checked ?? false
+  return (
+    <li
+      draggable={canMove}
+      onDragStart={(event) =>
+        startFeatureDrag(event, {
+          from: phase.id,
+          features: ticked ? chosen : [{ id, name }],
+        })
+      }
+      className={`relative flex items-center gap-3 rounded-xl border p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
+        ticked ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-line bg-surface'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"
+      >
+        <Folder className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        {/* Up to two lines: a cut-off name is hard to recognise. */}
+        <Link
+          to={projectPath(code, `${base}/fitur/${id}`)}
+          title={name}
+          className="line-clamp-2 font-semibold break-words after:absolute after:inset-0 after:rounded-xl focus:outline-none"
+        >
+          {name}
+        </Link>
+        <p className="text-xs text-ink-muted">
+          {feature.module.module_code} · {t('phases.scenarioCount', { count: feature.scenarios })}
+          {feature.scenarios > 0 && ` · ${t('phases.readyCount', { count: feature.ready })}`}
+          {/* A folder without scenarios says why it is there (ADR 0028). */}
+          {feature.scenarios === 0 &&
+            feature.problems > 0 &&
+            ` · ${t('removal.feature.problemCount', { count: feature.problems })}`}
+        </p>
+      </div>
+      {canMove && (
+        <>
+          <button
+            type="button"
+            onClick={() => onTransfer([{ id, name }])}
+            aria-label={t('phases.transfer.open', { name })}
+            title={t('phases.transfer.open', { name })}
+            className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50"
+          >
+            <FolderInput aria-hidden="true" className="size-5" />
+          </button>
+          <GripVertical
+            aria-hidden="true"
+            className="hidden size-4 shrink-0 text-ink-muted sm:block"
+          />
+        </>
+      )}
+      {/* Top right and above the link that covers the card, so it ticks without opening it. */}
+      {select && (
+        <div className="relative z-10 shrink-0 self-start">
+          <SelectBox {...select} />
+        </div>
+      )}
+    </li>
   )
 }
 
@@ -369,7 +479,12 @@ export function PhasePage() {
             ) : undefined
           }
         >
-          <FeatureFolders code={code} phase={phase} canMove={can('case.write')} />
+          <FeatureFolders
+            code={code}
+            phase={phase}
+            canMove={can('case.write')}
+            canRemove={can('module.manage')}
+          />
           {phase.unsorted > 0 && (
             <p className="mt-4 text-sm text-ink-muted">
               {t('phases.unsorted', { count: phase.unsorted })}{' '}

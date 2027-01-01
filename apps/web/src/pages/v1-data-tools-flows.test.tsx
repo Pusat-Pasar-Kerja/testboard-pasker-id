@@ -31,7 +31,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     await user.selectOptions(within(bar).getByLabelText('Nilai Baru'), 'Kritis')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
 
-    expect(await screen.findByText(/2 diubah · 0 sudah sesuai · 0 dilewati/)).toBeInTheDocument()
+    expect(await screen.findByText('2 diubah')).toBeInTheDocument()
     expect(targets.every((d) => d.severity_code === 'CRITICAL')).toBe(true)
     expect(screen.queryByRole('region', { name: /dipilih/ })).not.toBeInTheDocument()
   })
@@ -46,7 +46,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     const bar = screen.getByRole('region', { name: '1 dipilih' })
     await user.selectOptions(within(bar).getByLabelText('Nilai Baru'), 'Selesai')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 1' }))
-    expect(await screen.findByText(/0 diubah · 0 sudah sesuai · 1 dilewati/)).toBeInTheDocument()
+    expect(await screen.findByText('0 diubah · 1 dilewati')).toBeInTheDocument()
     expect(
       screen.getByText(/status sekarang tidak bisa langsung pindah ke status itu/),
     ).toBeInTheDocument()
@@ -94,7 +94,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     const bar = screen.getByRole('region', { name: '2 dipilih' })
     expect(within(bar).getByLabelText('Aksi')).toHaveValue('ready')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
-    expect(await screen.findByText(/2 diubah/)).toBeInTheDocument()
+    expect(await screen.findByText('2 diubah')).toBeInTheDocument()
     expect(drafts.map((c) => c.case_status)).toEqual(['READY', 'READY'])
     expect(drafts.map((c) => c.current_version)).toEqual(versions.map((v) => v + 1))
   })

@@ -1,6 +1,51 @@
 import { featureNameKey, type DevPriority, type DevStage, type DevStatus } from '@testboard/shared'
-import { execute, insertedId, isDuplicateKey, select, type Db } from '../db/tx.js'
+import { execute, insertedId, isDuplicateKey, select, selectOne, type Db } from '../db/tx.js'
 import { AppError } from '../lib/errors.js'
+import { oneStoredRow, type StoredRow } from './service.js'
+
+/** What an audit entry keeps of a row: its fields and the code of its Fitur. */
+export function auditOf(row: StoredRow, moduleCode: string) {
+  return {
+    feature: moduleCode,
+    code: row.code,
+    phase_label: row.phase_label,
+    release_label: row.release_label,
+    product_owner: row.product_owner,
+    priority: row.priority,
+    stage: row.stage,
+    status: row.status,
+    progress_pct: row.progress_pct,
+    dev_pct: row.dev_pct,
+    qa_pct: row.qa_pct,
+    uat_pct: row.uat_pct,
+    target_text: row.target_text,
+    follow_up: row.follow_up,
+    last_update_on: row.last_update_on,
+  }
+}
+
+/** One progress row of the project, locked for a change; "not found" otherwise. */
+export async function lockedRow(db: Db, projectId: string, rowId: string): Promise<StoredRow> {
+  const locked = await selectOne(
+    db,
+    'SELECT id FROM dev_items WHERE id = ? AND project_id = ? FOR UPDATE',
+    [rowId, projectId],
+  )
+  const row = locked ? await oneStoredRow(db, projectId, rowId) : null
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  return row
+}
+
+/** The code of a Fitur, or '' for a row without one. */
+export async function featureCode(db: Db, moduleId: string | null): Promise<string> {
+  if (!moduleId) return ''
+  const found = await selectOne<{ module_code: string }>(
+    db,
+    'SELECT module_code FROM modules WHERE id = ?',
+    [moduleId],
+  )
+  return found?.module_code ?? ''
+}
 
 /** The fields of a progress row as the forms and imports give them. */
 export interface DevRowFields {

@@ -14,15 +14,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { DeleteProjectButton } from '../components/admin/ProjectActions'
+import { ProjectBulkTools } from '../components/admin/ProjectBulkTools'
 import { ProjectFormDialog } from '../components/admin/ProjectFormDialog'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { PageHeader } from '../components/ui/PageHeader'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useAdminProjects, useCurrentUser } from '../hooks/queries'
 import { projectPath } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import { formatDate, toLocale } from '../lib/format'
 import { useDataSource } from '../services/use-data-source'
@@ -31,9 +34,12 @@ import { NotFoundPage } from './NotFoundPage'
 function ProjectCard({
   project,
   onEdit,
+  select,
 }: {
   project: AdminProjectDto
   onEdit: (project: AdminProjectDto) => void
+  /** The checkbox for bulk actions (ADR 0032). */
+  select: { checked: boolean; onChange: () => void; label: string }
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -68,20 +74,30 @@ function ProjectCard({
   })
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <li
+      className={`flex flex-col gap-3 rounded-xl border p-5 shadow-xs ${
+        select.checked
+          ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500'
+          : 'border-line bg-surface'
+      }`}
+    >
+      {/* The name wraps rather than the checkbox, so the box keeps to the top-right corner. */}
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-brand-700">
             {project.project_code}
           </p>
           <p className="text-lg leading-snug font-semibold break-words">{project.name}</p>
         </div>
-        <Badge
-          tone={project.is_archived ? 'muted' : 'success'}
-          label={
-            project.is_archived ? t('pages.projects.archived') : t('pages.adminProjects.active')
-          }
-        />
+        <div className="flex shrink-0 items-center gap-2">
+          <Badge
+            tone={project.is_archived ? 'muted' : 'success'}
+            label={
+              project.is_archived ? t('pages.projects.archived') : t('pages.adminProjects.active')
+            }
+          />
+          <SelectBox {...select} />
+        </div>
       </div>
       {project.description && (
         <p className="text-sm break-words text-ink-muted">{project.description}</p>
@@ -158,6 +174,17 @@ export function AdminProjectsPage() {
   const isAdmin = Boolean(me.data?.system_role)
   const projects = useAdminProjects(isAdmin)
   const [dialog, setDialog] = useState<{ project?: AdminProjectDto } | null>(null)
+  // Every Admin may archive, so every Admin gets the checkboxes (ADR 0032). The list has no
+  // filter, so the selection lasts until it is used or cleared.
+  const picked = useRowSelection<AdminProjectDto>(
+    projects.data ?? [],
+    (project) => project.id,
+    {
+      row: (project) => t('bulk.selectRow', { code: project.project_code }),
+      all: t('bulk.selectAll'),
+    },
+    'admin-projects',
+  )
 
   if (!isAdmin) return <NotFoundPage reason="item" />
   const createButton = (
@@ -179,16 +206,26 @@ export function AdminProjectsPage() {
       {projects.isSuccess && projects.data.length === 0 && (
         <EmptyState description={t('pages.adminProjects.empty')} action={createButton} />
       )}
+      {/* Outside the list, so the report stays even when the last projects were deleted. */}
+      <ProjectBulkTools selected={picked.rows} onClear={picked.clear} />
       {projects.isSuccess && projects.data.length > 0 && (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {projects.data.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onEdit={(selected) => setDialog({ project: selected })}
-            />
-          ))}
-        </ul>
+        <>
+          <SelectAllRow selection={picked.selection} />
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {projects.data.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onEdit={(selected) => setDialog({ project: selected })}
+                select={{
+                  checked: picked.selection.isSelected(project),
+                  onChange: () => picked.selection.onToggle(project),
+                  label: t('bulk.selectRow', { code: project.project_code }),
+                }}
+              />
+            ))}
+          </ul>
+        </>
       )}
       {dialog && <ProjectFormDialog project={dialog.project} onClose={() => setDialog(null)} />}
     </>

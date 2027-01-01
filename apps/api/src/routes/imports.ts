@@ -59,6 +59,7 @@ import { commitImport, prepareImport, saveRows } from '../imports/service.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, pageParams, parseBody } from '../lib/validation.js'
+import { removeImportJob } from '../removal/import-job.js'
 import type { AppEnv } from '../types.js'
 
 interface JobRow {
@@ -635,12 +636,9 @@ export function importRoutes(pool: Pool, files: FileService, store: ImportStore)
   /** Cancel an import that was not applied; its uploaded source is deleted. */
   routes.delete('/:jobId', requirePermission('import.manage'), async (c) => {
     const project = c.get('project')
-    const job = await loadJob(pool, project.id, idParam(c, 'jobId'))
-    if (!['UPLOADED', 'PREVIEW', 'FAILED'].includes(job.status_code)) {
-      throw new AppError(409, 'CONFLICT', 'An applied import is kept as history.')
-    }
-    await execute(pool, 'DELETE FROM import_jobs WHERE id = ?', [job.id])
-    await store.remove(String(job.id))
+    // On the pool, as before; the staged upload leaves the disk only after the row is gone.
+    const { jobId } = await removeImportJob(pool, project.id, idParam(c, 'jobId'))
+    await store.remove(jobId)
     return c.body(null, 204)
   })
 

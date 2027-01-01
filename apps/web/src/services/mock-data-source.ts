@@ -1,4 +1,11 @@
 import {
+  BULK_CREATE_PERMISSIONS,
+  BULK_DELETE_PERMISSIONS,
+  BULK_UPDATE_PERMISSIONS,
+  bulkChangeProblem,
+  bulkCreateSchema,
+  bulkDeleteSchema,
+  bulkUpdateSchema,
   adminProjectUpdateSchema,
   featureNameKey,
   caseBulkSchema,
@@ -146,6 +153,14 @@ import {
   mockReportRecords,
   type MockAuditEntry,
 } from './mock-reports'
+import {
+  mockBulkCreate,
+  mockBulkDelete,
+  mockBulkUpdate,
+  mockSiteBulkDelete,
+  mockSiteBulkUpdate,
+  type MockBulkState,
+} from './mock-bulk'
 import { createMockRecovery } from './mock-recovery'
 import { createMockUat, mayAnswer, takesPart } from './mock-uat'
 import { createMockDevelopment } from './mock-development'
@@ -219,21 +234,24 @@ export function createMockDataSource(
   const db = options.db ?? createMockDb()
   /** Demo-session audit entries (exports); the rest of the log is derived from the data. */
   const sessionAudit: MockAuditEntry[] = []
-  /** > 0 while a bulk action runs: its inner single-item calls skip the demo latency. */
+  /**
+   * > 0 while a bulk action runs. Its inner single-item calls then resolve as microtasks, so the
+   * whole bulk action (and the restore after a dry run) finishes before any other call, timer
+   * or click can run: nothing else ever sees, or changes, the rehearsed state in between.
+   */
   let bulkDepth = 0
   const delay = <T>(value: () => T): Promise<T> =>
-    new Promise((resolve, reject) =>
-      setTimeout(
-        () => {
-          try {
-            resolve(value())
-          } catch (error) {
-            reject(error)
-          }
-        },
-        bulkDepth > 0 ? 0 : latencyMs,
-      ),
-    )
+    bulkDepth > 0
+      ? Promise.resolve().then(value)
+      : new Promise((resolve, reject) =>
+          setTimeout(() => {
+            try {
+              resolve(value())
+            } catch (error) {
+              reject(error)
+            }
+          }, latencyMs),
+        )
 
   const userRef = (userId: string | null): UserRef | null => {
     const user = db.users.find((u) => u.id === userId)
@@ -242,8 +260,12 @@ export function createMockDataSource(
 
   // Project scoping: only projects where the current user is a member are visible.
   const project = (code: string) => {
+    // As on the server: the members, and the website Admins who manage every project, also
+    // after taking themselves out of it.
     const found = db.projects.find(
-      (p) => p.project_code === code && p.members.some((m) => m.userId === db.currentUserId),
+      (p) =>
+        p.project_code === code &&
+        (managesAll(db.currentUserId) || p.members.some((m) => m.userId === db.currentUserId)),
     )
     return found ?? notFound()
   }
@@ -1666,6 +1688,74 @@ export function createMockDataSource(
     db.cases.push(copy)
     uat.followPhase(copy)
     return copy
+  }
+
+  // ---- Bulk on every list (ADR 0032) ----------------------------------------------
+  /** What the bulk helpers need from the stores kept outside MockDb. */
+  const bulkState: MockBulkState = {
+    name: (kind, id) =>
+      kind === 'suites'
+        ? suites.find((x) => x.id === id)?.name
+        : importJobs.find((x) => x.id === id)?.filename,
+    suiteNames: (projectId) =>
+      suites.filter((x) => x.projectId === projectId).map((x) => x.name.toLowerCase()),
+    account: (id) => {
+      const user = db.users.find((u) => u.id === id && u.kind !== 'TABLE')
+      if (!user || deletedUsers.has(id)) return undefined
+      return {
+        active: !inactive.has(id),
+        role: superAdmins.has(id) ? 'SUPER_ADMIN' : siteAdmins.has(id) ? 'ADMIN' : 'NONE',
+      }
+    },
+  }
+  const accountSets = [superAdmins, siteAdmins, unactivated, inactive, deletedUsers]
+
+  /**
+   * A bulk dry run: the real single-item calls run, then every store is put back as it was, so
+   * the numbers in the dialog are the ones the real run gives. Arrays are restored in place
+   * because other parts of the demo hold the same arrays.
+   */
+  const rehearse = async <T>(work: () => Promise<T>): Promise<T> => {
+    const saved = structuredClone({
+      db,
+      suites,
+      importJobs,
+      sets: accountSets.map((set) => [...set]),
+    })
+    try {
+      return await work()
+    } finally {
+      const live = db as unknown as Record<string, unknown>
+      const copy = saved.db as unknown as Record<string, unknown>
+      for (const key of Object.keys(copy)) {
+        const now = live[key]
+        if (Array.isArray(now)) now.splice(0, now.length, ...(copy[key] as unknown[]))
+        else live[key] = copy[key]
+      }
+      suites.splice(0, suites.length, ...saved.suites)
+      importJobs.splice(0, importJobs.length, ...saved.importJobs)
+      accountSets.forEach((set, index) => {
+        set.clear()
+        for (const id of saved.sets[index] ?? []) set.add(id)
+      })
+    }
+  }
+
+  /** One demo wait for the whole request, then the items without the per-call wait. */
+  const bulkCall = async <T>(dryRun: boolean | undefined, work: () => Promise<T>) => {
+    await delay(() => undefined)
+    bulkDepth += 1
+    try {
+      return dryRun ? await rehearse(work) : await work()
+    } finally {
+      bulkDepth -= 1
+    }
+  }
+
+  const confirmCount = (typed: number | undefined, count: number) => {
+    if (typed === undefined || typed < count) {
+      fail(422, 'VALIDATION_ERROR', 'options.confirm_count', 'REQUIRED')
+    }
   }
 
   const api: DataSource = {
@@ -3657,6 +3747,55 @@ export function createMockDataSource(
     ...uat.methods,
     ...transfer,
     ...development,
+
+    // ---- Bulk on every list (ADR 0032): each item through its own single call -------
+    bulkDelete: async (code, kind, input) => {
+      const parsed = bulkDeleteSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireRole(project(code).id, BULK_DELETE_PERMISSIONS[kind])
+      return bulkCall(parsed.data.dry_run, () =>
+        mockBulkDelete(api, db, bulkState, code, kind, parsed.data),
+      )
+    },
+    bulkUpdate: async (code, kind, input) => {
+      const parsed = bulkUpdateSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireRole(project(code).id, BULK_UPDATE_PERMISSIONS[kind])
+      const problem = bulkChangeProblem(kind, parsed.data.changes)
+      if (problem) fail(422, 'VALIDATION_ERROR', 'changes', problem)
+      return bulkCall(false, () => mockBulkUpdate(api, db, code, kind, parsed.data))
+    },
+    bulkCreate: async (code, kind, input) => {
+      const parsed = bulkCreateSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireRole(project(code).id, BULK_CREATE_PERMISSIONS[kind])
+      return bulkCall(parsed.data.dry_run, () =>
+        mockBulkCreate(api, db, bulkState, code, kind, parsed.data),
+      )
+    },
+    adminBulkDelete: async (kind, input) => {
+      const parsed = bulkDeleteSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireSuperAdmin()
+      confirmCount(parsed.data.options?.confirm_count, parsed.data.ids.length)
+      return bulkCall(parsed.data.dry_run, () => mockSiteBulkDelete(api, db, kind, parsed.data))
+    },
+    adminBulkUpdate: async (kind, input) => {
+      const parsed = bulkUpdateSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireAdmin()
+      const problem = bulkChangeProblem(kind, parsed.data.changes)
+      if (problem) fail(422, 'VALIDATION_ERROR', 'changes', problem)
+      return bulkCall(false, () => mockSiteBulkUpdate(api, db, bulkState, kind, parsed.data))
+    },
+    adminBulkCreateProjects: async (input) => {
+      const parsed = bulkCreateSchema.safeParse(input)
+      if (!parsed.success) return validationError(parsed.error.issues)
+      requireAdmin()
+      return bulkCall(parsed.data.dry_run, () =>
+        mockBulkCreate(api, db, bulkState, null, 'projects', parsed.data),
+      )
+    },
 
     // ---- Bulk actions (ADR 0013): each item through the single-item rules -----------
     bulkDefects: async (code, input) => {

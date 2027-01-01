@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { EvidenceUploader } from '../components/evidence/EvidenceUploader'
 import { fileFacts } from '../components/evidence/file-facts'
 import { Lightbox } from '../components/evidence/Lightbox'
@@ -29,13 +30,17 @@ import { FilterBar, SearchField, SelectFilter } from '../components/ui/Filters'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Pagination } from '../components/ui/Pagination'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan } from '../hooks/permissions'
 import { useCurrentUser, useFiles, useProject } from '../hooks/queries'
 import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
+import { useSelectMatching } from '../hooks/use-select-matching'
 import { apiErrorText } from '../lib/api-errors'
 import { formatShortDateTime, toLocale } from '../lib/format'
+import type { FileQuery } from '../services/data-source'
 import { useDataSource } from '../services/use-data-source'
 
 const STATUS_TONE: Record<FileProcessingStatus, { tone: Tone; icon?: LucideIcon }> = {
@@ -49,12 +54,15 @@ function EvidenceCard({
   code,
   item,
   canDelete,
+  select,
   onPreview,
   onDelete,
 }: {
   code: string
   item: EvidenceItem
   canDelete: boolean
+  /** The checkbox for Hapus Sekaligus (ADR 0032), on the corner of the picture. */
+  select?: { checked: boolean; onChange: () => void; label: string }
   onPreview: () => void
   onDelete: () => void
 }) {
@@ -69,8 +77,18 @@ function EvidenceCard({
   const status = STATUS_TONE[item.processing_status]
 
   return (
-    <li className="flex animate-fade-in flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
-      <div className="flex aspect-video items-center justify-center bg-neutral-soft">
+    <li
+      className={`flex animate-fade-in flex-col overflow-hidden rounded-xl border bg-surface shadow-xs ${
+        select?.checked ? 'border-brand-500 ring-1 ring-brand-500' : 'border-line'
+      }`}
+    >
+      <div className="relative flex aspect-video items-center justify-center bg-neutral-soft">
+        {/* First in the card, so it is reached before the picture; it sits above it. */}
+        {select && (
+          <div className="absolute top-2 left-2 z-10">
+            <SelectBox {...select} />
+          </div>
+        )}
         {isShot && usable ? (
           <button
             type="button"
@@ -194,18 +212,23 @@ export function EvidencePage() {
     'status',
     'usage',
   ] as const)
-  const files = useFiles(code, {
+  // One filter for the page and for "Pilih Semua Hasil Saringan", so both mean the same files.
+  const filters: FileQuery = {
     q: values.q || undefined,
     type: oneOf(EVIDENCE_TYPES, values.type),
     status: oneOf(FILE_PROCESSING_STATUSES, values.status),
     unlinked: values.usage === 'unlinked',
-    page,
-  })
+  }
+  const files = useFiles(code, { ...filters, page })
   const uploads = useEvidenceUploads(code)
   const [preview, setPreview] = useState<number | null>(null)
   const [pendingDelete, setPendingDelete] = useState<EvidenceItem | null>(null)
   const isLead =
     Boolean(me.data?.system_role) || ['ADMIN', 'QA_LEAD'].includes(project.data?.role_code ?? '')
+  // Hapus Sekaligus asks for the same permission as the single delete. Every file gets a
+  // checkbox: the check before deleting names the files that stay (still used as evidence,
+  // or someone else's upload) and why.
+  const canBulk = can('file.upload')
 
   // New uploads appear in the list once the server has decided about them.
   const settled = uploads.items.filter(
@@ -215,12 +238,14 @@ export function EvidencePage() {
     if (settled > 0) void queryClient.invalidateQueries({ queryKey: ['files', code] })
   }, [settled, code, queryClient])
 
+  /** What a deleted file changes: the file list. */
+  const refreshFiles = () => queryClient.invalidateQueries({ queryKey: ['files', code] })
   const remove = useMutation({
     mutationFn: (fileId: string) => ds.deleteFile(code, fileId),
     onSuccess: async () => {
       setPendingDelete(null)
       toast.show(t('pages.evidence.deleted'))
-      await queryClient.invalidateQueries({ queryKey: ['files', code] })
+      await refreshFiles()
     },
     onError: (error) => {
       setPendingDelete(null)
@@ -229,6 +254,21 @@ export function EvidencePage() {
   })
 
   const items = files.data?.data ?? []
+  const picked = useRowSelection<EvidenceItem>(
+    items,
+    (item) => item.id,
+    {
+      row: (item) => t('bulk.selectRow', { code: item.original_filename }),
+      all: t('bulk.selectPage'),
+    },
+    JSON.stringify(values),
+  )
+  const matching = useSelectMatching(
+    files.data?.total,
+    (pageNumber, pageSize) =>
+      ds.listFiles(code, { ...filters, page: pageNumber, page_size: pageSize }),
+    picked.selectRows,
+  )
   const screenshots = items
     .filter((item) => item.evidence_type === 'SCREENSHOT' && isFileUsable(item))
     .map((item) => ({ ...item, caption: null, step_number: null }))
@@ -292,8 +332,20 @@ export function EvidencePage() {
           description={active ? t('pages.evidence.emptyFiltered') : t('pages.evidence.empty')}
         />
       )}
+      {/* Stays mounted when the list empties, so the outcome can still be read. */}
+      {canBulk && (
+        <BulkTools
+          noun="files"
+          ids={picked.ids}
+          onClear={picked.clear}
+          matching={matching}
+          onChanged={refreshFiles}
+          remove={{ run: (ids, dryRun) => ds.bulkDelete(code, 'files', { ids, dry_run: dryRun }) }}
+        />
+      )}
       {files.isSuccess && files.data.total > 0 && (
         <>
+          {canBulk && <SelectAllRow selection={picked.selection} />}
           <ul
             aria-label={t('pages.evidence.title')}
             className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 ${
@@ -309,6 +361,15 @@ export function EvidencePage() {
                   item.usages.length === 0 &&
                   can('file.upload') &&
                   (isLead || item.uploaded_by?.id === me.data?.id)
+                }
+                select={
+                  canBulk
+                    ? {
+                        checked: picked.selection.isSelected(item),
+                        onChange: () => picked.selection.onToggle(item),
+                        label: t('bulk.selectRow', { code: item.original_filename }),
+                      }
+                    : undefined
                 }
                 onPreview={() => setPreview(screenshots.findIndex((s) => s.id === item.id))}
                 onDelete={() => setPendingDelete(item)}

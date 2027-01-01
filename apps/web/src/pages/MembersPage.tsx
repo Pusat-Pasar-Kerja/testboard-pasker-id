@@ -4,19 +4,25 @@ import { FlaskConical, Info, KeyRound, UserMinus, UserPlus, type LucideIcon } fr
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
+import { BulkAddPanel } from '../components/bulk/BulkAddPanel'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { ActivationLinkDialog } from '../components/members/ActivationLinkDialog'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FormAlert, SelectField, TextField } from '../components/ui/Form'
+import { ManyTabs, type AddMode } from '../components/ui/ManyTabs'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan } from '../hooks/permissions'
 import { useCurrentUser, useMembers } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
+import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
+import { bulkAddText } from '../lib/bulk-report'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 
@@ -173,16 +179,56 @@ function AddMemberForm({ code }: { code: string }) {
   )
 }
 
+/**
+ * Tambah Anggota: one e-mail at a time, or many rows pasted from Excel or read from the
+ * template, with the server's preview of every row first (ADR 0032). The two tabs are those of
+ * every Add dialog, so the way to add many is the same everywhere.
+ */
+function AddMembers({ code }: { code: string }) {
+  const { t } = useTranslation()
+  const ds = useDataSource()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [mode, setMode] = useState<AddMode>('one')
+  // No switching tabs while rows are being checked or added.
+  const [busy, setBusy] = useState(false)
+  return (
+    <ManyTabs mode={mode} onChange={setMode} disabled={busy} label={t('pages.members.addTitle')}>
+      {mode === 'one' ? (
+        <div className="mt-4">
+          <AddMemberForm code={code} />
+        </div>
+      ) : (
+        <BulkAddPanel
+          list="members"
+          run={(rows, dryRun) => ds.bulkCreate(code, 'members', { rows, dry_run: dryRun })}
+          onDone={(result) => {
+            setMode('one')
+            toast.show(bulkAddText(t, result))
+            // The same refresh as adding one member.
+            void queryClient.invalidateQueries({ queryKey: ['members', code] })
+          }}
+          onCancel={() => setMode('one')}
+          onBusy={setBusy}
+        />
+      )}
+    </ManyTabs>
+  )
+}
+
 function MemberRow({
   code,
   member,
   manage,
   isMe,
+  select,
 }: {
   code: string
   member: MemberDto
   manage: boolean
   isMe: boolean
+  /** The checkbox for bulk actions (ADR 0032); only for those who may remove members. */
+  select?: { checked: boolean; onChange: () => void; label: string }
 }) {
   const { t } = useTranslation()
   const ds = useDataSource()
@@ -225,7 +271,16 @@ function MemberRow({
   })
 
   return (
-    <li className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+    // The checkbox has its own column; on a phone the controls go under the name, in line
+    // with it, as on the Pengguna page.
+    <li
+      className={`grid items-start gap-3 py-3 sm:items-center ${
+        select
+          ? 'grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto]'
+          : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]'
+      }`}
+    >
+      {select && <SelectBox {...select} />}
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {name}
@@ -239,7 +294,7 @@ function MemberRow({
         </p>
         <p className="truncate text-xs text-ink-muted">{member.user.email}</p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className={`flex items-center gap-2${select ? ' col-start-2 sm:col-start-3' : ''}`}>
         {manage ? (
           <>
             {/* One kind of member only (ADR 0019): a task is chosen only to fix an old role. */}
@@ -332,10 +387,22 @@ function MemberRow({
 export function MembersPage() {
   const { t } = useTranslation()
   const code = useProjectCode()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const can = useCan(code)
   const me = useCurrentUser()
   const members = useMembers(code)
+  // Only those who may remove a member get the checkboxes (ADR 0032).
   const manage = can('member.manage')
+  const picked = useRowSelection<MemberDto>(
+    members.data ?? [],
+    (member) => member.user.id,
+    {
+      row: (member) => t('bulk.selectRow', { code: member.user.display_name }),
+      all: t('bulk.selectAll'),
+    },
+    code,
+  )
 
   return (
     <>
@@ -349,7 +416,7 @@ export function MembersPage() {
         <TaskGuide />
         {manage ? (
           <Section title={t('pages.members.addTitle')}>
-            <AddMemberForm code={code} />
+            <AddMembers code={code} />
           </Section>
         ) : (
           <p className="text-sm text-ink-muted">{t('pages.members.readOnly')}</p>
@@ -362,18 +429,43 @@ export function MembersPage() {
           {members.isSuccess && members.data.length === 0 && (
             <EmptyState description={t('states.emptyTitle')} />
           )}
+          {manage && (
+            <BulkTools
+              noun="members"
+              ids={picked.ids}
+              onClear={picked.clear}
+              // The same refresh as the member's own Keluarkan.
+              onChanged={() => queryClient.invalidateQueries({ queryKey: ['members', code] })}
+              // Nothing to change together: every member has the one task (ADR 0019).
+              remove={{
+                run: (ids, dryRun) => ds.bulkDelete(code, 'members', { ids, dry_run: dryRun }),
+              }}
+            />
+          )}
           {members.isSuccess && members.data.length > 0 && (
-            <ul className="divide-y divide-line">
-              {members.data.map((member) => (
-                <MemberRow
-                  key={member.user.id}
-                  code={code}
-                  member={member}
-                  manage={manage}
-                  isMe={member.user.id === me.data?.id}
-                />
-              ))}
-            </ul>
+            <>
+              {manage && <SelectAllRow selection={picked.selection} />}
+              <ul className="divide-y divide-line">
+                {members.data.map((member) => (
+                  <MemberRow
+                    key={member.user.id}
+                    code={code}
+                    member={member}
+                    manage={manage}
+                    isMe={member.user.id === me.data?.id}
+                    select={
+                      manage
+                        ? {
+                            checked: picked.selection.isSelected(member),
+                            onChange: () => picked.selection.onToggle(member),
+                            label: t('bulk.selectRow', { code: member.user.display_name }),
+                          }
+                        : undefined
+                    }
+                  />
+                ))}
+              </ul>
+            </>
           )}
           <p className="mt-4 flex gap-2 border-t border-line pt-4 text-sm text-ink-muted">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

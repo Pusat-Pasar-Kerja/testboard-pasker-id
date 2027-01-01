@@ -156,6 +156,8 @@ export async function invalidateDefectData(queryClient: QueryClient, code: strin
     [
       ['defects', code],
       ['defect', code],
+      // The public reports waiting for review name similar problems, which may be gone now.
+      ['public-reports', code],
       ['dashboard', code],
       ['projects'],
       ['run-case', code],

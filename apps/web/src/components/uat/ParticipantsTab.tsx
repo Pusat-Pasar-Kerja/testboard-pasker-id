@@ -1,4 +1,6 @@
 import {
+  BULK_DELETE_PERMISSIONS,
+  BULK_UPDATE_PERMISSIONS,
   uatParticipantsAddSchema,
   type UatDetailDto,
   type UatParticipantDto,
@@ -7,11 +9,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCan } from '../../hooks/permissions'
 import { invalidateStructure, useUatParticipants } from '../../hooks/structure-queries'
+import { useRowSelection } from '../../hooks/use-row-selection'
 import { useWorkshopTables } from '../../hooks/workshop-queries'
 import { apiErrorText } from '../../lib/api-errors'
 import { groupLabel, parsePeople } from '../../lib/uat'
 import { useDataSource } from '../../services/use-data-source'
+import { BulkTools } from '../bulk/BulkTools'
 import { ActivationLinkDialog } from '../members/ActivationLinkDialog'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
@@ -19,10 +24,16 @@ import { ConfirmDialog } from '../ui/Dialog'
 import { FormAlert, SelectField, TextArea, TextField } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
 import { Section } from '../ui/Section'
+import { SelectAllRow, SelectBox } from '../ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
 
 const NO_GROUP = ''
+/**
+ * "Tanpa Kelompok" in Ubah Sekaligus. The bar's choice is empty until something is chosen,
+ * so "no group" needs a value of its own; ids are digits, so it cannot meet a real group.
+ */
+const NO_GROUP_CHOICE = 'none'
 
 function AddPeople({
   code,
@@ -187,19 +198,33 @@ function EditParticipantDialog({
 /**
  * Pengguna UAT (ADR 0019): the people who test in this UAT, each optionally in a group
  * (kelompok) with a table number. Someone with an e-mail gets an account and finds this UAT
- * under "UAT saya"; someone without one works with the group's card.
+ * under "UAT saya"; someone without one works with the group's card. Several people can be
+ * moved to a group or taken out of the UAT at once (ADR 0032).
  */
 export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto }) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const can = useCan(code)
   const people = useUatParticipants(code, uat.id)
   const tables = useWorkshopTables(code, uat.id)
   const groups = (tables.data ?? []).map((g) => ({ id: g.id, label: groupLabel(t, g) }))
   const [removing, setRemoving] = useState<UatParticipantDto | null>(null)
   const [editing, setEditing] = useState<UatParticipantDto | null>(null)
   const [activation, setActivation] = useState<UatParticipantDto | null>(null)
+  // The same permissions the server asks for. Without any group, "Kelompok" could only say
+  // "Tanpa Kelompok", where everyone already is, so only taking people out is offered.
+  const canMove = can(BULK_UPDATE_PERMISSIONS.participants) && groups.length > 0
+  const canRemove = can(BULK_DELETE_PERMISSIONS.participants)
+  // Checkboxes only where at least one of the two can be used.
+  const bulk = canMove || canRemove
+  const picked = useRowSelection<UatParticipantDto>(
+    people.data ?? [],
+    (person) => person.id,
+    { row: (person) => t('bulk.selectRow', { code: person.name }), all: t('bulk.selectAll') },
+    `${code}|${uat.id}`,
+  )
 
   const move = useMutation({
     mutationFn: (input: { person: UatParticipantDto; group_id: string | null }) =>
@@ -233,6 +258,50 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
         title={t('uat.people.title', { count: people.data?.length ?? 0 })}
         description={t('uat.people.intro')}
       >
+        {/* Mounted whatever the list shows, so the report stays after the last person left. */}
+        {bulk && (
+          <BulkTools
+            noun="participants"
+            ids={picked.ids}
+            onClear={picked.clear}
+            onChanged={() => invalidateStructure(queryClient, code)}
+            edit={
+              canMove
+                ? {
+                    fields: [
+                      {
+                        key: 'group_id',
+                        label: t('bulk.editFields.group'),
+                        options: [
+                          // The same words as each person's own group choice.
+                          { value: NO_GROUP_CHOICE, label: t('uat.people.noGroup') },
+                          ...groups.map((g) => ({ value: g.id, label: g.label })),
+                        ],
+                      },
+                    ],
+                    run: (ids, _field, value) =>
+                      ds.bulkUpdate(code, 'participants', {
+                        ids,
+                        changes: { group_id: value === NO_GROUP_CHOICE ? null : value },
+                        options: { uat_id: uat.id },
+                      }),
+                  }
+                : undefined
+            }
+            remove={
+              canRemove
+                ? {
+                    run: (ids, dryRun) =>
+                      ds.bulkDelete(code, 'participants', {
+                        ids,
+                        dry_run: dryRun,
+                        options: { uat_id: uat.id },
+                      }),
+                  }
+                : undefined
+            }
+          />
+        )}
         {people.isPending && <LoadingState rows={4} />}
         {people.isError && (
           <ErrorState error={people.error} onRetry={() => void people.refetch()} />
@@ -241,76 +310,113 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
           <EmptyState description={t('uat.people.none')} />
         )}
         {people.isSuccess && people.data.length > 0 && (
-          <ul className="divide-y divide-line" aria-label={t('uat.people.listLabel')}>
-            {people.data.map((person) => (
-              <li
-                key={person.id}
-                className="grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-center"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold break-words">{person.name}</p>
-                  <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                    {person.email ??
-                      (person.contact_email ? (
-                        // Typed by the person at their table: a contact, not an account.
-                        <>
-                          {person.contact_email}
-                          <Badge tone="muted" label={t('uat.people.typedAtTable')} />
-                        </>
-                      ) : (
-                        t('uat.people.noEmail')
-                      ))}
-                    {person.account === 'ACTIVE' && (
-                      <Badge tone="success" label={t('workshop.tables.accountActive')} />
-                    )}
-                    {person.account === 'NOT_ACTIVATED' && (
-                      <Badge tone="warning" label={t('uat.people.notActivated')} />
-                    )}
-                  </p>
-                </div>
-                <label className="sr-only" htmlFor={`group-${person.id}`}>
-                  {t('uat.people.groupOf', { name: person.name })}
-                </label>
-                <select
-                  id={`group-${person.id}`}
-                  className="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm"
-                  value={person.group?.id ?? NO_GROUP}
-                  disabled={move.isPending}
-                  onChange={(e) => move.mutate({ person, group_id: e.target.value || null })}
-                >
-                  <option value={NO_GROUP}>{t('uat.people.noGroup')}</option>
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.label}
-                    </option>
-                  ))}
-                </select>
-                <div className="flex flex-wrap gap-1">
-                  {person.account === 'NOT_ACTIVATED' && person.user_id && (
-                    <Button variant="ghost" icon={KeyRound} onClick={() => setActivation(person)}>
-                      {t('workshop.tables.activationLink')}
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    icon={Pencil}
-                    aria-label={t('removal.participant.edit', { name: person.name })}
-                    onClick={() => setEditing(person)}
-                  >
-                    <span className="sr-only sm:not-sr-only">{t('actions.edit')}</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    icon={Trash2}
-                    aria-label={t('uat.people.remove', { name: person.name })}
-                    onClick={() => setRemoving(person)}
-                  >
-                    <span className="sr-only sm:not-sr-only">{t('actions.remove')}</span>
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            {bulk && <SelectAllRow selection={picked.selection} />}
+            {/* Sized by the room this column really has (it shares the width with the side
+                panel from xl up): one line per person only when the name keeps 12rem beside
+                the group and the buttons; otherwise the group and the buttons go under it. */}
+            <ul className="@container divide-y divide-line" aria-label={t('uat.people.listLabel')}>
+              {people.data.map((person) => {
+                const ticked = bulk && picked.selection.isSelected(person)
+                return (
+                  <li key={person.id} className="py-1.5">
+                    {/* The highlight of a ticked person reaches into the card's padding, so the
+                        text stays where it was and the dividers keep their length. */}
+                    <div
+                      className={`-mx-2 grid items-start gap-3 rounded-lg px-2 py-1.5 @2xl:items-center ${
+                        bulk
+                          ? 'grid-cols-[auto_minmax(0,1fr)] @2xl:grid-cols-[auto_minmax(12rem,1fr)_14rem_auto]'
+                          : 'grid-cols-[minmax(0,1fr)] @2xl:grid-cols-[minmax(12rem,1fr)_14rem_auto]'
+                      } ${ticked ? 'bg-brand-50/70' : ''}`}
+                    >
+                      {bulk && (
+                        <SelectBox
+                          checked={ticked}
+                          onChange={() => picked.selection.onToggle(person)}
+                          label={t('bulk.selectRow', { code: person.name })}
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-semibold break-words">{person.name}</p>
+                        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+                          {person.email ??
+                            (person.contact_email ? (
+                              // Typed by the person at their table: a contact, not an account.
+                              <>
+                                {person.contact_email}
+                                <Badge tone="muted" label={t('uat.people.typedAtTable')} />
+                              </>
+                            ) : (
+                              t('uat.people.noEmail')
+                            ))}
+                          {person.account === 'ACTIVE' && (
+                            <Badge tone="success" label={t('workshop.tables.accountActive')} />
+                          )}
+                          {person.account === 'NOT_ACTIVATED' && (
+                            <Badge tone="warning" label={t('uat.people.notActivated')} />
+                          )}
+                        </p>
+                      </div>
+                      {/* One block under the name (beside the checkbox column); on one line
+                          it dissolves into the row's own columns. */}
+                      <div
+                        className={`flex flex-wrap items-center gap-3 @2xl:contents ${
+                          bulk ? 'col-start-2' : ''
+                        }`}
+                      >
+                        <label className="sr-only" htmlFor={`group-${person.id}`}>
+                          {t('uat.people.groupOf', { name: person.name })}
+                        </label>
+                        <select
+                          id={`group-${person.id}`}
+                          className="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm @md:w-56 @2xl:w-full"
+                          value={person.group?.id ?? NO_GROUP}
+                          disabled={move.isPending}
+                          onChange={(e) =>
+                            move.mutate({ person, group_id: e.target.value || null })
+                          }
+                        >
+                          <option value={NO_GROUP}>{t('uat.people.noGroup')}</option>
+                          {groups.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.label}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="flex flex-wrap gap-1">
+                          {person.account === 'NOT_ACTIVATED' && person.user_id && (
+                            <Button
+                              variant="ghost"
+                              icon={KeyRound}
+                              onClick={() => setActivation(person)}
+                            >
+                              {t('workshop.tables.activationLink')}
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            icon={Pencil}
+                            aria-label={t('removal.participant.edit', { name: person.name })}
+                            onClick={() => setEditing(person)}
+                          >
+                            <span className="sr-only sm:not-sr-only">{t('actions.edit')}</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            icon={Trash2}
+                            aria-label={t('uat.people.remove', { name: person.name })}
+                            onClick={() => setRemoving(person)}
+                          >
+                            <span className="sr-only sm:not-sr-only">{t('actions.remove')}</span>
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
         )}
       </Section>
       <div className="xl:sticky xl:top-20 xl:self-start">

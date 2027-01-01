@@ -2,6 +2,39 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.13.0] - 2027-01-02
+
+Tambah, ubah, dan hapus sekaligus di setiap daftar (ADR 0032). Tidak ada migration.
+
+### Ditambahkan
+
+- **Kotak centang di setiap daftar.** Centang beberapa baris atau kartu, atau tekan **Pilih Semua**. Bilah biru menyebut jumlah yang terpilih dan memuat **Ubah Sekaligus**, **Hapus Sekaligus**, dan **Batal Pilih**. Di daftar yang panjang, **Pilih Semua Hasil Saringan** memilih semua yang cocok dengan saringan (paling banyak 2.000), bukan hanya yang tampil di halaman itu. Di HP bilahnya menempel di bawah layar; di layar lebar bilahnya menempel tepat di bawah kepala halaman saat daftar digulir. Jumlah terpilih dibacakan untuk pembaca layar.
+- **Hapus Sekaligus** memakai aturan yang sama dengan tombol Hapus setiap item (ADR 0028). Sebelum ada yang terhapus, dialognya menyebut akibatnya dari server: berapa yang dihapus, berapa yang diarsipkan karena sudah diuji, isi apa saja yang ikut pindah ke Fase tujuan, dan mana yang dilewati beserta alasannya. Angka itu sama dengan yang nanti terjadi. Item yang ditolak dilewati; yang lain tetap diproses. Untuk Proyek dan Akun, Super Admin mengetik jumlahnya dulu. Hasilnya tampil di atas daftar.
+- **Kata kerjanya sama dengan tombol satu per satu.** Di daftar yang hanya melepas item dari tempatnya (Anggota Proyek, Peserta UAT, Skenario di UAT, dan Folder Fitur di Fase), tombolnya **Keluarkan Sekaligus** dan tidak ada yang hilang. Judul dialognya menyebut asalnya, misalnya "Keluarkan 2 Folder Fitur dari Fase 1?". Laporan Publik memakai **Buang Sekaligus**, seperti tombol Buang Laporan.
+- **Ubah Sekaligus** sesuai daftarnya: status Fase dan UAT, kelompok peserta UAT, nonaktifkan atau aktifkan lagi kartu meja, tampilkan atau sembunyikan Fitur di halaman publik, arsipkan atau aktifkan lagi proyek, serta aktif, nonaktif, dan peran akun. Perubahan yang memutus akses ditanyakan dulu dengan kata-kata dialog satu per satu: arsipkan proyek, nonaktifkan akun, ganti peran di situs (dengan penjelasan perannya), serta nonaktifkan atau aktifkan lagi kartu meja. Akun Super Admin yang sedang dipakai dilewati bila pilihannya akan menonaktifkan akun atau mengganti perannya. Aksi massal yang sudah ada di Skenario Uji, Bug Reporting, dan skenario di dalam UAT tetap ada.
+- **Hapus baris progres sekaligus** di halaman Fitur di Pengembangan: centang beberapa baris progres, lalu hapus. Fitur, skenario, dan hasil ujinya tetap ada.
+- **Tambah Banyak Sekaligus** untuk Fase, UAT, Anggota Proyek, Kelompok Skenario, dan Proyek: tab **Banyak Sekaligus** di dialog Tambah. Salin baris dari Excel atau Google Sheets lalu tempel, atau unduh templatnya (XLSX), isi, lalu unggah (XLSX atau CSV). **Periksa** menampilkan setiap baris beserta hasilnya sebelum ada yang disimpan: siap, atau dilewati dengan alasannya (kolom wajib kosong, kode sudah dipakai, baris kembar dalam tempelan, tanggal atau status yang tidak terbaca). Tanggal boleh ditulis 01/02/2027 atau 2027-02-01, dan status boleh dalam bahasa Indonesia atau Inggris. UAT yang ditambahkan tanpa Kode Fitur mendapat semua folder Fitur di Fase-nya. Berkasnya dibaca di browser; tidak ada yang diunggah sebelum pratinjau.
+- **Panduan:** bagian baru **Banyak Sekaligus** di Untuk Admin, dengan gambar layar memilih beberapa UAT, dialog Hapus Sekaligus, dan tab Banyak Sekaligus.
+
+### Diubah
+
+- Catatan impor Karirhub (`docs/deploy/import-karirhub.md`) mengikuti berkas siap impor yang sudah dibersihkan: satu baris progres per Fitur, tanpa judul skenario kembar dalam satu Fitur, dan 74 masalah (laporan yang sama digabung). Folder repo kini bernama `Aplikasi/` (ADR 0001, pembaruan 1 Januari 2027).
+- Kalimat dialog Arsipkan Proyek memakai koma sebelum "dan" dalam perincian, sesuai PUEBI ("dibuka, dilaporkan, dan diekspor").
+
+### Diperbaiki
+
+- Daftar Laporan Publik yang menunggu ikut diperbarui setelah masalah dihapus, satu per satu maupun sekaligus, sehingga masalah mirip yang sudah dihapus tidak lagi disebut.
+- Mode demo: Admin dan Super Admin yang mengeluarkan dirinya dari sebuah proyek tetap bisa membuka proyek itu, sama seperti di server. Sebelumnya, bila akunnya sendiri ikut dipilih di Keluarkan Sekaligus, anggota lain yang dipilih bersamanya ikut dilewati dengan alasan "tidak ditemukan".
+
+### Untuk developer
+
+- Endpoint baru: `POST /projects/:code/bulk/:kind/delete|update|create`, `POST /admin/bulk/:kind/delete|update`, dan `POST /admin/bulk/projects/create`. Satu permintaan memuat paling banyak 200 item (`BULK_MAX`) dalam satu transaksi, dengan satu `SAVEPOINT` per item: item yang ditolak dikembalikan sendiri, item lain tersimpan. `dry_run: true` menjalankan pekerjaan yang sama lalu membatalkan seluruh transaksinya, jadi pratinjau dan hasil selalu sama. Izinnya sama dengan route satu per satu; proyek yang diarsipkan tetap ditolak oleh middleware proyek. Berkas di disk baru dibersihkan setelah transaksi tersimpan.
+- `packages/shared/src/bulk-lists.ts` memuat jenis daftar, skema, izin, pembacaan baris Tambah Sekaligus (`prepareBulkRows`, tanggal, status), dan nama alasan penolakan, dipakai API dan mode demo. Fungsi hapus yang dulu ditulis di route dipindah ke `apps/api/src/removal/` dan dipakai route satu per satu maupun aksi massal; tambah dan ubah massal memanggil fungsi yang sama dengan route-nya (`apps/api/src/bulk/`).
+- Web: `components/bulk/` (`BulkTools`, `BulkDeleteDialog`, `BulkEditControl`, `BulkAddPanel`), `hooks/use-select-matching.ts`, dan `lib/read-sheet.ts` (tempelan, CSV, dan XLSX dibaca di browser, termasuk XLSX terkompresi lewat `DecompressionStream`). Pilihan lebih dari 200 dikirim bertahap (`lib/bulk-steps.ts`).
+- Mode demo: `services/mock-bulk.ts` memakai aturan yang sama. Pratinjau berjalan pada salinan data yang dikembalikan sesudahnya; selama aksi massal berjalan, jeda demo selesai sebagai microtask sehingga dua pratinjau yang berjalan bersamaan tidak saling menimpa.
+- Tes baru: `bulk-lists.integration.test.ts` (API), `bulk-lists.test.ts` (paket bersama), `read-sheet.test.ts`, `mock-bulk.test.ts`, dan tes halaman `v1-bulk-*.test.tsx`.
+- Build `packages/shared` tidak lagi menyalin berkas tes ke `dist`. Vitest di proyek ini ikut menjalankan berkas tes di `dist`, jadi setelah build sebagian tes paket bersama berjalan dua kali dan jumlahnya terlihat lebih banyak (113, padahal 82).
+
 ## [1.12.2] - 2027-01-01
 
 Perbaikan Hapus Proyek. Tidak ada migration.

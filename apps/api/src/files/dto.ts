@@ -5,8 +5,10 @@ import type {
   FileFailureReason,
   FileProcessingStatus,
   FileScanStatus,
+  FileUsage,
 } from '@testboard/shared'
-import { iso, select, type Db } from '../db/tx.js'
+import { iso, select, selectOne, type Db } from '../db/tx.js'
+import { AppError } from '../lib/errors.js'
 
 export interface FileRow {
   id: string
@@ -108,5 +110,75 @@ export async function attachedFiles(
     })
     map.set(key, list)
   }
+  return map
+}
+
+/** One file of the project that is not deleted; "not found" otherwise. */
+export async function loadFile(db: Db, projectId: string, fileId: string): Promise<FileRow> {
+  const row = await selectOne<FileRow>(
+    db,
+    `${FILE_SELECT} WHERE f.id = ? AND f.project_id = ? AND f.deleted_at IS NULL`,
+    [fileId, projectId],
+  )
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  return row
+}
+
+/** Where each file is used (Evidence Center links). */
+export async function usagesOf(db: Db, fileIds: string[]): Promise<Map<string, FileUsage[]>> {
+  const map = new Map<string, FileUsage[]>()
+  if (fileIds.length === 0) return map
+  const marks = fileIds.map(() => '?').join(', ')
+  const add = (id: string, usage: FileUsage) => {
+    const list = map.get(String(id)) ?? []
+    list.push(usage)
+    map.set(String(id), list)
+  }
+  const [executions, defects, cases] = await Promise.all([
+    select<{
+      file_id: string
+      run_id: string
+      run_code: string
+      run_case_id: string
+      case_code: string
+      attempt_number: number
+    }>(
+      db,
+      `SELECT l.file_object_id AS file_id, r.id AS run_id, r.run_code, trc.id AS run_case_id,
+              tc.case_code, e.attempt_number
+         FROM execution_files l
+         JOIN test_executions e ON e.id = l.execution_id
+         JOIN test_run_cases trc ON trc.id = e.run_case_id
+         JOIN test_runs r ON r.id = trc.test_run_id
+         JOIN test_cases tc ON tc.id = trc.test_case_id
+        WHERE l.file_object_id IN (${marks})`,
+      fileIds,
+    ),
+    select<{ file_id: string; defect_id: string; bug_code: string }>(
+      db,
+      `SELECT l.file_object_id AS file_id, d.id AS defect_id, d.bug_code
+         FROM defect_files l JOIN defects d ON d.id = l.defect_id
+        WHERE l.file_object_id IN (${marks})`,
+      fileIds,
+    ),
+    select<{ file_id: string; case_id: string; case_code: string }>(
+      db,
+      `SELECT l.file_object_id AS file_id, tc.id AS case_id, tc.case_code
+         FROM test_case_files l JOIN test_cases tc ON tc.id = l.test_case_id
+        WHERE l.file_object_id IN (${marks})`,
+      fileIds,
+    ),
+  ])
+  for (const e of executions) {
+    add(e.file_id, {
+      kind: 'EXECUTION',
+      label: `${e.run_code} / ${e.case_code} #${e.attempt_number}`,
+      path: `runs/${e.run_id}/cases/${e.run_case_id}`,
+    })
+  }
+  for (const d of defects)
+    add(d.file_id, { kind: 'DEFECT', label: d.bug_code, path: `bugs/${d.defect_id}` })
+  for (const t of cases)
+    add(t.file_id, { kind: 'TEST_CASE', label: t.case_code, path: `test-cases/${t.case_id}` })
   return map
 }

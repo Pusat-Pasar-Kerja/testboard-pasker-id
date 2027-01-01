@@ -5,16 +5,22 @@ import {
   type BulkResult,
   type TestCaseListItem,
 } from '@testboard/shared'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCan } from '../../hooks/permissions'
 import { useCycles, useModules, useTestCases } from '../../hooks/queries'
 import { oneOf, projectPath, useUrlFilters } from '../../hooks/route-state'
+import { invalidateStructure } from '../../hooks/structure-queries'
 import { useRowSelection } from '../../hooks/use-row-selection'
+import { useSelectMatching } from '../../hooks/use-select-matching'
 import { formatShortDateTime, toLocale } from '../../lib/format'
+import type { TestCaseQuery } from '../../services/data-source'
+import { useDataSource } from '../../services/use-data-source'
+import { BulkTools } from '../bulk/BulkTools'
 import { CaseBulkActions } from '../bulk/CaseBulkActions'
 import { CaseStatusBadge, ExecutionStatusBadge } from '../status/StatusBadges'
-import { BulkBar, BulkReport } from '../ui/BulkBar'
+import { BulkReport } from '../ui/BulkBar'
 import { ChipFilter } from '../ui/ChipFilter'
 import { FilterBar, SearchField, SelectFilter } from '../ui/Filters'
 import { Pagination } from '../ui/Pagination'
@@ -26,8 +32,8 @@ const FILTER_KEYS = ['q', 'cycle', 'module', 'priority', 'type', 'status'] as co
 
 /**
  * Scenarios as a list, with search, simple filters and bulk actions (Salin / Pindahkan ke
- * Fase, Siap, Draf, ...). Inside a feature folder the Fase and the feature are fixed; on
- * "Semua skenario" they are filters (ADR 0019).
+ * Fase, Siap, Draf, ..., and Hapus Sekaligus, ADR 0032). Inside a feature folder the Fase and
+ * the feature are fixed; on "Semua skenario" they are filters (ADR 0019).
  */
 export function ScenarioList({
   code,
@@ -46,23 +52,32 @@ export function ScenarioList({
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const modules = useModules(code)
   const cycles = useCycles(code)
   const can = useCan(code)
   const { values, page, setFilter, setPage, reset, active } = useUrlFilters(FILTER_KEYS)
   const fixedCycle = cycle !== undefined
   const fixedModule = module !== undefined
-  const cases = useTestCases(code, {
+  // The filter without the page: "Pilih Semua Hasil Saringan" asks for the same rows.
+  const query: TestCaseQuery = {
     q: values.q || undefined,
     cycle: cycle ?? (values.cycle || undefined),
     module: module ?? (values.module || undefined),
     priority: oneOf(TEST_CASE_PRIORITIES, values.priority),
     type: oneOf(TEST_TYPES, values.type),
     status: oneOf(TEST_CASE_STATUSES, values.status),
-    page,
-  })
+  }
+  const cases = useTestCases(code, { ...query, page })
+  // What the status, feature, priority, Fase and archive actions did (ADR 0013). Hapus
+  // Sekaligus shows its own report inside BulkTools; only one of the two is ever shown.
   const [report, setReport] = useState<BulkResult | null>(null)
-  const canBulk = can('case.write')
+  // A new key starts BulkTools afresh, which takes its older delete report away.
+  const [round, setRound] = useState(0)
+  const canEdit = can('case.write')
+  const canDelete = can('case.archive')
+  const canBulk = canEdit || canDelete
   const selected = useRowSelection<TestCaseListItem>(
     cases.data?.data ?? [],
     (row) => row.id,
@@ -70,8 +85,24 @@ export function ScenarioList({
       row: (row) => t('bulk.selectRow', { code: row.case_code }),
       all: t('bulk.selectPage'),
     },
-    JSON.stringify(values),
+    // The project and a folder's fixed Fase and feature count as filters too, so another
+    // folder never carries ticks it does not show.
+    JSON.stringify([code, cycle ?? null, module ?? null, values]),
   )
+  const matching = useSelectMatching(
+    cases.data?.total,
+    (pageNumber, pageSize) =>
+      ds.listTestCases(code, { ...query, page: pageNumber, page_size: pageSize }),
+    selected.selectRows,
+  )
+  // What the single delete and the single archive refresh (TestCaseActions): untested
+  // scenarios are deleted, tested ones archived with their results.
+  const refreshAfterDelete = () =>
+    Promise.all([
+      invalidateStructure(queryClient, code),
+      queryClient.invalidateQueries({ queryKey: ['test-case', code] }),
+      queryClient.invalidateQueries({ queryKey: ['projects'] }),
+    ])
 
   return (
     <>
@@ -133,6 +164,47 @@ export function ScenarioList({
       </div>
 
       <Section>
+        {/* Above the list or what takes its place, so the outcome stays in view even when the
+            last scenarios of a folder were just deleted. */}
+        {report && <BulkReport result={report} onClose={() => setReport(null)} />}
+        {canBulk && (
+          <BulkTools
+            key={round}
+            noun="scenarios"
+            ids={selected.ids}
+            onClear={selected.clear}
+            matching={matching}
+            onChanged={async () => {
+              // The delete report replaces an older report of the other actions.
+              setReport(null)
+              await refreshAfterDelete()
+            }}
+            remove={
+              canDelete
+                ? {
+                    // Untested scenarios are deleted, tested ones archived with their results;
+                    // the dialog names both from the server's check first.
+                    run: (ids, dryRun) =>
+                      ds.bulkDelete(code, 'scenarios', { ids, dry_run: dryRun }),
+                    onOpen: () => setReport(null),
+                  }
+                : undefined
+            }
+          >
+            {canEdit && (
+              <CaseBulkActions
+                code={code}
+                ids={selected.ids}
+                rows={selected.rows}
+                onDone={(result) => {
+                  setReport(result)
+                  selected.clear()
+                  setRound((value) => value + 1)
+                }}
+              />
+            )}
+          </BulkTools>
+        )}
         {cases.isPending && <LoadingState />}
         {cases.isError && <ErrorState error={cases.error} onRetry={() => void cases.refetch()} />}
         {cases.isSuccess && cases.data.total === 0 && (
@@ -143,20 +215,6 @@ export function ScenarioList({
             }
             action={active ? undefined : emptyAction}
           />
-        )}
-        {report && <BulkReport result={report} onClose={() => setReport(null)} />}
-        {canBulk && (
-          <BulkBar count={selected.ids.length} onClear={selected.clear}>
-            <CaseBulkActions
-              code={code}
-              ids={selected.ids}
-              rows={selected.rows}
-              onDone={(result) => {
-                setReport(result)
-                selected.clear()
-              }}
-            />
-          </BulkBar>
         )}
         {cases.isSuccess && cases.data.total > 0 && (
           <div className={cases.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>

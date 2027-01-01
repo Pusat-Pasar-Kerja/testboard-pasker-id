@@ -10,11 +10,13 @@ import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/Dialog'
 import { FormAlert, TextArea } from '../ui/Form'
+import { SelectBox } from '../ui/SelectBox'
 import { useToast } from '../ui/toast-context'
 
 /**
  * One comment on a problem (ADR 0028): the writer corrects it in place, and the writer or the
- * people who manage the project delete it. A corrected comment says so.
+ * people who manage the project delete it, one by one or many at once (ADR 0032). A corrected
+ * comment says so.
  */
 export function CommentItem({
   code,
@@ -22,12 +24,19 @@ export function CommentItem({
   comment,
   canEdit,
   canDelete,
+  select,
 }: {
   code: string
   defectId: string
   comment: DefectCommentDto
   canEdit: boolean
   canDelete: boolean
+  /**
+   * The checkbox for Hapus Sekaligus, at the start of the row. Left out when the list has no
+   * checkboxes; null when it has them but this comment is not the person's to delete: only its
+   * room is kept, so the comments stay lined up.
+   */
+  select?: { checked: boolean; onChange: () => void; label: string } | null
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -59,10 +68,21 @@ export function CommentItem({
     },
   })
 
+  // With checkboxes the text moves down half the box (44 px) less half a line, so the writer's
+  // name lines up with the middle of its checkbox.
+  const picking = select !== undefined
   return (
-    <li className="flex gap-3">
-      <MessageSquare aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-muted" />
-      <div className="min-w-0 flex-1">
+    <li className="flex items-start gap-3">
+      {select ? (
+        <SelectBox {...select} />
+      ) : (
+        picking && <span aria-hidden="true" className="w-11 shrink-0" />
+      )}
+      <MessageSquare
+        aria-hidden="true"
+        className={`size-4 shrink-0 text-ink-muted ${picking ? 'mt-3.5' : 'mt-0.5'}`}
+      />
+      <div className={`min-w-0 flex-1 ${picking ? 'pt-3' : ''}`}>
         <div className="flex flex-wrap items-start gap-x-2">
           <p className="min-w-0 flex-1 text-sm">
             <strong className="font-semibold">

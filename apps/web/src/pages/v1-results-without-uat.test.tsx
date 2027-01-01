@@ -208,7 +208,8 @@ describe('privacy', () => {
       'href',
       expect.stringContaining('peraturan.bpk.go.id'),
     )
-    expect(document.title).toContain('Kebijakan Privasi')
+    // The tab title is set in an effect, which may run just after the page shows.
+    await waitFor(() => expect(document.title).toContain('Kebijakan Privasi'))
   })
 
   it('asks the public reporter to agree before sending', async () => {

@@ -613,3 +613,11 @@ html[data-theme='contrast'] a:not([class*='bg-']) {
   text-decoration-line: underline;
   text-underline-offset: 0.2em;
 }
+
+/* A selection bar is open (ADR 0032): on a phone it sits at the bottom of the screen, so the
+   page gets room below its last rows. */
+@media (width < 40rem) {
+  html.bulk-bar-open body {
+    padding-bottom: 10rem;
+  }
+}

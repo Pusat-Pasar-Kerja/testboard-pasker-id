@@ -18,6 +18,9 @@ export const GUIDE_SHOTS = {
   'pengembangan-publik': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   publik: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
   pengguna: { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
+  'massal-pilih': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
+  'massal-hapus': { id: { width: 1920, height: 1200 }, en: { width: 1920, height: 1200 } },
+  'massal-tambah': { id: { width: 1920, height: 1380 }, en: { width: 1920, height: 1380 } },
 } as const
 
 export type GuideShot = keyof typeof GUIDE_SHOTS

@@ -6,6 +6,7 @@ import {
   type DefectListItem,
   type DefectStatus,
 } from '@testboard/shared'
+import { useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,10 +15,11 @@ import { BugPublicTab } from '../components/bugs/BugPublicTab'
 import { PublicReportsTab } from '../components/bugs/PublicReportsTab'
 import { Badge } from '../components/ui/Badge'
 import { Tabs } from '../components/ui/Tabs'
-import { useBugReporting, usePublicReports } from '../hooks/structure-queries'
+import { invalidateStructure, useBugReporting, usePublicReports } from '../hooks/structure-queries'
 import { BugBulkActions } from '../components/bulk/BugBulkActions'
+import { BulkTools } from '../components/bulk/BulkTools'
 import { DataMenu } from '../components/transfer/DataMenu'
-import { BulkBar, BulkReport } from '../components/ui/BulkBar'
+import { BulkReport } from '../components/ui/BulkBar'
 import {
   DefectPriorityBadge,
   DefectStatusBadge,
@@ -33,6 +35,7 @@ import { Section } from '../components/ui/Section'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useCan } from '../hooks/permissions'
 import {
+  invalidateDefectData,
   useCurrentUser,
   useCycles,
   useDefects,
@@ -41,8 +44,11 @@ import {
   useProject,
 } from '../hooks/queries'
 import { useRowSelection } from '../hooks/use-row-selection'
+import { useSelectMatching } from '../hooks/use-select-matching'
 import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { formatShortDateTime, toLocale } from '../lib/format'
+import type { DefectQuery } from '../services/data-source'
+import { useDataSource } from '../services/use-data-source'
 
 const FILTER_KEYS = ['q', 'status', 'severity', 'priority', 'assignee', 'cycle', 'module'] as const
 const STATUS_FILTERS: readonly (DefectStatus | 'open')[] = ['open', ...DEFECT_STATUSES]
@@ -54,15 +60,22 @@ function BugList() {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const code = useProjectCode()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const { values, page, setFilter, setPage, reset, active } = useUrlFilters(FILTER_KEYS)
   const can = useCan(code)
   const me = useCurrentUser()
   const members = useMembers(code)
   const cycles = useCycles(code)
   const modules = useModules(code)
+  // The report of the last Ubah Sekaligus. BulkTools shows the report of Hapus Sekaligus
+  // itself; `round` remounts it after each change so its older delete report goes away and
+  // only one outcome is on screen at a time.
   const [report, setReport] = useState<BulkResult | null>(null)
+  const [round, setRound] = useState(0)
   const assignee = values.assignee === 'me' ? me.data?.id : values.assignee || undefined
-  const defects = useDefects(code, {
+  // One filter for the page and for "Pilih Semua Hasil Saringan", so both mean the same rows.
+  const filters: DefectQuery = {
     q: values.q || undefined,
     status: oneOf(STATUS_FILTERS, values.status),
     severity: oneOf(DEFECT_SEVERITIES, values.severity),
@@ -70,8 +83,8 @@ function BugList() {
     assigned_to: assignee,
     cycle: values.cycle || undefined,
     module: values.module || undefined,
-    page,
-  })
+  }
+  const defects = useDefects(code, { ...filters, page })
   // Search and the status chips are always in view; the rest sit behind "Saring lebih
   // lanjut" and count here while in use (a quick status is already visible as a chip).
   const quickStatus = QUICK_STATUSES.includes(values.status as DefectStatus | 'open')
@@ -83,7 +96,10 @@ function BugList() {
     values.cycle,
     values.module,
   ].filter(Boolean).length
-  const canBulk = can('defect.update')
+  const canEdit = can('defect.update')
+  const canDelete = can('defect.delete')
+  // The checkboxes are for whoever may change or delete problems together (ADR 0013, 0032).
+  const canBulk = canEdit || canDelete
   const selected = useRowSelection<DefectListItem>(
     defects.data?.data ?? [],
     (row) => row.id,
@@ -92,6 +108,12 @@ function BugList() {
       all: t('bulk.selectPage'),
     },
     JSON.stringify(values),
+  )
+  const matching = useSelectMatching(
+    defects.data?.total,
+    (pageNumber, pageSize) =>
+      ds.listDefects(code, { ...filters, page: pageNumber, page_size: pageSize }),
+    selected.selectRows,
   )
 
   return (
@@ -201,17 +223,40 @@ function BugList() {
         )}
         {report && <BulkReport result={report} onClose={() => setReport(null)} />}
         {canBulk && (
-          <BulkBar count={selected.ids.length} onClear={selected.clear}>
-            <BugBulkActions
-              code={code}
-              ids={selected.ids}
-              isLead={can('run.assign')}
-              onDone={(result) => {
-                setReport(result)
-                selected.clear()
-              }}
-            />
-          </BulkBar>
+          <BulkTools
+            key={round}
+            noun="defects"
+            ids={selected.ids}
+            onClear={selected.clear}
+            matching={matching}
+            // The same refresh as the Hapus button on a problem (DeleteDefectButton).
+            onChanged={async () => {
+              await invalidateDefectData(queryClient, code)
+              await invalidateStructure(queryClient, code)
+            }}
+            remove={
+              canDelete
+                ? {
+                    run: (ids, dryRun) => ds.bulkDelete(code, 'defects', { ids, dry_run: dryRun }),
+                    // The delete report takes the place of the report of an earlier change.
+                    onOpen: () => setReport(null),
+                  }
+                : undefined
+            }
+          >
+            {canEdit && (
+              <BugBulkActions
+                code={code}
+                ids={selected.ids}
+                isLead={can('run.assign')}
+                onDone={(result) => {
+                  setReport(result)
+                  setRound((value) => value + 1)
+                  selected.clear()
+                }}
+              />
+            )}
+          </BulkTools>
         )}
         {defects.isSuccess && defects.data.total > 0 && (
           <div className={defects.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>

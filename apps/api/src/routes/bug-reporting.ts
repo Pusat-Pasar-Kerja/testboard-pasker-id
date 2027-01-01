@@ -18,7 +18,7 @@ import type { AppEnv } from '../types.js'
 import { BUG_SELECT, toWorkshopBugs, type BugRow } from '../workshop/service.js'
 import { reviewDefect } from './uats.js'
 import { shortLinkFor } from '../links/short-links.js'
-import { removeDefect } from '../removal/defect.js'
+import { discardPublicReport } from '../removal/public-report.js'
 
 /**
  * Bug Reporting (ADR 0019): one problem list per project, filled during UAT and, after
@@ -178,16 +178,8 @@ export function bugReportingRoutes(pool: Pool) {
   routes.delete('/reports/:defectId', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const defectId = idParam(c, 'defectId')
-    await withTransaction(pool, async (conn) => {
-      // Its photos go with it (ADR 0028).
-      await removeDefect(
-        conn,
-        c,
-        project.id,
-        defectId,
-        " AND source_kind = 'PUBLIC' AND reviewed_at IS NULL",
-      )
-    })
+    // Its photos go with it (ADR 0028).
+    await withTransaction(pool, (conn) => discardPublicReport(conn, c, project.id, defectId))
     return c.body(null, 204)
   })
 

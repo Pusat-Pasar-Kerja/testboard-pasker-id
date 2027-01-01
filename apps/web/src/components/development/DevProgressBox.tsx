@@ -1,15 +1,21 @@
 import { devPercent, type DevFeatureDto, type DevRowDto } from '@testboard/shared'
+import { useQueryClient } from '@tanstack/react-query'
 import { Folder, Pencil, Plus, TrendingUp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { invalidateDevelopment } from '../../hooks/development-queries'
 import { projectPath } from '../../hooks/route-state'
+import { useRowSelection } from '../../hooks/use-row-selection'
+import { useDataSource } from '../../services/use-data-source'
+import { BulkTools } from '../bulk/BulkTools'
 import { formatDate, formatPercent, toLocale } from '../../lib/format'
 import { UNASSIGNED_PHASE } from '../../lib/uat'
 import { DevPriorityBadge, DevStageBadge, DevStatusBadge } from '../status/StatusBadges'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { DescriptionList, Section } from '../ui/Section'
+import { SelectAllRow, SelectBox } from '../ui/SelectBox'
 import { DeleteDevRowButton } from './DeleteDevRowButton'
 import { DevPublicSwitch } from './DevPublicSwitch'
 import { DevRowFormDialog } from './DevRowFormDialog'
@@ -78,7 +84,24 @@ export function DevProgressBox({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const [editing, setEditing] = useState<DevRowDto | 'new' | null>(null)
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
   const [latest, ...older] = feature.rows
+  // Baris Progres in bulk (ADR 0032): the same bar as every other list, for the row writers.
+  const picked = useRowSelection<DevRowDto>(
+    feature.rows,
+    (row) => row.id,
+    { row: (row) => t('bulk.selectRow', { code: row.code }), all: t('bulk.selectAll') },
+    `${code}:${feature.module.id}`,
+  )
+  const selectBox = (row: DevRowDto) =>
+    writer ? (
+      <SelectBox
+        checked={picked.selection.isSelected(row)}
+        onChange={() => picked.selection.onToggle(row)}
+        label={picked.selection.rowLabel(row)}
+      />
+    ) : null
   const none = t('fields.none')
   const qa = devPercent(latest ?? null, feature.tests, 'qa')
   const uat = devPercent(latest ?? null, feature.tests, 'uat')
@@ -106,6 +129,22 @@ export function DevProgressBox({
       }
     >
       <div className="space-y-5">
+        {writer && (
+          <BulkTools
+            noun="dev_rows"
+            ids={picked.ids}
+            onClear={picked.clear}
+            onChanged={() => invalidateDevelopment(queryClient, code)}
+            remove={{
+              run: (ids, dryRun) => ds.bulkDelete(code, 'dev_rows', { ids, dry_run: dryRun }),
+            }}
+          />
+        )}
+        {writer && feature.rows.length > 1 && (
+          <div className="-mb-3">
+            <SelectAllRow selection={picked.selection} />
+          </div>
+        )}
         {!latest ? (
           <div className="flex flex-col items-center gap-2 py-4 text-center">
             <TrendingUp aria-hidden="true" className="size-8 text-line-strong" />
@@ -116,14 +155,19 @@ export function DevProgressBox({
         ) : (
           <>
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-              <div className="min-w-0 space-y-2">
-                <p className="font-semibold break-words">{rowTitle(latest)}</p>
-                <div className="flex flex-wrap gap-2">
-                  <DevStatusBadge status={latest.status} />
-                  {t(`codes.devStage.${latest.stage}`) !==
-                    t(`codes.devStatus.${latest.status}`) && <DevStageBadge stage={latest.stage} />}
-                  {latest.priority && <DevPriorityBadge priority={latest.priority} />}
-                  {older.length > 0 && <Badge tone="muted" label={t('development.box.latest')} />}
+              <div className="flex min-w-0 items-start gap-3">
+                {selectBox(latest)}
+                <div className="min-w-0 space-y-2">
+                  <p className="font-semibold break-words">{rowTitle(latest)}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <DevStatusBadge status={latest.status} />
+                    {t(`codes.devStage.${latest.stage}`) !==
+                      t(`codes.devStatus.${latest.status}`) && (
+                      <DevStageBadge stage={latest.stage} />
+                    )}
+                    {latest.priority && <DevPriorityBadge priority={latest.priority} />}
+                    {older.length > 0 && <Badge tone="muted" label={t('development.box.latest')} />}
+                  </div>
                 </div>
               </div>
               {writer && (
@@ -189,24 +233,29 @@ export function DevProgressBox({
                   {older.map((row) => (
                     <li
                       key={row.id}
-                      className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between ${
+                        picked.selection.isSelected(row) ? 'bg-brand-50/70' : ''
+                      }`}
                     >
-                      <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-medium break-words">{rowTitle(row)}</p>
-                        <p className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                          <DevStatusBadge status={row.status} />
-                          <span>
-                            {t('development.box.olderLine', {
-                              progress:
-                                row.progress_pct === null
-                                  ? none
-                                  : formatPercent(row.progress_pct, locale, 2),
-                              date: row.last_update_on
-                                ? formatDate(row.last_update_on, locale)
-                                : none,
-                            })}
-                          </span>
-                        </p>
+                      <div className="flex min-w-0 items-center gap-3">
+                        {selectBox(row)}
+                        <div className="min-w-0 space-y-1">
+                          <p className="text-sm font-medium break-words">{rowTitle(row)}</p>
+                          <p className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                            <DevStatusBadge status={row.status} />
+                            <span>
+                              {t('development.box.olderLine', {
+                                progress:
+                                  row.progress_pct === null
+                                    ? none
+                                    : formatPercent(row.progress_pct, locale, 2),
+                                date: row.last_update_on
+                                  ? formatDate(row.last_update_on, locale)
+                                  : none,
+                              })}
+                            </span>
+                          </p>
+                        </div>
                       </div>
                       {writer && (
                         <div className="flex shrink-0 gap-2">

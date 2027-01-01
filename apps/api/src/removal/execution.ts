@@ -1,10 +1,42 @@
 import type { Context } from 'hono'
 import type { PoolConnection } from 'mysql2/promise'
-import { execute, selectOne } from '../db/tx.js'
+import { execute, selectOne, type Db } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import type { AppEnv } from '../types.js'
 import { filesOf, forgetUnusedFiles } from './files.js'
+
+/** One recorded attempt of the project with its tester and the status of its run. */
+export async function loadExecution(db: Db, projectId: string, executionId: string) {
+  const row = await selectOne<{ id: string; tester_id: string | null; run_status: string }>(
+    db,
+    `SELECT e.id, e.tester_id, r.status_code AS run_status
+       FROM test_executions e
+       JOIN test_run_cases trc ON trc.id = e.run_case_id
+       JOIN test_runs r ON r.id = trc.test_run_id
+      WHERE e.id = ? AND r.project_id = ?`,
+    [executionId, projectId],
+  )
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
+  return row
+}
+
+/**
+ * Delete one recorded result as the single-item route does (ADR 0028): not in a LOCKED run,
+ * which is final (409), and then `removeExecution`.
+ */
+export async function removeExecutionChecked(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  executionId: string,
+): Promise<void> {
+  const execution = await loadExecution(conn, projectId, executionId)
+  if (execution.run_status === 'LOCKED') {
+    throw new AppError(409, 'CONFLICT', 'The run is locked and cannot be changed.')
+  }
+  await removeExecution(conn, c, projectId, executionId)
+}
 
 /**
  * Delete one recorded result (ADR 0028), e.g. one saved on the wrong scenario. Only the people

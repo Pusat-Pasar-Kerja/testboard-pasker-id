@@ -12,8 +12,10 @@ import {
   type TestCasePriority,
   type TestType,
 } from '@testboard/shared'
+import type { Context } from 'hono'
 import { Hono } from 'hono'
 import type { Pool, PoolConnection } from 'mysql2/promise'
+import type { z } from 'zod'
 import { requirePermission } from '../access/project-access.js'
 import {
   execute,
@@ -27,12 +29,16 @@ import {
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
+import { removeRunCase } from '../removal/run-case.js'
 import type { AppEnv } from '../types.js'
 import { runSummaries } from './runs.js'
 
 const EXECUTING_ROLES = ['ADMIN', 'QA_LEAD', 'TESTER']
 
-async function lockRun(conn: PoolConnection, projectId: string, runId: string) {
+export type RunStatusBody = z.output<typeof runStatusSchema>
+
+/** One run of the project (a UAT included), locked for a change; "not found" otherwise. */
+export async function lockRun(conn: PoolConnection, projectId: string, runId: string) {
   const run = await selectOne<{ id: string; status_code: RunStatus; starts_at: Date | null }>(
     conn,
     'SELECT id, status_code, starts_at FROM test_runs WHERE id = ? AND project_id = ? FOR UPDATE',
@@ -42,7 +48,8 @@ async function lockRun(conn: PoolConnection, projectId: string, runId: string) {
   return run
 }
 
-function assertEditable(status: RunStatus, allowCompleted = false) {
+/** A locked run is final; a completed one only changes where `allowCompleted` says so. */
+export function assertEditable(status: RunStatus, allowCompleted = false) {
   if (status === 'LOCKED' || (status === 'COMPLETED' && !allowCompleted)) {
     throw new AppError(409, 'CONFLICT', `The run is ${status.toLowerCase()} and cannot be changed.`)
   }
@@ -141,6 +148,45 @@ const RUN_FIELDS = [
   'ends_at',
 ] as const
 
+/**
+ * Move one run (a UAT included) along its lifecycle: PLANNED -> ACTIVE -> COMPLETED, back to
+ * ACTIVE for retests, or LOCKED for good. Any other move is refused (409), the same status
+ * too, so a run that is moved always changes: this returns true.
+ */
+export async function setRunStatus(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  runId: string,
+  input: RunStatusBody,
+): Promise<boolean> {
+  const to = input.status_code
+  const run = await lockRun(conn, projectId, runId)
+  if (!canTransitionRun(run.status_code, to)) {
+    throw new AppError(409, 'CONFLICT', `A ${run.status_code} run cannot become ${to}.`, [
+      { field: 'status_code', message: `Invalid transition ${run.status_code} -> ${to}` },
+    ])
+  }
+  await execute(
+    conn,
+    `UPDATE test_runs SET status_code = ?,
+            starts_at = CASE WHEN ? = 'ACTIVE' AND starts_at IS NULL THEN UTC_TIMESTAMP(3) ELSE starts_at END,
+            ends_at = CASE WHEN ? = 'COMPLETED' THEN UTC_TIMESTAMP(3)
+                           WHEN ? = 'ACTIVE' THEN NULL ELSE ends_at END
+      WHERE id = ?`,
+    [to, to, to, to, runId],
+  )
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'test_run',
+    entityId: runId,
+    action: 'STATUS_CHANGE',
+    oldValues: { status_code: run.status_code },
+    newValues: { status_code: to },
+  })
+  return true
+}
+
 export function runWriteRoutes(pool: Pool) {
   const routes = new Hono<AppEnv>()
 
@@ -231,32 +277,8 @@ export function runWriteRoutes(pool: Pool) {
   routes.post('/:runId/status', requirePermission('run.write'), async (c) => {
     const project = c.get('project')
     const runId = idParam(c, 'runId')
-    const { status_code: to } = await parseBody(c, runStatusSchema)
-    await withTransaction(pool, async (conn) => {
-      const run = await lockRun(conn, project.id, runId)
-      if (!canTransitionRun(run.status_code, to)) {
-        throw new AppError(409, 'CONFLICT', `A ${run.status_code} run cannot become ${to}.`, [
-          { field: 'status_code', message: `Invalid transition ${run.status_code} -> ${to}` },
-        ])
-      }
-      await execute(
-        conn,
-        `UPDATE test_runs SET status_code = ?,
-                starts_at = CASE WHEN ? = 'ACTIVE' AND starts_at IS NULL THEN UTC_TIMESTAMP(3) ELSE starts_at END,
-                ends_at = CASE WHEN ? = 'COMPLETED' THEN UTC_TIMESTAMP(3)
-                               WHEN ? = 'ACTIVE' THEN NULL ELSE ends_at END
-          WHERE id = ?`,
-        [to, to, to, to, runId],
-      )
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_run',
-        entityId: runId,
-        action: 'STATUS_CHANGE',
-        oldValues: { status_code: run.status_code },
-        newValues: { status_code: to },
-      })
-    })
+    const input = await parseBody(c, runStatusSchema)
+    await withTransaction(pool, (conn) => setRunStatus(conn, c, project.id, runId, input))
     const [updated] = await runSummaries(pool, project.id, runId)
     return c.json(updated)
   })
@@ -339,32 +361,7 @@ export function runWriteRoutes(pool: Pool) {
     const project = c.get('project')
     const runId = idParam(c, 'runId')
     const runCaseId = idParam(c, 'runCaseId')
-    await withTransaction(pool, async (conn) => {
-      const run = await lockRun(conn, project.id, runId)
-      assertEditable(run.status_code)
-      const row = await selectOne<{ test_case_id: string; attempts: number }>(
-        conn,
-        `SELECT trc.test_case_id, (SELECT COUNT(*) FROM test_executions e WHERE e.run_case_id = trc.id) AS attempts
-           FROM test_run_cases trc WHERE trc.id = ? AND trc.test_run_id = ? FOR UPDATE`,
-        [runCaseId, runId],
-      )
-      if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      if (Number(row.attempts) > 0) {
-        throw new AppError(
-          409,
-          'CONFLICT',
-          'This case already has test results and cannot be removed from the run.',
-        )
-      }
-      await execute(conn, 'DELETE FROM test_run_cases WHERE id = ?', [runCaseId])
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_run',
-        entityId: runId,
-        action: 'UPDATE',
-        oldValues: { removed_test_case_id: String(row.test_case_id) },
-      })
-    })
+    await withTransaction(pool, (conn) => removeRunCase(conn, c, project.id, runId, runCaseId))
     return c.body(null, 204)
   })
 

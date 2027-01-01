@@ -134,6 +134,18 @@ export function PhaseFormDialog({
       busy={save.isPending}
       onSubmit={submit}
       onCancel={onClose}
+      many={
+        phase
+          ? undefined
+          : {
+              list: 'phases',
+              run: (rows, dryRun) => ds.bulkCreate(code, 'phases', { rows, dry_run: dryRun }),
+              onDone: () => {
+                onClose()
+                void invalidateStructure(queryClient, code)
+              },
+            }
+      }
     >
       <TextField
         label={t('phases.name')}

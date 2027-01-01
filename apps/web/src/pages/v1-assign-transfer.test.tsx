@@ -129,9 +129,9 @@ describe('moving feature folders between Fase', () => {
     const lamar = moduleOf('LAMAR')
     renderRoute(`/projects/DEMO-KARIR/fase/${phase.id}`, { dataSource })
 
-    await user.click(await screen.findByRole('checkbox', { name: `Pilih Folder ${auth.name}` }))
-    await user.click(screen.getByRole('checkbox', { name: `Pilih Folder ${lamar.name}` }))
-    const bar = await screen.findByRole('region', { name: '2 folder fitur dipilih' })
+    await user.click(await screen.findByRole('checkbox', { name: `Pilih ${auth.name}` }))
+    await user.click(screen.getByRole('checkbox', { name: `Pilih ${lamar.name}` }))
+    const bar = await screen.findByRole('region', { name: '2 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Salin ke Fase…' }))
     const dialog = await screen.findByRole('dialog', { name: 'Salin atau pindahkan 2 fitur' })
     expect(within(dialog).getByRole('radio', { name: 'Salin' })).toBeChecked()
@@ -158,9 +158,9 @@ describe('moving feature folders between Fase', () => {
     const lamar = moduleOf('LAMAR')
     renderRoute(`/projects/DEMO-KARIR/fase/${phase.id}`, { dataSource })
 
-    const folder = (
-      await screen.findByRole('checkbox', { name: `Pilih Folder ${lamar.name}` })
-    ).closest('li') as HTMLElement
+    const folder = (await screen.findByRole('checkbox', { name: `Pilih ${lamar.name}` })).closest(
+      'li',
+    ) as HTMLElement
     const menu = screen.getByRole('navigation', { name: 'Navigasi Utama' })
     const target = (await within(menu).findByRole('link', { name: /UAT Tahap 2/ })).parentElement!
     const transfer = fakeTransfer()

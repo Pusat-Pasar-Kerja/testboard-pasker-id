@@ -5,8 +5,10 @@ import {
   type MemberRole,
   type ProjectSummary,
 } from '@testboard/shared'
+import type { Context } from 'hono'
 import { Hono } from 'hono'
-import type { Pool } from 'mysql2/promise'
+import type { Pool, PoolConnection } from 'mysql2/promise'
+import type { z } from 'zod'
 import { projectAccess, requirePermission } from '../access/project-access.js'
 import { requireAdmin, requireAuth } from '../auth/middleware.js'
 import type { FileService } from '../files/pipeline.js'
@@ -45,6 +47,7 @@ import { phaseRoutes } from './phases.js'
 import { uatRoutes } from './uats.js'
 import { transferRoutes } from './transfer.js'
 import { uatEventRoutes } from './uat-event.js'
+import { bulkRoutes } from './bulk.js'
 import type { ImportJobs } from '../transfer/jobs.js'
 import type { ImportStaging } from '../transfer/staging.js'
 
@@ -98,6 +101,43 @@ async function projectRows(
   }))
 }
 
+export type ProjectCreateBody = z.output<typeof projectCreateSchema>
+
+/**
+ * A new project, made by the signed-in Admin or Super Admin (ADR 0017); its code is used once
+ * (409). Returns its id.
+ */
+export async function createProject(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  input: ProjectCreateBody,
+): Promise<string> {
+  const actor = requireAuth(c)
+  try {
+    const result = await execute(
+      conn,
+      'INSERT INTO projects (project_code, name, description, created_by) VALUES (?, ?, ?, ?)',
+      [input.project_code, input.name, input.description ?? null, actor.userId],
+    )
+    const id = insertedId(result)
+    await writeAudit(conn, c, {
+      projectId: id,
+      entityType: 'project',
+      entityId: id,
+      action: 'CREATE',
+      newValues: input,
+    })
+    return id
+  } catch (error) {
+    if (isDuplicateKey(error)) {
+      throw new AppError(409, 'CONFLICT', 'Project code already exists.', [
+        { field: 'project_code', message: 'Already used' },
+      ])
+    }
+    throw error
+  }
+}
+
 export function projectRoutes(
   pool: Pool,
   files: FileService,
@@ -118,31 +158,7 @@ export function projectRoutes(
   routes.post('/projects', async (c) => {
     const auth = requireAdmin(c)
     const input = await parseBody(c, projectCreateSchema)
-    const projectId = await withTransaction(pool, async (conn) => {
-      try {
-        const result = await execute(
-          conn,
-          'INSERT INTO projects (project_code, name, description, created_by) VALUES (?, ?, ?, ?)',
-          [input.project_code, input.name, input.description ?? null, auth.userId],
-        )
-        const id = insertedId(result)
-        await writeAudit(conn, c, {
-          projectId: id,
-          entityType: 'project',
-          entityId: id,
-          action: 'CREATE',
-          newValues: input,
-        })
-        return id
-      } catch (error) {
-        if (isDuplicateKey(error)) {
-          throw new AppError(409, 'CONFLICT', 'Project code already exists.', [
-            { field: 'project_code', message: 'Already used' },
-          ])
-        }
-        throw error
-      }
-    })
+    const projectId = await withTransaction(pool, (conn) => createProject(conn, c, input))
     const [created] = await projectRows(pool, auth.userId, auth.isAdmin, projectId)
     return c.json(created, 201)
   })
@@ -214,6 +230,8 @@ export function projectRoutes(
   scoped.route('/executions', executionRoutes(pool))
   scoped.route('/imports', importRoutes(pool, files, imports))
   scoped.route('/transfer', transferRoutes(pool, files, staging, importJobs))
+  // Bulk add, edit and delete on every list (ADR 0032).
+  scoped.route('/bulk', bulkRoutes(pool, imports))
 
   routes.route('/projects/:projectCode', scoped)
   return routes

@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { invalidateDefectData, useCycles, useMembers, useModules } from '../../hooks/queries'
 import { apiErrorText } from '../../lib/api-errors'
+import { inSteps, mergeUpdates } from '../../lib/bulk-steps'
 import { useDataSource } from '../../services/use-data-source'
 import { BULK_SELECT } from '../ui/BulkBar'
 import { Button } from '../ui/Button'
@@ -83,22 +84,28 @@ export function BugBulkActions({
   const needsReason = field === 'status' && DEFECT_REASON_REQUIRED.includes(value as DefectStatus)
 
   const apply = useMutation({
-    mutationFn: () => {
-      const input: DefectBulkInput =
-        field === 'status'
-          ? {
-              action: 'status',
-              defect_ids: ids,
-              status_code: value as DefectStatus,
-              comment: comment || undefined,
-            }
-          : {
-              action: 'update',
-              defect_ids: ids,
-              changes: { [field]: value === 'none' ? null : value },
-            }
-      return ds.bulkDefects(code, input)
-    },
+    // "Pilih Semua Hasil Saringan" can hold more than one request takes: send it in steps.
+    mutationFn: () =>
+      inSteps(
+        ids,
+        (part) => {
+          const input: DefectBulkInput =
+            field === 'status'
+              ? {
+                  action: 'status',
+                  defect_ids: part,
+                  status_code: value as DefectStatus,
+                  comment: comment || undefined,
+                }
+              : {
+                  action: 'update',
+                  defect_ids: part,
+                  changes: { [field]: value === 'none' ? null : value },
+                }
+          return ds.bulkDefects(code, input)
+        },
+        mergeUpdates,
+      ),
     onSuccess: async (result) => {
       await invalidateDefectData(queryClient, code)
       setComment('')

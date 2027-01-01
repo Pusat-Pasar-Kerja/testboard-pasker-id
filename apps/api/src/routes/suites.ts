@@ -1,6 +1,8 @@
 import { suiteCreateSchema, suiteUpdateSchema, type SuiteDto } from '@testboard/shared'
+import type { Context } from 'hono'
 import { Hono } from 'hono'
-import type { Pool } from 'mysql2/promise'
+import type { Pool, PoolConnection } from 'mysql2/promise'
+import type { z } from 'zod'
 import { requirePermission } from '../access/project-access.js'
 import {
   execute,
@@ -15,7 +17,10 @@ import {
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
+import { removeSuite } from '../removal/suite.js'
 import type { AppEnv } from '../types.js'
+
+export type SuiteCreateBody = z.output<typeof suiteCreateSchema>
 
 interface SuiteRow {
   id: string
@@ -97,6 +102,31 @@ const SUITE_COLUMNS = [
   'source_notes',
 ] as const
 
+/** A new scenario group, optionally for one feature of the project. Returns its id. */
+export async function createSuite(
+  conn: PoolConnection,
+  c: Context<AppEnv>,
+  projectId: string,
+  input: SuiteCreateBody,
+): Promise<string> {
+  if (input.module_id) await assertModuleInProject(conn, projectId, input.module_id)
+  const result = await execute(
+    conn,
+    `INSERT INTO test_suites (project_id, ${SUITE_COLUMNS.join(', ')}, created_by)
+     VALUES (?, ${SUITE_COLUMNS.map(() => '?').join(', ')}, ?)`,
+    [projectId, ...SUITE_COLUMNS.map((col) => input[col] ?? null), c.get('auth')?.userId ?? null],
+  )
+  const id = insertedId(result)
+  await writeAudit(conn, c, {
+    projectId,
+    entityType: 'test_suite',
+    entityId: id,
+    action: 'CREATE',
+    newValues: input,
+  })
+  return id
+}
+
 export function suiteRoutes(pool: Pool) {
   const routes = new Hono<AppEnv>()
 
@@ -112,26 +142,8 @@ export function suiteRoutes(pool: Pool) {
 
   routes.post('/', requirePermission('suite.write'), async (c) => {
     const project = c.get('project')
-    const auth = c.get('auth')
     const input = await parseBody(c, suiteCreateSchema)
-    if (input.module_id) await assertModuleInProject(pool, project.id, input.module_id)
-    const suiteId = await withTransaction(pool, async (conn) => {
-      const result = await execute(
-        conn,
-        `INSERT INTO test_suites (project_id, ${SUITE_COLUMNS.join(', ')}, created_by)
-         VALUES (?, ${SUITE_COLUMNS.map(() => '?').join(', ')}, ?)`,
-        [project.id, ...SUITE_COLUMNS.map((col) => input[col] ?? null), auth?.userId ?? null],
-      )
-      const id = insertedId(result)
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_suite',
-        entityId: id,
-        action: 'CREATE',
-        newValues: input,
-      })
-      return id
-    })
+    const suiteId = await withTransaction(pool, (conn) => createSuite(conn, c, project.id, input))
     const [created] = await listSuites(pool, project.id, suiteId)
     return c.json(created, 201)
   })
@@ -175,25 +187,7 @@ export function suiteRoutes(pool: Pool) {
   routes.delete('/:suiteId', requirePermission('suite.write'), async (c) => {
     const project = c.get('project')
     const suiteId = idParam(c, 'suiteId')
-    await withTransaction(pool, async (conn) => {
-      const before = await selectOne<{ name: string }>(
-        conn,
-        'SELECT name FROM test_suites WHERE id = ? AND project_id = ? FOR UPDATE',
-        [suiteId, project.id],
-      )
-      if (!before) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-      await execute(conn, 'DELETE FROM test_suites WHERE id = ? AND project_id = ?', [
-        suiteId,
-        project.id,
-      ])
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'test_suite',
-        entityId: suiteId,
-        action: 'DELETE',
-        oldValues: { name: before.name },
-      })
-    })
+    await withTransaction(pool, (conn) => removeSuite(conn, c, project.id, suiteId))
     return c.body(null, 204)
   })
 

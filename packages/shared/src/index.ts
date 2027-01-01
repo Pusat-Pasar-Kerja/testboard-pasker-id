@@ -1,5 +1,6 @@
 export * from './api.js'
 export * from './bulk.js'
+export * from './bulk-lists.js'
 export * from './code-labels.js'
 export * from './defect-workflow.js'
 export * from './defect-import.js'

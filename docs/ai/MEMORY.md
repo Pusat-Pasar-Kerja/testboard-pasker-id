@@ -6,24 +6,27 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.2 dirilis; live setelah `./update.sh`)._
+_Terakhir diperbarui / Last updated: 2027-01-02 (v1.13.0: aksi massal di setiap daftar; repo di
+folder `Aplikasi/`; data Karirhub dibersihkan)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.12.2 (Hapus Proyek berhasil untuk proyek yang punya kelompok skenario
-  terhubung ke Fitur), dirilis 2027-01-01 di `develop` dan `main`, di atas v1.12.1 (baris Semua
+- **Versi / Version:** v1.13.0 (tambah, ubah, dan hapus sekaligus di setiap daftar; ADR 0032),
+  dirilis 2027-01-02 di `develop` dan `main`, tanpa migrasi baru. Live dipastikan lewat health
+  setelah Pemilik menjalankan `./update.sh` (HANDOFF). Di bawahnya v1.12.2 (Hapus Proyek berhasil
+  untuk proyek yang punya kelompok skenario terhubung ke Fitur), v1.12.1 (baris Semua
   Fitur bisa diklik, Panduan pulih sendiri di browser yang masih menyimpan pengalihan lama, impor
   besar selesai di latar belakang, impor ulang tanpa gambar ganda), v1.12.0 (Fase di dalam
   Pengembangan di menu kiri, ADR 0031; Panduan yang dibuka langsung tidak lagi dialihkan Apache)
   dan v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
   `0023_development_features.sql` menambah `dev_items.module_id` dan `modules.dev_public` lalu
-  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.1 dengan migrasi `0023` (health
-  2027-01-01); v1.12.2 tanpa migrasi, live setelah `./update.sh` berikutnya. Periksa lewat
-  health. Deploy kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang
-  jalan berarti migrasinya lolos.
-  _v1.12.2 is released; the live site runs v1.12.1 with migration 0023 until the next update.sh._
+  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.2 dengan migrasi `0023` (health
+  2027-01-01 12:41 UTC). Periksa lewat health. Deploy kembali ke versi lama bila migrasi gagal
+  atau ditolak, jadi versi baru yang jalan berarti migrasinya lolos.
+  _v1.13.0 adds bulk actions without a migration; v1.12.2 was live with migration 0023 (health
+  on 2027-01-01); v1.13.0 is confirmed through health after the owner runs update.sh._
 - **Pengembangan / Development (ADR 0030 dan 0031, menggantikan sebagian ADR 0029):** Fitur
   (`modules`) dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
   `dev_items.module_id` (FK CASCADE); Phase hanya label dan saringan `?fase=` di Semua Fitur
@@ -74,6 +77,28 @@ _Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.2 dirilis; live setelah `
   `test/project-delete.integration.test.ts` memeriksa setiap tabel yang punya kolom `project_id`.
   _Deletes live in apps/api/src/removal; every delete dialog explains its effect first. Deleting a
   project empties its child tables in a fixed order before the project row (v1.12.2)._
+- **Aksi massal / Bulk actions (ADR 0032, v1.13.0):** aturan bersama di
+  `packages/shared/src/bulk-lists.ts`: jenis daftar (`BULK_DELETE_KINDS`, `BULK_UPDATE_KINDS`,
+  `BULK_CREATE_KINDS`), izin per jenis yang sama dengan route satu per satu, skema
+  `bulkDeleteSchema`/`bulkUpdateSchema`/`bulkCreateSchema`, `prepareBulkRows` untuk tempelan, dan
+  `bulkReasonOf`/`bulkCreateReasonOf` untuk nama alasan. API: `routes/bulk.ts`
+  (`/projects/:code/bulk/:kind/delete|update|create`, `/admin/bulk/...`) dan `apps/api/src/bulk/`
+  (satu transaksi, `SAVEPOINT bulk_item` per item, `dry_run` dibatalkan, `afterCommit` untuk berkas
+  di disk; `update-handlers.ts`, `create-handlers.ts`); fungsi hapus di `removal/` dipakai route
+  satu per satu maupun massal. Web: `components/bulk/BulkTools.tsx` (bilah, laporan, dan dialog
+  dalam satu bentuk untuk setiap daftar), `bulk-verb.ts` (Hapus, Keluarkan, atau Buang per
+  daftar), `BulkDeleteDialog` (pratinjau dari `dry_run`, pilihan seperti Fase tujuan, catatan per
+  daftar), `BulkEditControl` (pilihan `confirm` untuk perubahan yang ditanyakan dulu),
+  `BulkAddPanel` (tab Banyak Sekaligus lewat prop `many` di `FormDialog`, atau `ui/ManyTabs.tsx` di
+  halaman dengan formulir sendiri), `lib/bulk-report.ts` (laporan "2 diubah · 1 dilewati"),
+  `components/ui/BulkBar.tsx`, `hooks/use-row-selection.ts`,
+  `hooks/use-select-matching.ts` (Pilih Semua Hasil Saringan, paling banyak 2.000),
+  `lib/read-sheet.ts`, dan `lib/bulk-steps.ts` (200 item per permintaan). Demo:
+  `services/mock-bulk.ts` berlatih pada salinan data. Tes: `bulk-lists.integration.test.ts`,
+  `bulk-lists.test.ts`, `mock-bulk.test.ts`, `read-sheet.test.ts`, `v1-bulk-*.test.tsx`.
+  _Shared rules in bulk-lists.ts; one transaction with a savepoint per item and dry runs that
+  roll back; one BulkTools shape on every list; Add Many through FormDialog's many prop; the demo
+  rehearses on a copy of its data._
 - **Bukti wajib / Required evidence (ADR 0027):** aturan di skema bersama (`EVIDENCE_REQUIRED`):
   `executionCreateSchema` (FAILED), `defectCreateSchema`, `workshopResultSchema`,
   `workshopBugSchema`, `publicBugReportSchema.files`. Impor memakai `executionRecordSchema` dan
@@ -147,12 +172,13 @@ _Terakhir diperbarui / Last updated: 2027-01-01 (v1.12.2 dirilis; live setelah `
   `transfer-background.integration.test.ts`, `transfer-files-again.integration.test.ts`.
   _Apply waits 20 s, then answers 202 with a job the browser polls; one import per project; jobs
   live in memory; ZIP files already on the item are known by SHA-256 and not stored again._
-- **Hapus dan impor ulang Karirhub / Karirhub reset (2026-12-31):** berkas siap impor dan
-  langkahnya ada di luar repo, di `references/Siap Impor/` (dibuat `references/Skrip Siap
-Impor/build_import.py`, karena berisi data asli). Ringkasan untuk developer:
-  `docs/deploy/import-karirhub.md`. Percobaan pertama di v1.12.1 (2027-01-01) berhenti di Hapus
-  Proyek karena kelompok skenario dari impor Excel versi awal; penghapusannya dibatalkan seluruhnya,
-  jadi data live tetap utuh. Menunggu Pemilik menjalankannya lagi setelah `./update.sh` ke v1.12.2.
-  _The ready-to-import files and steps live outside the repo (real data); the developer summary is
-  docs/deploy/import-karirhub.md. The first try on v1.12.1 stopped at the project delete (old
-  scenario groups) and rolled back; the owner runs it again after updating to v1.12.2._
+- **Hapus dan impor ulang Karirhub / Karirhub reset (2026-12-31, dibersihkan 2027-01-01):** berkas
+  siap impor dan langkahnya ada di luar repo, di `../Data Karirhub/3 Siap Impor/`. Skrip
+  pembuatnya, `../Data Karirhub/Skrip/build_import.py`, membaca workbook tim di folder
+  "1 Sumber dari Tim" (data asli, tidak pernah di git). Ringkasan untuk developer:
+  `docs/deploy/import-karirhub.md`. Percobaan pertama di v1.12.1 berhenti di Hapus Proyek (kelompok
+  skenario dari impor Excel versi awal) dan dibatalkan seluruhnya; di v1.12.2 Pemilik sudah
+  menghapus proyeknya (2027-01-01) dan mengimpor ulang mulai Langkah 3.
+  _The ready files and steps live outside the repo in ../Data Karirhub/3 Siap Impor/, built by
+  ../Data Karirhub/Skrip/build_import.py from the team's workbooks; the first try stopped at the
+  project delete and rolled back, and on v1.12.2 the owner deleted the project and re-imports it._

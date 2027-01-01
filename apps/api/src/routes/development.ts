@@ -9,18 +9,22 @@ import {
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
-import { listDevFeatures, oneStoredRow, todayWib, type StoredRow } from '../development/service.js'
+import { listDevFeatures, oneStoredRow, todayWib } from '../development/service.js'
 import {
+  auditOf,
   checkFeature,
+  featureCode,
   insertDevRow,
+  lockedRow,
   recordFeatures,
   updateDevRow,
   type DevRowFields,
 } from '../development/write.js'
-import { select, selectOne, withTransaction, type Db } from '../db/tx.js'
+import { select, withTransaction, type Db } from '../db/tx.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody, parseWith } from '../lib/validation.js'
+import { removeDevRow } from '../removal/dev-row.js'
 import { deleteDevFeature } from '../removal/feature.js'
 import type { AppEnv } from '../types.js'
 
@@ -30,46 +34,6 @@ async function oneFeature(db: Db, projectId: string, moduleId: string): Promise<
   const [feature] = await listDevFeatures(db, projectId, moduleId)
   if (!feature) throw notFound()
   return feature
-}
-
-/** What an audit entry keeps of a row: its fields and the code of its Fitur. */
-const auditOf = (row: StoredRow, featureCode: string) => ({
-  feature: featureCode,
-  code: row.code,
-  phase_label: row.phase_label,
-  release_label: row.release_label,
-  product_owner: row.product_owner,
-  priority: row.priority,
-  stage: row.stage,
-  status: row.status,
-  progress_pct: row.progress_pct,
-  dev_pct: row.dev_pct,
-  qa_pct: row.qa_pct,
-  uat_pct: row.uat_pct,
-  target_text: row.target_text,
-  follow_up: row.follow_up,
-  last_update_on: row.last_update_on,
-})
-
-async function lockedRow(db: Db, projectId: string, rowId: string): Promise<StoredRow> {
-  const locked = await selectOne(
-    db,
-    'SELECT id FROM dev_items WHERE id = ? AND project_id = ? FOR UPDATE',
-    [rowId, projectId],
-  )
-  const row = locked ? await oneStoredRow(db, projectId, rowId) : null
-  if (!row) throw notFound()
-  return row
-}
-
-async function featureCode(db: Db, moduleId: string | null): Promise<string> {
-  if (!moduleId) return ''
-  const found = await selectOne<{ module_code: string }>(
-    db,
-    'SELECT module_code FROM modules WHERE id = ?',
-    [moduleId],
-  )
-  return found?.module_code ?? ''
 }
 
 /**
@@ -249,17 +213,7 @@ export function developmentRoutes(pool: Pool) {
   routes.delete('/rows/:rowId', requirePermission('devitem.write'), async (c) => {
     const project = c.get('project')
     const rowId = idParam(c, 'rowId')
-    await withTransaction(pool, async (conn) => {
-      const before = await lockedRow(conn, project.id, rowId)
-      await conn.query('DELETE FROM dev_items WHERE id = ? AND project_id = ?', [rowId, project.id])
-      await writeAudit(conn, c, {
-        projectId: project.id,
-        entityType: 'dev_item',
-        entityId: rowId,
-        action: 'DELETE',
-        oldValues: auditOf(before, await featureCode(conn, before.module_id)),
-      })
-    })
+    await withTransaction(pool, (conn) => removeDevRow(conn, c, project.id, rowId))
     return c.body(null, 204)
   })
 
