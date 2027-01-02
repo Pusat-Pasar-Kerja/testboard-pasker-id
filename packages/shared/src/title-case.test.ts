@@ -15,6 +15,10 @@ describe('titleCase', () => {
     // Both parts of a reduplicated word take a capital.
     expect(titleCase('Masing-masing meja', 'id')).toBe('Masing-Masing Meja')
     expect(titleCase('Catatan masuk (untuk keamanan)', 'id')).toBe('Catatan Masuk (untuk Keamanan)')
+    // Both sides of a slash are words.
+    expect(titleCase('Build/versi dan/atau fitur (K/L)', 'id')).toBe(
+      'Build/Versi dan/atau Fitur (K/L)',
+    )
   })
 
   it('writes English Title Case', () => {

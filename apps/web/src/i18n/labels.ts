@@ -7,22 +7,35 @@ import { titleCase, type TitleCaseLocale } from '@testboard/shared'
  * The locale test applies these rules to every text in both languages.
  */
 
-/** Count texts ("{{count}} skenario uji") read as part of a sentence. */
-const PLURAL_KEY = /_(zero|one|two|few|many|other)$/
+/** One and many of the same text; the ending does not say what the text is. */
+const PLURAL_END = /_(zero|one|two|few|many|other)$/
 /** Keys that hold explanations or examples, never labels. */
 const PROSE_KEY =
   /^(placeholder|hint|intro|body|description|desc|note|message|example|caption|subtitle|summary|tooltip|lead)$|(Placeholder|Hint|Intro|Body|Description|Desc|Note|Message|Example|Caption|Subtitle|Summary|Tooltip|Lead)$/
-/** Groups of messages (validation, file checks, import problems): sentences, even when short. */
-const MESSAGE_GROUP =
-  /^(errors?|form|reasons?|method|scan|messages?|issues?|importIssue|warnings?|validation)$/
-const MESSAGE_KEY = /^(invalid|error)|(Invalid|Error|Errors)$/
-/** The name above a number ("Tidak Valid", 3) is a label, whatever its key is called. */
-const COUNT_NAME = /\.counts\.[a-zA-Z]+$/
-/** Short status phrases that read as a sentence around their values. */
+/** Groups of messages (validation, import problems): sentences, even when short. */
+const MESSAGE_GROUP = /^(errors?|form|reasons?|messages?|issues?|importIssue|warnings?|validation)$/
+/** What the checks found in a file and how it was made smaller, told in words. */
+const MESSAGE_PATH = /^evidence\.(scan|method)\./
+const MESSAGE_KEY = /^(invalid|error)|(Invalid|Error)$/
+/**
+ * Names that a key above would pass over: of a number, a column or a field, the chips that say why
+ * two scenarios look alike, and a few on their own.
+ */
+const NAME_PATH = /(^|\.)(counts|cols?|fields?)\.[a-zA-Z_]+$|^similar\.reasons\./
+const NAME_KEYS = new Set([
+  'states.errorTitle',
+  'easy.bugs.metooNote',
+  'workshop.public.intro',
+  'bugReporting.public.intro',
+])
+/** Short phrases that read as a sentence: around their values, or as a step in a checklist. */
 const PHRASE_KEYS = new Set([
   'recovery.validity.remaining',
   'pages.importJob.summaryRun',
+  'pages.reports.activity.show',
+  'public.development.found',
   'bulk.noCode',
+  'uat.setup.people',
 ])
 /** A sentence ends with a full stop, question or exclamation mark, a colon or an ellipsis. */
 const SENTENCE_END = /[.!?:;…]["'”’)\]]*\s*$/
@@ -57,14 +70,16 @@ export function isLabelText(
   value: string,
   { maxWords = MAX_LABEL_WORDS }: { maxWords?: number } = {},
 ): boolean {
-  const key = path.split('.').pop() ?? path
-  if (PLURAL_KEY.test(key) || PROSE_KEY.test(key.replace(/\[\d+\]$/, ''))) return false
-  if (/\[\d+\]$/.test(key)) return false
-  if (PHRASE_KEYS.has(path)) return false
-  if (MESSAGE_KEY.test(key) && !COUNT_NAME.test(path)) return false
-  if (path.split('.').some((part) => MESSAGE_GROUP.test(part))) return false
-  // A text that starts in lower case is part of a sentence ("dari {{count}} masalah").
-  if (/^[^\p{L}{]*\p{Ll}/u.test(value)) return false
+  const parts = path.replace(PLURAL_END, '').split('.')
+  const key = parts.at(-1) ?? path
+  // An item of a list (steps, questions) is a sentence.
+  if (/\[\d+\]$/.test(key) || PHRASE_KEYS.has(parts.join('.'))) return false
+  if (!NAME_PATH.test(path) && !NAME_KEYS.has(path)) {
+    if (PROSE_KEY.test(key) || MESSAGE_KEY.test(key) || MESSAGE_PATH.test(path)) return false
+    if (parts.some((part) => MESSAGE_GROUP.test(part))) return false
+    // A text that starts in lower case is part of a sentence ("dari {{count}} masalah").
+    if (/^[^\p{L}{]*\p{Ll}/u.test(value)) return false
+  }
   // Counts ("{{count}} skenario uji", "+{{count}} lainnya") belong to the sentence around them.
   if (!/\p{L}/u.test(value) || /^[^\p{L}\s]*(\{\{|\d)/u.test(value)) return false
   if (SENTENCE_END.test(value) || SENTENCE_BREAK.test(value)) return false

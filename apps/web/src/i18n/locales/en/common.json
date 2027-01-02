@@ -125,7 +125,7 @@
     "loading": "Loading data…",
     "emptyTitle": "Nothing Here Yet",
     "filteredTitle": "No Results",
-    "errorTitle": "Could not load data",
+    "errorTitle": "Could Not Load Data",
     "loadingPage": "Loading the page..."
   },
   "pagination": {
@@ -958,7 +958,7 @@
       "resultsHint": "Status, date, tester name (as text, no accounts are created) and embedded screenshots go into a new UAT. Test scenarios become Ready.",
       "runName": "UAT Name",
       "runEnvironment": "Environment",
-      "runBuild": "Build/version",
+      "runBuild": "Build/Version",
       "check": "Check",
       "preview": "Preview",
       "counts": {
@@ -992,7 +992,7 @@
       "row": "Row",
       "duplicateOf": "duplicate of {{ref}}",
       "duplicateExisting": "already in the project",
-      "downloadErrors": "Download the issue list (CSV)",
+      "downloadErrors": "Download the Issue List (CSV)",
       "apply": "Apply Import",
       "applyTitle": "Apply Import {{name}}?",
       "applyBody": "{{create}} test scenarios are created and {{update}} updated. Invalid and duplicate rows are left out. Everything is applied at once.",
@@ -1018,14 +1018,14 @@
       "noDataRows": "No data rows below the header. Check the header row number and the selected sheets.",
       "applyRun": "Old results go into a new completed UAT \"{{name}}\".",
       "summaryInvalid": "{{count}} invalid",
-      "codeConflict": "When a code is already used by another test scenario",
+      "codeConflict": "When a Code Is Already Used by Another Test Scenario",
       "codeConflictHint": "E.g. the hidden \"... 3\" sheet uses UAT-LPL-001 for different content. New code = the next number in that feature; the original code is kept in the history.",
       "conflictDecision": {
         "SKIP": "Skip the Row",
         "NEW_CODE": "Create with a New Code"
       },
-      "conflicts_one": "Code conflicts ({{count}})",
-      "conflicts_other": "Code conflicts ({{count}})",
+      "conflicts_one": "Code Conflicts ({{count}})",
+      "conflicts_other": "Code Conflicts ({{count}})",
       "conflictsHint": "These codes are already used by test scenarios with different content. Decide per row, then press \"Check\" again.",
       "conflictAll": {
         "SKIP": "Skip All",
@@ -1077,7 +1077,7 @@
         "module": "Feature",
         "runCases": "Test Scenarios",
         "status": "Status",
-        "passRate": "% as expected",
+        "passRate": "% as Expected",
         "run": "UAT",
         "period": "Period",
         "tester": "Tester",
@@ -1188,7 +1188,7 @@
       "sessionHoursHint": "1-72 hours. Applies to the next sign-in.",
       "idleMinutes": "Sign Out When Idle (Minutes)",
       "idleMinutesHint": "5-1440 minutes without activity.",
-      "unusedFileDays": "Delete uploads that were never used after (days)",
+      "unusedFileDays": "Delete Unused Uploads After (Days)",
       "unusedFileDaysHint": "Evidence used in a result, problem or test scenario is never deleted automatically.",
       "importDays": "Delete Import Work Files After (Days)",
       "importDaysHint": "Import history and per-row results are kept.",
@@ -1861,9 +1861,9 @@
     "empty": "No similar pairs. Try another feature.",
     "score": "{{percent}}% Similar",
     "reasons": {
-      "TITLE": "Similar title",
-      "EXPECTED": "Similar expected result",
-      "REFERENCE": "Same reference"
+      "TITLE": "Similar Title",
+      "EXPECTED": "Similar Expected Result",
+      "REFERENCE": "Same Reference"
     },
     "sharedRefs": "References: {{refs}}",
     "keep": "Keep {{code}}",
@@ -1873,8 +1873,8 @@
     "sheetsHint": "Tick the sheets that contain problems. Hidden sheets are usually copies; leave them unticked if the content is the same.",
     "moduleHint": "Feature code for the problems of this sheet. The feature must already be recorded in Development.",
     "sourceKind": "Problem Source",
-    "mapping_one": "Columns ({{count}} mapped)",
-    "mapping_other": "Columns ({{count}} mapped)",
+    "mapping_one": "Columns ({{count}} Mapped)",
+    "mapping_other": "Columns ({{count}} Mapped)",
     "columnFor": "Meaning of Column {{column}}",
     "notUsed": "Not Used (Kept as Raw Data)",
     "fields": {
@@ -1882,7 +1882,7 @@
       "case_code": "Test Scenario Code (ID UAT)",
       "category": "Category",
       "title": "Title",
-      "description": "Details / actual result",
+      "description": "Details / Actual Result",
       "notes": "Notes (Become a Comment)",
       "severity": "Impact",
       "priority": "Priority",
@@ -1946,7 +1946,7 @@
         "body": "Each table works together on the features chosen by the organisers."
       },
       "scan": {
-        "title": "Scan the table card",
+        "title": "Scan the Table Card",
         "body": "Point your phone camera at the QR code on the card, or type its 6 digits, then choose your name. No account or password needed."
       },
       "answer": {
@@ -1963,8 +1963,8 @@
       "DONE": "Done"
     },
     "tablesWorking": "Worked on By",
-    "casesToggle_one": "Show {{count}} scenario",
-    "casesToggle_other": "Show {{count}} scenarios",
+    "casesToggle_one": "Show {{count}} Scenario",
+    "casesToggle_other": "Show {{count}} Scenarios",
     "searchBugs": "Search Problems",
     "statusFilter": "Filter by Status",
     "status": {
@@ -2206,7 +2206,7 @@
       "photo": "Photo: {{name}}",
       "mine": "This Table Has Recorded It",
       "metoo": "I Saw This Too",
-      "metooNote": "Extra note (optional)",
+      "metooNote": "Extra Note (Optional)",
       "metooSend": "Send",
       "newTitle": "Report Another Problem",
       "whichFeature": "Which feature?",
@@ -2471,7 +2471,7 @@
       "main": "Show This UAT on the Front Page",
       "mainOn": "Anyone opening the site address can see this UAT and the data ticked below.",
       "mainOff": "This UAT is not visible to the public. Only signed-in users and group participants can see it.",
-      "intro": "Introduction for the public",
+      "intro": "Introduction for the Public",
       "introHint": "E.g. the workshop schedule and venue. Always shown when the UAT is public.",
       "privacy": "All data is hidden by default. Tick only what the public may see. Screenshots and descriptions can contain job seekers' personal data (ID number, name, phone), so check before opening them.",
       "group": {
@@ -4150,7 +4150,7 @@
       "title": "Steps to Prepare the UAT",
       "intro": "Follow them from top to bottom. Finished steps are crossed out automatically.",
       "features": "Choose the features to test (Ready scenarios come along)",
-      "people": "Add the UAT Participants",
+      "people": "Add the UAT participants",
       "groups": "Put participants into groups and give tables a number",
       "start": "Start the UAT (\"Start UAT\" button above)",
       "public": "Choose what the public page shows (optional)"
@@ -4322,7 +4322,7 @@
       "featuresHint": "The public picks the part with the problem from this list, not the phase. Untick the features they may not see yet. \"Don't Know / Other\" and a free text field are always there. New features are not ticked by themselves.",
       "featuresCount": "{{count}} of {{total}} features ticked",
       "featuresNone": "This project has no features yet. The form still works with its free text field.",
-      "intro": "Introduction for visitors",
+      "intro": "Introduction for Visitors",
       "introHint": "E.g. how to report, service hours, or when problems are answered.",
       "privacy": "The name and contact of public reporters never show. Switch on \"Reporter\" or \"Screenshots\" only when it is safe.",
       "savedOn": "Bug Reporting is public.",

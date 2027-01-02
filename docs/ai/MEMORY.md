@@ -6,14 +6,14 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-02 (v1.15.0: foto bukti di setiap halaman hasil uji, tabel
+_Terakhir diperbarui / Last updated: 2027-01-02 (v1.15.1: foto bukti di setiap halaman hasil uji, tabel
 progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pasker ID/`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.15.0 (foto bukti tampil di Fase, Fitur, skenario, UAT, dan daftar; tabel
+- **Versi / Version:** v1.15.1 (label seragam) di atas v1.15.0 (foto bukti tampil di Fase, Fitur, skenario, UAT, dan daftar; tabel
   progres publik seperti sheet tim dengan sakelar per kolom; ADR 0034 dan 0035), dirilis 2027-01-02
   di `develop` dan `main`, tanpa migrasi baru. Di bawahnya v1.14.0 (kartu meja tanpa login dengan nama
   wajib, hasil yang bermasalah langsung masuk Bug Reporting, formulir publik menanyakan Fitur, satu
@@ -28,7 +28,7 @@ progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pask
   Live v1.14.0 dengan migrasi `0023` (health 2027-01-02). Periksa lewat health. Deploy
   kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
   migrasinya lolos.
-  _v1.15.0 (evidence photos on every page with results, a public progress table with a switch per
+  _v1.15.1 evens out labels; v1.15.0 (evidence photos on every page with results, a public progress table with a switch per
   column) brings no migration; v1.14.0 was live with migration 0023 when it was released._
 - **Foto bukti / Evidence photos (ADR 0034, v1.15.0):** API `apps/api/src/files/dto.ts`:
   `evidenceThumbs` memberi `evidence` untuk baris `GET /test-cases`, `GET /defects`, dan skenario di

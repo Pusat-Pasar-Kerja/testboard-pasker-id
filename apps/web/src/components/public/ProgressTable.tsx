@@ -17,6 +17,8 @@ const LEAD: readonly DevPublicColumn[] = ['code', 'phase']
 const NUMBERS: readonly DevPublicColumn[] = ['progress', 'dev', 'qa', 'uat']
 /** How many cards a phone shows before "Tampilkan Semua". */
 const FIRST_CARDS = 8
+/** "20 Juli 2026": short enough to keep to one line. */
+const SHORT_TARGET = 12
 
 /** The narrowest the Fitur's name may get before the table scrolls sideways (min-w-40, in rem). */
 const NAME_MIN = 10
@@ -142,6 +144,11 @@ export function ProgressTable({
   const caption = t('public.development.tableCaption', { project: item.project.name })
   const label = (column: DevPublicColumn) => t(`public.development.col.${column}`)
   const cards = allCards ? features : features.slice(0, FIRST_CARDS)
+  // Short targets keep to one line in a wide card, and so does the column's name. One longer target
+  // ("September 2026", a note) would take that room from every name, so then they wrap.
+  const shortTargets = item.features.every(({ target }) => (target ?? '').length <= SHORT_TARGET)
+  const roomy = (column: DevPublicColumn) =>
+    column === 'target' && shortTargets ? '@5xl:min-w-25 @5xl:whitespace-nowrap' : ''
 
   // The shadow does for the header what ROW_SEAM does for the rows.
   const head =
@@ -223,7 +230,7 @@ export function ProgressTable({
                     {feature.name}
                   </th>
                   {rest.map((column) => (
-                    <td key={column} className={`${cell} ${CELL[column] ?? ''}`}>
+                    <td key={column} className={`${cell} ${CELL[column] ?? ''} ${roomy(column)}`}>
                       <Value column={column} feature={feature} />
                     </td>
                   ))}

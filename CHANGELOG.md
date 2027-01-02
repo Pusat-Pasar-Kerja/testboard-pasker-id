@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.15.1] - 2027-01-02
+
+Semua label memakai huruf judul yang sama, dan tanggal target di tabel progres publik ditulis satu baris. Tidak ada migration.
+
+### Diperbaiki
+
+- **Label yang belum memakai huruf judul:** langkah "Pindai Kartu Meja" di halaman depan publik, tombol "Lihat 23 Skenario" di halaman publik UAT, kolom "% Sesuai" di Laporan, serta beberapa label di Pengaturan Situs, impor, Skenario Uji yang Mirip, layar peserta, dan tab Tampilan Publik. Bahasa Inggrisnya ikut dibetulkan.
+- **Tabel progres publik:** tanggal target yang pendek, misalnya "20 Juli 2026", dan judul kolomnya ditulis satu baris di layar laptop ke atas. Target yang lebih panjang tetap dua baris, supaya nama Fitur tidak menyempit.
+- Gambar Panduan yang memuat label dan bilah atas yang berubah diambil ulang.
+
+### Untuk developer
+
+- Pemeriksa label (`i18n/labels.ts` dan `labels.test.ts`) kini ikut membaca tombol dan judul yang memuat angka, nama kolom dan isian, serta label yang lebih panjang di salah satu bahasa. `titleCase()` membaca kedua sisi garis miring sebagai dua kata ("Build/Versi").
+
 ## [1.15.0] - 2027-01-02
 
 Foto bukti tampil di setiap halaman yang memuat hasil ujinya, dan Progres Pengembangan di halaman depan publik menjadi satu tabel seperti sheet tim dengan sakelar untuk setiap kolom (ADR 0034, ADR 0035). Tidak ada migration.

@@ -348,3 +348,19 @@ CHANGELOG.md; history before v1.0.0 in short._
   di `DECISIONS.md` (2027-01-02). Rincian tampilan diserahkan ke developer dan dilaporkan.
   _Two choices from screen previews and one direct request, recorded in DECISIONS.md; layout details
   were delegated and reported._
+
+## v1.15.1 - 2027-01-02
+
+- **Permintaan / Request:** tidak ada permintaan baru. Saat hasil v1.15.0 dilihat sekali lagi, langkah
+  "Pindai kartu meja" di halaman depan publik ternyata belum memakai huruf judul.
+  _No new request: a last look at v1.15.0 found a step on the public front page without title
+  capitals._
+- **Perubahan / Change:** judul, tombol, dan nama kolom dibaca langsung dari 31 halaman dalam dua bahasa,
+  lalu setiap label yang berbeda dibetulkan. Pemeriksa labelnya diperketat, karena selama ini melewati
+  kunci tertentu. Tanggal target yang pendek di tabel progres publik ditulis satu baris. Tanpa migrasi.
+  _Headings, buttons and column names were read from 31 pages in two languages and every odd label was
+  fixed; the label check no longer passes over certain keys. Short target dates keep to one line. No
+  migration._
+- **Persetujuan / Approval:** perbaikan kecil yang tidak mengubah makna; dikerjakan langsung dan
+  dilaporkan (`AGENTS.md` bagian 2).
+  _Small fixes that keep the meaning, done directly and reported._

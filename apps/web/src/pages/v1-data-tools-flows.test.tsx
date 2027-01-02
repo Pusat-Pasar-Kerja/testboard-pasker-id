@@ -153,7 +153,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     renderRoute('/projects/DEMO-KARIR/test-cases/similar', { dataSource })
     const keepA = await screen.findByRole('button', { name: `Pertahankan ${a.case_code}` })
     const card = keepA.closest('li') as HTMLElement
-    expect(within(card).getByText('Rujukan sama')).toBeInTheDocument()
+    expect(within(card).getByText('Rujukan Sama')).toBeInTheDocument()
     expect(within(card).getByText('Rujukan: FSD-LPL-001, FSD-LPL-002')).toBeInTheDocument()
     await user.click(keepA)
     const dialog = await screen.findByRole('dialog')

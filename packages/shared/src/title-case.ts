@@ -176,6 +176,17 @@ function caseWord(piece: string, locale: TitleCaseLocale, place: Place): string 
   const match = /^([^\p{L}\p{N}{]*)(.*?)([^\p{L}\p{N}}]*)$/u.exec(piece)
   if (!match) return piece
   const [, lead = '', core = '', trail = ''] = match
+  // "Build/versi": each side of the slash is a word of its own.
+  if (/^\p{L}{2,}(\/\p{L}{2,})+$/u.test(core)) {
+    const sides = core.split('/')
+    return (
+      lead +
+      sides
+        .map((side, n) => caseWord(side, locale, n ? { ...place, first: false } : place))
+        .join('/') +
+      trail
+    )
+  }
   if (!core || keep(core)) return piece
   const lower = core.toLocaleLowerCase()
   const minor = (locale === 'id' ? ID_MINOR : EN_MINOR).has(lower)

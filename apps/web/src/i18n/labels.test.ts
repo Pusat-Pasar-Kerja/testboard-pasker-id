@@ -20,14 +20,17 @@ describe('label capitals', () => {
     expect(wrong).toEqual([])
   })
 
-  it('keeps a label a label in English, however long the translation gets', () => {
-    const english = new Map(localeTexts(en))
-    const wrong = localeTexts(id)
+  it.each([
+    ['en', en, id],
+    ['id', id, en],
+  ] as const)('keeps a label a label in %s, however long it gets', (locale, texts, others) => {
+    const mine = new Map(localeTexts(texts))
+    const wrong = localeTexts(others)
       .filter(([path, value]) => isLabelText(path, value))
-      .map(([path]) => [path, english.get(path) ?? ''] as const)
+      .map(([path]) => [path, mine.get(path) ?? ''] as const)
       .filter(([path, value]) => isLabelText(path, value, { maxWords: Infinity }))
-      .filter(([, value]) => titleCase(value, 'en') !== value)
-      .map(([path, value]) => `${path}: "${value}" -> "${titleCase(value, 'en')}"`)
+      .filter(([, value]) => titleCase(value, locale) !== value)
+      .map(([path, value]) => `${path}: "${value}" -> "${titleCase(value, locale)}"`)
     expect(wrong).toEqual([])
   })
 
@@ -51,6 +54,9 @@ describe('label capitals', () => {
     expect(isLabelText('form.required', 'Wajib diisi')).toBe(false)
     expect(isLabelText('login.errors.invalid', 'Tidak valid')).toBe(false)
     expect(isLabelText('pages.importJob.counts.invalid', 'Tidak valid')).toBe(true)
+    expect(isLabelText('pages.reports.col.passRate', '% sesuai')).toBe(true)
+    expect(isLabelText('public.steps.scan.title', 'Pindai kartu meja')).toBe(true)
+    expect(isLabelText('public.casesToggle_other', 'Lihat {{count}} skenario')).toBe(true)
     expect(isLabelText('audit.value.from', 'dari impor')).toBe(false)
     expect(isQuestionTitle('removal.project.title', 'Hapus Proyek {{name}}?')).toBe(true)
     expect(isQuestionTitle('easy.failed.what', 'Apa yang terjadi?')).toBe(false)

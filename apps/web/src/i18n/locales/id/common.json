@@ -125,7 +125,7 @@
     "loading": "Memuat data…",
     "emptyTitle": "Belum Ada Data",
     "filteredTitle": "Tidak Ada Hasil",
-    "errorTitle": "Data gagal dimuat",
+    "errorTitle": "Data Gagal Dimuat",
     "loadingPage": "Memuat halaman..."
   },
   "pagination": {
@@ -958,7 +958,7 @@
       "resultsHint": "Status, tanggal, nama penguji (sebagai teks, tanpa membuat akun) dan tangkapan layar tertanam masuk ke UAT baru. Skenario uji menjadi Siap Diuji.",
       "runName": "Nama UAT",
       "runEnvironment": "Lingkungan",
-      "runBuild": "Build/versi",
+      "runBuild": "Build/Versi",
       "check": "Periksa",
       "preview": "Pratinjau",
       "counts": {
@@ -992,7 +992,7 @@
       "row": "Baris",
       "duplicateOf": "duplikat dari {{ref}}",
       "duplicateExisting": "sudah ada di proyek",
-      "downloadErrors": "Unduh daftar masalah (CSV)",
+      "downloadErrors": "Unduh Daftar Masalah (CSV)",
       "apply": "Terapkan Impor",
       "applyTitle": "Terapkan Impor {{name}}?",
       "applyBody": "{{create}} skenario uji dibuat dan {{update}} diperbarui. Baris tidak valid dan duplikat tidak ikut. Semua perubahan diterapkan sekaligus.",
@@ -1018,14 +1018,14 @@
       "noDataRows": "Tidak ada baris data di bawah header. Pastikan nomor baris header dan sheet yang dipilih sudah benar.",
       "applyRun": "Hasil uji lama masuk ke UAT baru \"{{name}}\" berstatus Selesai.",
       "summaryInvalid": "{{count}} tidak valid",
-      "codeConflict": "Bila kode sudah dipakai skenario uji lain",
+      "codeConflict": "Bila Kode Sudah Dipakai Skenario Uji Lain",
       "codeConflictHint": "Mis. sheet tersembunyi \"... 3\" memakai UAT-LPL-001 untuk isi yang berbeda. Kode baru = nomor berikutnya di fitur itu; kode asal dicatat di riwayat.",
       "conflictDecision": {
         "SKIP": "Lewati Baris",
         "NEW_CODE": "Buat dengan Kode Baru"
       },
-      "conflicts_one": "Kode bentrok ({{count}})",
-      "conflicts_other": "Kode bentrok ({{count}})",
+      "conflicts_one": "Kode Bentrok ({{count}})",
+      "conflicts_other": "Kode Bentrok ({{count}})",
       "conflictsHint": "Kode di file sudah dipakai skenario uji dengan isi berbeda. Pilih per baris, lalu tekan \"Periksa\" lagi.",
       "conflictAll": {
         "SKIP": "Lewati Semua",
@@ -1077,7 +1077,7 @@
         "module": "Fitur",
         "runCases": "Skenario Uji",
         "status": "Status",
-        "passRate": "% sesuai",
+        "passRate": "% Sesuai",
         "run": "UAT",
         "period": "Periode",
         "tester": "Penguji",
@@ -1188,7 +1188,7 @@
       "sessionHoursHint": "1-72 jam. Berlaku untuk masuk berikutnya.",
       "idleMinutes": "Keluar Otomatis bila Diam (Menit)",
       "idleMinutesHint": "5-1440 menit tanpa aktivitas.",
-      "unusedFileDays": "Hapus unggahan yang tidak dipakai setelah (hari)",
+      "unusedFileDays": "Hapus Unggahan yang Tidak Dipakai Setelah (Hari)",
       "unusedFileDaysHint": "Bukti yang dipakai di hasil uji, masalah atau skenario uji tidak pernah dihapus otomatis.",
       "importDays": "Hapus File Kerja Impor Setelah (Hari)",
       "importDaysHint": "Riwayat impor dan hasil per baris tetap tersimpan.",
@@ -1199,7 +1199,7 @@
       "isDefault": "Nilai Bawaan",
       "linkHours": "Masa Berlaku Tautan Reset (Jam)",
       "linkHoursHint": "1-168 jam. Untuk tautan yang dibuat berikutnya.",
-      "rememberDays": "Lama \"Selalu Login di Perangkat Ini\" (hari)",
+      "rememberDays": "Lama \"Selalu Login di Perangkat Ini\" (Hari)",
       "rememberDaysHint": "0-90 hari. Isi 0 untuk menyembunyikan pilihan ini di halaman login. Sesi yang diingat tidak keluar walau lama tidak dipakai.",
       "shortLinkBase": "Alamat Tautan Pendek",
       "shortLinkBaseHint": "Kosongkan untuk memakai alamat situs ini. Isi bila tim IT menyiapkan domain yang lebih pendek dan mengarahkannya ke situs ini, mis. https://contoh.id/."
@@ -1628,7 +1628,7 @@
       "archive": "Arsipkan",
       "merge": "Gabungkan (Duplikat)"
     },
-    "noOpenRun": "Belum ada UAT yang direncanakan atau aktif",
+    "noOpenRun": "Belum Ada UAT yang Direncanakan atau Aktif",
     "archiveTitle_one": "Arsipkan {{count}} Skenario Uji?",
     "archiveTitle_other": "Arsipkan {{count}} Skenario Uji?",
     "archiveBody": "Skenario uji yang diarsipkan tidak bisa dipakai di UAT baru. Hasil uji lama tetap tersimpan, dan skenario uji bisa diaktifkan lagi kapan saja.",
@@ -1861,9 +1861,9 @@
     "empty": "Tidak ada pasangan yang mirip. Coba pilih fitur lain.",
     "score": "Mirip {{percent}}%",
     "reasons": {
-      "TITLE": "Judul mirip",
-      "EXPECTED": "Hasil diharapkan mirip",
-      "REFERENCE": "Rujukan sama"
+      "TITLE": "Judul Mirip",
+      "EXPECTED": "Hasil Diharapkan Mirip",
+      "REFERENCE": "Rujukan Sama"
     },
     "sharedRefs": "Rujukan: {{refs}}",
     "keep": "Pertahankan {{code}}",
@@ -1873,16 +1873,16 @@
     "sheetsHint": "Centang sheet yang berisi masalah. Sheet tersembunyi biasanya salinan; biarkan tidak dicentang bila isinya sama.",
     "moduleHint": "Kode Fitur untuk masalah dari sheet ini. Fitur harus sudah tercatat di Pengembangan.",
     "sourceKind": "Sumber Masalah",
-    "mapping_one": "Kolom ({{count}} dipetakan)",
-    "mapping_other": "Kolom ({{count}} dipetakan)",
+    "mapping_one": "Kolom ({{count}} Dipetakan)",
+    "mapping_other": "Kolom ({{count}} Dipetakan)",
     "columnFor": "Arti Kolom {{column}}",
-    "notUsed": "Tidak dipakai (tetap disimpan sebagai data asli)",
+    "notUsed": "Tidak Dipakai (Tetap Disimpan sebagai Data Asli)",
     "fields": {
       "bug_code": "Kode Bug",
       "case_code": "Kode Test Case (ID UAT)",
       "category": "Kategori",
       "title": "Judul",
-      "description": "Detail / hasil aktual",
+      "description": "Detail / Hasil Aktual",
       "notes": "Catatan (Jadi Komentar)",
       "severity": "Severity",
       "priority": "Prioritas",
@@ -1946,7 +1946,7 @@
         "body": "Setiap meja mengerjakan fitur yang sudah ditentukan panitia, bersama-sama."
       },
       "scan": {
-        "title": "Pindai kartu meja",
+        "title": "Pindai Kartu Meja",
         "body": "Arahkan kamera HP ke kode QR di kartu meja, atau ketik 6 angkanya, lalu pilih nama Anda. Tidak perlu akun atau kata sandi."
       },
       "answer": {
@@ -1963,8 +1963,8 @@
       "DONE": "Selesai"
     },
     "tablesWorking": "Dikerjakan oleh",
-    "casesToggle_one": "Lihat {{count}} skenario",
-    "casesToggle_other": "Lihat {{count}} skenario",
+    "casesToggle_one": "Lihat {{count}} Skenario",
+    "casesToggle_other": "Lihat {{count}} Skenario",
     "searchBugs": "Cari Masalah",
     "statusFilter": "Saring Status",
     "status": {
@@ -2206,7 +2206,7 @@
       "photo": "Foto: {{name}}",
       "mine": "Meja Ini Sudah Mencatat",
       "metoo": "Saya Juga Mengalami",
-      "metooNote": "Catatan tambahan (boleh dikosongkan)",
+      "metooNote": "Catatan Tambahan (Boleh Dikosongkan)",
       "metooSend": "Kirim",
       "newTitle": "Laporkan Masalah Lain",
       "whichFeature": "Di fitur mana?",
@@ -2338,7 +2338,7 @@
       "cases": "Skenario uji sudah ada (Skenario uji atau Impor Data)",
       "run": "UAT untuk Fase Ini Sudah Dibuat",
       "active": "UAT Sudah Dimulai (Status Berjalan)",
-      "tables": "Meja sudah dibuat dan masing-masing punya fitur",
+      "tables": "Meja Sudah Dibuat dan Masing-Masing Punya Fitur",
       "public": "Tampilan Publik Sudah Diatur",
       "go": "Kerjakan"
     },
@@ -2471,7 +2471,7 @@
       "main": "Tampilkan UAT Ini di Halaman Depan",
       "mainOn": "Siapa pun yang membuka alamat situs bisa melihat UAT ini dan data yang dicentang di bawah.",
       "mainOff": "UAT ini tidak terlihat oleh umum. Hanya pengguna yang masuk dan peserta kelompok yang bisa melihatnya.",
-      "intro": "Pengantar untuk umum",
+      "intro": "Pengantar untuk Umum",
       "introHint": "Mis. jadwal dan tempat workshop. Selalu tampil bila UAT dibuka untuk umum.",
       "privacy": "Semua data tersembunyi bawaannya. Centang hanya yang memang boleh dilihat umum. Foto layar dan uraian bisa memuat data pribadi pencari kerja (NIK, nama, nomor HP), jadi periksa dulu sebelum membukanya.",
       "group": {
@@ -3893,7 +3893,7 @@
       "auth_idle_minutes": "Keluar Otomatis bila Tidak Dipakai (Menit)",
       "auth_remember_days": "Lama \"Selalu Masuk\" (Hari)",
       "recovery_link_hours": "Masa Berlaku Tautan (Jam)",
-      "retention_unused_file_days": "Hapus berkas yang tidak dipakai setelah (hari)",
+      "retention_unused_file_days": "Hapus Berkas yang Tidak Dipakai Setelah (Hari)",
       "retention_import_days": "Simpan Riwayat Impor Selama (Hari)",
       "feature": "Fitur",
       "code": "ID",
@@ -4156,7 +4156,7 @@
       "title": "Langkah Menyiapkan UAT",
       "intro": "Ikuti dari atas ke bawah. Yang sudah beres dicoret otomatis.",
       "features": "Pilih fitur yang diuji (skenario Siap ikut otomatis)",
-      "people": "Tambahkan Peserta UAT",
+      "people": "Tambahkan peserta UAT",
       "groups": "Bagi peserta ke kelompok dan beri nomor meja",
       "start": "Mulai UAT (tombol \"Mulai UAT\" di atas)",
       "public": "Pilih yang tampil di halaman publik (boleh dilewati)"
@@ -4328,7 +4328,7 @@
       "featuresHint": "Publik memilih bagian yang bermasalah dari daftar ini, bukan Fase. Hapus centang Fitur yang belum boleh mereka lihat. Pilihan \"Tidak Tahu / Lainnya\" dan isian bebas selalu ada. Fitur baru tidak tercentang otomatis.",
       "featuresCount": "{{count}} dari {{total}} Fitur dicentang",
       "featuresNone": "Proyek ini belum punya Fitur. Formulirnya tetap bisa dipakai dengan isian bebas.",
-      "intro": "Pengantar untuk pengunjung",
+      "intro": "Pengantar untuk Pengunjung",
       "introHint": "Mis. cara melapor, jam layanan, atau kapan masalah ditanggapi.",
       "privacy": "Nama dan kontak pelapor publik tidak pernah tampil. Nyalakan \"Pelapor\" atau \"Foto Layar\" hanya bila aman.",
       "savedOn": "Bug Reporting tampil di publik.",

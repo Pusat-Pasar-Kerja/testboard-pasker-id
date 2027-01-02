@@ -440,3 +440,9 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   _Media queries never see large text, since their rem is always 16 px; container queries do. Use them
   for cards, and large-text: for the top bar. Check with the real setting at 360 px, and find broken
   words with Range.getClientRects()._
+- **Pengecualian di pemeriksa menyembunyikan kesalahan (v1.15.1):** pemeriksa label melewati kunci
+  bernama `scan`, `intro`, `invalid`, atau yang berakhiran `_other`, sehingga "Pindai kartu meja" tetap
+  tampil di halaman depan. Pengecualian ditulis sesempit mungkin (alamat kunci yang lengkap), dan sesekali
+  baca judul, tombol, dan nama kolom langsung dari layar, lalu cocokkan dengan `titleCase()`.
+  _Exceptions by key name hid wrong labels. Keep them as narrow as a full path, and now and then read the
+  headings, buttons and columns from the screen itself and compare them with titleCase()._

@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2027-01-02 · versi / version v1.15.0 · cabang / branch develop._
+_Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -51,10 +51,14 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.0 · cabang / branch 
   salinan lokal dari data Karirhub yang sama. Gambar Panduan yang berubah diambil ulang (54 berkas).
   _Checked: every test suite; all changed screens at the three sizes, at 125% and on widths in between,
   also on a local copy of the same Karirhub data; changed guide pictures retaken._
+- v1.15.1 (2027-01-02), tanpa migrasi: label yang belum memakai huruf judul dibetulkan di semua halaman,
+  pemeriksa labelnya diperketat, dan tanggal target yang pendek di tabel progres publik satu baris.
+  _v1.15.1, no migration: the last labels without title capitals, a stricter label check, and short
+  target dates on one line._
 - Huruf besar di HP dibetulkan (bilah atas, kartu Fase dan Fitur, kotak angka): varian `large-text:` di
   `styles.css` dan `HEADER_TAP` di `layout/header-styles.ts`.
   _Large text on a phone is fixed: the large-text: variant and HEADER_TAP._
-- Live v1.14.0 dengan migrasi `0023` saat v1.15.0 dirilis. Pemilik sudah membuka 4 Fitur Fase 1, UAT
+- Live v1.14.0 dengan migrasi `0023` saat v1.15.1 dirilis. Pemilik sudah membuka 4 Fitur Fase 1, UAT
   Fase 1, dan Bug Reporting untuk umum, jadi tabel progres yang baru langsung tampil sesudah
   `update.sh`.
   _v1.14.0 was live; the owner has made four features, the Fase 1 UAT and Bug Reporting public, so the
@@ -94,9 +98,9 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.0 · cabang / branch 
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.15.0 dan
+1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.15.1 dan
    Panduan live memuat "Melihat Foto Bukti" (`/testboard/panduan#foto-bukti`).
-   _After update.sh, confirm health shows 1.15.0 and the live guide holds the photo section._
+   _After update.sh, confirm health shows 1.15.1 and the live guide holds the photo section._
 2. Bila Pemilik melaporkan foto yang tetap tidak tampil: bandingkan jumlah di Foto & Bukti (saringan
    Dipakai di: Hasil Uji) dengan salinan lokal (125 foto pada 76 hasil). Hanya berkas yang lolos
    pemeriksaan yang tampil.
@@ -109,8 +113,8 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.0 · cabang / branch 
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.15.0.
-  _Run update.sh for v1.15.0._
+- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.15.1 (sekaligus memuat v1.15.0).
+  _Run update.sh for v1.15.1, which brings v1.15.0 along._
 - Merapikan isi tabel progres publik, atau mematikan kolomnya lewat Atur Kolom. Keempat Fitur yang
   tampil tertulis Sudah Rilis, sedangkan Dev % dan QA % masih 0 dan UAT % dihitung dari semua skenario
   (termasuk yang belum diuji). Sebelum membuka Fitur lainnya: satu Fitur Sudah Rilis berprogres 0%, dan
