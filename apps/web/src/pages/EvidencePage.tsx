@@ -1,5 +1,6 @@
 import {
   EVIDENCE_TYPES,
+  EVIDENCE_USES,
   FILE_PROCESSING_STATUSES,
   isFileUsable,
   type EvidenceItem,
@@ -14,9 +15,10 @@ import {
   LoaderCircle,
   ScrollText,
   Trash2,
+  UploadCloud,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { BulkTools } from '../components/bulk/BulkTools'
@@ -25,6 +27,7 @@ import { fileFacts } from '../components/evidence/file-facts'
 import { Lightbox } from '../components/evidence/Lightbox'
 import { useEvidenceUploads } from '../components/evidence/use-evidence-uploads'
 import { Badge, type Tone } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/Dialog'
 import { FilterBar, SearchField, SelectFilter } from '../components/ui/Filters'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -34,7 +37,14 @@ import { SelectAllRow, SelectBox } from '../components/ui/SelectBox'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan } from '../hooks/permissions'
-import { useCurrentUser, useFiles, useProject } from '../hooks/queries'
+import {
+  useCurrentUser,
+  useCycles,
+  useFiles,
+  useModules,
+  useProject,
+  useRuns,
+} from '../hooks/queries'
 import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { useSelectMatching } from '../hooks/use-select-matching'
@@ -82,7 +92,8 @@ function EvidenceCard({
         select?.checked ? 'border-brand-500 ring-1 ring-brand-500' : 'border-line'
       }`}
     >
-      <div className="relative flex aspect-video items-center justify-center bg-neutral-soft">
+      {/* Clipped, so a tall phone screenshot keeps the same height as its neighbours. */}
+      <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-neutral-soft">
         {/* First in the card, so it is reached before the picture; it sits above it. */}
         {select && (
           <div className="absolute top-2 left-2 z-10">
@@ -209,21 +220,33 @@ export function EvidencePage() {
   const can = useCan(code)
   const me = useCurrentUser()
   const project = useProject(code)
+  const cycles = useCycles(code)
+  const modules = useModules(code)
+  const runs = useRuns(code)
   const { values, page, setFilter, setPage, reset, active } = useUrlFilters([
     'q',
+    'cycle',
+    'module',
+    'run',
+    'usage',
     'type',
     'status',
-    'usage',
   ] as const)
   // One filter for the page and for "Pilih Semua Hasil Saringan", so both mean the same files.
   const filters: FileQuery = {
     q: values.q || undefined,
+    cycle: values.cycle || undefined,
+    module: values.module || undefined,
+    run: values.run || undefined,
+    used: oneOf(EVIDENCE_USES, values.usage),
     type: oneOf(EVIDENCE_TYPES, values.type),
     status: oneOf(FILE_PROCESSING_STATUSES, values.status),
-    unlinked: values.usage === 'unlinked',
   }
   const files = useFiles(code, { ...filters, page })
   const uploads = useEvidenceUploads(code)
+  // People come here to look; the upload box opens from its button, above the photos.
+  const [uploading, setUploading] = useState(false)
+  const uploadId = useId()
   const [preview, setPreview] = useState<number | null>(null)
   const [pendingDelete, setPendingDelete] = useState<EvidenceItem | null>(null)
   const isLead =
@@ -282,19 +305,60 @@ export function EvidencePage() {
         title={t('pages.evidence.title')}
         subtitle={t('pages.evidence.subtitle')}
         crumbs={[{ label: code, to: projectPath(code) }, { label: t('pages.evidence.title') }]}
+        actions={
+          can('file.upload') ? (
+            <Button
+              variant="secondary"
+              icon={UploadCloud}
+              aria-expanded={uploading}
+              aria-controls={uploadId}
+              onClick={() => setUploading((open) => !open)}
+            >
+              {t('pages.evidence.upload')}
+            </Button>
+          ) : undefined
+        }
       />
 
       {can('file.upload') && (
-        <Section
-          title={t('pages.evidence.upload')}
-          description={t('pages.evidence.uploadHint')}
-          className="mb-6"
-        >
-          <EvidenceUploader uploads={uploads} />
-        </Section>
+        <div id={uploadId} hidden={!uploading}>
+          <Section
+            title={t('pages.evidence.upload')}
+            description={t('pages.evidence.uploadHint')}
+            className="mb-6"
+          >
+            <EvidenceUploader uploads={uploads} />
+          </Section>
+        </div>
       )}
 
-      <FilterBar onReset={active ? reset : undefined}>
+      {/* Where a photo belongs comes first (ADR 0034); what kind of file it is, second. */}
+      <FilterBar
+        onReset={active ? reset : undefined}
+        moreActive={[values.type, values.status].filter(Boolean).length}
+        more={
+          <>
+            <SelectFilter
+              label={t('filters.type')}
+              value={values.type}
+              onChange={(value) => setFilter('type', value)}
+              options={EVIDENCE_TYPES.map((type) => ({
+                value: type,
+                label: t(`codes.evidenceType.${type}`),
+              }))}
+            />
+            <SelectFilter
+              label={t('filters.fileStatus')}
+              value={values.status}
+              onChange={(value) => setFilter('status', value)}
+              options={FILE_PROCESSING_STATUSES.map((status) => ({
+                value: status,
+                label: t(`codes.fileStatus.${status}`),
+              }))}
+            />
+          </>
+        }
+      >
         <SearchField
           label={t('filters.keyword')}
           placeholder={t('pages.evidence.searchPlaceholder')}
@@ -302,28 +366,38 @@ export function EvidencePage() {
           onSearch={(value) => setFilter('q', value)}
         />
         <SelectFilter
-          label={t('filters.type')}
-          value={values.type}
-          onChange={(value) => setFilter('type', value)}
-          options={EVIDENCE_TYPES.map((type) => ({
-            value: type,
-            label: t(`codes.evidenceType.${type}`),
-          }))}
+          label={t('filters.phase')}
+          value={values.cycle}
+          onChange={(value) => setFilter('cycle', value)}
+          options={[
+            ...(cycles.data ?? []).map((cycle) => ({ value: cycle.id, label: cycle.title })),
+            { value: 'none', label: t('phases.unassigned') },
+          ]}
         />
         <SelectFilter
-          label={t('filters.fileStatus')}
-          value={values.status}
-          onChange={(value) => setFilter('status', value)}
-          options={FILE_PROCESSING_STATUSES.map((status) => ({
-            value: status,
-            label: t(`codes.fileStatus.${status}`),
-          }))}
+          label={t('filters.module')}
+          value={values.module}
+          onChange={(value) => setFilter('module', value)}
+          options={[
+            ...(modules.data ?? []).map((module) => ({ value: module.id, label: module.name })),
+            { value: 'none', label: t('pages.evidence.noFeature') },
+          ]}
+        />
+        <SelectFilter
+          label={t('filters.run')}
+          allLabel={t('filters.allRuns')}
+          value={values.run}
+          onChange={(value) => setFilter('run', value)}
+          options={(runs.data ?? []).map((run) => ({ value: run.id, label: run.name }))}
         />
         <SelectFilter
           label={t('pages.evidence.usedIn')}
           value={values.usage}
           onChange={(value) => setFilter('usage', value)}
-          options={[{ value: 'unlinked', label: t('pages.evidence.unlinkedOnly') }]}
+          options={EVIDENCE_USES.map((use) => ({
+            value: use,
+            label: t(`pages.evidence.uses.${use}`),
+          }))}
         />
       </FilterBar>
 

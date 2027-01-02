@@ -321,3 +321,30 @@ CHANGELOG.md; history before v1.0.0 in short._
   tercatat di `DECISIONS.md` (2027-01-02). Rincian tampilan diserahkan ke developer dan dilaporkan.
   _Three choices made from screen previews, all the recommended options, recorded in DECISIONS.md;
   layout details were delegated and reported._
+
+## v1.15.0 - 2027-01-02
+
+- **Permintaan / Request:** setelah v1.14.0 berjalan, Pemilik membuka Fase yang sudah diuji dan tidak
+  menemukan satu pun foto bukti. Pemilik juga menunjukkan sheet progres timnya dan ingin tabel seperti
+  itu di halaman depan publik untuk Fitur yang dicentang, lalu menambahkan bahwa setiap kolomnya harus
+  punya sakelar nyala dan mati sendiri.
+  _The owner found no evidence photo in a tested Fase, asked for a table like the team's sheet on the
+  public front page, and then for an on/off switch on every column._
+- **Perubahan / Change:** fotonya ternyata ada, tetapi hanya di balik setiap hasil uji: salinan lokal
+  dari berkas impor yang sama memuat 125 foto pada 76 dari 90 hasil. Foto kini tampil di halaman Fase,
+  folder Fitur, skenario, UAT, dan setiap daftar; Foto & Bukti bisa disaring menurut tempatnya; dan
+  jendela impor menyebut di mana fotonya tampil. Progres Pengembangan publik menjadi satu tabel dengan
+  warna baris seperti sheet, dan Atur Kolom memberi setiap kolom sakelarnya. Dilihat di 1536 x 776
+  (juga di layar yang diperbesar 125%), 1920 x 1080, 1280, 1024, 820, 768, 375, 360, dan 320 px, dalam
+  mode gelap, kontras tinggi, bahasa Inggris, dan huruf besar. Dari pemeriksaan huruf besar itu ikut
+  dibetulkan bilah atas yang melebar di HP serta nama Fase dan Fitur yang terpotong di tengah kata. Dua
+  gambar Panduan baru untuk foto dan satu untuk Atur Kolom. Tanpa migrasi.
+  _The photos were there, only hidden behind each result. They now show on phases, folders, scenarios,
+  UATs and lists, and the import dialog says where. The public progress is one table in the sheet's
+  colours with a switch per column. Looked at on nine widths, dark, high contrast, English and large
+  text; the last one also showed a top bar too wide for a phone and names broken inside a word, both
+  fixed. No migration._
+- **Persetujuan / Approval:** dua pilihan lewat pratinjau layar dan satu permintaan langsung, tercatat
+  di `DECISIONS.md` (2027-01-02). Rincian tampilan diserahkan ke developer dan dilaporkan.
+  _Two choices from screen previews and one direct request, recorded in DECISIONS.md; layout details
+  were delegated and reported._

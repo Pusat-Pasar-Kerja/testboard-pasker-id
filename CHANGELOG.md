@@ -2,6 +2,43 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.15.0] - 2027-01-02
+
+Foto bukti tampil di setiap halaman yang memuat hasil ujinya, dan Progres Pengembangan di halaman depan publik menjadi satu tabel seperti sheet tim dengan sakelar untuk setiap kolom (ADR 0034, ADR 0035). Tidak ada migration.
+
+### Ditambahkan
+
+- **Foto Bukti di halaman Fase.** Setiap skenario yang sudah diuji mendapat satu kotak foto lengkap dengan hasilnya, yang terakhir diuji lebih dulu. Klik foto untuk memperbesar, klik kodenya untuk membuka skenarionya, atau tekan **Lihat Semua Foto**. Jumlah foto juga tertulis di kartu Fase dan di setiap folder Fitur.
+- **Hasil Terakhir di halaman skenario,** langsung beserta fotonya. Tab Hasil menampilkan foto di bawah setiap hasil, tidak perlu dibuka satu per satu.
+- **Kolom Foto** di Semua Skenario, folder Fitur, daftar skenario UAT, dan Bug Reporting. Fotonya dibuka tanpa meninggalkan daftar.
+- **Foto Bukti di tab Ringkasan UAT,** khusus foto dari UAT itu. Bila UAT sudah selesai, fotonya tampil paling atas.
+- **Saringan Fase, Fitur, UAT, dan Dipakai di** pada Foto & Bukti. Dipakai di membedakan Hasil Uji, Masalah, Dokumen Acuan Skenario, dan yang Belum Dipakai.
+- **Atur Kolom** di Pengembangan › Semua Fitur. Setiap kolom tabel publik punya sakelar nyala dan mati sendiri, berlaku untuk semua Fitur yang tampil. Yang menyala sejak awal: ID, Fase, Sprint/Rilis, Tahap, Status, % Progres, Target Selesai, Dev %, QA %, dan UAT %. Product Owner dan Prioritas mati sampai dinyalakan dan diberi tanda Internal. Tindak Lanjut tidak pernah bisa ditampilkan. Kolom yang mati tidak dikirim server, dan setiap perubahan tercatat di log aktivitas.
+- **Bagian Melihat Foto Bukti di Panduan,** dengan dua gambar baru, serta gambar untuk Atur Kolom. Istilah Foto Bukti masuk ke daftar istilah.
+
+### Diubah
+
+- **Progres Pengembangan di halaman depan publik** kini satu tabel yang urut ID, dengan kepala biru dan warna baris seperti sheet tim: hijau Sudah Rilis, kuning Dalam Pengembangan, merah muda Ditunda, dan putih Daftar Tunggu. Di atasnya ada jumlah per tahap, pencarian, serta saringan Fase dan Tahap. Kepala tabel tetap terlihat saat halaman digulir. Bila kolomnya banyak, tabel bergeser ke samping dengan ID dan nama Fitur tetap di tempatnya. Di tablet dan ponsel setiap Fitur menjadi satu kartu.
+- **Foto & Bukti** langsung menampilkan fotonya. Kotak unggah terbuka dari tombol Unggah File, sedangkan jenis dan status file ada di Saring Lebih Lanjut.
+- **Jendela impor** menyebut berapa foto yang tersimpan, di halaman mana tampilnya, dan tautan untuk membukanya. Foto yang tidak ditemukan di berkasnya disebut tersendiri.
+- **Ringkasan UAT tanpa meja,** misalnya UAT hasil impor, menampilkan kemajuan per Fitur sebagai ganti daftar meja yang kosong.
+
+### Diperbaiki
+
+- **Huruf besar di HP** (Aksesibilitas › Ukuran Teks). Bilah atas tidak lagi melebar keluar layar atau saling menimpa, nama Fase dan Fitur di kartu folder tidak lagi terpotong di tengah kata, dan nama meja tetap terbaca di layar peserta. Kotak angka, judul di Panduan, dan tombol di Profil Saya juga menyesuaikan. Diukur sampai ukuran terbesar di HP selebar 360 px.
+- **Halaman depan publik di HP:** jarak antarikon di bilah atas sama rata, dan tombol Masuk dengan Kartu Meja muat dalam satu baris di HP yang lebih kecil.
+- Label **Tidak Valid** di pratinjau Impor dari Excel memakai huruf judul seperti label lainnya.
+
+### Untuk developer
+
+- `packages/shared/src/files.ts`: `EvidenceThumb`, `EVIDENCE_USES`, dan `code` di `FileUsage`. Baris `GET /test-cases`, `GET /defects`, dan skenario di `GET /runs/:id` membawa `evidence`; `GET /phases` membawa `photos` per Fase dan Fitur; `files` di hasil `GET /test-cases/:id` kini berisi daftar berkasnya, bukan jumlahnya. `GET /test-cases` menerima `photos=1` dan `sort=-tested_at`. `GET /files` menerima `cycle`, `module`, `run`, dan `used`; `unlinked=1` tetap berlaku.
+- `apps/api/src/files/dto.ts`: `evidenceThumbs` (satu kueri per halaman daftar), `photoCounts` (satu kueri per proyek), dan `evidencePlaceWhere`.
+- `packages/shared/src/development.ts`: `DEV_PUBLIC_COLUMNS`, `DEV_PUBLIC_DEFAULT`, dan `publicDevProject()`, satu-satunya tempat yang memilih isi tabel publik untuk server dan mode demo. Pilihan kolomnya disimpan di `project_settings` (`dev.public_columns`) lewat `GET` dan `PUT /projects/:code/development/public-columns` dengan izin `devitem.write`. Bentuk `GET /public/development` berubah: `columns`, `counts`, dan `features` yang hanya memuat kolom yang menyala.
+- Web: `components/evidence/EvidenceStrip.tsx`, `EvidenceThumbs.tsx`, dan `evidence-path.ts`; `components/public/ProgressTable.tsx` dan `row-colours.ts`; `components/development/PublicColumnsDialog.tsx`; dan `components/ui/Switch.tsx`, satu sakelar untuk semua. Foto di mode demo digambar di `mocks/demo-photos.ts`.
+- Varian Tailwind `large-text:` (`styles.css`) menyala saat pengguna memilih huruf 125% atau 140%, dan `HEADER_TAP` (`layout/header-styles.ts`) menjaga tombol bilah atas tetap 44 px di HP.
+- `npm run guide:screenshots` tidak lagi menekan tombol yang belum aktif, dan judul yang memuat jumlah dalam kurung tetap ditemukan.
+- Tes baru: `photos-in-lists.integration.test.ts` (API) dan `v1-photos.test.tsx` (web), ditambah tes sakelar kolom di `development.test.ts` (shared dan web) dan `development.integration.test.ts`.
+
 ## [1.14.0] - 2027-01-02
 
 Kartu meja tanpa login dengan nama wajib, satu daftar masalah untuk semua hasil uji, formulir publik yang menanyakan Fitur, serta gulir dan jendela impor yang diperbaiki (ADR 0033). Tidak ada migration.

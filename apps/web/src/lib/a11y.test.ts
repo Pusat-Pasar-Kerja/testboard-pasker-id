@@ -5,6 +5,7 @@ import {
   A11Y_STORAGE_KEY,
   COLOR_FILTERS,
   DEFAULT_A11Y,
+  LARGE_TEXT,
   TEXT_SIZES,
   THEMES,
   applyA11y,
@@ -72,12 +73,14 @@ describe('accessibility settings', () => {
     const boot = readFileSync(resolve(process.cwd(), 'public/a11y-boot.js'), 'utf8')
     expect(boot).toContain(`'${A11Y_STORAGE_KEY}'`)
     expect(boot).toContain(`[${TEXT_SIZES.join(', ')}]`)
+    expect(boot).toContain(`size >= ${LARGE_TEXT}`)
     for (const theme of THEMES) expect(boot).toContain(`'${theme}'`)
     for (const filter of COLOR_FILTERS.filter((f) => f !== 'none')) {
       expect(boot).toContain(`'${filter}'`)
     }
     for (const flag of [
       'filter',
+      'large-text',
       'spacing',
       'readable',
       'underline',

@@ -11,6 +11,7 @@ import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
 import { execute, isoDate, select, selectOne, withTransaction, type Db } from '../db/tx.js'
+import { photoCounts } from '../files/dto.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, parseBody } from '../lib/validation.js'
@@ -24,7 +25,7 @@ import type { AppEnv } from '../types.js'
  * made by a bug import, holding only problems), so every feature can be found (ADR 0028).
  */
 export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto> {
-  const [cycles, counts, unsorted, linked, uats, problems, orphans] = await Promise.all([
+  const [cycles, counts, unsorted, linked, uats, problems, orphans, photos] = await Promise.all([
     select<{
       id: string
       cycle_code: string
@@ -92,13 +93,18 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
           AND NOT EXISTS (SELECT 1 FROM workshop_features wf WHERE wf.module_id = m.id)`,
       [projectId],
     ),
+    photoCounts(db, projectId),
   ])
   const problemsOf = (moduleId: string) =>
     Number(problems.find((r) => String(r.module_id) === moduleId)?.n ?? 0)
   const same = (a: string | null, b: string | null) => (a === null ? b === null : String(a) === b)
+  const photosOf = (moduleId: string, cycleId: string | null) =>
+    Number(
+      photos.find((r) => String(r.module_id) === moduleId && same(r.cycle_id, cycleId))?.n ?? 0,
+    )
   const phase = (
     id: string | null,
-    info: Omit<PhaseDto, 'id' | 'scenarios' | 'unsorted' | 'uats' | 'features'>,
+    info: Omit<PhaseDto, 'id' | 'scenarios' | 'unsorted' | 'photos' | 'uats' | 'features'>,
   ): PhaseDto => {
     const features = new Map<string, PhaseFeatureDto>()
     for (const row of counts.filter((r) => same(r.cycle_id, id))) {
@@ -106,6 +112,7 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
         module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
         scenarios: Number(row.n),
         ready: Number(row.ready ?? 0),
+        photos: photosOf(String(row.module_id), id),
         problems: problemsOf(String(row.module_id)),
       })
     }
@@ -115,6 +122,7 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
         module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
         scenarios: 0,
         ready: 0,
+        photos: 0,
         problems: problemsOf(String(row.module_id)),
       })
     }
@@ -125,6 +133,7 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
           module: { id: String(row.module_id), module_code: row.module_code, name: row.name },
           scenarios: 0,
           ready: 0,
+          photos: 0,
           problems: problemsOf(String(row.module_id)),
         })
       }
@@ -138,6 +147,7 @@ export async function phaseTree(db: Db, projectId: string): Promise<PhaseTreeDto
       ...info,
       scenarios: list.reduce((sum, f) => sum + f.scenarios, 0) + loose,
       unsorted: loose,
+      photos: photos.filter((r) => same(r.cycle_id, id)).reduce((sum, r) => sum + Number(r.n), 0),
       uats: Number(uats.find((r) => same(r.cycle_id, id))?.n ?? 0),
       features: list,
     }

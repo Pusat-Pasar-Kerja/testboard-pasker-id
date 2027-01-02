@@ -1,4 +1,5 @@
 import {
+  DEV_PUBLIC_DEFAULT,
   DEV_STATUSES,
   devPercent,
   devPhaseGroups,
@@ -9,7 +10,17 @@ import {
   type DevStage,
 } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Boxes, ExternalLink, Eye, EyeOff, Gauge, Hammer, Plus, Rocket } from 'lucide-react'
+import {
+  Boxes,
+  Columns3,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Gauge,
+  Hammer,
+  Plus,
+  Rocket,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -19,6 +30,7 @@ import { DevFeatureFormDialog } from '../components/development/DevFeatureFormDi
 import { DevPublicSwitch } from '../components/development/DevPublicSwitch'
 import { DevRowFormDialog } from '../components/development/DevRowFormDialog'
 import { PercentBar } from '../components/development/PercentBar'
+import { PublicColumnsDialog } from '../components/development/PublicColumnsDialog'
 import { DevStatusBadge } from '../components/status/StatusBadges'
 import { DataMenu } from '../components/transfer/DataMenu'
 import { Badge } from '../components/ui/Badge'
@@ -31,7 +43,11 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { ResponsiveTable, type Column } from '../components/ui/ResponsiveTable'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
-import { invalidateDevelopment, useDevFeatures } from '../hooks/development-queries'
+import {
+  invalidateDevelopment,
+  useDevFeatures,
+  useDevPublicColumns,
+} from '../hooks/development-queries'
 import { useCan } from '../hooks/permissions'
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { invalidateStructure } from '../hooks/structure-queries'
@@ -46,7 +62,7 @@ import {
   NO_DEV_PHASE,
   type DevLine,
 } from '../lib/development'
-import { DOT, formatNumber, formatPercent, toLocale } from '../lib/format'
+import { DOT, formatNumber, formatPercent, keepTogether, toLocale } from '../lib/format'
 import { publicHomeHref } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 
@@ -530,8 +546,8 @@ function AutoPercent({ line, which }: { line: DevLine; which: 'qa' | 'uat' }) {
 }
 
 /**
- * How many Fitur the public home page shows, with one button for all of them (ADR 0030) and a
- * link to the page itself. Showing all asks first, because it publishes.
+ * How many Fitur the public home page shows and with which columns (ADR 0035), one button for all
+ * of them (ADR 0030) and a link to the page itself. Showing all asks first, because it publishes.
  */
 function PublicBar({ code, features }: { code: string; features: readonly DevFeatureDto[] }) {
   const { t } = useTranslation()
@@ -539,9 +555,19 @@ function PublicBar({ code, features }: { code: string; features: readonly DevFea
   const toast = useToast()
   const queryClient = useQueryClient()
   const [confirming, setConfirming] = useState(false)
+  const [choosing, setChoosing] = useState(false)
   const showable = features.filter((f) => f.rows.length > 0)
   const shownCount = showable.filter((f) => f.dev_public).length
   const allShown = showable.length > 0 && shownCount === showable.length
+  const columns = useDevPublicColumns(code, showable.length > 0).data?.columns
+  // As the table reads: the Fitur's name right after its ID and Fase.
+  const shownColumns = [
+    ...(columns ?? DEV_PUBLIC_DEFAULT).filter((c) => c === 'code' || c === 'phase'),
+    'feature' as const,
+    ...(columns ?? DEV_PUBLIC_DEFAULT).filter((c) => c !== 'code' && c !== 'phase'),
+  ]
+    .map((column) => keepTogether(t(`public.development.col.${column}`)))
+    .join(', ')
 
   const save = useMutation({
     mutationFn: (on: boolean) =>
@@ -563,12 +589,16 @@ function PublicBar({ code, features }: { code: string; features: readonly DevFea
 
   if (showable.length === 0) return null
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 xl:flex-row xl:items-center xl:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-semibold">
           {t('development.public.shownCount', { count: shownCount, total: showable.length })}
         </p>
-        <p className="mt-0.5 text-xs text-ink-muted">{t('development.public.hint')}</p>
+        {columns && (
+          <p className="mt-0.5 text-xs text-ink-muted">
+            {t('development.public.hint', { columns: shownColumns })}
+          </p>
+        )}
       </div>
       <div className="even-buttons flex shrink-0 flex-wrap gap-2">
         <a
@@ -581,6 +611,14 @@ function PublicBar({ code, features }: { code: string; features: readonly DevFea
           {t('development.public.view')}
           <span className="sr-only">{t('a11y.newTab')}</span>
         </a>
+        <Button
+          variant="secondary"
+          icon={Columns3}
+          disabled={!columns}
+          onClick={() => setChoosing(true)}
+        >
+          {t('development.public.columns.button')}
+        </Button>
         {allShown ? (
           <Button
             variant="secondary"
@@ -605,8 +643,14 @@ function PublicBar({ code, features }: { code: string; features: readonly DevFea
         onConfirm={() => save.mutate(true)}
         onCancel={() => setConfirming(false)}
       >
-        <p className="mt-3 text-sm text-ink-muted">{t('development.public.hint')}</p>
+        <p className="mt-3 text-sm text-ink-muted">
+          {t('development.public.hint', { columns: shownColumns })}
+        </p>
+        <p className="mt-3 text-sm text-ink-muted">{t('development.public.namesHint')}</p>
       </ConfirmDialog>
+      {choosing && columns && (
+        <PublicColumnsDialog code={code} columns={columns} onClose={() => setChoosing(false)} />
+      )}
     </div>
   )
 }

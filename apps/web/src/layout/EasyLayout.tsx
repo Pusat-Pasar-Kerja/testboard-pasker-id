@@ -105,7 +105,9 @@ export function EasyLayout({ children }: { children?: ReactNode }) {
           width="max-w-4xl"
           context={
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-base font-bold text-ink">{groupLabel(t, data.table)}</p>
+              <p className="truncate text-base font-bold text-ink max-sm:large-text:text-[18px]">
+                {groupLabel(t, data.table)}
+              </p>
               <p className="truncate text-xs text-ink-muted">
                 {data.run?.name ?? data.cycle.title}
                 <span className="max-sm:sr-only">
@@ -132,9 +134,10 @@ export function EasyLayout({ children }: { children?: ReactNode }) {
             <button
               type="button"
               onClick={() => setConfirmLeave(true)}
-              className={`inline-flex ${HEADER_PILL_QUIET}`}
+              // Large text on a phone: the word is enough, so the table's name keeps its room.
+              className={`inline-flex ${HEADER_PILL_QUIET} max-sm:large-text:px-3`}
             >
-              <LogOut aria-hidden="true" className="size-4" />
+              <LogOut aria-hidden="true" className="size-4 max-sm:large-text:hidden" />
               {t('easy.leave')}
             </button>
           }

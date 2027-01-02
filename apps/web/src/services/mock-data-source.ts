@@ -78,6 +78,7 @@ import {
   type EvidenceRef,
   type FileDto,
   type FileFailureReason,
+  type EvidenceThumb,
   type FileUsage,
   canTransitionDefect,
   DEFECT_FIELDS,
@@ -133,6 +134,7 @@ import {
   type RunCaseRow,
   type TestCaseDetail,
   type TestCaseListItem,
+  type TestCaseListRow,
   type TestRunDetail,
   type TestRunSummary,
   type UserRef,
@@ -305,6 +307,7 @@ export function createMockDataSource(
           defect_codes: db.defects
             .filter((d) => d.executionIds.some((eid) => executionIds.has(eid)))
             .map((d) => d.bug_code),
+          evidence: thumbsOfResults(attempts),
         }
       })
 
@@ -355,6 +358,15 @@ export function createMockDataSource(
       return newest ? { result_status: newest.result_status, tested_at: newest.tested_at } : null
     })(),
   })
+
+  /** A scenario in a list, with the photos of its results (ADR 0034). */
+  const caseListRow = (c: MockCase): TestCaseListRow => {
+    const runCaseIds = new Set(db.runCases.filter((rc) => rc.caseId === c.id).map((rc) => rc.id))
+    return {
+      ...caseListItem(c),
+      evidence: thumbsOfResults(db.executions.filter((e) => runCaseIds.has(e.runCaseId))),
+    }
+  }
 
   const defectListItem = (d: MockDefect): DefectListItem => ({
     id: d.id,
@@ -1017,6 +1029,60 @@ export function createMockDataSource(
       const f = db.files.find((x) => x.id === link.fileId && !x.deleted)
       return f ? [{ ...fileDto(f), caption: link.caption, step_number: link.step_number }] : []
     })
+  const thumbsOf = (links: MockFileLink[] | undefined): EvidenceThumb[] =>
+    attachedDtos(links)
+      .filter(isFileUsable)
+      .map(({ id, evidence_type, original_filename, caption, has_thumbnail }) => ({
+        id,
+        evidence_type,
+        original_filename,
+        caption,
+        has_thumbnail,
+      }))
+  /** The photos behind a list row: newest attempt first, each file once. */
+  function thumbsOfResults(attempts: MockExecution[]): EvidenceThumb[] {
+    const newest = [...attempts].sort(
+      (a, b) => b.tested_at.localeCompare(a.tested_at) || Number(b.id) - Number(a.id),
+    )
+    const all = newest.flatMap((e) => thumbsOf(e.files))
+    return all.filter((file, index) => all.findIndex((f) => f.id === file.id) === index)
+  }
+  /** The place filters of Foto & Bukti, as on the server (evidencePlaceWhere). */
+  const usedAt = (fileId: string, { cycle, module, run, used }: FileQuery): boolean => {
+    const has = (item: { files?: MockFileLink[] }) => item.files?.some((l) => l.fileId === fileId)
+    const results = db.executions
+      .filter(has)
+      .map((e) => db.runCases.find((r) => r.id === e.runCaseId))
+    const problems = db.defects.filter(has)
+    const scenarios = db.cases.filter(has)
+    if (used === 'unlinked') return results.length + problems.length + scenarios.length === 0
+    if (!cycle && !module && !run && !used) return true
+    const fits = (wanted: string | undefined, id: string | null | undefined) =>
+      !wanted || (wanted === 'none' ? !id : id === wanted)
+    const inPlace = (item: { cycleId?: string | null; moduleId: string | null }) =>
+      fits(cycle, item.cycleId) && fits(module, item.moduleId)
+    const runOf = (executionId: string) => {
+      const e = db.executions.find((x) => x.id === executionId)
+      return db.runCases.find((r) => r.id === e?.runCaseId)?.runId
+    }
+    return (
+      ((!used || used === 'result') &&
+        results.some((rc) => {
+          const c = db.cases.find((x) => x.id === rc?.caseId)
+          return Boolean(rc && c && inPlace(c) && (!run || rc.runId === run))
+        })) ||
+      ((!used || used === 'problem') &&
+        problems.some(
+          (d) => inPlace(d) && (!run || d.executionIds.some((eid) => runOf(eid) === run)),
+        )) ||
+      ((!used || used === 'scenario') &&
+        scenarios.some(
+          (c) =>
+            inPlace(c) &&
+            (!run || db.runCases.some((rc) => rc.caseId === c.id && rc.runId === run)),
+        ))
+    )
+  }
   const fileIn = (projectId: string, fileId: string) =>
     db.files.find((f) => f.id === fileId && f.projectId === projectId && !f.deleted) ?? notFound()
   const assertMockAttachable = (projectId: string, refs: EvidenceRef[]) => {
@@ -1054,6 +1120,7 @@ export function createMockDataSource(
       if (rc && run && c) {
         usages.push({
           kind: 'EXECUTION',
+          code: c.case_code,
           label: `${run.run_code} / ${c.case_code} #${e.attempt_number}`,
           path: `runs/${run.id}/cases/${rc.id}`,
         })
@@ -1061,12 +1128,22 @@ export function createMockDataSource(
     }
     for (const d of db.defects) {
       if (d.files?.some((l) => l.fileId === fileId)) {
-        usages.push({ kind: 'DEFECT', label: d.bug_code, path: `bugs/${d.id}` })
+        usages.push({
+          kind: 'DEFECT',
+          code: d.bug_code,
+          label: d.bug_code,
+          path: `bugs/${d.id}`,
+        })
       }
     }
     for (const c of db.cases) {
       if (c.files?.some((l) => l.fileId === fileId)) {
-        usages.push({ kind: 'TEST_CASE', label: c.case_code, path: `test-cases/${c.id}` })
+        usages.push({
+          kind: 'TEST_CASE',
+          code: c.case_code,
+          label: c.case_code,
+          path: `test-cases/${c.id}`,
+        })
       }
     }
     return usages
@@ -2204,7 +2281,13 @@ export function createMockDataSource(
             (c) => !q || c.case_code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q),
           )
           .sort((a, b) => a.case_code.localeCompare(b.case_code))
-          .map(caseListItem)
+          .map(caseListRow)
+          .filter((c) => !query.photos || c.evidence.some((f) => f.evidence_type === 'SCREENSHOT'))
+        if (query.sort === '-tested_at') {
+          items.sort((a, b) =>
+            (b.latest_result?.tested_at ?? '').localeCompare(a.latest_result?.tested_at ?? ''),
+          )
+        }
         return paginate(items, query)
       }),
 
@@ -2268,7 +2351,7 @@ export function createMockDataSource(
                 result_status: e.result_status,
                 tested_at: e.tested_at,
                 reporter: reporterOf(e),
-                files: (e.files ?? []).length,
+                files: attachedDtos(e.files),
               }))
             })
             .sort(
@@ -2702,7 +2785,7 @@ export function createMockDataSource(
           .filter(
             (d) => !q || d.bug_code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q),
           )
-          .map(defectListItem)
+          .map((d) => ({ ...defectListItem(d), evidence: thumbsOf(d.files) }))
         return paginate(items, query)
       }),
 
@@ -2900,9 +2983,10 @@ export function createMockDataSource(
           .filter((f) => !query.type || f.evidence_type === query.type)
           .filter((f) => !query.status || f.processing_status === query.status)
           .filter((f) => !q || f.original_filename.toLowerCase().includes(q))
+          .filter((f) => usedAt(f.id, query))
+          // Newest upload first, as on the server.
+          .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at) || Number(b.id) - Number(a.id))
           .map((f): EvidenceItem => ({ ...fileDto(f), usages: usagesOfFile(f.id) }))
-          .filter((f) => !query.unlinked || f.usages.length === 0)
-          .reverse()
         return paginate(items, query)
       }),
 

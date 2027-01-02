@@ -9,7 +9,7 @@ import { Tour } from '../components/help/Tour'
 import { useCurrentUser, usePublicSettings, useRecoverySummary } from '../hooks/queries'
 import { projectPath } from '../hooks/route-state'
 import { homeOf } from '../lib/home'
-import { HEADER_FIELD, HEADER_ICON } from './header-styles'
+import { HEADER_FIELD, HEADER_ICON, HEADER_TAP } from './header-styles'
 import { MobileDrawer } from './MobileDrawer'
 import { ProjectSwitcher } from './ProjectSwitcher'
 import { rememberPage } from './return-path'
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-brand-700 lg:hidden"
+            className={`inline-flex ${HEADER_TAP} items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-brand-700 lg:hidden`}
           >
             <Menu aria-hidden="true" className="size-5" />
             <span className="sr-only">{t('nav.openMenu')}</span>

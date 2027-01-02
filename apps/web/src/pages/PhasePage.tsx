@@ -22,6 +22,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { BulkTools } from '../components/bulk/BulkTools'
+import { PhaseEvidence } from '../components/evidence/EvidenceStrip'
 import { startFeatureDrag } from '../components/phase/feature-drag'
 import { DeletePhaseButton } from '../components/phase/DeletePhaseButton'
 import { FeatureFolderDialog } from '../components/phase/FeatureFolderDialog'
@@ -246,7 +247,7 @@ function FeatureFolderCard({
           features: ticked ? chosen : [{ id, name }],
         })
       }
-      className={`relative flex items-center gap-3 rounded-xl border p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
+      className={`relative flex flex-wrap items-center gap-3 rounded-xl border p-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md @2xs:flex-nowrap ${
         ticked ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-line bg-surface'
       }`}
     >
@@ -269,6 +270,8 @@ function FeatureFolderCard({
             feature.module.module_code,
             t('phases.scenarioCount', { count: feature.scenarios }),
             feature.scenarios > 0 && t('phases.readyCount', { count: feature.ready }),
+            // The testers' photos, so a tested folder is recognised before it is opened.
+            feature.photos > 0 && t('evidence.photoCount', { count: feature.photos }),
             // A folder without scenarios says why it is there (ADR 0028).
             feature.scenarios === 0 &&
               feature.problems > 0 &&
@@ -279,9 +282,9 @@ function FeatureFolderCard({
             .join(DOT)}
         </p>
       </div>
-      {/* One row, level with each other. The button and the box sit above the link that covers
-          the card, so they work without opening it. */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      {/* One row, level with each other, under the name when the card is narrow. The button and
+          the box sit above the link that covers the card, so they work without opening it. */}
+      <div className="flex shrink-0 basis-full items-center justify-end gap-1.5 @2xs:basis-auto">
         {canMove && (
           <>
             <button
@@ -497,6 +500,9 @@ export function PhasePage() {
             </p>
           )}
         </Section>
+        {phase.photos > 0 && (
+          <PhaseEvidence code={code} cycle={unassigned ? 'none' : cycleId} photos={phase.photos} />
+        )}
         {!unassigned && (
           <Section
             title={t('phases.uatsHeading')}

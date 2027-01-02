@@ -62,8 +62,9 @@ const words = (id, en) => ({ id, en })
  * the list), `pause` in milliseconds, `go` to another page without loading again, so what the
  * steps before it saved in the demo stays. `then` opens another address made from the current
  * one; `ready` is text that must be on screen; `scroll` brings that text into view (to the
- * middle, or just under the page header with `scrollTo: 'top'`), looking inside `scrollIn` when
- * the text is on the page more than once; `clip` keeps only one element.
+ * middle, or just under the page header with `scrollTo: 'top'`; a heading may carry its count in
+ * brackets), looking inside `scrollIn` when the text is on the page more than once; `clip` keeps
+ * only one element.
  */
 const SHOTS = [
   {
@@ -154,6 +155,21 @@ const SHOTS = [
     path: `${P}/fase`,
     steps: [{ follow: words('Siklus UAT 1 - 2026', 'Siklus UAT 1 - 2026'), in: 'main' }],
     ready: words('Autentikasi', 'Autentikasi'),
+  },
+  {
+    name: 'foto-fase',
+    view: DESKTOP,
+    path: `${P}/fase`,
+    steps: [{ follow: words('Siklus UAT 1 - 2026', 'Siklus UAT 1 - 2026'), in: 'main' }],
+    ready: words('Lihat Semua Foto', 'View All Photos'),
+    scroll: words('Foto Bukti', 'Evidence Photos'),
+    scrollTo: 'top',
+  },
+  {
+    name: 'foto-semua',
+    view: DESKTOP,
+    path: `${P}/evidence?usage=result`,
+    ready: words('Pilih Semua di Halaman Ini', 'Select Everything on This Page'),
   },
   {
     name: 'uat',
@@ -259,9 +275,16 @@ const SHOTS = [
     view: DESKTOP,
     path: '/publik',
     ready: words('Progres Pengembangan', 'Development Progress'),
-    // The heading at the top, so the list of Fitur under the tiles is in the picture too.
+    // The heading at the top, so the table under the tiles is in the picture too.
     scroll: words('Progres Pengembangan', 'Development Progress'),
     scrollTo: 'top',
+  },
+  {
+    name: 'pengembangan-kolom',
+    view: DESKTOP,
+    path: `${P}/pengembangan`,
+    steps: [{ click: words('Atur Kolom', 'Choose Columns') }],
+    ready: words('Atur Kolom Tabel Publik', "Choose the Public Table's Columns"),
   },
   {
     name: 'publik',
@@ -659,7 +682,8 @@ const byText = (text, scope = 'body', action = 'click') => `(() => {
   const want = ${js(text)}.trim().toLowerCase()
   const scopeEl = document.querySelector(${js(scope)}) || document.body
   const norm = (el) => (el.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase()
-  const found = [...scopeEl.querySelectorAll(${js(CLICKABLE)})]
+  // A button still waiting for its data is not pressed yet; the step tries again.
+  const found = [...scopeEl.querySelectorAll(${js(CLICKABLE)})].filter((el) => !el.disabled)
   const target = found.find((el) => norm(el) === want) || found.find((el) => norm(el).startsWith(want))
   if (!target) return false
   target.scrollIntoView({ block: 'center', behavior: 'instant' })
@@ -687,7 +711,8 @@ const scrollTextToTop = (text, scope = 'body') => `(() => {
   if (!inside) return false
   const walker = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
-    if ((walker.currentNode.textContent || '').trim().toLowerCase() === want) {
+    const found = (walker.currentNode.textContent || '').trim().toLowerCase()
+    if (found === want || found.startsWith(want + ' (')) {
       const header = document.querySelector('body header')
       const edge = header ? header.getBoundingClientRect().bottom : 0
       const top = walker.currentNode.parentElement.getBoundingClientRect().top

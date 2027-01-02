@@ -11,6 +11,7 @@ import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
 import { iso, select, type Db } from '../db/tx.js'
+import { evidenceThumbs } from '../files/dto.js'
 import { AppError } from '../lib/errors.js'
 import { idParam } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
@@ -140,17 +141,25 @@ export function runRoutes(pool: Pool) {
         ORDER BY trc.sort_order, trc.id`,
       [runId],
     )
-    const bugs = await select<{ run_case_id: string; bug_code: string }>(
-      pool,
-      `SELECT DISTINCT e.run_case_id, d.bug_code
-         FROM defect_execution_links l
-         JOIN test_executions e ON e.id = l.execution_id
-         JOIN test_run_cases trc ON trc.id = e.run_case_id
-         JOIN defects d ON d.id = l.defect_id
-        WHERE trc.test_run_id = ? AND d.project_id = ?
-        ORDER BY d.bug_code`,
-      [runId, project.id],
-    )
+    const [bugs, evidence] = await Promise.all([
+      select<{ run_case_id: string; bug_code: string }>(
+        pool,
+        `SELECT DISTINCT e.run_case_id, d.bug_code
+           FROM defect_execution_links l
+           JOIN test_executions e ON e.id = l.execution_id
+           JOIN test_run_cases trc ON trc.id = e.run_case_id
+           JOIN defects d ON d.id = l.defect_id
+          WHERE trc.test_run_id = ? AND d.project_id = ?
+          ORDER BY d.bug_code`,
+        [runId, project.id],
+      ),
+      // Only scenarios somebody filled in can have photos (ADR 0034).
+      evidenceThumbs(
+        pool,
+        'run_case',
+        rows.filter((row) => Number(row.attempts) > 0).map((row) => String(row.run_case_id)),
+      ),
+    ])
     const runCases: RunCaseRow[] = rows.map((row) => ({
       run_case_id: String(row.run_case_id),
       test_case_id: String(row.test_case_id),
@@ -167,6 +176,7 @@ export function runRoutes(pool: Pool) {
       defect_codes: bugs
         .filter((b) => String(b.run_case_id) === String(row.run_case_id))
         .map((b) => b.bug_code),
+      evidence: evidence.get(String(row.run_case_id)) ?? [],
     }))
     const detail: TestRunDetail = {
       ...run,

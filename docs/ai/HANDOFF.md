@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2027-01-02 · versi / version v1.14.0 · cabang / branch develop._
+_Diperbarui / Updated: 2027-01-02 · versi / version v1.15.0 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -35,28 +35,30 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.14.0 · cabang / branch 
 
 ## Posisi Terakhir / Where It Stands
 
-- v1.14.0 (2027-01-02), tanpa migrasi (ADR 0033). Kartu meja tidak butuh login tetapi nama wajib; nama
-  yang belum ada ditulis di tempat (`POST /workshop/members`, paling banyak 30 per meja). Hasil Tidak
-  Sesuai selalu menjadi masalah di Bug Reporting, begitu pula Tidak Bisa Dicoba karena halaman error
-  (`isProblemResult` di `packages/shared/src/run-workflow.ts`, `apps/api/src/uat/problems.ts`), dengan
-  pilihan "Sama dengan BUG-...". Formulir publik menanyakan Fitur yang dicentang Admin
-  (`bugs.report_features` di `project_settings`), bukan Fase.
-  _v1.14.0, no migration: tables need no sign-in but a name; failed results and error pages become
-  problems by themselves, with a "same as" choice; the public form asks for the features an Admin
-  ticked._
-- Tampilan: halaman tidak lagi bisa digulir ke ruang kosong, menu kiri selalu sampai bawah layar,
-  semua jendela memakai satu rangka (`components/ui/DialogFrame.tsx`), dan tombol kepala halaman di HP
-  tersusun dua kolom (`even-buttons` di `styles.css`). Panduan punya bagian "Cara Memakai QR dan
-  Tautan" (`/panduan#qr`).
-  _No more empty space below pages, a left menu that always reaches the bottom, one frame for every
-  dialog, header buttons in two columns on phones, and a QR section in the guide._
-- Diperiksa sebelum rilis: seluruh tes web, API, paket bersama, dan integrasi. Setiap halaman, tab,
-  jendela, dan menu (sekitar 320 layar per ukuran) diukur dengan skrip di 1536 x 776, 1920 x 1080, dan
-  375 px, lalu fotonya dilihat; sekali lagi dengan nama yang panjang-panjang, di laptop 1366 dan 1280,
-  dan di 1536 yang diperbesar 125% dan 150%. Semua 48 gambar Panduan diambil ulang.
-  _Checked: every test suite; about 320 views per size measured by script at three sizes and looked
-  at, then again with long names, on 1366 and 1280 laptops, and on 1536 zoomed to 125% and 150%; all
-  48 guide pictures retaken._
+- v1.15.0 (2027-01-02), tanpa migrasi. Foto bukti tampil di halaman Fase, folder Fitur, skenario, UAT,
+  dan setiap daftar; Foto & Bukti bisa disaring menurut Fase, Fitur, UAT, dan tempat dipakainya
+  (ADR 0034). Sebelumnya fotonya ada, tetapi hanya di balik setiap hasil uji, sehingga Pemilik mengira
+  fotonya tidak ikut diimpor.
+  _v1.15.0, no migration: evidence photos show on every page with results; they were there before, but
+  only behind each single result._
+- Progres Pengembangan di halaman depan publik menjadi satu tabel seperti sheet tim. Setiap kolom punya
+  sakelar di Pengembangan > Semua Fitur > Atur Kolom; Product Owner dan Prioritas mati sejak awal, dan
+  Tindak Lanjut tidak pernah bisa tampil (ADR 0035).
+  _The public progress is one table like the team's sheet, with a switch for every column; people and
+  priorities start off, follow-up notes can never show._
+- Diperiksa sebelum rilis: seluruh tes web, API, paket bersama, dan integrasi; semua layar yang berubah
+  dilihat di tiga ukuran wajib, di laptop yang diperbesar 125%, dan di 1280 sampai 768, juga dengan
+  salinan lokal dari data Karirhub yang sama. Gambar Panduan yang berubah diambil ulang (54 berkas).
+  _Checked: every test suite; all changed screens at the three sizes, at 125% and on widths in between,
+  also on a local copy of the same Karirhub data; changed guide pictures retaken._
+- Huruf besar di HP dibetulkan (bilah atas, kartu Fase dan Fitur, kotak angka): varian `large-text:` di
+  `styles.css` dan `HEADER_TAP` di `layout/header-styles.ts`.
+  _Large text on a phone is fixed: the large-text: variant and HEADER_TAP._
+- Live v1.14.0 dengan migrasi `0023` saat v1.15.0 dirilis. Pemilik sudah membuka 4 Fitur Fase 1, UAT
+  Fase 1, dan Bug Reporting untuk umum, jadi tabel progres yang baru langsung tampil sesudah
+  `update.sh`.
+  _v1.14.0 was live; the owner has made four features, the Fase 1 UAT and Bug Reporting public, so the
+  new table shows right after update.sh._
 - Repo ada di `Aplikasi TestBoard Pasker ID/`. Di sampingnya, di luar repo: `Data Karirhub/`
   (`1 Sumber dari Tim`, `2 Ekspor Live 1 Januari 2027`, `3 Siap Impor`, `Skrip/build_import.py`) dan
   `Arsip/`.
@@ -92,10 +94,14 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.14.0 · cabang / branch 
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.14.0 dan
-   Panduan live memuat bagian "Cara Memakai QR dan Tautan".
-   _After update.sh, confirm health shows 1.14.0 and the live guide holds the QR section._
-2. Bila Pemilik melaporkan isi Karirhub yang perlu dibetulkan: perbaiki di halamannya, atau lewat
+1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.15.0 dan
+   Panduan live memuat "Melihat Foto Bukti" (`/testboard/panduan#foto-bukti`).
+   _After update.sh, confirm health shows 1.15.0 and the live guide holds the photo section._
+2. Bila Pemilik melaporkan foto yang tetap tidak tampil: bandingkan jumlah di Foto & Bukti (saringan
+   Dipakai di: Hasil Uji) dengan salinan lokal (125 foto pada 76 hasil). Hanya berkas yang lolos
+   pemeriksaan yang tampil.
+   _If photos are still missing live, compare the Evidence Center's count with the local copy._
+3. Bila Pemilik melaporkan isi Karirhub yang perlu dibetulkan: perbaiki di halamannya, atau lewat
    unduh, ubah, lalu impor lagi (kode yang sama diperbarui). Langkahnya di
    `docs/deploy/import-karirhub.md`.
    _If the owner finds Karirhub content to correct, edit it in place or download, change and import
@@ -103,13 +109,15 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.14.0 · cabang / branch 
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.14.0.
-  _Run update.sh for v1.14.0._
-- Bila formulir lapor publik sedang dibuka: buka Bug Reporting > Tampilan Publik, hapus centang Fitur
-  yang belum boleh dilihat publik, lalu Simpan Tampilan Publik. Sebelum disimpan, formulirnya hanya
-  menampilkan isian bebas.
-  _If the public report form is open, go to Bug Reporting > Public View, untick what the public may
-  not see yet and save; until then the form shows the free text only._
+- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.15.0.
+  _Run update.sh for v1.15.0._
+- Merapikan isi tabel progres publik, atau mematikan kolomnya lewat Atur Kolom. Keempat Fitur yang
+  tampil tertulis Sudah Rilis, sedangkan Dev % dan QA % masih 0 dan UAT % dihitung dari semua skenario
+  (termasuk yang belum diuji). Sebelum membuka Fitur lainnya: satu Fitur Sudah Rilis berprogres 0%, dan
+  beberapa nama memuat catatan dalam kurung.
+  _Tidy what the public table shows, or switch columns off: the four public features say Released while
+  Dev and QA are 0 and UAT % counts untested scenarios; among the others one released feature is at 0%
+  and some names carry notes in brackets._
 - Tim menghapus baris kembar KH-DEV-005 dan KH-DEV-006 di workbook progresnya sendiri; bila tidak,
   impor workbook berikutnya menambah baris progres kembar lagi.
   _The team deletes the old twin rows from its own workbook, or the next import adds them again._
@@ -141,6 +149,10 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.14.0 · cabang / branch 
   publik diuji di database lokal dan mode demo.
   _Signed-in live pages and real table cards; only the owner signs in and live checks only read. The
   flows were tested on the local database and in demo mode._
-- Daftar yang kosong di data demo (Laporan Publik, Foto & Bukti, Riwayat Impor, Komentar) sudah
-  dilihat di tiga ukuran dengan isi contoh satu baris, belum dengan puluhan baris.
+- Foto hasil uji di live: hanya terlihat setelah login, jadi jumlahnya baru dibuktikan di salinan lokal
+  dari berkas impor yang sama. Foto masalah terlihat di halaman publik live.
+  _Result photos on the live site show only after signing in, so their number is proven on a local copy;
+  photos of problems were seen on the live public page._
+- Daftar yang kosong di data demo (Laporan Publik, Riwayat Impor, Komentar) sudah dilihat di tiga
+  ukuran dengan isi contoh satu baris, belum dengan puluhan baris.
   _Lists the demo leaves empty were looked at with one sample row each, not with dozens._

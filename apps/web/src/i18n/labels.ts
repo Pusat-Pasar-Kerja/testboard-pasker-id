@@ -16,6 +16,8 @@ const PROSE_KEY =
 const MESSAGE_GROUP =
   /^(errors?|form|reasons?|method|scan|messages?|issues?|importIssue|warnings?|validation)$/
 const MESSAGE_KEY = /^(invalid|error)|(Invalid|Error|Errors)$/
+/** The name above a number ("Tidak Valid", 3) is a label, whatever its key is called. */
+const COUNT_NAME = /\.counts\.[a-zA-Z]+$/
 /** Short status phrases that read as a sentence around their values. */
 const PHRASE_KEYS = new Set([
   'recovery.validity.remaining',
@@ -58,7 +60,8 @@ export function isLabelText(
   const key = path.split('.').pop() ?? path
   if (PLURAL_KEY.test(key) || PROSE_KEY.test(key.replace(/\[\d+\]$/, ''))) return false
   if (/\[\d+\]$/.test(key)) return false
-  if (PHRASE_KEYS.has(path) || MESSAGE_KEY.test(key)) return false
+  if (PHRASE_KEYS.has(path)) return false
+  if (MESSAGE_KEY.test(key) && !COUNT_NAME.test(path)) return false
   if (path.split('.').some((part) => MESSAGE_GROUP.test(part))) return false
   // A text that starts in lower case is part of a sentence ("dari {{count}} masalah").
   if (/^[^\p{L}{]*\p{Ll}/u.test(value)) return false

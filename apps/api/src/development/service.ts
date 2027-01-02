@@ -1,19 +1,21 @@
 import {
   compareDevFeatures,
   compareNewestRows,
-  comparePhaseLabels,
   countResult,
-  DEV_STAGES,
+  DEV_PUBLIC_DEFAULT,
+  devPublicColumns,
   emptyCounts,
+  publicDevProject,
   type DevFeatureDto,
   type DevPriority,
+  type DevPublicColumn,
   type DevRowDto,
   type DevStage,
   type DevStatus,
   type ExecutionStatus,
   type PublicDevProjectDto,
 } from '@testboard/shared'
-import { iso, isoDate, select, type Db } from '../db/tx.js'
+import { execute, iso, isoDate, parseJson, select, selectOne, type Db } from '../db/tx.js'
 
 /**
  * Pengembangan (ADR 0029, ADR 0030): every Fitur of the project with the rows of the team's
@@ -250,63 +252,49 @@ export async function oneStoredRow(
   return row ? stored(row) : null
 }
 
+/** Where a project keeps the columns of its public progress table ("Atur Kolom", ADR 0035). */
+const PUBLIC_COLUMNS_KEY = 'dev.public_columns'
+
+/** The columns an admin chose for the public, or the usual ones while nobody has chosen. */
+export async function readPublicColumns(db: Db, projectId: string): Promise<DevPublicColumn[]> {
+  const row = await selectOne<{ value_json: unknown }>(
+    db,
+    'SELECT value_json FROM project_settings WHERE project_id = ? AND setting_key = ?',
+    [projectId, PUBLIC_COLUMNS_KEY],
+  )
+  const value = row ? parseJson<unknown>(row.value_json) : null
+  return Array.isArray(value) ? devPublicColumns(value.map(String)) : [...DEV_PUBLIC_DEFAULT]
+}
+
+export async function savePublicColumns(
+  db: Db,
+  projectId: string,
+  columns: readonly DevPublicColumn[],
+  userId: string | null,
+): Promise<void> {
+  await execute(
+    db,
+    `INSERT INTO project_settings (project_id, setting_key, value_json, updated_by)
+     VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE value_json = VALUES(value_json), updated_by = VALUES(updated_by)`,
+    [projectId, PUBLIC_COLUMNS_KEY, JSON.stringify(columns), userId],
+  )
+}
+
 /**
- * Progres Pengembangan on the public home page (ADR 0030): only the Fitur an admin switched on
- * and that have a row, each with the Phase, stage and target of its newest row. Product Owner,
- * priority, follow-up notes and percentages never leave the workspace.
+ * Progres Pengembangan on the public home page (ADR 0030, ADR 0035): only the Fitur an admin
+ * switched on and that have a row, and only the columns an admin chose. publicDevProject picks
+ * what leaves the workspace; Tindak Lanjut never does.
  */
 export async function publicDevelopment(
   db: Db,
   project: { id: string; project_code: string; name: string },
 ): Promise<PublicDevProjectDto | null> {
-  const rows = await select<{
-    module_id: string
-    name: string
-    phase_label: string | null
-    stage_code: DevStage
-    target_text: string | null
-    last_update_on: Date | string | null
-    updated_at: Date
-    item_code: string
-  }>(
-    db,
-    `SELECT d.module_id, m.name, d.phase_label, d.stage_code, d.target_text, d.last_update_on,
-            d.updated_at, d.item_code
-       FROM dev_items d JOIN modules m ON m.id = d.module_id
-      WHERE d.project_id = ? AND m.dev_public = 1`,
-    [project.id],
-  )
-  const byFeature = new Map<string, typeof rows>()
-  for (const row of rows) {
-    const key = String(row.module_id)
-    byFeature.set(key, [...(byFeature.get(key) ?? []), row])
-  }
-  const key = (r: (typeof rows)[number]) => ({
-    last_update_on: isoDate(r.last_update_on),
-    updated_at: iso(r.updated_at) as string,
-    code: r.item_code,
-  })
-  const features = [...byFeature.values()].map((list) => {
-    const newest = [...list].sort((a, b) => compareNewestRows(key(a), key(b)))[0]!
-    return {
-      name: newest.name,
-      phase_label: newest.phase_label?.trim() || null,
-      stage: newest.stage_code,
-      target_text: newest.target_text,
-    }
-  })
-  if (features.length === 0) return null
-  const counts = Object.fromEntries(DEV_STAGES.map((s) => [s, 0])) as Record<DevStage, number>
-  for (const f of features) counts[f.stage] += 1
-  return {
-    project: { code: project.project_code, name: project.name },
-    counts,
-    features: features.sort(
-      (a, b) =>
-        comparePhaseLabels(a.phase_label, b.phase_label) ||
-        a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' }),
-    ),
-  }
+  const [features, columns] = await Promise.all([
+    listDevFeatures(db, project.id),
+    readPublicColumns(db, project.id),
+  ])
+  return publicDevProject({ code: project.project_code, name: project.name }, columns, features)
 }
 
 /** Today's date in WIB (UTC+7) as YYYY-MM-DD: "Update Terakhir" of an edit in TestBoard. */

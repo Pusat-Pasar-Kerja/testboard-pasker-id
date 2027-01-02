@@ -8,6 +8,7 @@ import {
   ThumbsUp,
   UsersRound,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StatTile } from '../../charts/StatTile'
 import { Section } from '../../ui/Section'
@@ -16,13 +17,49 @@ import { DOT, formatNumber, formatShortDateTime, toLocale } from '../../../lib/f
 import { groupLabel } from '../../../lib/uat'
 import { ProgressMeter } from '../ProgressMeter'
 
-/** Live overview of a workshop: totals, every table, every feature, latest activity. */
+/** How far the testing of every feature is. */
+function FeatureProgress({ board }: { board: WorkshopBoardDto }) {
+  const { t } = useTranslation()
+  return (
+    <Section title={t('workshop.board.features')}>
+      {board.features.length === 0 ? (
+        <EmptyState description={t('workshop.board.noFeatures')} />
+      ) : (
+        <ul className="space-y-3">
+          {board.features.map((feature) => (
+            <li key={feature.module.id}>
+              <p className="text-sm font-semibold">
+                {feature.module.name}
+                {feature.state !== 'OPEN' && (
+                  <span className="ml-2 text-xs font-normal text-ink-muted">
+                    {t(`workshop.features.state.${feature.state}`)}
+                  </span>
+                )}
+              </p>
+              <ProgressMeter counts={feature.progress} size="sm" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  )
+}
+
+/**
+ * Live overview of a UAT: totals, every table, every feature, latest activity and the photos of
+ * the results. Without tables (a UAT filled in from a workbook) the features take their place,
+ * and a finished UAT shows its photos before the progress (ADR 0034).
+ */
 export function BoardTab({
   board,
   onOpenInbox,
+  photos,
+  finished = false,
 }: {
   board: WorkshopBoardDto
   onOpenInbox: () => void
+  photos?: ReactNode
+  finished?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
@@ -81,11 +118,13 @@ export function BoardTab({
         </button>
       )}
 
+      {finished && photos}
+
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Section title={t('workshop.board.tables')}>
-          {board.tables.length === 0 ? (
-            <EmptyState description={t('workshop.board.noTables')} />
-          ) : (
+        {board.tables.length === 0 ? (
+          <FeatureProgress board={board} />
+        ) : (
+          <Section title={t('workshop.board.tables')}>
             <ul className="space-y-4">
               {board.tables.map((table) => (
                 <li key={table.id} className="rounded-xl border border-line p-4">
@@ -117,8 +156,8 @@ export function BoardTab({
                 </li>
               ))}
             </ul>
-          )}
-        </Section>
+          </Section>
+        )}
         <div className="space-y-6">
           <Section title={t('workshop.board.recent')}>
             {board.recent.length === 0 ? (
@@ -146,29 +185,10 @@ export function BoardTab({
               </ol>
             )}
           </Section>
-          <Section title={t('workshop.board.features')}>
-            {board.features.length === 0 ? (
-              <EmptyState description={t('workshop.board.noFeatures')} />
-            ) : (
-              <ul className="space-y-3">
-                {board.features.map((feature) => (
-                  <li key={feature.module.id}>
-                    <p className="text-sm font-semibold">
-                      {feature.module.name}
-                      {feature.state !== 'OPEN' && (
-                        <span className="ml-2 text-xs font-normal text-ink-muted">
-                          {t(`workshop.features.state.${feature.state}`)}
-                        </span>
-                      )}
-                    </p>
-                    <ProgressMeter counts={feature.progress} size="sm" />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+          {board.tables.length > 0 && <FeatureProgress board={board} />}
         </div>
       </div>
+      {!finished && photos}
     </div>
   )
 }

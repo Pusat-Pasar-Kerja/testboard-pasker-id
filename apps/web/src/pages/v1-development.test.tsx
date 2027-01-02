@@ -295,7 +295,7 @@ describe('an Admin records Fitur and their progress', () => {
     const { db, dataSource, feature } = setup()
     const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
 
-    expect(await screen.findByText('7 dari 11 Fitur tampil di halaman publik')).toBeInTheDocument()
+    expect(await screen.findByText('9 dari 11 Fitur tampil di halaman publik')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /^Lihat di Halaman Publik/ })).toHaveAttribute(
       'href',
       '/publik#pengembangan',
@@ -322,6 +322,68 @@ describe('an Admin records Fitur and their progress', () => {
       await screen.findByText('Semua Fitur disembunyikan dari halaman publik.'),
     ).toBeInTheDocument()
     expect(db.modules.some((m) => m.dev_public)).toBe(false)
+  })
+
+  it('has an on/off switch for every column of the public table', async () => {
+    const user = userEvent.setup()
+    const { dataSource } = setup()
+    const { router } = renderRoute(`${P}/pengembangan`, { dataSource })
+
+    await user.click(await screen.findByRole('button', { name: 'Atur Kolom' }))
+    const open = () => screen.findByRole('dialog', { name: 'Atur Kolom Tabel Publik' })
+    let dialog = within(await open())
+    expect(dialog.getAllByRole('switch')).toHaveLength(14)
+    // The name always shows; Product Owner, Prioritas and Update Terakhir start switched off.
+    expect(dialog.getByRole('switch', { name: 'Fitur' })).toBeDisabled()
+    expect(dialog.getByRole('switch', { name: 'Fitur' })).toBeChecked()
+    const off = (names: string[]) =>
+      names.forEach((name) => expect(dialog.getByRole('switch', { name })).not.toBeChecked())
+    off(['Product Owner', 'Prioritas', 'Update Terakhir'])
+    for (const name of ['ID', 'Fase', 'Sprint/Rilis', 'Tahap', 'Status', '% Progres', 'UAT %']) {
+      expect(dialog.getByRole('switch', { name })).toBeChecked()
+    }
+    expect(dialog.getAllByText('Internal')).toHaveLength(2)
+    expect(dialog.getByRole('switch', { name: 'Product Owner' })).toHaveAccessibleDescription(
+      'Nama penanggung jawab ikut terlihat masyarakat.',
+    )
+    expect(dialog.getByRole('button', { name: 'Kembalikan ke Awal' })).toBeDisabled()
+
+    await user.click(dialog.getByRole('switch', { name: 'Product Owner' }))
+    await user.click(dialog.getByRole('switch', { name: 'Dev %' }))
+    await user.click(dialog.getByRole('button', { name: 'Simpan' }))
+    expect(await screen.findByText('Kolom tabel publik disimpan.')).toBeInTheDocument()
+    expect((await dataSource.getDevPublicColumns(MAIN)).columns).toEqual([
+      'code',
+      'phase',
+      'release',
+      'owner',
+      'stage',
+      'status',
+      'progress',
+      'target',
+      'qa',
+      'uat',
+    ])
+
+    // One press puts the usual columns back; nothing changes until Simpan.
+    await user.click(screen.getByRole('button', { name: 'Atur Kolom' }))
+    dialog = within(await open())
+    expect(dialog.getByRole('switch', { name: 'Product Owner' })).toBeChecked()
+    await user.click(dialog.getByRole('button', { name: 'Kembalikan ke Awal' }))
+    off(['Product Owner'])
+    expect(dialog.getByRole('switch', { name: 'Dev %' })).toBeChecked()
+    await user.click(dialog.getByRole('button', { name: 'Batal' }))
+    expect((await dataSource.getDevPublicColumns(MAIN)).columns).toContain('owner')
+
+    await router.navigate('/publik')
+    const table = await screen.findByRole('table', {
+      name: 'Progres pengembangan Demo Portal Karier',
+    })
+    const heads = within(table)
+      .getAllByRole('columnheader')
+      .map((head) => head.textContent)
+    expect(heads).toContain('Product Owner')
+    expect(heads).not.toContain('Dev %')
   })
 
   it('adds recorded Fitur to a Fase; taking one out keeps it in Pengembangan', async () => {
@@ -472,7 +534,7 @@ describe('a Pengguna', () => {
 })
 
 describe('the public home page', () => {
-  it('shows only the chosen Fitur, with name, Fase, stage and target', async () => {
+  it('shows the chosen Fitur in one table like the sheet of the team', async () => {
     const { dataSource } = setup({ superAdmin: false })
     renderRoute('/publik', { dataSource })
 
@@ -489,11 +551,85 @@ describe('the public home page', () => {
     }
     const inside = within(section)
     expect(inside.getByRole('heading', { level: 3, name: 'Demo Portal Karier' })).toBeVisible()
-    expect(inside.getAllByText('Autentikasi').length).toBeGreaterThan(0)
-    expect(inside.getAllByText('Notifikasi Lamaran').length).toBeGreaterThan(0)
+
+    const table = within(
+      inside.getByRole('table', { name: 'Progres pengembangan Demo Portal Karier' }),
+    )
+    expect(table.getAllByRole('columnheader').map((head) => head.textContent)).toEqual([
+      'ID',
+      'Fase',
+      'Fitur',
+      'Sprint/Rilis',
+      'Tahap',
+      'Status',
+      '% Progres',
+      'Target Selesai',
+      'Dev %',
+      'QA %',
+      'UAT %',
+    ])
+    const rows = table.getAllByRole('row').slice(1)
+    const codes = rows.map((row) => within(row).getAllByRole('cell')[0]!.textContent ?? '')
+    expect(codes).toHaveLength(9)
+    expect(codes).toEqual([...codes].sort())
+    expect(table.getByRole('rowheader', { name: 'Notifikasi Lamaran' })).toBeInTheDocument()
     expect(inside.queryByText('Lapor Lowongan Palsu')).toBeNull()
-    expect(inside.getAllByText('Desember 2026').length).toBeGreaterThan(0)
-    // Never percentages, product owners, priorities or follow-ups.
-    expect(section.textContent).not.toMatch(/%|Tim Produk|Kritis|Perbaikan setelah UAT/)
+    // Product Owner, Prioritas and Tindak Lanjut stay in the workspace.
+    expect(section.textContent).not.toMatch(
+      /Tim Produk|Kritis|Perbaikan setelah UAT|Menunggu data dari mitra/,
+    )
+    // The colours of the rows are explained, each once.
+    const legend = within(inside.getByRole('list', { name: 'Arti Warna Baris' }))
+    expect(legend.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Sudah Rilis',
+      'Dalam Pengembangan',
+      'Ditunda',
+      'Daftar Tunggu',
+    ])
+  })
+
+  it('finds a Fitur by its name and narrows the table to a Fase and a stage', async () => {
+    const user = userEvent.setup()
+    const { dataSource } = setup({ superAdmin: false })
+    renderRoute('/publik', { dataSource })
+    const table = await screen.findByRole('table', {
+      name: 'Progres pengembangan Demo Portal Karier',
+    })
+    const names = () =>
+      within(table)
+        .getAllByRole('rowheader')
+        .map((head) => head.textContent)
+    const all = names().length
+
+    await user.type(screen.getByRole('searchbox', { name: 'Kata Kunci' }), 'notif{Enter}')
+    expect(await screen.findByText(`Menampilkan 1 dari ${all} Fitur`)).toBeInTheDocument()
+    expect(names()).toEqual(['Notifikasi Lamaran'])
+    await user.click(screen.getByRole('button', { name: 'Hapus Filter' }))
+    expect(names()).toHaveLength(all)
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tahap' }), 'Daftar Tunggu')
+    const waiting = names()
+    expect(waiting).toContain('Aplikasi Seluler')
+    expect(waiting.length).toBeLessThan(all)
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Fase' }), 'Fase 2')
+    expect(names()).not.toContain('Aplikasi Seluler')
+    expect(names().length).toBeLessThan(waiting.length)
+  })
+
+  it('shows only the columns that are switched on, and no totals without the stage', async () => {
+    const { dataSource } = setup()
+    await dataSource.setDevPublicColumns(MAIN, { columns: ['progress', 'phase'] })
+    renderRoute('/publik', { dataSource })
+    const table = await screen.findByRole('table', {
+      name: 'Progres pengembangan Demo Portal Karier',
+    })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((head) => head.textContent),
+    ).toEqual(['Fase', 'Fitur', '% Progres'])
+    const section = table.closest('section') as HTMLElement
+    expect(section.textContent).not.toMatch(/Daftar Tunggu|DEMO-DEV|Desember 2026/)
+    expect(within(section).queryByRole('combobox', { name: 'Tahap' })).toBeNull()
   })
 })

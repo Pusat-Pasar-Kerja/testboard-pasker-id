@@ -347,7 +347,12 @@ describe('attaching evidence', () => {
 
     const list = await viewer.get(`${P()}/files?q=dipakai`)
     expect(list.json.data[0].usages).toEqual([
-      { kind: 'DEFECT', label: bug.json.bug_code, path: `bugs/${bug.json.id}` },
+      {
+        kind: 'DEFECT',
+        label: bug.json.bug_code,
+        code: bug.json.bug_code,
+        path: `bugs/${bug.json.id}`,
+      },
     ])
     const audit = await selectOne<{ n: number }>(
       h.pool,

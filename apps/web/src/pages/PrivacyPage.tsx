@@ -143,7 +143,7 @@ function PrivacyContent() {
           >
             <h2
               id={`${section.id}-title`}
-              className="flex items-center gap-3 text-2xl font-bold text-brand-800"
+              className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:text-xl"
             >
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl chip-gradient">
                 <section.icon aria-hidden="true" className="size-6" />

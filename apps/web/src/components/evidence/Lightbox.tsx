@@ -1,24 +1,31 @@
 import type { AttachedFileDto } from '@testboard/shared'
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 import { useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
 import { useExitRef } from '../ui/exit'
 import { useTranslation } from 'react-i18next'
 import { useFocusTrap } from '../../hooks/use-focus-trap'
 
+/** What the viewer needs to know about a photo; lists carry no more than this (ADR 0034). */
+export type LightboxFile = Pick<AttachedFileDto, 'id' | 'caption' | 'original_filename'>
+
 /** Full-size screenshot viewer: authorized preview URL, arrows/Esc, focus kept inside. */
-export function Lightbox({
+export function Lightbox<T extends LightboxFile>({
   files,
   index,
   urlOf,
   onIndex,
   onClose,
+  linkOf,
 }: {
-  files: AttachedFileDto[]
+  files: T[]
   index: number
-  urlOf: (file: AttachedFileDto, kind: 'preview' | 'download') => string
+  urlOf: (file: T, kind: 'preview' | 'download') => string
   onIndex: (index: number) => void
   onClose: () => void
+  /** Where the photo on screen belongs, when photos of several items are shown together. */
+  linkOf?: (file: T) => { to: string; label: string } | null
 }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
@@ -28,6 +35,7 @@ export function Lightbox({
   const exitRef = useExitRef<HTMLDivElement>()
   if (!file) return null
   const go = (delta: number) => onIndex((index + delta + files.length) % files.length)
+  const link = linkOf?.(file) ?? null
 
   return createPortal(
     <div
@@ -101,10 +109,22 @@ export function Lightbox({
             </>
           )}
         </div>
-        {file.caption && (
-          <p className="border-t border-line px-4 py-2 text-xs text-ink-muted">
-            {file.original_filename}
-          </p>
+        {(file.caption || link) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-2">
+            {/* The file name is the title already when the photo has no caption. */}
+            <p className="min-w-0 text-xs break-words text-ink-muted">
+              {file.caption ? file.original_filename : ''}
+            </p>
+            {link && (
+              <Link
+                to={link.to}
+                className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
+              >
+                {link.label}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
+          </div>
         )}
       </div>
     </div>,

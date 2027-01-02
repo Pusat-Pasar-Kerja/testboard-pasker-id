@@ -161,7 +161,7 @@ function Section({
         <div>
           <h2
             id={`${id}-title`}
-            className="flex items-center gap-3 text-2xl font-bold text-brand-800"
+            className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:text-xl"
           >
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl chip-gradient">
               <Icon aria-hidden="true" className="size-6" />
@@ -398,7 +398,7 @@ function GuideContent() {
                 key={kind.key}
                 className="grid gap-3 rounded-2xl border border-line bg-surface p-5 md:row-span-5 md:grid-rows-subgrid"
               >
-                <h4 className="flex items-center gap-3 text-lg leading-snug font-semibold text-brand-800">
+                <h4 className="flex items-center gap-3 text-lg leading-snug font-semibold text-brand-800 max-sm:large-text:text-base">
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl chip-gradient">
                     <kind.icon aria-hidden="true" className="size-5" />
                   </span>
@@ -562,6 +562,16 @@ function GuideContent() {
           </ul>
           <Shot name="unduh-impor" className="mt-6" />
 
+          {/* Where the testers' photos are (ADR 0034): every place, the closest first. */}
+          <h3 id="foto-bukti" className="mt-10 scroll-mt-24 text-xl font-semibold">
+            {t('guide.admin.photosTitle')}
+          </h3>
+          <p className="mt-2 mb-4 text-ink-muted">{t('guide.admin.photosIntro')}</p>
+          <Steps
+            items={list<Item>('guide.admin.photosSteps')}
+            shots={{ 0: <Shot name="foto-fase" />, 4: <Shot name="foto-semua" /> }}
+          />
+
           {/* Many items at once (ADR 0032): the same bar on every list, and Add Many. */}
           <h3 id="banyak-sekaligus" className="mt-10 scroll-mt-24 text-xl font-semibold">
             {t('guide.admin.bulkTitle')}
@@ -591,6 +601,7 @@ function GuideContent() {
               3: <Shot name="pengembangan-fitur" />,
               5: <Shot name="pengembangan-fase" />,
               7: <Shot name="pengembangan-publik" />,
+              8: <Shot name="pengembangan-kolom" />,
             }}
           />
           <p className="mt-6 flex gap-3 rounded-xl bg-info-soft p-4 text-info">
@@ -714,7 +725,7 @@ function GuideContent() {
           title={t('guide.sections.istilah')}
           intro={t('guide.glossary.intro')}
         >
-          <dl className="grid gap-3 md:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {list<{ term: string; original: string; meaning: string }>('guide.glossary.rows').map(
               (row) => (
                 <div key={row.term} className="rounded-2xl border border-line bg-surface p-4">

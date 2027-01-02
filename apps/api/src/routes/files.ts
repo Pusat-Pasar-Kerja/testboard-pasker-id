@@ -2,6 +2,7 @@ import {
   type EvidenceType,
   EVIDENCE_RULES,
   EVIDENCE_TYPES,
+  EVIDENCE_USES,
   evidenceTypeFor,
   extensionOf,
   FILE_PROCESSING_STATUSES,
@@ -24,7 +25,14 @@ import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import { requirePermission } from '../access/project-access.js'
 import { execute, insertedId, select, selectOne } from '../db/tx.js'
-import { FILE_SELECT, loadFile, toFileDto, usagesOf, type FileRow } from '../files/dto.js'
+import {
+  evidencePlaceWhere,
+  FILE_SELECT,
+  loadFile,
+  toFileDto,
+  usagesOf,
+  type FileRow,
+} from '../files/dto.js'
 import type { FileService } from '../files/pipeline.js'
 import { MIME_FOR_EXTENSION } from '../files/sniff.js'
 import { BUCKET, STORAGE_BACKEND } from '../files/storage.js'
@@ -352,10 +360,23 @@ export function fileRoutes(pool: Pool, files: FileService) {
       where.push('f.original_filename LIKE ?')
       params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`)
     }
-    if (c.req.query('unlinked') === '1') {
-      where.push(`NOT EXISTS (SELECT 1 FROM execution_files x WHERE x.file_object_id = f.id)
-        AND NOT EXISTS (SELECT 1 FROM defect_files x WHERE x.file_object_id = f.id)
-        AND NOT EXISTS (SELECT 1 FROM test_case_files x WHERE x.file_object_id = f.id)`)
+    // Where it is used (ADR 0034): a Fase, a Fitur, a UAT, and in a result, a problem, a
+    // scenario or nowhere.
+    const placeId = (name: string, none: boolean) => {
+      const value = c.req.query(name)
+      return value && (/^\d{1,20}$/.test(value) || (none && value === 'none')) ? value : null
+    }
+    // `unlinked=1` is how the page asked before v1.15.0; a tab left open still does.
+    const used = c.req.query('unlinked') === '1' ? 'unlinked' : c.req.query('used')
+    const place = evidencePlaceWhere({
+      cycle: placeId('cycle', true),
+      module: placeId('module', true),
+      run: placeId('run', false),
+      used: isOneOf(EVIDENCE_USES)(used) ? used : null,
+    })
+    if (place) {
+      where.push(place.sql)
+      params.push(...place.params)
     }
     const filter = `WHERE ${where.join(' AND ')}`
     const total = await selectOne<{ n: number }>(

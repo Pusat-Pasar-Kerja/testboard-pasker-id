@@ -7,6 +7,7 @@ import {
   OPEN_DEFECT_STATUSES,
   type DefectDetail,
   type DefectListItem,
+  type DefectListRow,
   type DefectPriority,
   type DefectSeverity,
   type DefectSourceKind,
@@ -17,7 +18,7 @@ import {
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
-import { attachedFiles } from '../files/dto.js'
+import { attachedFiles, evidenceThumbs } from '../files/dto.js'
 import { iso, select, selectOne, type Db } from '../db/tx.js'
 import { AppError } from '../lib/errors.js'
 import { idParam, pageParams } from '../lib/validation.js'
@@ -293,8 +294,16 @@ export function defectRoutes(pool: Pool) {
       `${DEFECT_SELECT} ${filter} ORDER BY d.updated_at DESC, d.id DESC LIMIT ? OFFSET ?`,
       [...params, pageSize, offset],
     )
-    const body: Paginated<DefectListItem> = {
-      data: rows.map(toDefectListItem),
+    const evidence = await evidenceThumbs(
+      pool,
+      'defect',
+      rows.map((row) => String(row.id)),
+    )
+    const body: Paginated<DefectListRow> = {
+      data: rows.map((row) => ({
+        ...toDefectListItem(row),
+        evidence: evidence.get(String(row.id)) ?? [],
+      })),
       page,
       page_size: pageSize,
       total: Number(total?.n ?? 0),

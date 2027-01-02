@@ -24,15 +24,18 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <span className="flex items-center gap-2 self-center text-sm text-ink-muted">
-        {Icon && (
-          <span
-            className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${PASTEL_CHIP[tone]}`}
-          >
-            <Icon aria-hidden="true" className="size-4" />
-          </span>
-        )}
-        {label}
+      <span className="@container block self-center">
+        {/* With large text on a phone the icon moves above the label, which then keeps to its tile. */}
+        <span className="flex items-center gap-2 text-sm text-ink-muted @max-[6.5rem]:flex-col @max-[6.5rem]:items-start">
+          {Icon && (
+            <span
+              className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${PASTEL_CHIP[tone]}`}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+            </span>
+          )}
+          {label}
+        </span>
       </span>
       <span className="block text-3xl font-semibold tracking-tight">{value}</span>
       {hint && <span className="block text-xs text-ink-muted">{hint}</span>}

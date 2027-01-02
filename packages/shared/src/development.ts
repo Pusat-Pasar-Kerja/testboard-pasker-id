@@ -345,6 +345,62 @@ export const devPublicSchema = z.object({
 })
 export type DevPublicInput = z.input<typeof devPublicSchema>
 
+/**
+ * The columns of the public progress table, in the workbook's order (ADR 0035). An admin
+ * switches each of them on or off. The Fitur's name always shows, and Tindak Lanjut (the team's
+ * own notes) is not on the list, so it can never be shown.
+ */
+export const DEV_PUBLIC_COLUMNS = [
+  'code',
+  'phase',
+  'release',
+  'owner',
+  'priority',
+  'stage',
+  'status',
+  'progress',
+  'target',
+  'dev',
+  'qa',
+  'uat',
+  'updated',
+] as const
+export type DevPublicColumn = (typeof DEV_PUBLIC_COLUMNS)[number]
+
+/** What the public sees until an admin chooses: the owner's choice of 2027-01-02. */
+export const DEV_PUBLIC_DEFAULT: readonly DevPublicColumn[] = [
+  'code',
+  'phase',
+  'release',
+  'stage',
+  'status',
+  'progress',
+  'target',
+  'dev',
+  'qa',
+  'uat',
+]
+
+/** Columns about people and the team's own choices: switched on with care. */
+export const DEV_PUBLIC_INTERNAL: readonly DevPublicColumn[] = ['owner', 'priority']
+
+/** "Atur Kolom": the columns to show; an empty list leaves the names only. */
+export const devPublicColumnsSchema = z.object({
+  columns: z
+    .array(z.enum(DEV_PUBLIC_COLUMNS))
+    .max(DEV_PUBLIC_COLUMNS.length)
+    .transform((columns) => devPublicColumns(columns)),
+})
+export type DevPublicColumnsInput = z.input<typeof devPublicColumnsSchema>
+export interface DevPublicColumnsDto {
+  columns: DevPublicColumn[]
+}
+
+/** Known columns only, each once, in the workbook's order. */
+export function devPublicColumns(columns: readonly string[]): DevPublicColumn[] {
+  return DEV_PUBLIC_COLUMNS.filter((column) => columns.includes(column))
+}
+
 // ---- Output ---------------------------------------------------------------------------------
 
 /** One row of the progress workbook, owned by one Fitur. */
@@ -463,17 +519,84 @@ export function devPhaseGroups(
     .map(([label, list]) => ({ label, features: list }))
 }
 
-/** A Fitur shown in Progres Pengembangan on the public home page: its name, Phase, stage, target. */
-export interface PublicDevFeatureDto {
-  name: string
-  phase_label: string | null
+/** What each public column holds; a column that is off is not sent at all (ADR 0035). */
+export interface PublicDevValues {
+  code: string
+  phase: string | null
+  release: string | null
+  owner: string | null
+  priority: DevPriority | null
   stage: DevStage
-  target_text: string | null
+  status: DevStatus
+  progress: number | null
+  target: string | null
+  dev: number | null
+  qa: number | null
+  uat: number | null
+  updated: string | null
 }
+
+/** A Fitur on the public home page: its name and the columns an admin switched on. */
+export type PublicDevFeatureDto = { name: string } & Partial<PublicDevValues>
 
 /** One project's Progres Pengembangan for the public: only the Fitur an admin switched on. */
 export interface PublicDevProjectDto {
   project: { code: string; name: string }
-  counts: Record<DevStage, number>
+  /** The columns shown, in the workbook's order. */
+  columns: DevPublicColumn[]
+  /** Fitur per stage; null while the stage itself is not shown. */
+  counts: Record<DevStage, number> | null
+  /** In the order of their IDs, as in the workbook. */
   features: PublicDevFeatureDto[]
+}
+
+/**
+ * The public progress table of one project, or null when it has nothing to show. Everything the
+ * public may read is picked here, column by column, for the server and the demo alike: each Fitur
+ * that is switched on, by its newest row (ADR 0030, ADR 0035).
+ */
+export function publicDevProject(
+  project: { code: string; name: string },
+  chosen: readonly DevPublicColumn[],
+  features: readonly DevFeatureDto[],
+): PublicDevProjectDto | null {
+  const shown = features
+    .filter((feature) => feature.dev_public)
+    .flatMap((feature) => {
+      const row = latestDevRow(feature)
+      return row ? [{ feature, row }] : []
+    })
+    .sort((a, b) =>
+      a.row.code.localeCompare(b.row.code, 'id', { numeric: true, sensitivity: 'base' }),
+    )
+  if (shown.length === 0) return null
+  const columns = devPublicColumns(chosen)
+  const counts = Object.fromEntries(DEV_STAGES.map((s) => [s, 0])) as Record<DevStage, number>
+  for (const { row } of shown) counts[row.stage] += 1
+  return {
+    project: { code: project.code, name: project.name },
+    columns,
+    counts: columns.includes('stage') ? counts : null,
+    features: shown.map(({ feature, row }) => {
+      const values: PublicDevValues = {
+        code: row.code,
+        phase: row.phase_label?.trim() || null,
+        release: row.release_label,
+        owner: row.product_owner,
+        priority: row.priority,
+        stage: row.stage,
+        status: row.status,
+        progress: row.progress_pct,
+        target: row.target_text,
+        dev: row.dev_pct,
+        qa: devPercent(row, feature.tests, 'qa').value,
+        uat: devPercent(row, feature.tests, 'uat').value,
+        updated: row.last_update_on,
+      }
+      return {
+        name: feature.module.name,
+        ...Object.fromEntries(columns.map((column) => [column, values[column]])),
+      }
+    }),
+  }
 }

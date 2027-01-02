@@ -1,4 +1,10 @@
-import { devPercent, type DevFeatureDto, type PublicDevProjectDto } from '@testboard/shared'
+import {
+  DEV_PUBLIC_COLUMNS,
+  DEV_PUBLIC_DEFAULT,
+  devPercent,
+  type DevFeatureDto,
+  type PublicDevProjectDto,
+} from '@testboard/shared'
 import mysql from 'mysql2/promise'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -336,18 +342,92 @@ describe('a Fitur in Pengembangan', () => {
     expect(same.json).toEqual({ changed: 0 })
     expect((await one(loker)).dev_public).toBe(true)
 
+    // Until an admin chooses: every column but Product Owner, Prioritas and Update Terakhir.
     const shown = await shownOf()
     expect(shown).toEqual({
       project: { code: project.code, name: `Project ${project.code}` },
+      columns: DEV_PUBLIC_DEFAULT,
       counts: { BACKLOG: 1, DEVELOPMENT: 0, PRODUCTION: 1 },
       features: [
-        { name: 'Lowongan Kerja', phase_label: 'Fase 1', stage: 'PRODUCTION', target_text: null },
-        { name: 'Gig Workers', phase_label: 'Fase 2', stage: 'BACKLOG', target_text: null },
+        {
+          name: 'Lowongan Kerja',
+          code: 'KH-DEV-001',
+          phase: 'Fase 1',
+          release: null,
+          stage: 'PRODUCTION',
+          status: 'BUG_FIXING',
+          progress: 80,
+          target: null,
+          dev: 100,
+          qa: 50,
+          uat: 25,
+        },
+        {
+          name: 'Gig Workers',
+          code: 'KH-DEV-002',
+          phase: 'Fase 2',
+          release: null,
+          stage: 'BACKLOG',
+          status: 'TODO',
+          progress: null,
+          target: null,
+          dev: null,
+          qa: null,
+          uat: null,
+        },
       ],
     })
 
     await lead.patch(`${P()}/development/public`, { module_ids: [loker, gig], dev_public: false })
     expect(await shownOf()).toBeUndefined()
+  })
+
+  it('has an on/off switch for every public column; one that is off never leaves the server', async () => {
+    const url = `${P()}/development/public-columns`
+    expect((await tester.get(url)).status).toBe(403)
+    expect((await tester.put(url, { columns: ['code'] })).status).toBe(403)
+    expect((await new Client(h).get(url)).status).toBe(401)
+    expect((await lead.get(url)).json).toEqual({ columns: DEV_PUBLIC_DEFAULT })
+    // The team's notes are not a column, so nobody can switch them on.
+    expect((await lead.put(url, { columns: ['code', 'follow_up'] })).status).toBe(422)
+    expect((await lead.put(url, {})).status).toBe(422)
+
+    await lead.patch(`${P()}/development/public`, { module_ids: [loker], dev_public: true })
+    const shownOf = async () => {
+      const res = await new Client(h).get('/public/development')
+      return (res.json as PublicDevProjectDto[]).find((p) => p.project.code === project.code)
+    }
+    const some = await lead.put(url, { columns: ['progress', 'phase', 'phase'] })
+    expect(some.status).toBe(200)
+    expect(some.json).toEqual({ columns: ['phase', 'progress'] })
+    expect(await shownOf()).toEqual({
+      project: { code: project.code, name: `Project ${project.code}` },
+      columns: ['phase', 'progress'],
+      counts: null,
+      features: [{ name: 'Lowongan Kerja', phase: 'Fase 1', progress: 80 }],
+    })
+
+    const all = await lead.put(url, { columns: DEV_PUBLIC_COLUMNS })
+    expect(all.json).toEqual({ columns: DEV_PUBLIC_COLUMNS })
+    const everything = await shownOf()
+    expect(everything?.features[0]).toMatchObject({ priority: 'CRITICAL', updated: todayWib() })
+    expect(JSON.stringify(everything)).not.toContain('Perbaikan sebelum rilis')
+
+    // Saving the same choice again is not a change, so the history stays short.
+    expect((await lead.put(url, { columns: DEV_PUBLIC_COLUMNS })).status).toBe(200)
+    expect((await lead.put(url, { columns: [] })).json).toEqual({ columns: [] })
+    expect((await shownOf())?.features).toEqual([{ name: 'Lowongan Kerja' }])
+    const log = await lead.get(`${P()}/audit-logs?entity_type=project&page_size=100`)
+    const changes = (log.json.data as { changes: { field: string; new: unknown }[] }[]).flatMap(
+      (entry) => entry.changes.filter((change) => change.field === 'dev_public_columns'),
+    )
+    expect(changes.map((change) => change.new)).toEqual([
+      [],
+      [...DEV_PUBLIC_COLUMNS],
+      ['phase', 'progress'],
+    ])
+
+    await lead.patch(`${P()}/development/public`, { module_ids: [loker], dev_public: false })
   })
 
   it('leaves a Fase without losing its rows, and is deleted only when nothing holds it', async () => {

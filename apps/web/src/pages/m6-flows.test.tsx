@@ -45,7 +45,9 @@ describe('import wizard (TB-IMP-001)', () => {
     expect(await within(preview).findByText('Ada Fitur yang Belum Tercatat')).toBeVisible()
     const held = within(preview).getByRole('list', { name: 'Fitur yang Belum Tercatat' })
     expect(within(held).getByText('WIZ')).toBeInTheDocument()
-    expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('0')
+    // A tile reads as its label followed by its number.
+    const tile = (label: string) => within(preview).getByText(label).closest('div')
+    expect(tile('Akan Dibuat')).toHaveTextContent(/^Akan Dibuat0$/)
     expect(await screen.findByText(/Hasil yang Diharapkan: wajib diisi/)).toBeInTheDocument()
     await user.click(within(preview).getByRole('button', { name: 'Catat di Pengembangan' }))
     const record = await screen.findByRole('dialog', { name: 'Catat Fitur di Pengembangan' })
@@ -60,11 +62,9 @@ describe('import wizard (TB-IMP-001)', () => {
     expect(db.modules.find((m) => m.module_code === 'WIZ')).toMatchObject({
       name: 'Formulir Pendaftaran',
     })
-    await waitFor(() =>
-      expect(within(preview).getByText('Akan Dibuat').nextSibling).toHaveTextContent('1'),
-    )
+    await waitFor(() => expect(tile('Akan Dibuat')).toHaveTextContent(/^Akan Dibuat1$/))
     expect(within(preview).queryByText('Ada Fitur yang Belum Tercatat')).toBeNull()
-    expect(within(preview).getByText('Tidak valid').nextSibling).toHaveTextContent('1')
+    expect(tile('Tidak Valid')).toHaveTextContent(/^Tidak Valid1$/)
 
     await user.click(within(preview).getByRole('button', { name: 'Terapkan Impor' }))
     const dialog = await screen.findByRole('alertdialog')

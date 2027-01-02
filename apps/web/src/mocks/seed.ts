@@ -12,6 +12,7 @@ import type {
   DefectSourceKind,
   DefectStatus,
   DevPriority,
+  DevPublicColumn,
   DevStage,
   DevStatus,
   ExecutionKind,
@@ -28,6 +29,7 @@ import type {
   TestType,
   WorkshopFeatureState,
 } from '@testboard/shared'
+import { addDemoPhotos } from './demo-photos.js'
 
 export interface MockUser {
   id: string
@@ -44,6 +46,8 @@ export interface MockProject {
   description: string
   bugPrefix: string
   members: { userId: string; role: MemberRole }[]
+  /** "Atur Kolom" of the public progress table (ADR 0035); left out = the usual columns. */
+  publicColumns?: DevPublicColumn[]
   /** Admin console (demo): archived = read-only, plus who created it and when. */
   archived?: boolean
   createdAt?: string
@@ -1489,6 +1493,7 @@ export function createMockDb(seed = 20261120): MockDb {
 
   addStructure(db, id)
   addDevelopment(db, id)
+  addDemoPhotos(db, id)
   return db
 }
 
@@ -1715,6 +1720,8 @@ const DEV_PUBLIC = new Set([
   'ADM',
   'DEMO-DEV-006',
   'DEMO-DEV-007',
+  'DEMO-DEV-010',
+  'DEMO-DEV-012',
 ])
 
 function addDevelopment(db: MockDb, id: () => string) {

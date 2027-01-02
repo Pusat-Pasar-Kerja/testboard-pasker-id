@@ -44,6 +44,8 @@ export interface PhaseFeatureDto {
   scenarios: number
   /** Of those, the ones ready to be tested. */
   ready: number
+  /** Photos attached to the results of those scenarios (ADR 0034). */
+  photos: number
   /** Problems filed under this feature in the whole project (shown when it has no scenarios). */
   problems: number
 }
@@ -59,6 +61,8 @@ export interface PhaseDto {
   scenarios: number
   /** Scenarios of this Fase that have no feature yet. */
   unsorted: number
+  /** Photos attached to the results of all its scenarios, with a feature or not (ADR 0034). */
+  photos: number
   uats: number
   features: PhaseFeatureDto[]
 }

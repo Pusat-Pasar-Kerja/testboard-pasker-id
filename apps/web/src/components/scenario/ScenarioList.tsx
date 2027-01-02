@@ -3,7 +3,7 @@ import {
   TEST_CASE_STATUSES,
   TEST_TYPES,
   type BulkResult,
-  type TestCaseListItem,
+  type TestCaseListRow,
 } from '@testboard/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
@@ -19,6 +19,7 @@ import type { TestCaseQuery } from '../../services/data-source'
 import { useDataSource } from '../../services/use-data-source'
 import { BulkTools } from '../bulk/BulkTools'
 import { CaseBulkActions } from '../bulk/CaseBulkActions'
+import { EvidenceCell, EvidenceMark } from '../evidence/EvidenceThumbs'
 import { CaseStatusBadge, ExecutionStatusBadge } from '../status/StatusBadges'
 import { BulkReport } from '../ui/BulkBar'
 import { ChipFilter } from '../ui/ChipFilter'
@@ -78,7 +79,7 @@ export function ScenarioList({
   const canEdit = can('case.write')
   const canDelete = can('case.archive')
   const canBulk = canEdit || canDelete
-  const selected = useRowSelection<TestCaseListItem>(
+  const selected = useRowSelection<TestCaseListRow>(
     cases.data?.data ?? [],
     (row) => row.id,
     {
@@ -218,7 +219,7 @@ export function ScenarioList({
         )}
         {cases.isSuccess && cases.data.total > 0 && (
           <div className={cases.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-            <ResponsiveTable<TestCaseListItem>
+            <ResponsiveTable<TestCaseListRow>
               selection={canBulk ? selected.selection : undefined}
               caption={t('pages.cases.title')}
               rows={cases.data.data}
@@ -238,6 +239,7 @@ export function ScenarioList({
                       .filter(Boolean)
                       .join(DOT)}
                   </span>
+                  <EvidenceMark code={code} files={row.evidence} />
                 </>
               )}
               columns={[
@@ -257,16 +259,26 @@ export function ScenarioList({
                   ),
                   className: 'whitespace-nowrap',
                 },
+                {
+                  // The photos testers sent with those results (ADR 0034).
+                  key: 'photos',
+                  header: t('fields.photos'),
+                  render: (row) => (
+                    <EvidenceCell code={code} files={row.evidence} name={row.case_code} />
+                  ),
+                  className: 'whitespace-nowrap',
+                },
                 ...(fixedCycle
                   ? []
                   : [
                       {
                         key: 'phase',
                         header: t('fields.phase'),
-                        render: (row: TestCaseListItem) =>
+                        render: (row: TestCaseListRow) =>
                           row.cycle?.title ?? (
                             <span className="text-ink-muted">{t('phases.unassigned')}</span>
                           ),
+                        className: 'min-w-24',
                         hideBelow: 'lg' as const,
                       },
                     ]),
@@ -276,7 +288,8 @@ export function ScenarioList({
                       {
                         key: 'module',
                         header: t('fields.feature'),
-                        render: (row: TestCaseListItem) => row.module?.name ?? t('fields.none'),
+                        render: (row: TestCaseListRow) => row.module?.name ?? t('fields.none'),
+                        className: 'min-w-36',
                       },
                     ]),
                 {
@@ -300,7 +313,8 @@ export function ScenarioList({
                     </span>
                   ),
                   className: 'whitespace-nowrap',
-                  hideBelow: 'xl',
+                  // With a Fase and a Fitur column too, the names need the room first.
+                  hideBelow: fixedCycle && fixedModule ? 'xl' : '2xl',
                 },
               ]}
             />

@@ -17,16 +17,19 @@ export function Badge({
   tone,
   icon: Icon,
   label,
+  onColour = false,
   className = '',
 }: {
   tone: Tone
   icon?: LucideIcon
   label: string
+  /** On a coloured row: white inside, so the pill does not melt into the row. */
+  onColour?: boolean
   className?: string
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset ${TONE_CLASS[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset ${TONE_CLASS[tone]} ${onColour ? 'bg-surface!' : ''} ${className}`}
     >
       {Icon && <Icon aria-hidden="true" className="size-3.5 shrink-0" />}
       {label}

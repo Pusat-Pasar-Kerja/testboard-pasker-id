@@ -127,19 +127,30 @@ const DEV_PRIORITY: Record<DevPriority, Style> = {
   LOW: { tone: 'muted', icon: ChevronDown },
 }
 
-export function DevStageBadge({ stage }: { stage: DevStage }) {
+/** In the coloured rows of the public progress table: white inside and without an icon. */
+const look = (style: Style, onColour = false) => (onColour ? { tone: style.tone, onColour } : style)
+
+export function DevStageBadge({ stage, onColour }: { stage: DevStage; onColour?: boolean }) {
   const { t } = useTranslation()
-  return <Badge {...DEV_STAGE[stage]} label={t(`codes.devStage.${stage}`)} />
+  return <Badge {...look(DEV_STAGE[stage], onColour)} label={t(`codes.devStage.${stage}`)} />
 }
 
-export function DevStatusBadge({ status }: { status: DevStatus }) {
+export function DevStatusBadge({ status, onColour }: { status: DevStatus; onColour?: boolean }) {
   const { t } = useTranslation()
-  return <Badge {...DEV_STATUS[status]} label={t(`codes.devStatus.${status}`)} />
+  return <Badge {...look(DEV_STATUS[status], onColour)} label={t(`codes.devStatus.${status}`)} />
 }
 
-export function DevPriorityBadge({ priority }: { priority: DevPriority }) {
+export function DevPriorityBadge({
+  priority,
+  onColour,
+}: {
+  priority: DevPriority
+  onColour?: boolean
+}) {
   const { t } = useTranslation()
-  return <Badge {...DEV_PRIORITY[priority]} label={t(`codes.devPriority.${priority}`)} />
+  return (
+    <Badge {...look(DEV_PRIORITY[priority], onColour)} label={t(`codes.devPriority.${priority}`)} />
+  )
 }
 
 export function CycleStatusBadge({ status }: { status: CycleStatus }) {

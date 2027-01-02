@@ -10,6 +10,8 @@ import { useCallback, useSyncExternalStore } from 'react'
  * high-contrast page never flashes white; keep the two in sync (a11y.test.ts checks it).
  */
 export const TEXT_SIZES = [0.9, 1, 1.125, 1.25, 1.4] as const
+/** From here on the text counts as large: the top bar on a phone then shows less (`large-text:`). */
+export const LARGE_TEXT = 1.25
 export const THEMES = ['light', 'dark', 'contrast', 'system'] as const
 export type Theme = (typeof THEMES)[number]
 /** Colours as designed, in grey, softer (less saturated) or stronger (more saturated). */
@@ -109,6 +111,7 @@ export function applyA11y(settings: A11ySettings): void {
     if (on) root.dataset[name] = 'on'
     else delete root.dataset[name]
   }
+  flag('largeText', scale >= LARGE_TEXT)
   flag('spacing', settings.spacing)
   flag('readable', settings.readable)
   flag('underline', settings.underline)

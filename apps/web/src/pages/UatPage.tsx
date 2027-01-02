@@ -20,6 +20,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { UatEvidence } from '../components/evidence/EvidenceStrip'
 import { RunStatusBadge } from '../components/status/StatusBadges'
 import { ParticipantsTab } from '../components/uat/ParticipantsTab'
 import { DeleteUatButton } from '../components/uat/DeleteUatButton'
@@ -195,6 +196,9 @@ function EditUatDialog({
 }
 
 /** What still has to be done before the UAT can start, in plain steps. */
+const isFinished = (uat: UatDetailDto) =>
+  uat.status_code === 'COMPLETED' || uat.status_code === 'LOCKED'
+
 function SetupChecklist({ uat, onTab }: { uat: UatDetailDto; onTab: (tab: string) => void }) {
   const { t } = useTranslation()
   const steps = [
@@ -204,7 +208,8 @@ function SetupChecklist({ uat, onTab }: { uat: UatDetailDto; onTab: (tab: string
     { key: 'start', done: uat.status_code !== 'PLANNED', tab: null },
     { key: 'public', done: uat.is_public, tab: 'publik' },
   ] as const
-  if (steps.every((s) => s.done)) return null
+  // A finished UAT needs no setting up; its results and photos come first then.
+  if (isFinished(uat) || steps.every((s) => s.done)) return null
   return (
     <Section title={t('uat.setup.title')}>
       <p className="mb-3 text-sm text-ink-muted">{t('uat.setup.intro')}</p>
@@ -420,7 +425,12 @@ export function UatPage() {
               </Link>
             )}
           </div>
-          <BoardTab board={boardData} onOpenInbox={() => setTab('masuk')} />
+          <BoardTab
+            board={boardData}
+            onOpenInbox={() => setTab('masuk')}
+            photos={<UatEvidence code={code} uatId={data.id} />}
+            finished={isFinished(data)}
+          />
         </div>
       ),
     },

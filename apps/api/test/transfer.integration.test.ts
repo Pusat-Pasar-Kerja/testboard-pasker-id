@@ -246,7 +246,7 @@ describe('results with their photos', () => {
       run_kind: 'ROUTINE',
       tested_at: '2026-11-20T02:30:00.000Z',
       reporter: { name: 'Pak Joko', email: 'joko@contoh.invalid' },
-      files: 1,
+      files: [{ original_filename: 'bukti.png', evidence_type: 'SCREENSHOT' }],
     })
 
     // The same file again: nothing new.

@@ -241,6 +241,7 @@ function DevicesSection() {
         <Button
           variant="secondary"
           icon={LogOut}
+          className="max-w-full max-sm:whitespace-normal"
           disabled={others === 0}
           onClick={() => setConfirm(true)}
         >

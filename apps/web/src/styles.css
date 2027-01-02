@@ -3,6 +3,10 @@
 /* A very low screen (a phone on its side, a page zoomed in far): a pop-up scrolls as a whole. */
 @custom-variant short (@media (max-height: 28rem));
 
+/* Large text chosen in Aksesibilitas (lib/a11y.ts). A screen width cannot tell: 1rem in a media
+   query is always 16 px. */
+@custom-variant large-text (&:is(html[data-large-text] *));
+
 /*
  * Design tokens. Brand follows the Kemnaker hub logo family grammar (one blue per product,
  * Inter, #1A1A1A wordmark) but in a SOFT, calm shade for all-day comfort: #4361D6

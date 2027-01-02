@@ -429,7 +429,8 @@
     "priorityHint": "How soon it must be fixed. It can differ from the impact.",
     "phase": "Phase",
     "feature": "Feature",
-    "latestResult": "Latest Result"
+    "latestResult": "Latest Result",
+    "photos": "Photos"
   },
   "pages": {
     "login": {
@@ -508,15 +509,20 @@
       "cloned": "Duplicate {{code}} created as Draft.",
       "archivedNotice": "This test scenario is archived. Restore it before editing.",
       "files": "Reference Documents",
+      "filesHint": "Files that support the scenario, such as a design or a rule. Photos from testers are in the Results tab.",
       "tabResults": "Results",
       "record": "Record Result",
       "recordHint": "Record a test result right here, no UAT needed. Results from UATs show in this list too.",
       "noResults": "Nobody has recorded a result for this scenario yet.",
       "latest": "Latest Result",
+      "allResults_one": "View All Results ({{count}})",
+      "allResults_other": "View All Results ({{count}})",
+      "latestNoPhoto": "This result was recorded without a photo or file.",
+      "openResult": "Open This Result",
+      "earlierEvidence_one": "{{count}} more piece of evidence in earlier results",
+      "earlierEvidence_other": "{{count}} more pieces of evidence in earlier results",
       "withoutUat": "Without a UAT",
       "attempt": "Attempt {{n}}",
-      "evidence_one": "{{count}} piece of evidence",
-      "evidence_other": "{{count}} pieces of evidence",
       "resultsCapped": "Showing the 100 newest results."
     },
     "runs": {
@@ -862,7 +868,6 @@
       "empty": "No evidence files in this project yet.",
       "emptyFiltered": "No files match the filters.",
       "searchPlaceholder": "Search file name…",
-      "unlinkedOnly": "Not Used Yet",
       "usedIn": "Used In",
       "notUsed": "Not Used Anywhere Yet",
       "deleteTitle": "Delete {{name}}?",
@@ -871,7 +876,14 @@
       "upload": "Upload Files",
       "uploadHint": "Files uploaded here are kept as project evidence and can be opened by every project member.",
       "uploader": "Uploaded by {{name}}",
-      "uploaderNone": "Uploaded Without Signing In"
+      "uploaderNone": "Uploaded Without Signing In",
+      "uses": {
+        "result": "Test Results",
+        "problem": "Problems",
+        "scenario": "Scenario Reference Documents",
+        "unlinked": "Not Used Yet"
+      },
+      "noFeature": "No Feature"
     },
     "imports": {
       "title": "Import from Excel",
@@ -1352,7 +1364,19 @@
     "addMore": "Add Evidence",
     "stepBadge": "Step {{n}}",
     "required": "Attach at least one photo or file as evidence.",
-    "requiredHint": "Required, at least one screenshot or file as evidence."
+    "requiredHint": "Required, at least one screenshot or file as evidence.",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "fileCount_one": "{{count}} document",
+    "fileCount_other": "{{count}} documents",
+    "noPhoto": "No photo yet.",
+    "openPhotos_one": "View {{count}} Photo of {{name}}",
+    "openPhotos_other": "View {{count}} Photos of {{name}}",
+    "stripTitle": "Evidence Photos",
+    "seeAll": "View All Photos",
+    "seeAllCount_one": "View All Photos ({{count}})",
+    "seeAllCount_other": "View All Photos ({{count}})",
+    "openScenario": "Open {{code}}"
   },
   "importField": {
     "case_code": "Test Scenario Code",
@@ -2033,17 +2057,34 @@
     "development": {
       "title": "Development Progress",
       "subtitle": "Features that are released, being built or waiting their turn, with their target completion.",
-      "featureCount_one": "{{count}} feature",
-      "featureCount_other": "{{count}} features",
       "ofTotal_one": "of {{total}} feature",
       "ofTotal_other": "of {{total}} features",
       "noPhase": "No Phase",
       "noTarget": "Not Set Yet",
-      "tableCaption": "Development progress of {{phase}}",
+      "tableCaption": "Development progress of {{project}}",
+      "legend": "What the Row Colours Mean",
+      "search": "Search features...",
+      "found_one": "Showing {{shown}} of {{total}} features",
+      "found_other": "Showing {{shown}} of {{total}} features",
+      "nothing": "No feature matches. Try another word or clear the filters.",
+      "showAll_one": "Show All {{count}} Features",
+      "showAll_other": "Show All {{count}} Features",
+      "scrollHint": "Scroll the table sideways to see the other columns.",
       "col": {
         "feature": "Feature",
         "stage": "Stage",
-        "target": "Target Completion"
+        "status": "Status",
+        "progress": "% Progress",
+        "target": "Target Completion",
+        "dev": "Dev %",
+        "qa": "QA %",
+        "uat": "UAT %",
+        "updated": "Last Updated",
+        "code": "ID",
+        "phase": "Phase",
+        "release": "Sprint/Release",
+        "owner": "Product Owner",
+        "priority": "Priority"
       }
     }
   },
@@ -2310,7 +2351,6 @@
       "inboxCta_one": "{{count}} new problem from tables is waiting for review",
       "inboxCta_other": "{{count}} new problems from tables are waiting for review",
       "tables": "Progress per Table",
-      "noTables": "No tables yet. Create them in the Tables tab.",
       "lastActivity": "Last Active {{date}}",
       "noActivity": "No Answers Yet",
       "tableBugs_one": "{{count}} problem reported",
@@ -2911,6 +2951,30 @@
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size, theme, colour filter, reading guide and big cursor, and can read the page aloud."
       ],
+      "photosTitle": "Viewing the Evidence Photos",
+      "photosIntro": "Photos attached by testers show on every page that holds their results. Open them from the place closest to what you are looking for.",
+      "photosSteps": [
+        {
+          "title": "On a Phase Page",
+          "body": "Evidence Photos shows the scenarios tested last. Click a photo to enlarge it, or its code to open the scenario. Every feature folder also says how many photos it has. Press View All Photos to open them all."
+        },
+        {
+          "title": "On a Scenario",
+          "body": "Latest Result shows the photos of the newest result. The Results tab lists every result, each with its own photos."
+        },
+        {
+          "title": "In the Scenario List and Bug Reporting",
+          "body": "The Photos column shows which scenarios or problems have photos. Click a photo to look at it without leaving the list."
+        },
+        {
+          "title": "On a UAT Page",
+          "body": "The Overview tab of a UAT shows the photos collected in that UAT only."
+        },
+        {
+          "title": "In Photos & Evidence",
+          "body": "Left panel → Manage Project → Photos & Evidence holds every photo and document of the project. Filter by phase, feature or UAT. Choose \"Test Results\" under \"Used In\" to see only the photos of results."
+        }
+      ],
       "bulkTitle": "Many at Once",
       "bulkIntro": "Every list has checkboxes. Tick several rows or cards, then change or delete them all in one step. The rules are the same as changing or deleting one at a time.",
       "bulkSteps": [
@@ -2970,7 +3034,7 @@
         },
         {
           "title": "Development: Switch On Show on the Public Page",
-          "body": "On the Development page, switch on Public for the features that may be seen, or press Show All. Only the name, phase, stage and target completion are shown. This switch works right away."
+          "body": "On All Features, switch on Public for the features that may be seen, or press Show All. The table's columns are chosen with Choose Columns. Both work right away."
         },
         {
           "title": "Look at the Preview",
@@ -3077,6 +3141,11 @@
           "meaning": "The three answers when trying a scenario. Not as Expected goes into Bug Reporting by itself."
         },
         {
+          "term": "Evidence Photo",
+          "original": "Evidence",
+          "meaning": "A screenshot or file a tester attached to a result or a problem. Only project members can open it, except photos of problems an Admin shows on the public page."
+        },
+        {
           "term": "Copy / Move to Phase",
           "original": "Copy / Move",
           "meaning": "Like in Google Drive: copy scenarios to another phase, or move them."
@@ -3156,6 +3225,8 @@
       "jalankan": "The scenario page: follow the steps on the left, then record the result on the right.",
       "beranda-proyek": "Project Home: the Start Here card and the key numbers of the whole project.",
       "fase": "A phase page: every feature is a folder of scenarios. Tick or drag folders to copy or move them.",
+      "foto-fase": "A phase page, Evidence Photos: one tile for every tested scenario, with its result.",
+      "foto-semua": "Photos & Evidence: every photo of the project, filtered by phase, feature, UAT or where it is used.",
       "uat": "A UAT page: progress, participants, groups, incoming problems and the public view, each in its own tab.",
       "unduh-impor": "The Download / Import button: save to Excel, change it, then import it again. There is always a preview before saving.",
       "masalah": "Bug Reporting: every problem with its impact and repair status.",
@@ -3167,7 +3238,8 @@
       "publik": "The public UAT page: what the public sees, only the data the Admin turned on.",
       "pengguna": "The Users page: create accounts and choose their roles.",
       "pengembangan-fase": "Add Features: tick features already recorded in Development.",
-      "pengembangan-publik": "The public page: Development Progress only shows the feature name, phase, stage and target completion.",
+      "pengembangan-publik": "The public front page: Development Progress in one table like the team's sheet. The row colours follow the stage.",
+      "pengembangan-kolom": "Choose Columns: every column has its own switch. Switch on what the public may see, then Save.",
       "massal-pilih": "Several UATs ticked: the bar above the list gives the count, with Edit Selected and Delete Selected.",
       "massal-hapus": "Delete Selected checks first and names what will happen before anything is deleted.",
       "massal-tambah": "The Many at Once tab: rows from Excel are checked one by one before they are added."
@@ -3205,7 +3277,11 @@
         },
         {
           "title": "Show It on the Public Page",
-          "body": "Switch on Show on the Public Page for the features the public may see, or press Show All on the Development page. The public page only shows the feature name, phase, stage and target completion; percentages, product owners, priorities and follow-ups are never shown."
+          "body": "On All Features, switch on Public for the features the public may see, or press Show All. They appear on the public front page right away, in one table like the team's sheet: in the order of their IDs, with row colours that follow the stage."
+        },
+        {
+          "title": "Choose the Columns Shown",
+          "body": "Press Choose Columns on All Features. Every column has its own switch: turn on what the public may see, turn off the rest, then Save. Product Owner and Priority stay off until you turn them on. Follow-Up is never shown."
         },
         {
           "title": "Download to Excel",
@@ -3432,6 +3508,7 @@
         "what": "Every test scenario of the project in one list. Usually easier through the phase and feature folders in the left panel.",
         "steps": [
           "Filter by phase, feature or the status buttons (Ready, Draft, Archived).",
+          "The Latest Result and Photos columns show which scenarios have been tested. Click a photo to look at it without leaving the list.",
           "Tick scenarios to Copy to Phase, Move to Phase, or mark them Ready.",
           "For many scenarios at once, use Import from Excel."
         ]
@@ -3477,8 +3554,12 @@
       },
       "evidence": {
         "title": "Photos & Evidence",
-        "what": "All screenshots, documents and notes that prove the results in this project.",
-        "steps": ["Filter by type or keyword.", "Open a file to see where it is used."]
+        "what": "All screenshots, documents and notes that serve as evidence in this project, from results, problems and scenarios.",
+        "steps": [
+          "Filter by phase, feature, UAT or where a file is used. Type and file status are under More Filters.",
+          "Click a photo to enlarge it. The link beside \"Used In\" opens its result, problem or scenario.",
+          "Photos of results also show on their phase, scenario and UAT pages."
+        ]
       },
       "reports": {
         "title": "Reports",
@@ -3564,6 +3645,7 @@
           "Press New Phase to make a folder for a stage, e.g. UAT round 1.",
           "Open the phase, press Add Features to choose features from Development, then fill them with scenarios or import from Excel.",
           "For the next stage: tick feature folders and Copy/Move them to a phase, or drag folders onto a phase in the left panel.",
+          "Evidence Photos on a phase page shows photos of the scenarios tested last. Press View All Photos to open them all.",
           "Edit or delete a phase from its own page. Remove from Phase never deletes the feature: it stays recorded in Development. A deleted phase hands its contents to another phase first, and tested scenarios are archived with their results, so no evidence is lost.",
           "A feature that is in no phase yet, e.g. a new one from the Development workbook, is under Not in a Phase Yet."
         ]
@@ -3576,7 +3658,7 @@
           "Participants and Groups tabs: add people, put them in groups, print the cards. Participants who scan a card need no account.",
           "Features tab: assign every feature to groups and users; only those listed work on it.",
           "Public tab › Share the UAT: make a short link and a QR code for posters, then save its preview picture. Event documents tab: fill in the minutes, then print them with the attendance list.",
-          "Press Start UAT, then follow the Overview and review Incoming Problems.",
+          "Press Start UAT, then follow the Overview with its evidence photos and review Incoming Problems.",
           "Delete a UAT you do not use: its results stay as \"Without a UAT\" on their scenarios."
         ]
       },
@@ -3587,7 +3669,7 @@
           "An admin imports the workbook from Download / Import. Each row goes to the feature with the same name; importing again updates the rows with the same ID.",
           "Press Add Feature to record a new feature, then add it to a phase with Add Features on the phase page.",
           "Open a feature to see or add its progress. QA % and UAT % come from its scenarios' test results; until there are results, the team's numbers are used.",
-          "Switch on Show on the Public Page so the feature appears in Development Progress on the public page.",
+          "Switch on Show on the Public Page so the feature appears in the Development Progress table on the public front page. Its columns are chosen with Choose Columns.",
           "Delete Feature only works once the feature is in no phase and has no scenarios."
         ]
       }
@@ -3822,6 +3904,7 @@
       "follow_up": "Follow-Up",
       "last_update_on": "Last Update",
       "dev_public": "Shown on the Public Page",
+      "dev_public_columns": "Public Progress Table Columns",
       "removed_from": "Removed From",
       "added_to_cycle": "Added to Phase",
       "deleted_scenarios": "Scenarios Deleted",
@@ -3949,7 +4032,8 @@
     "unassignedHint": "Scenarios that are not saved in any phase yet.",
     "unassignedFeaturesHint": "Open a feature, tick its scenarios, then use \"Move to Phase\" or \"Copy to Phase\".",
     "featuresHeading": "Feature Folders",
-    "featuresHint": "Every feature is a folder with test scenarios and their screenshots.",
+    "featuresHint": "Every feature is a folder with test scenarios. The number of photos from testers is written below its name.",
+    "photosHint": "The scenarios of this phase tested last. Click a photo to enlarge it, or its code to open the scenario.",
     "noFeatures": "No feature folders here yet.",
     "addFeature": "Add Features",
     "addFeatureTitle": "Add Features to {{phase}}",
@@ -4195,7 +4279,8 @@
       "done_one": "{{name}} deleted. {{count}} result moved to Without a UAT.",
       "done_other": "{{name}} deleted. {{count}} results moved to Without a UAT.",
       "doneEmpty": "{{name}} deleted."
-    }
+    },
+    "photosHint": "The scenarios tested last in this UAT. Click a photo to enlarge it, or its code to open the result."
   },
   "bugReporting": {
     "title": "Bug Reporting",
@@ -4408,6 +4493,10 @@
       "ERROR": "With Problems"
     },
     "files": "Files: {{linked}} from TestBoard links, {{uploaded}} from the ZIP, {{missing}} not found.",
+    "filesStored_one": "{{count}} photo or file was stored.",
+    "filesStored_other": "{{count}} photos and files were stored.",
+    "filesMissing_one": "{{count}} file named in the workbook was not found, so it was not stored.",
+    "filesMissing_other": "{{count}} files named in the workbook were not found, so they were not stored.",
     "showUnchanged": "Show Unchanged Rows",
     "row": "Row {{row}}",
     "firstRows": "Showing the first {{count}} rows; the numbers above cover all of them.",
@@ -4483,7 +4572,13 @@
       "NAME_DIFFERS": "Goes to feature {{value}}; the feature name in the app is not changed.",
       "FEATURE_NOT_RECORDED": "Feature \"{{value}}\" is not recorded in Development; this row is held.",
       "FEATURE_CODE_CLASH": "A feature with this name already uses code {{value}} in an earlier row."
-    }
+    },
+    "filesWhere": {
+      "results": "The photos show on the pages of the phase, the feature and the scenario.",
+      "bugs": "The photos show in the Bug Reporting list and on the problem's page.",
+      "other": "The files show on the scenario's page, in the Reference Documents tab."
+    },
+    "filesOpen": "Open Photos & Evidence"
   },
   "personalData": {
     "nav": "Personal Data",
@@ -4804,7 +4899,7 @@
       "code": "ID",
       "codeHint": "The key for importing again, e.g. KH-DEV-023. Letters, numbers, dots and dashes.",
       "phase": "Development Phase",
-      "phaseHint": "E.g. Fase 1, as in the workbook's Phase column. Filters All Features and groups the public page; it does not decide the phase where the feature is tested.",
+      "phaseHint": "E.g. Fase 1, as in the workbook's Phase column. Filters All Features and the table on the public page; it does not decide the phase where the feature is tested.",
       "release": "Sprint/Release",
       "owner": "Product Owner",
       "priority": "Priority",
@@ -4875,7 +4970,8 @@
       "on": "Shown Publicly",
       "shownCount_one": "{{count}} of {{total}} features is shown on the public page",
       "shownCount_other": "{{count}} of {{total}} features are shown on the public page",
-      "hint": "Only the name, phase, stage and target completion are shown. Percentages, product owners, priorities and follow-ups never are.",
+      "hint": "Columns shown: {{columns}}. Follow-Up is never shown.",
+      "namesHint": "Feature names are shown exactly as written. Check them first for team notes in brackets, e.g. (hold).",
       "view": "View on the Public Page",
       "showAll": "Show All",
       "hideAll": "Hide All",
@@ -4883,7 +4979,32 @@
       "showAllTitle_other": "Show {{count}} Features on the Public Page?",
       "allOn_one": "{{count}} feature is now shown on the public page.",
       "allOn_other": "{{count}} features are now shown on the public page.",
-      "allOff": "Every feature is hidden from the public page."
+      "allOff": "Every feature is hidden from the public page.",
+      "columns": {
+        "button": "Choose Columns",
+        "title": "Choose the Public Table's Columns",
+        "intro": "Switch on the columns the public may see in the Development Progress table. This applies to every feature that is shown.",
+        "always": "Always shown.",
+        "internal": "Internal",
+        "never": "Follow-Up is the team's own note and is never shown on the public page.",
+        "reset": "Back to the Usual Columns",
+        "saved": "The public table's columns are saved.",
+        "hint": {
+          "code": "The feature's number, e.g. KH-DEV-001.",
+          "phase": "The development phase, e.g. Fase 1.",
+          "release": "When it is planned to be released.",
+          "owner": "The public also sees who is responsible.",
+          "priority": "How important it is to the team.",
+          "stage": "Also sets the row colours and the numbers above the table.",
+          "status": "The detail of the stage. A row on hold is pink.",
+          "progress": "The number filled in by the team.",
+          "target": "The date or month filled in by the team.",
+          "dev": "The number filled in by the team.",
+          "qa": "From results Without UAT, or the team's number.",
+          "uat": "From results in a UAT, or the team's number.",
+          "updated": "The day its progress was last filled in."
+        }
+      }
     },
     "featureForm": {
       "title": "Add Feature",

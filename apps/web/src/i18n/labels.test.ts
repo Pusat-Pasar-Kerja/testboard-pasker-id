@@ -49,6 +49,8 @@ describe('label capitals', () => {
     expect(isLabelText('share.intro', 'Tautan pendek dan QR')).toBe(false)
     expect(isLabelText('pages.projects.cases_other', '{{count}} skenario uji')).toBe(false)
     expect(isLabelText('form.required', 'Wajib diisi')).toBe(false)
+    expect(isLabelText('login.errors.invalid', 'Tidak valid')).toBe(false)
+    expect(isLabelText('pages.importJob.counts.invalid', 'Tidak valid')).toBe(true)
     expect(isLabelText('audit.value.from', 'dari impor')).toBe(false)
     expect(isQuestionTitle('removal.project.title', 'Hapus Proyek {{name}}?')).toBe(true)
     expect(isQuestionTitle('easy.failed.what', 'Apa yang terjadi?')).toBe(false)

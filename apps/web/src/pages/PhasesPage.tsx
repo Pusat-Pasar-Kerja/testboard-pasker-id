@@ -1,6 +1,6 @@
 import { CYCLE_STATUSES, type PhaseDto } from '@testboard/shared'
 import { useQueryClient } from '@tanstack/react-query'
-import { FileUp, Folder, FolderInput, ListChecks, Plus, FlaskConical } from 'lucide-react'
+import { FileUp, FlaskConical, Folder, FolderInput, Images, ListChecks, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -43,7 +43,7 @@ function PhaseFolderCard({
   const ready = phase.features.reduce((sum, f) => sum + f.ready, 0)
   return (
     <li
-      className={`relative flex flex-col gap-3 rounded-xl border p-5 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
+      className={`@container relative flex flex-col gap-3 rounded-xl border p-5 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${
         unassigned
           ? 'border-dashed border-line-strong bg-canvas'
           : select?.checked
@@ -51,8 +51,9 @@ function PhaseFolderCard({
             : 'border-line bg-surface'
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
+      {/* A narrow card, or large text: the status gets a line of its own, so the name has room. */}
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-3 @3xs:flex-nowrap">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           <span
             aria-hidden="true"
             className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl ${
@@ -77,15 +78,15 @@ function PhaseFolderCard({
             {unassigned && <p className="text-sm text-ink-muted">{t('phases.unassignedHint')}</p>}
           </div>
         </div>
-        {(phase.status_code || select) && (
-          <div className="flex shrink-0 items-start gap-2">
-            {phase.status_code && <CycleStatusBadge status={phase.status_code} />}
-            {/* Above the link that covers the card, so it can be ticked without opening it. */}
-            {select && (
-              <div className="relative z-10 -mt-2 -mr-2">
-                <SelectBox {...select} />
-              </div>
-            )}
+        {phase.status_code && (
+          <div className="order-last flex shrink-0 basis-full pl-14 @3xs:order-none @3xs:basis-auto @3xs:pl-0">
+            <CycleStatusBadge status={phase.status_code} />
+          </div>
+        )}
+        {/* Above the link that covers the card, so it can be ticked without opening it. */}
+        {select && (
+          <div className="relative z-10 -mt-2 -mr-2">
+            <SelectBox {...select} />
           </div>
         )}
       </div>
@@ -105,6 +106,12 @@ function PhaseFolderCard({
           <li className="inline-flex items-center gap-1.5">
             <FlaskConical aria-hidden="true" className="size-4" />
             {t('uat.count', { count: phase.uats })}
+          </li>
+        )}
+        {phase.photos > 0 && (
+          <li className="inline-flex items-center gap-1.5">
+            <Images aria-hidden="true" className="size-4" />
+            {t('evidence.photoCount', { count: phase.photos })}
           </li>
         )}
       </ul>

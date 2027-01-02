@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router'
 import { useCurrentUser } from '../hooks/queries'
 import { useDataSource } from '../services/use-data-source'
 import { closeDetails } from '../components/ui/exit'
+import { HEADER_TAP } from './header-styles'
 
 function initials(name: string): string {
   return name
@@ -59,14 +60,14 @@ export function UserMenu() {
               close()
             }
           }}
-          className="header-tip flex size-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-neutral-soft [&::-webkit-details-marker]:hidden"
+          className={`header-tip flex ${HEADER_TAP} cursor-pointer list-none items-center justify-center rounded-full hover:bg-neutral-soft [&::-webkit-details-marker]:hidden`}
           aria-label={t('shell.signedInAs', { name })}
           data-tip={name}
           data-tip-align="end"
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800"
+            className="inline-flex size-[36px] items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800 sm:size-9"
           >
             {initials(name)}
           </span>

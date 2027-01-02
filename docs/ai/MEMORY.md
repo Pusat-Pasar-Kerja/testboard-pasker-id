@@ -6,16 +6,18 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-02 (v1.14.0: nama wajib di meja, satu daftar masalah,
-satu rangka jendela; repo di folder `Aplikasi TestBoard Pasker ID/`)._
+_Terakhir diperbarui / Last updated: 2027-01-02 (v1.15.0: foto bukti di setiap halaman hasil uji, tabel
+progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pasker ID/`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.14.0 (kartu meja tanpa login dengan nama wajib, hasil yang bermasalah
-  langsung masuk Bug Reporting, formulir publik menanyakan Fitur, satu rangka jendela; ADR 0033),
-  dirilis 2027-01-02 di `develop` dan `main`, tanpa migrasi baru. Di bawahnya v1.13.0 (tambah, ubah,
+- **Versi / Version:** v1.15.0 (foto bukti tampil di Fase, Fitur, skenario, UAT, dan daftar; tabel
+  progres publik seperti sheet tim dengan sakelar per kolom; ADR 0034 dan 0035), dirilis 2027-01-02
+  di `develop` dan `main`, tanpa migrasi baru. Di bawahnya v1.14.0 (kartu meja tanpa login dengan nama
+  wajib, hasil yang bermasalah langsung masuk Bug Reporting, formulir publik menanyakan Fitur, satu
+  rangka jendela; ADR 0033), v1.13.0 (tambah, ubah,
   dan hapus sekaligus di setiap daftar; ADR 0032), v1.12.2 (Hapus Proyek berhasil untuk proyek yang
   punya kelompok skenario terhubung ke Fitur), v1.12.1 (baris Semua Fitur bisa diklik, Panduan pulih
   sendiri di browser yang masih menyimpan pengalihan lama, impor besar selesai di latar belakang,
@@ -23,11 +25,29 @@ satu rangka jendela; repo di folder `Aplikasi TestBoard Pasker ID/`)._
   Panduan yang dibuka langsung tidak lagi dialihkan Apache) dan v1.11.0 (Pengembangan memakai Fitur
   yang sama dengan Fase; ADR 0030). Migrasi terakhir `0023_development_features.sql` menambah
   `dev_items.module_id` dan `modules.dev_public` lalu memasangkan baris v1.10.0 dengan Fitur-nya.
-  Live v1.13.0 dengan migrasi `0023` (health 2027-01-01 18:56 UTC). Periksa lewat health. Deploy
+  Live v1.14.0 dengan migrasi `0023` (health 2027-01-02). Periksa lewat health. Deploy
   kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
   migrasinya lolos.
-  _v1.14.0 (names at the tables, one problem list, one dialog frame) brings no migration; v1.13.0
-  was live with migration 0023 when it was released (health on 2027-01-01, 18:56 UTC)._
+  _v1.15.0 (evidence photos on every page with results, a public progress table with a switch per
+  column) brings no migration; v1.14.0 was live with migration 0023 when it was released._
+- **Foto bukti / Evidence photos (ADR 0034, v1.15.0):** API `apps/api/src/files/dto.ts`:
+  `evidenceThumbs` memberi `evidence` untuk baris `GET /test-cases`, `GET /defects`, dan skenario di
+  `GET /runs/:id` (satu kueri per halaman); `photoCounts` memberi `photos` per Fase dan Fitur di
+  `GET /phases`; `evidencePlaceWhere` menyaring `GET /files` (`cycle`, `module`, `run`, `used`). Yang
+  tampil hanya berkas `READY` dan `CLEAN` yang belum dihapus. Web: `components/evidence/`
+  (`EvidenceStrip` untuk halaman Fase dan UAT, `EvidenceCell` dan `EvidenceMark` di daftar,
+  `evidencePath()` ke Foto & Bukti yang sudah tersaring), `LatestResult` di
+  `components/scenario/ScenarioResults.tsx`. Halaman baru yang memuat hasil uji atau masalah ikut
+  menampilkan fotonya. Foto demo digambar di `mocks/demo-photos.ts`.
+  _Lists carry their photos in one query per page, phases and folders carry totals, and the Evidence
+  Center filters by place; a new page with results shows their photos too._
+- **Ukuran teks / Text size (v1.15.0):** `lib/a11y.ts` mengubah ukuran huruf di `html` (100% sampai
+  140%) dan menandai `data-large-text` sejak 125% (`LARGE_TEXT`); `public/a11y-boot.js` memasangnya
+  sebelum halaman tampil, jadi kedua berkas harus sama (`a11y.test.ts`). Tata letak yang perlu tahu
+  hurufnya membesar memakai varian `large-text:` (`styles.css`) atau container query, bukan `sm:`.
+  Tombol bilah atas memakai `HEADER_TAP` (`layout/header-styles.ts`).
+  _Text size scales the root font and sets data-large-text from 125%; a11y.ts and a11y-boot.js must
+  agree. Layouts react through large-text: or container queries, never through sm:._
 - **Nama di meja dan hasil yang bermasalah / Names at the table and failed results (ADR 0033,
   v1.14.0):** kartu meja tidak butuh login, tetapi setiap jawaban, laporan, dan "Saya Juga
   Mengalami" wajib bernama (`NAME_REQUIRED`); nama yang belum ada ditulis lewat
@@ -70,8 +90,11 @@ satu rangka jendela; repo di folder `Aplikasi TestBoard Pasker ID/`)._
   `apps/api/src/development/` (`service.ts` membaca dan menghitung, `write.ts` mencatat Fitur
   dan menyimpan baris; `featureLookup` dan `recordFeatures` menolak kode atau nama yang sudah
   ada), `routes/development.ts` (`/development`, `/development/features[/:moduleId]`,
-  `/development/public`, `/development/rows[/:rowId]`), `GET /public/development` (hanya nama,
-  Phase, tahap, target), `transfer/import-development.ts` (cocok lewat Kode Fitur, Fitur
+  `/development/public`, `/development/public-columns`, `/development/rows[/:rowId]`),
+  `GET /public/development` (nama Fitur dan kolom yang menyala, dipilih hanya oleh
+  `publicDevProject()`; pilihannya di `project_settings` `dev.public_columns`, diatur di
+  `PublicColumnsDialog`, ditampilkan `components/public/ProgressTable.tsx`; ADR 0035),
+  `transfer/import-development.ts` (cocok lewat Kode Fitur, Fitur
   barisnya, lalu nama; nama baru = Fitur baru berkode ID baris). "Masukkan Fitur" ke Fase:
   `POST /phases/:cycleId/features {module_ids}` (`FEATURE_NOT_RECORDED`). Impor skenario,
   masalah, dan transfer menahan baris Fitur yang belum tercatat (`FEATURE_NOT_RECORDED`,

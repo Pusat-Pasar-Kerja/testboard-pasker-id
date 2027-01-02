@@ -1,6 +1,7 @@
 import {
   AUDIT_REF_FIELDS,
   auditRefKey,
+  devPublicColumns,
   PUBLIC_FIELDS,
   type AuditChange,
   type AuditLogEntry,
@@ -162,6 +163,11 @@ export function useAuditFormat() {
       if (field === 'public_fields') {
         return value
           .map((f) => (isPublicField(f) ? t(`workshop.public.field.${f}.label`) : String(f)))
+          .join(', ')
+      }
+      if (field === 'dev_public_columns') {
+        return devPublicColumns(value.map(String))
+          .map((column) => t(`public.development.col.${column}`))
           .join(', ')
       }
       return value.map((item) => formatValue(entry, '', item)).join(', ')

@@ -20,6 +20,17 @@ export function useDevFeatures(code: string, enabled = true) {
   })
 }
 
+/** The columns an admin chose for the public progress table ("Atur Kolom", ADR 0035). */
+export function useDevPublicColumns(code: string, enabled = true) {
+  const ds = useDataSource()
+  return useQuery({
+    queryKey: ['dev-public-columns', code],
+    queryFn: () => ds.getDevPublicColumns(code),
+    enabled: enabled && Boolean(code),
+    retry: noRetryOnAuth,
+  })
+}
+
 /** Progres Pengembangan on the public home page. */
 export function usePublicDevelopment() {
   const ds = useDataSource()
@@ -39,6 +50,7 @@ export async function invalidateDevelopment(queryClient: QueryClient, code: stri
     queryClient.invalidateQueries({ queryKey: ['dev-features', code] }),
     queryClient.invalidateQueries({ queryKey: ['phase-tree', code] }),
     queryClient.invalidateQueries({ queryKey: ['modules', code] }),
+    queryClient.invalidateQueries({ queryKey: ['dev-public-columns', code] }),
     queryClient.invalidateQueries({ queryKey: ['public', 'development'] }),
     queryClient.invalidateQueries({ queryKey: ['audit-logs', code] }),
   ])

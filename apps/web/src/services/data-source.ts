@@ -82,6 +82,7 @@ import type {
   EvidenceItem,
   EvidenceRef,
   EvidenceType,
+  EvidenceUse,
   FileDto,
   FileFailureReason,
   FileProcessingStatus,
@@ -97,7 +98,7 @@ import type {
   DashboardSummary,
   DefectCommentDto,
   DefectDetail,
-  DefectListItem,
+  DefectListRow,
   DefectPriority,
   DefectSeverity,
   DefectSourceKind,
@@ -120,6 +121,7 @@ import type {
   PhaseDeletedDto,
   TestCaseDetail,
   TestCaseListItem,
+  TestCaseListRow,
   TestCasePriority,
   TestCaseStatus,
   TestRunDetail,
@@ -147,6 +149,8 @@ import type {
   TransferPreview,
   DevFeatureDto,
   DevFeatureRecordInput,
+  DevPublicColumnsDto,
+  DevPublicColumnsInput,
   DevPublicInput,
   DevRowCreateInput,
   DevRowUpdateInput,
@@ -169,6 +173,10 @@ export interface TestCaseQuery extends PageQuery {
   priority?: TestCasePriority
   type?: TestType
   status?: TestCaseStatus
+  /** Only scenarios with a photo in their results (ADR 0034). */
+  photos?: boolean
+  /** '-tested_at' = the scenario tested last comes first; by code when left out. */
+  sort?: '-tested_at'
 }
 
 export interface DefectQuery extends PageQuery {
@@ -289,8 +297,12 @@ export interface FileQuery extends PageQuery {
   q?: string
   type?: EvidenceType
   status?: FileProcessingStatus
-  /** Only uploads not attached anywhere. */
-  unlinked?: boolean
+  /** Where the file is used (ADR 0034): a Fase, a Fitur (or 'none'), a UAT. */
+  cycle?: string
+  module?: string
+  run?: string
+  /** In a result, a problem, a scenario, or not attached anywhere yet. */
+  used?: EvidenceUse
 }
 
 export interface UploadResult {
@@ -406,7 +418,7 @@ export interface DataSource {
   deleteAdminProject(projectId: string, typedCode: string): Promise<void>
 
   // Test cases
-  listTestCases(projectCode: string, query?: TestCaseQuery): Promise<Paginated<TestCaseListItem>>
+  listTestCases(projectCode: string, query?: TestCaseQuery): Promise<Paginated<TestCaseListRow>>
   getTestCase(projectCode: string, caseId: string): Promise<TestCaseDetail>
   createTestCase(projectCode: string, input: TestCaseInput): Promise<TestCaseListItem>
   updateTestCase(
@@ -465,7 +477,7 @@ export interface DataSource {
   ): Promise<ExecutionSaved>
 
   // Bugs (read-only until Milestone 4)
-  listDefects(projectCode: string, query?: DefectQuery): Promise<Paginated<DefectListItem>>
+  listDefects(projectCode: string, query?: DefectQuery): Promise<Paginated<DefectListRow>>
   getDefect(projectCode: string, defectId: string): Promise<DefectDetail>
   createDefect(
     projectCode: string,
@@ -738,11 +750,17 @@ export interface DataSource {
   deleteDevFeature(projectCode: string, moduleId: string, problemsTo: string | null): Promise<void>
   /** "Tampilkan di Publik" for one Fitur or many. */
   setDevPublic(projectCode: string, input: DevPublicInput): Promise<{ changed: number }>
+  /** "Atur Kolom": the columns of the public progress table (ADR 0035). */
+  getDevPublicColumns(projectCode: string): Promise<DevPublicColumnsDto>
+  setDevPublicColumns(
+    projectCode: string,
+    input: DevPublicColumnsInput,
+  ): Promise<DevPublicColumnsDto>
   /** A progress row; returns its Fitur afterwards. */
   createDevRow(projectCode: string, input: DevRowCreateInput): Promise<DevFeatureDto>
   updateDevRow(projectCode: string, rowId: string, input: DevRowUpdateInput): Promise<DevFeatureDto>
   deleteDevRow(projectCode: string, rowId: string): Promise<void>
-  /** Progres Pengembangan on the public home page: only the Fitur switched on. */
+  /** Progres Pengembangan on the public home page: only the Fitur and columns switched on. */
   listPublicDevelopment(): Promise<PublicDevProjectDto[]>
   addPhaseFeature(
     projectCode: string,
@@ -962,7 +980,10 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     deleteAdminProject: (projectId, typedCode) =>
       client.delete(`/admin/projects/${seg(projectId)}${toQueryString({ code: typedCode })}`),
 
-    listTestCases: (code, query) => client.get(`${p(code)}/test-cases${toQueryString(query)}`),
+    listTestCases: (code, query) =>
+      client.get(
+        `${p(code)}/test-cases${toQueryString({ ...query, photos: query?.photos ? 1 : undefined })}`,
+      ),
     getTestCase: (code, id) => client.get(`${p(code)}/test-cases/${seg(id)}`),
     createTestCase: (code, input) => client.post(`${p(code)}/test-cases`, input),
     updateTestCase: (code, id, input) => client.patch(`${p(code)}/test-cases/${seg(id)}`, input),
@@ -1026,10 +1047,7 @@ export function createHttpDataSource(client: ApiClient): DataSource {
       return client.upload(`${p(code)}/files`, form, options)
     },
     getFileStatus: (code, id) => client.get(`${p(code)}/files/${seg(id)}/status`),
-    listFiles: (code, query) =>
-      client.get(
-        `${p(code)}/files${toQueryString({ ...query, unlinked: query?.unlinked ? '1' : undefined })}`,
-      ),
+    listFiles: (code, query) => client.get(`${p(code)}/files${toQueryString(query)}`),
     deleteFile: (code, id) => client.delete(`${p(code)}/files/${seg(id)}`),
     fileUrl: (code, id, kind) => client.url(`${p(code)}/files/${seg(id)}/${kind}`),
     attachExecutionFiles: (code, id, files) =>
@@ -1223,6 +1241,9 @@ export function createHttpDataSource(client: ApiClient): DataSource {
         `${p(code)}/development/features/${seg(id)}${toQueryString({ problems_to: problemsTo ?? undefined })}`,
       ),
     setDevPublic: (code, input) => client.patch(`${p(code)}/development/public`, input),
+    getDevPublicColumns: (code) => client.get(`${p(code)}/development/public-columns`),
+    setDevPublicColumns: (code, input) =>
+      client.put(`${p(code)}/development/public-columns`, input),
     createDevRow: (code, input) => client.post(`${p(code)}/development/rows`, input),
     updateDevRow: (code, id, input) =>
       client.patch(`${p(code)}/development/rows/${seg(id)}`, input),

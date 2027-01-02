@@ -110,9 +110,21 @@ export interface AttachedFileDto extends FileDto {
   step_number: number | null
 }
 
+/** A photo or file in a list: just enough for its small picture and the viewer (ADR 0034). */
+export type EvidenceThumb = Pick<
+  AttachedFileDto,
+  'id' | 'evidence_type' | 'original_filename' | 'caption' | 'has_thumbnail'
+>
+
+/** What the Evidence Center can be narrowed to: where a file is used. */
+export const EVIDENCE_USES = ['result', 'problem', 'scenario', 'unlinked'] as const
+export type EvidenceUse = (typeof EVIDENCE_USES)[number]
+
 /** Where a file is used, for the Evidence Center. */
 export interface FileUsage {
   kind: 'EXECUTION' | 'DEFECT' | 'TEST_CASE'
+  /** The scenario's or the problem's own code, e.g. "UAT-AUTH-001", "BUG-KAR-0003". */
+  code: string
   /** Human label, e.g. "RUN-S2 / UAT-AUTH-001 #2", "BUG-KAR-0003", "UAT-AUTH-001". */
   label: string
   /** App route below /projects/:code/. */

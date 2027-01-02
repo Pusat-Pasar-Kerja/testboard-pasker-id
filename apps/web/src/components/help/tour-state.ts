@@ -101,7 +101,7 @@ export const GUIDE_SECTION: Record<HelpKey, string> = {
   runs: 'penguji',
   execution: 'penguji',
   bugs: 'bug-reporting',
-  evidence: 'penguji',
+  evidence: 'foto-bukti',
   reports: 'admin',
   members: 'peran',
   settings: 'admin',

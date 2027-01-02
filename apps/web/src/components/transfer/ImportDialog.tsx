@@ -6,9 +6,11 @@ import {
   type TransferPreview,
 } from '@testboard/shared'
 import { useMutation } from '@tanstack/react-query'
-import { CircleCheckBig, FileSpreadsheet, UploadCloud } from 'lucide-react'
+import { ArrowRight, CircleCheckBig, FileSpreadsheet, Images, UploadCloud } from 'lucide-react'
 import { useId, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { projectPath } from '../../hooks/route-state'
 import { ApiClientError } from '../../services/api-client'
 import { apiErrorText } from '../../lib/api-errors'
 import { DOT, formatBytes, formatNumber, toLocale } from '../../lib/format'
@@ -263,6 +265,7 @@ export function ImportDialog({
   if (!open) return null
 
   if (outcome) {
+    const stored = outcome.files.linked + outcome.files.uploaded
     return (
       <FormDialog
         open
@@ -281,8 +284,29 @@ export function ImportDialog({
             error: outcome.counts.ERROR,
           })}
         </p>
-        {outcome.files.linked + outcome.files.uploaded + outcome.files.missing > 0 && (
-          <p className="text-sm text-ink-muted">{t('transfer.files', { ...outcome.files })}</p>
+        {stored > 0 && (
+          <div className="flex items-start gap-2 rounded-xl bg-brand-50 p-4 text-sm text-ink">
+            <Images aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700" />
+            <div className="min-w-0 space-y-1">
+              <p className="font-semibold">{t('transfer.filesStored', { count: stored })}</p>
+              <p>{t(`transfer.filesWhere.${outcome.kind}`, t('transfer.filesWhere.other'))}</p>
+              {code && (
+                <Link
+                  to={projectPath(code, 'evidence')}
+                  onClick={close}
+                  className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+                >
+                  {t('transfer.filesOpen')}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+        {outcome.files.missing > 0 && (
+          <p className="rounded-xl bg-warning-soft p-4 text-sm text-warning">
+            {t('transfer.filesMissing', { count: outcome.files.missing })}
+          </p>
         )}
       </FormDialog>
     )

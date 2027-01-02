@@ -1,9 +1,10 @@
-import { Bug, FileUp, Pencil, Plus } from 'lucide-react'
+import { Bug, FileUp, Images, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { DeleteDevFeatureButton } from '../components/development/DeleteDevFeatureButton'
 import { DevProgressBox } from '../components/development/DevProgressBox'
+import { evidencePath } from '../components/evidence/evidence-path'
 import { DeleteFeatureButton } from '../components/phase/DeleteFeatureButton'
 import { FeatureFormDialog } from '../components/phase/FeatureFormDialog'
 import { ScenarioList } from '../components/scenario/ScenarioList'
@@ -21,9 +22,9 @@ import { NotFoundPage } from './NotFoundPage'
 
 /**
  * A feature folder inside a Fase (ADR 0019): its Progres Pengembangan (ADR 0030), then its
- * scenarios, with their screenshots one click away. Select scenarios to copy them to the next
- * Fase or move them, like in Drive. The feature is edited and taken out of the Fase here, and
- * its problems are one click away (ADR 0028).
+ * scenarios, each with the photos of its results (ADR 0034). Select scenarios to copy them to the
+ * next Fase or move them, like in Drive. The feature is edited and taken out of the Fase here,
+ * and its problems are one click away (ADR 0028).
  */
 export function FeaturePage() {
   const { t } = useTranslation()
@@ -170,11 +171,23 @@ export function FeaturePage() {
           />
         )}
       </div>
-      {loose ? (
-        <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('removal.feature.looseHint')}</p>
-      ) : (
-        <p className="mb-4 max-w-3xl text-sm text-ink-muted">{t('phases.featureHint')}</p>
-      )}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="max-w-3xl min-w-0 flex-1 basis-80 text-sm text-ink-muted">
+          {loose ? t('removal.feature.looseHint') : t('phases.featureHint')}
+        </p>
+        {feature.photos > 0 && (
+          <ButtonLink
+            to={evidencePath(code, {
+              cycle: unassigned ? 'none' : cycleId,
+              module: feature.module.id,
+            })}
+            icon={Images}
+            variant="secondary"
+          >
+            {t('evidence.seeAllCount', { count: feature.photos })}
+          </ButtonLink>
+        )}
+      </div>
       <ScenarioList
         code={code}
         cycle={unassigned ? 'none' : cycleId}

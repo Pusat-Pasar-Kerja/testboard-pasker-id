@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { invalidateDevelopment } from '../../hooks/development-queries'
 import { apiErrorText } from '../../lib/api-errors'
 import { useDataSource } from '../../services/use-data-source'
+import { Switch } from '../ui/Switch'
 import { useToast } from '../ui/toast-context'
 
 /**
  * "Tampilkan di Publik" for one Fitur (ADR 0030): off at first. The public home page then shows
- * its name, Fase, stage and target from the newest row; nothing else leaves the workspace. A
- * Fitur without a row has nothing to show, so the switch waits for its first row.
+ * its newest row, with only the columns chosen in "Atur Kolom" (ADR 0035). A Fitur without a row
+ * has nothing to show, so the switch waits for its first row.
  */
 export function DevPublicSwitch({
   code,
@@ -47,23 +48,16 @@ export function DevPublicSwitch({
     <div className={compact ? 'inline-flex' : 'flex flex-col gap-1'}>
       <label
         htmlFor={id}
-        className={`inline-flex min-h-11 items-center gap-3 ${
+        className={`relative inline-flex min-h-11 items-center gap-3 ${
           empty ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
         }`}
       >
-        <input
+        <Switch
           id={id}
-          type="checkbox"
-          role="switch"
           checked={checked}
           disabled={empty || save.isPending}
-          aria-describedby={empty ? hintId : undefined}
-          onChange={(event) => save.mutate(event.target.checked)}
-          className="peer sr-only"
-        />
-        <span
-          aria-hidden="true"
-          className="relative inline-flex h-7 w-12 shrink-0 rounded-full bg-line-strong transition-colors peer-checked:bg-brand-700 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-300 after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-surface after:shadow after:transition-transform peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"
+          describedBy={empty ? hintId : undefined}
+          onChange={(on) => save.mutate(on)}
         />
         <span className={compact ? 'sr-only' : 'text-sm font-medium'}>{label}</span>
       </label>

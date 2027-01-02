@@ -1,21 +1,20 @@
 import {
   compareDevFeatures,
   compareNewestRows,
-  comparePhaseLabels,
   countResult,
-  DEV_STAGES,
+  DEV_PUBLIC_DEFAULT,
   devFeatureRecordSchema,
+  devPublicColumnsSchema,
   devPublicSchema,
   devRowCreateSchema,
   devRowUpdateSchema,
   emptyCounts,
   featureNameKey,
+  publicDevProject,
   type DevFeatureDto,
   type DevRowDto,
-  type DevStage,
   type ExecutionStatus,
   type Permission,
-  type PublicDevProjectDto,
 } from '@testboard/shared'
 import type { MockDb, MockDevItem, MockExecution, MockProject } from '../mocks/seed'
 import { ApiClientError } from './api-client'
@@ -27,6 +26,8 @@ type DevelopmentMethods = Pick<
   | 'recordDevFeatures'
   | 'deleteDevFeature'
   | 'setDevPublic'
+  | 'getDevPublicColumns'
+  | 'setDevPublicColumns'
   | 'createDevRow'
   | 'updateDevRow'
   | 'deleteDevRow'
@@ -227,6 +228,23 @@ export function createMockDevelopment(deps: DevelopmentDeps): DevelopmentMethods
         return { changed: changing.length }
       }),
 
+    getDevPublicColumns: (code) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'devitem.write')
+        return { columns: [...(p.publicColumns ?? DEV_PUBLIC_DEFAULT)] }
+      }),
+
+    setDevPublicColumns: (code, input) =>
+      delay(() => {
+        const p = project(code)
+        requireRole(p.id, 'devitem.write')
+        const parsed = devPublicColumnsSchema.safeParse(input)
+        if (!parsed.success) return invalid(parsed.error.issues)
+        p.publicColumns = parsed.data.columns
+        return { columns: [...parsed.data.columns] }
+      }),
+
     createDevRow: (code, input) =>
       delay(() => {
         const p = project(code)
@@ -320,34 +338,18 @@ export function createMockDevelopment(deps: DevelopmentDeps): DevelopmentMethods
       }),
 
     listPublicDevelopment: () =>
-      delay(() => {
-        const out: PublicDevProjectDto[] = []
-        for (const p of db.projects.filter((x) => !x.archived)) {
-          const features = devFeatureDtos(db, p.id)
-            .filter((f) => f.dev_public && f.rows.length > 0)
-            .map((f) => {
-              const newest = f.rows[0]!
-              return {
-                name: f.module.name,
-                phase_label: newest.phase_label?.trim() || null,
-                stage: newest.stage,
-                target_text: newest.target_text,
-              }
-            })
-            .sort(
-              (a, b) =>
-                comparePhaseLabels(a.phase_label, b.phase_label) ||
-                a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' }),
+      delay(() =>
+        db.projects
+          .filter((p) => !p.archived)
+          .flatMap((p) => {
+            const shown = publicDevProject(
+              { code: p.project_code, name: p.name },
+              p.publicColumns ?? DEV_PUBLIC_DEFAULT,
+              devFeatureDtos(db, p.id),
             )
-          if (features.length === 0) continue
-          const counts = Object.fromEntries(DEV_STAGES.map((s) => [s, 0])) as Record<
-            DevStage,
-            number
-          >
-          for (const f of features) counts[f.stage] += 1
-          out.push({ project: { code: p.project_code, name: p.name }, counts, features })
-        }
-        return out.sort((a, b) => a.project.name.localeCompare(b.project.name, 'id'))
-      }),
+            return shown ? [shown] : []
+          })
+          .sort((a, b) => a.project.name.localeCompare(b.project.name, 'id')),
+      ),
   }
 }

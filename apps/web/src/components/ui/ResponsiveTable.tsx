@@ -39,10 +39,10 @@ export interface Column<T> {
   header: string
   render: (row: T) => ReactNode
   /**
-   * Hide when the list is narrower than this (lg = 56rem, xl = 64rem of the list's own
-   * width, not the screen's); the cards always show `cardFields`.
+   * Hide when the list is narrower than this (lg = 56rem, xl = 64rem, 2xl = 72rem of the
+   * list's own width, not the screen's); the cards always show `cardFields`.
    */
-  hideBelow?: 'lg' | 'xl'
+  hideBelow?: 'lg' | 'xl' | '2xl'
   className?: string
 }
 
@@ -90,7 +90,11 @@ export function ResponsiveTable<T>({
     if (window.getSelection()?.type === 'Range') return
     void navigate(rowLink(row))
   }
-  const hide = { lg: 'hidden @4xl:table-cell', xl: 'hidden @5xl:table-cell' }
+  const hide = {
+    lg: 'hidden @4xl:table-cell',
+    xl: 'hidden @5xl:table-cell',
+    '2xl': 'hidden @6xl:table-cell',
+  }
   return (
     <div className="@container">
       <div className="hidden overflow-x-auto @3xl:block">

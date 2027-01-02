@@ -443,10 +443,10 @@ describe('evidence (Milestone 5, simulated pipeline in the demo)', () => {
     const detail = await source.attachDefectFiles(MAIN, bug?.id ?? '', [
       { file_id: id, caption: 'Layar putih' },
     ])
-    expect(detail.files[0]).toMatchObject({ id, caption: 'Layar putih' })
+    expect(detail.files.find((f) => f.id === id)).toMatchObject({ caption: 'Layar putih' })
     const listed = await source.listFiles(MAIN, {})
     expect(listed.data.find((f) => f.id === id)?.usages).toEqual([
-      { kind: 'DEFECT', label: bug?.bug_code, path: `bugs/${bug?.id}` },
+      { kind: 'DEFECT', code: bug?.bug_code, label: bug?.bug_code, path: `bugs/${bug?.id}` },
     ])
     await expect(source.deleteFile(MAIN, id)).rejects.toMatchObject({ status: 409 })
   })

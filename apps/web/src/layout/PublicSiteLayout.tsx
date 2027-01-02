@@ -27,9 +27,12 @@ function HeaderAction() {
       ? { to: lastPage('table', '/meja/kerja'), label: t('public.backToTable'), icon: QrCode }
       : { to: lastPage('app', '/projects'), label: t('public.backToApp'), icon: ArrowRight }
   const Icon = target.icon
+  // "Buka TestBoard" and "Kembali ke Meja" are long: on a phone they go without the icon, so the
+  // icons before them keep their distance.
+  const long = Boolean(me.data)
   return (
-    <Link to={target.to} className={`inline-flex ${HEADER_PILL}`}>
-      <Icon aria-hidden="true" className="size-4" />
+    <Link to={target.to} className={`inline-flex ${HEADER_PILL} ${long ? 'max-sm:px-3' : ''}`}>
+      <Icon aria-hidden="true" className={`size-4 ${long ? 'max-sm:hidden' : ''}`} />
       {target.label}
     </Link>
   )
@@ -51,9 +54,10 @@ export function PublicSiteLayout({
   const settings = usePublicSettings()
   const siteName = settings.data?.['site.name'] ?? 'TestBoard Pasker ID'
   const width = wide ? 'max-w-7xl' : 'max-w-6xl'
-  // On phones the menu shows its icons only; the words stay for screen readers.
+  // On phones the menu shows its icons only, as big as the other round controls (HEADER_TAP);
+  // the words stay for screen readers.
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold sm:px-4 ${
+    `inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-[12px] text-sm font-semibold sm:h-11 sm:min-w-11 sm:px-4 ${
       isActive ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'text-ink hover:bg-brand-50'
     }`
 
@@ -71,7 +75,13 @@ export function PublicSiteLayout({
         width={width}
         context={
           <nav aria-label={t('public.nav')} className="flex items-center gap-1">
-            <NavLink to="/publik" className={navClass}>
+            {/* The logo leads to the same page, so this is what a full bar can do without. */}
+            <NavLink
+              to="/publik"
+              className={(state) =>
+                `${navClass(state)} max-sm:large-text:hidden max-[21rem]:hidden`
+              }
+            >
               <House aria-hidden="true" className="size-4 shrink-0" />
               <span className="sr-only sm:not-sr-only">{t('public.home')}</span>
             </NavLink>

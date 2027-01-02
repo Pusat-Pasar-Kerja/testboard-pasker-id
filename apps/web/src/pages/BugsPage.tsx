@@ -5,6 +5,7 @@ import {
   DEFECT_STATUSES,
   type BulkResult,
   type DefectListItem,
+  type DefectListRow,
   type DefectStatus,
 } from '@testboard/shared'
 import { useQueryClient } from '@tanstack/react-query'
@@ -19,6 +20,7 @@ import { Tabs } from '../components/ui/Tabs'
 import { invalidateStructure, useBugReporting, usePublicReports } from '../hooks/structure-queries'
 import { BugBulkActions } from '../components/bulk/BugBulkActions'
 import { BulkTools } from '../components/bulk/BulkTools'
+import { EvidenceCell, EvidenceMark } from '../components/evidence/EvidenceThumbs'
 import { DataMenu } from '../components/transfer/DataMenu'
 import { BulkReport } from '../components/ui/BulkBar'
 import {
@@ -294,7 +296,7 @@ function BugList() {
         )}
         {defects.isSuccess && defects.data.total > 0 && (
           <div className={defects.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-            <ResponsiveTable<DefectListItem>
+            <ResponsiveTable<DefectListRow>
               selection={canBulk ? selected.selection : undefined}
               caption={t('pages.bugs.title')}
               rows={defects.data.data}
@@ -307,6 +309,7 @@ function BugList() {
                   <DefectStatusBadge status={row.status_code} />
                   <SeverityBadge severity={row.severity_code} />
                   <PublicMark row={row} />
+                  <EvidenceMark code={code} files={row.evidence} />
                 </>
               )}
               columns={[
@@ -326,6 +329,15 @@ function BugList() {
                       <PublicMark row={row} />
                     </span>
                   ),
+                },
+                {
+                  // The photos of the problem (ADR 0034).
+                  key: 'photos',
+                  header: t('fields.photos'),
+                  render: (row) => (
+                    <EvidenceCell code={code} files={row.evidence} name={row.bug_code} />
+                  ),
+                  className: 'whitespace-nowrap',
                 },
                 {
                   key: 'status',

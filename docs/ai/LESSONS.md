@@ -405,3 +405,38 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   web, dan mode demo. Tulis di `isProblemResult()` (`packages/shared/src/run-workflow.ts`),
   jangan membandingkan status di tempat lain.
   _Which results become problems is decided once, in isProblemResult()._
+
+- **Datanya ada, tetapi orang tidak melihatnya (v1.15.0):** impor melaporkan 125 foto tersimpan,
+  sedangkan halaman Fase tidak memberi tanda apa pun, jadi Pemilik menyimpulkan fotonya tidak masuk.
+  Sebelum menyebut sebuah impor selesai, buka halaman yang akan dibuka Pemilik (Fase, Fitur, skenario)
+  dengan salinan data yang sama, bukan hanya mencocokkan jumlahnya.
+  _Counts that match are not enough: open the pages the owner will open, on a copy of the same data._
+- **Garis halus di antara sel berwarna (v1.15.0):** di layar 125% lebar kolom tabel menjadi pecahan,
+  sehingga warna di belakang tabel terlihat sebagai garis tipis di antara dua sel. Tutup dengan
+  bayangan 1 px ke kanan berwarna sama (`ROW_SEAM` di `components/public/row-colours.ts`). Garisnya
+  hanya terlihat di foto dengan skala 1,25, tidak di skala 1.
+  _At 125% coloured table cells show hairlines between them; a 1 px shadow in the same colour covers
+  them. Only a picture at scale 1.25 shows it._
+- **Warna bayangan Tailwind 4 tidak diwariskan (v1.15.0):** `shadow-<warna>` di baris tidak mengubah
+  bayangan selnya, karena `--tw-shadow-color` tidak diturunkan. Warna dan bayangannya ditulis di elemen
+  yang sama.
+  _Tailwind 4's shadow colour is not inherited: put the colour and the shadow on the same element._
+- **Skrip menekan tombol yang belum aktif (v1.15.0):** tombol yang menunggu data menerima `click()`
+  tanpa melakukan apa pun, dan skrip menunggu jendela yang tidak pernah terbuka. `guide-screenshots.mjs`
+  kini melewati tombol `disabled` dan mencoba lagi.
+  _A disabled button swallows a scripted click; skip it and try again._
+- **Jumlah di samping tautan bukan bagian dari namanya (v1.15.0):** di kartu folder, "9 foto" ditulis di
+  luar tautan. Tes mencari tautannya dengan nama Fitur, lalu memeriksa tulisan kartunya.
+  _A count beside a link is not in its accessible name: find the link, then check the card's text._
+- **Membandingkan build dengan live (v1.15.0):** lewati `.htaccess`. Berkas itu memang tidak boleh
+  dibuka dari luar, jadi firewall menolak permintaannya dan mencatatnya.
+  _When comparing a build with the live site, skip .htaccess: the firewall refuses and logs it._
+- **Huruf besar tidak dikenal media query (v1.15.0):** Ukuran Teks mengubah ukuran huruf di `html`,
+  sedangkan `1rem` di media query selalu 16 px, jadi `sm:` tidak tahu hurufnya membesar. Container query
+  (`@container`, `@3xs:`) memakai rem yang sebenarnya; pakai itu untuk kartu. Untuk bilah atas ada
+  varian `large-text:`, karena `@container` di kepala halaman bisa memindahkan jendela `fixed` di
+  dalamnya. Periksa dengan setelan aslinya (`tb.a11y` di localStorage, `size: 4`) di 360 px, dan ukur
+  kata yang patah dengan `Range.getClientRects()`: satu kata yang punya dua baris berarti terpotong.
+  _Media queries never see large text, since their rem is always 16 px; container queries do. Use them
+  for cards, and large-text: for the top bar. Check with the real setting at 360 px, and find broken
+  words with Range.getClientRects()._

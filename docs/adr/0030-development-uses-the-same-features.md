@@ -2,6 +2,8 @@
 
 - Status: Diterima / Accepted (v1.11.0, 2026-12-31). Menggantikan bagian 1, 3, dan 4 ADR 0029 /
   Supersedes parts 1, 3 and 4 of ADR 0029.
+  Bagian 7 diganti ADR 0035 (v1.15.0): satu tabel dengan sakelar per kolom / Part 7 superseded by
+  ADR 0035: one table with a switch per column.
   Bagian 2 diganti ADR 0031 (v1.12.0): Fase di dalam Pengembangan / Part 2 superseded by ADR
   0031: phases inside Development.
 

@@ -31,6 +31,7 @@ import { Link, useParams } from 'react-router'
 import { BulkTools } from '../components/bulk/BulkTools'
 import { StatTile } from '../components/charts/StatTile'
 import { StatusBar } from '../components/charts/StatusBar'
+import { EvidenceCell, EvidenceMark } from '../components/evidence/EvidenceThumbs'
 import { ExecutionStatusBadge, RunStatusBadge } from '../components/status/StatusBadges'
 import { Badge } from '../components/ui/Badge'
 import { Button, ButtonLink } from '../components/ui/Button'
@@ -675,6 +676,7 @@ export function RunDetailPage() {
                     {DOT}
                     {t('fields.attempts')} {row.attempts}
                   </span>
+                  <EvidenceMark code={code} files={row.evidence} />
                 </>
               )}
               columns={[
@@ -723,6 +725,15 @@ export function RunDetailPage() {
                   key: 'attempts',
                   header: t('fields.attempts'),
                   render: (row) => <span className="tabular-nums">{row.attempts}</span>,
+                },
+                {
+                  // The photos recorded in this UAT (ADR 0034).
+                  key: 'photos',
+                  header: t('fields.photos'),
+                  render: (row) => (
+                    <EvidenceCell code={code} files={row.evidence} name={row.case_code} />
+                  ),
+                  className: 'whitespace-nowrap',
                 },
                 {
                   key: 'tested',

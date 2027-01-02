@@ -297,8 +297,8 @@ export function publicRoutes(pool: Pool, files: FileService) {
     return c.json({ id: String(row.id) })
   })
 
-  // ---- Progres Pengembangan (ADR 0030) -----------------------------------------------------
-  // Only the Fitur an admin switched on, with the Phase, stage and target of the newest row.
+  // ---- Progres Pengembangan (ADR 0030, ADR 0035) -------------------------------------------
+  // Only the Fitur an admin switched on, with the columns an admin chose.
   routes.get('/development', async (c) => {
     const projects = await select<{ id: string; project_code: string; name: string }>(
       pool,

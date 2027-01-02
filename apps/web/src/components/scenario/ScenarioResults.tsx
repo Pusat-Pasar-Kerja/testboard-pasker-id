@@ -1,6 +1,6 @@
 import type { Locale, TestCaseDetail, TestCaseResult } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ClipboardPen, Paperclip } from 'lucide-react'
+import { ArrowRight, ClipboardPen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useCan } from '../../hooks/permissions'
@@ -10,9 +10,11 @@ import { apiErrorText } from '../../lib/api-errors'
 import { DOT, formatDateTime, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
 import { BulkTools } from '../bulk/BulkTools'
+import { EvidenceGallery } from '../evidence/EvidenceGallery'
 import { ExecutionStatusBadge } from '../status/StatusBadges'
 import { Button } from '../ui/Button'
 import { DataMenu } from '../transfer/DataMenu'
+import { Section } from '../ui/Section'
 import { SelectAllRow, SelectBox } from '../ui/SelectBox'
 import { EmptyState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
@@ -38,6 +40,92 @@ export function RecordResultButton({ code, testCase }: { code: string; testCase:
     <Button icon={ClipboardPen} loading={open.isPending} onClick={() => open.mutate()}>
       {t('pages.caseDetail.record')}
     </Button>
+  )
+}
+
+/** Where and when an attempt was recorded, and by whom. */
+function ResultFacts({ result: r, locale }: { result: TestCaseResult; locale: Locale }) {
+  const { t } = useTranslation()
+  return (
+    <span className="min-w-0 flex-1 text-sm">
+      <span className="block font-medium">
+        {t('pages.caseDetail.attempt', { n: r.attempt_number })}
+        {DOT}
+        {r.run_kind === 'ROUTINE' ? t('pages.caseDetail.withoutUat') : r.run_name}
+      </span>
+      <span className="mt-0.5 block text-ink-muted">
+        {r.reporter && (
+          <>
+            {t('reporter.reportedBy', { name: r.reporter.name })}
+            {r.reporter.email && <> ({r.reporter.email})</>}
+            {DOT}
+          </>
+        )}
+        {r.tested_at ? formatDateTime(r.tested_at, locale) : t('fields.none')}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * "Hasil Terakhir" at the top of a scenario (ADR 0034): the newest attempt with its photos, so
+ * nobody has to guess that the proof sits two clicks further. Nothing shows until somebody has
+ * filled the scenario in.
+ */
+export function LatestResult({
+  code,
+  testCase,
+  onAll,
+}: {
+  code: string
+  testCase: TestCaseDetail
+  onAll: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const locale = toLocale(i18n.resolvedLanguage)
+  const [latest, ...earlier] = testCase.results
+  if (!latest) return null
+  const before = earlier.reduce((sum, r) => sum + r.files.length, 0)
+  return (
+    <Section
+      title={t('pages.caseDetail.latest')}
+      headingLevel={3}
+      action={
+        earlier.length > 0 && (
+          <Button variant="secondary" onClick={onAll}>
+            {t('pages.caseDetail.allResults', { count: testCase.results.length })}
+          </Button>
+        )
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+          <span className="shrink-0">
+            <ExecutionStatusBadge status={latest.result_status} />
+          </span>
+          <ResultFacts result={latest} locale={locale} />
+        </div>
+        {latest.files.length > 0 ? (
+          <EvidenceGallery projectCode={code} files={latest.files} />
+        ) : (
+          <p className="text-sm text-ink-muted">{t('pages.caseDetail.latestNoPhoto')}</p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+          <Link
+            to={projectPath(code, `runs/${latest.run_id}/cases/${latest.run_case_id}`)}
+            className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+          >
+            {t('pages.caseDetail.openResult')}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+          {before > 0 && (
+            <span className="text-ink-muted">
+              {t('pages.caseDetail.earlierEvidence', { count: before })}
+            </span>
+          )}
+        </div>
+      </div>
+    </Section>
   )
 }
 
@@ -156,7 +244,10 @@ export function ScenarioResults({ code, testCase }: { code: string; testCase: Te
   )
 }
 
-/** One attempt in the list; the checkbox sits beside its link, never inside it. */
+/**
+ * One attempt in the list with its photos under it; the checkbox and the photos sit beside its
+ * link, never inside it, so each keeps its own click.
+ */
 function ResultRow({
   code,
   result: r,
@@ -169,7 +260,6 @@ function ResultRow({
   /** The checkbox for Hapus Sekaligus; left out for roles that may not delete results. */
   select?: { checked: boolean; onChange: () => void; label: string }
 }) {
-  const { t } = useTranslation()
   return (
     <li
       className={`flex items-start hover:bg-brand-50/50 ${select?.checked ? 'bg-brand-50/70' : ''}`}
@@ -181,37 +271,23 @@ function ResultRow({
           <SelectBox {...select} />
         </div>
       )}
-      <Link
-        to={projectPath(code, `runs/${r.run_id}/cases/${r.run_case_id}`)}
-        className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:flex-row sm:items-start sm:gap-4"
-      >
-        <span className="shrink-0 sm:w-36">
-          <ExecutionStatusBadge status={r.result_status} />
-        </span>
-        <span className="min-w-0 flex-1 text-sm">
-          <span className="block font-medium">
-            {t('pages.caseDetail.attempt', { n: r.attempt_number })}
-            {DOT}
-            {r.run_kind === 'ROUTINE' ? t('pages.caseDetail.withoutUat') : r.run_name}
+      <div className="min-w-0 flex-1">
+        <Link
+          to={projectPath(code, `runs/${r.run_id}/cases/${r.run_case_id}`)}
+          className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:gap-4"
+        >
+          <span className="shrink-0 sm:w-36">
+            <ExecutionStatusBadge status={r.result_status} />
           </span>
-          <span className="mt-0.5 block text-ink-muted">
-            {r.reporter && (
-              <>
-                {t('reporter.reportedBy', { name: r.reporter.name })}
-                {r.reporter.email && <> ({r.reporter.email})</>}
-                {DOT}
-              </>
-            )}
-            {r.tested_at ? formatDateTime(r.tested_at, locale) : t('fields.none')}
-          </span>
-        </span>
-        {r.files > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-muted">
-            <Paperclip aria-hidden="true" className="size-3.5" />
-            {t('pages.caseDetail.evidence', { count: r.files })}
-          </span>
+          <ResultFacts result={r} locale={locale} />
+        </Link>
+        {r.files.length > 0 && (
+          // Level with the text beside the status, not under the status itself.
+          <div className="px-4 pb-4 sm:pl-44">
+            <EvidenceGallery projectCode={code} files={r.files} compact />
+          </div>
         )}
-      </Link>
+      </div>
     </li>
   )
 }

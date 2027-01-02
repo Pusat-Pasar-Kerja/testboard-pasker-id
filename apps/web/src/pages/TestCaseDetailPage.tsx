@@ -2,7 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { AttachmentsPanel } from '../components/evidence/AttachmentsPanel'
-import { RecordResultButton, ScenarioResults } from '../components/scenario/ScenarioResults'
+import {
+  LatestResult,
+  RecordResultButton,
+  ScenarioResults,
+} from '../components/scenario/ScenarioResults'
 import { CaseStatusBadge, ExecutionStatusBadge } from '../components/status/StatusBadges'
 import { Badge } from '../components/ui/Badge'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -112,6 +116,11 @@ export function TestCaseDetailPage() {
             content: (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="space-y-6">
+                  <LatestResult
+                    code={code}
+                    testCase={c}
+                    onAll={() => setParams({ tab: 'results' }, { replace: true })}
+                  />
                   <Section title={t('fields.preconditions')} headingLevel={3}>
                     <p className="text-sm whitespace-pre-line">{c.preconditions ?? none}</p>
                   </Section>
@@ -236,6 +245,8 @@ export function TestCaseDetailPage() {
             count: c.files.length,
             content: (
               <Section headingLevel={3}>
+                {/* The two kinds of pictures are easy to mix up: say where the other one is. */}
+                <p className="mb-4 text-sm text-ink-muted">{t('pages.caseDetail.filesHint')}</p>
                 <AttachmentsPanel
                   projectCode={code}
                   files={c.files}

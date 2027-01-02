@@ -239,21 +239,21 @@ export function PublicHomePage() {
         <p className="text-sm font-semibold tracking-wide text-brand-700 uppercase">
           {t('public.eyebrow')}
         </p>
-        <h1 className="mt-2 max-w-3xl text-3xl leading-tight font-bold sm:text-5xl">
+        <h1 className="mt-2 max-w-3xl text-3xl leading-tight font-bold max-sm:large-text:text-2xl sm:text-5xl">
           {t('public.title')}
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-muted">{t('public.subtitle')}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/meja"
-            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 sm:w-auto sm:px-6"
+            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 max-[23rem]:text-base sm:w-auto sm:px-6"
           >
             <QrCode aria-hidden="true" className="size-6" />
             {t('public.tableSignIn')}
           </Link>
           <Link
             to="/panduan#qr"
-            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2 text-lg font-semibold text-ink hover:bg-neutral-soft sm:w-auto sm:px-6"
+            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2 text-lg font-semibold text-ink hover:bg-neutral-soft max-[23rem]:text-base sm:w-auto sm:px-6"
           >
             <BookOpen aria-hidden="true" className="size-6" />
             {t('public.howTo')}

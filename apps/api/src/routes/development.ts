@@ -1,15 +1,23 @@
 import {
   devFeatureDeleteQuerySchema,
   devFeatureRecordSchema,
+  devPublicColumnsSchema,
   devPublicSchema,
   devRowCreateSchema,
   devRowUpdateSchema,
   type DevFeatureDto,
+  type DevPublicColumnsDto,
 } from '@testboard/shared'
 import { Hono } from 'hono'
 import type { Pool } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
-import { listDevFeatures, oneStoredRow, todayWib } from '../development/service.js'
+import {
+  listDevFeatures,
+  oneStoredRow,
+  readPublicColumns,
+  savePublicColumns,
+  todayWib,
+} from '../development/service.js'
 import {
   auditOf,
   checkFeature,
@@ -39,7 +47,7 @@ async function oneFeature(db: Db, projectId: string, moduleId: string): Promise<
 /**
  * Pengembangan (ADR 0029, ADR 0030): every member of the project reads every Fitur with its
  * progress rows; the people who manage the project record Fitur, add, change and delete rows,
- * and choose which Fitur the public home page shows.
+ * and choose which Fitur and which columns the public home page shows (ADR 0035).
  */
 export function developmentRoutes(pool: Pool) {
   const routes = new Hono<AppEnv>()
@@ -135,6 +143,32 @@ export function developmentRoutes(pool: Pool) {
       return toChange.length
     })
     return c.json({ changed })
+  })
+
+  /** "Atur Kolom": what the public progress table shows of every Fitur that is switched on. */
+  routes.get('/public-columns', requirePermission('devitem.write'), async (c) => {
+    c.header('Cache-Control', 'no-store')
+    const columns = await readPublicColumns(pool, c.get('project').id)
+    return c.json({ columns } satisfies DevPublicColumnsDto)
+  })
+
+  routes.put('/public-columns', requirePermission('devitem.write'), async (c) => {
+    const project = c.get('project')
+    const { columns } = await parseBody(c, devPublicColumnsSchema)
+    await withTransaction(pool, async (conn) => {
+      const before = await readPublicColumns(conn, project.id)
+      await savePublicColumns(conn, project.id, columns, c.get('auth')?.userId ?? null)
+      if (before.join() === columns.join()) return
+      await writeAudit(conn, c, {
+        projectId: project.id,
+        entityType: 'project',
+        entityId: project.id,
+        action: 'UPDATE',
+        oldValues: { dev_public_columns: before },
+        newValues: { dev_public_columns: columns },
+      })
+    })
+    return c.json({ columns } satisfies DevPublicColumnsDto)
   })
 
   routes.post('/rows', requirePermission('devitem.write'), async (c) => {

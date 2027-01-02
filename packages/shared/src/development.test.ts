@@ -2,17 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { isNamedSheet, suggestSheetFeature } from './import.js'
 import {
   compareNewestRows,
+  DEV_PUBLIC_COLUMNS,
+  DEV_PUBLIC_DEFAULT,
+  DEV_PUBLIC_INTERNAL,
   devCodeFromText,
   devFeatureRecordSchema,
   devItemCode,
   devPercent,
   devPhaseGroups,
+  devPublicColumnsSchema,
   devRowCreateSchema,
   devTargetText,
   featureNameKey,
   nextDevCode,
   parseDevDate,
   parseDevPercent,
+  publicDevProject,
   type DevFeatureDto,
   type DevRowDto,
   type DevTests,
@@ -204,6 +209,105 @@ describe('the rows of one Fitur', () => {
   it('finds a Fitur by name without minding upper and lower case or spaces', () => {
     expect(featureNameKey('  Kalender   Bursa KERJA ')).toBe(featureNameKey('kalender bursa kerja'))
     expect(featureNameKey('Konsol Admin')).not.toBe(featureNameKey('Konsol Admins'))
+  })
+})
+
+describe('the public progress table (ADR 0035)', () => {
+  const project = { code: 'KH', name: 'Karirhub' }
+  const shown = (id: string, name: string, rows: DevRowDto[]): DevFeatureDto => ({
+    ...feature(id, name, rows),
+    dev_public: true,
+  })
+  const full: DevRowDto = {
+    ...row('KH-DEV-010', ' Fase 2 ', '2026-09-24'),
+    release_label: 'Rilis Q4-2026',
+    product_owner: 'Rina Contoh',
+    priority: 'CRITICAL',
+    stage: 'PRODUCTION',
+    status: 'PRODUCTION',
+    progress_pct: 80,
+    dev_pct: 90,
+    qa_pct: 70,
+    uat_pct: 60,
+    target_text: 'Desember 2026',
+    follow_up: 'Catatan tim yang tidak boleh keluar',
+  }
+
+  it('shows only the Fitur that are switched on and have a row, in the order of their IDs', () => {
+    const table = publicDevProject(project, DEV_PUBLIC_DEFAULT, [
+      shown('1', 'Kalender', [full]),
+      shown('2', 'Lowongan', [row('KH-DEV-9', 'Fase 1')]),
+      shown('3', 'Belum Ada Baris', []),
+      feature('4', 'Mati', [row('KH-DEV-001', 'Fase 1')]),
+    ])
+    expect(table?.project).toEqual(project)
+    expect(table?.features.map((f) => [f.code, f.name])).toEqual([
+      ['KH-DEV-9', 'Lowongan'],
+      ['KH-DEV-010', 'Kalender'],
+    ])
+    expect(table?.counts).toEqual({ BACKLOG: 1, DEVELOPMENT: 0, PRODUCTION: 1 })
+    expect(publicDevProject(project, DEV_PUBLIC_DEFAULT, [feature('4', 'Mati', [full])])).toBeNull()
+  })
+
+  it('keeps Product Owner and Prioritas in the workspace until someone switches them on', () => {
+    const usual = publicDevProject(project, DEV_PUBLIC_DEFAULT, [shown('1', 'Kalender', [full])])
+    expect(usual?.features).toEqual([
+      {
+        name: 'Kalender',
+        code: 'KH-DEV-010',
+        phase: 'Fase 2',
+        release: 'Rilis Q4-2026',
+        stage: 'PRODUCTION',
+        status: 'PRODUCTION',
+        progress: 80,
+        target: 'Desember 2026',
+        dev: 90,
+        qa: 70,
+        uat: 60,
+      },
+    ])
+    for (const column of DEV_PUBLIC_INTERNAL) expect(DEV_PUBLIC_DEFAULT).not.toContain(column)
+    const both = publicDevProject(project, DEV_PUBLIC_INTERNAL, [shown('1', 'Kalender', [full])])
+    expect(both?.features).toEqual([
+      { name: 'Kalender', owner: 'Rina Contoh', priority: 'CRITICAL' },
+    ])
+  })
+
+  it('sends nothing of a column that is off, and never the follow-up notes', () => {
+    const one = publicDevProject(project, ['progress', 'phase'], [shown('1', 'Kalender', [full])])
+    expect(one?.columns).toEqual(['phase', 'progress'])
+    expect(one?.features).toEqual([{ name: 'Kalender', phase: 'Fase 2', progress: 80 }])
+    // The stage is off, so its totals stay home as well.
+    expect(one?.counts).toBeNull()
+    const names = publicDevProject(project, [], [shown('1', 'Kalender', [full])])
+    expect(names?.features).toEqual([{ name: 'Kalender' }])
+    const all = publicDevProject(project, DEV_PUBLIC_COLUMNS, [shown('1', 'Kalender', [full])])
+    expect(JSON.stringify(all)).not.toContain('Catatan tim')
+  })
+
+  it('takes the newest row of a Fitur, and its QA % and UAT % from the results', () => {
+    const tests: DevTests = {
+      scenarios: 4,
+      qa: counts({ total: 4, tried: 2, passed: 1, failed: 1 }),
+      uat: counts({ total: 4, tried: 4, passed: 3, failed: 1 }),
+    }
+    const rows = [row('KH-DEV-002', 'Fase 1', '2026-07-01'), full].sort(compareNewestRows)
+    const table = publicDevProject(
+      project,
+      ['code', 'qa', 'uat'],
+      [{ ...shown('1', 'Kalender', rows), tests }],
+    )
+    expect(table?.features).toEqual([{ name: 'Kalender', code: 'KH-DEV-010', qa: 25, uat: 75 }])
+  })
+
+  it('reads the chosen columns once each, in the order of the workbook', () => {
+    expect(devPublicColumnsSchema.parse({ columns: ['uat', 'code', 'uat', 'phase'] })).toEqual({
+      columns: ['code', 'phase', 'uat'],
+    })
+    expect(devPublicColumnsSchema.parse({ columns: [] })).toEqual({ columns: [] })
+    for (const wrong of ['follow_up', 'name', 'uat_pct']) {
+      expect(devPublicColumnsSchema.safeParse({ columns: [wrong] }).success).toBe(false)
+    }
   })
 })
 

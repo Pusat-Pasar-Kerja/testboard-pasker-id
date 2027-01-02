@@ -270,6 +270,8 @@ again with a preview for every option._
   Tindak Lanjut tidak pernah tampil · Pemilik.
   _A public Development section before the UAT summary; a per-feature switch, off at first, with a
   switch-all button; name, phase, stage and target only, never the owner, priority or notes._
+  _Bentuk dan kolomnya diganti keputusan 2027-01-02 di bawah (ADR 0035); Tindak Lanjut tetap tidak
+  pernah tampil. / Shape and columns replaced on 2027-01-02, see below._
 - **Ruang kerja punya tombol Lihat Halaman Publik** di bagian bawah menu kiri · Pemilik.
   _A "view the public page" button at the bottom of the left menu._
 
@@ -667,3 +669,38 @@ result goes straight into Bug Reporting. Answered first, then a Feature round wi
 - **Nama folder repo:** di komputer Pemilik folder repo kini bernama `Aplikasi TestBoard Pasker ID/`,
   sebelumnya `Aplikasi/` (ADR 0001).
   _The repo folder on the owner's computer is now called Aplikasi TestBoard Pasker ID._
+
+## Foto Bukti dan Tabel Progres Publik / Evidence Photos and the Public Progress Table (2027-01-02)
+
+Pemilik tidak menemukan satu pun foto bukti di Fase yang sudah diuji, lalu menunjukkan sheet progres
+timnya dan ingin tabel seperti itu tampil di depan untuk Fitur yang dinyalakan. Foto adalah kesalahan
+tampilan dan langsung dibetulkan (ADR 0034). Untuk tabelnya, dua pertanyaan dengan pratinjau layar
+(ADR 0035):
+_The owner found no evidence photo in a tested Fase, then showed the team's progress sheet and asked
+for a table like it on the front page. The photos were a fault of the pages and were fixed right away;
+the table was settled with two questions and screen previews:_
+
+- **Bentuk:** "Satu Tabel Seperti Sheet (Disarankan)". Semua Fitur publik dalam satu tabel urut ID,
+  warna baris menurut tahap, tiga jumlah tahap di atas, pencarian, serta saringan Fase dan Tahap. Di
+  ponsel satu kartu per Fitur · Pemilik.
+  _One table like the sheet, in the order of the IDs, with row colours, totals, a search and two
+  filters; cards on a phone._
+- **Kolom yang boleh dilihat publik,** selain Fase, Fitur, Tahap, dan Target Selesai: "ID dan
+  Sprint/Rilis (Disarankan)", "Status dan % Progres (Disarankan)", serta "Dev %, QA %, dan UAT %".
+  "Product Owner dan Prioritas" tidak dipilih, jadi mati sejak awal · Pemilik.
+  _Ten columns are on; Product Owner and priority were not chosen and stay off._
+- **Setiap kolom punya sakelar sendiri:** "tabel itu untuk per-variabel-nya bisa ada toggle on/off-nya
+  juga kan, seharusnya!". Ada di Pengembangan › Semua Fitur › Atur Kolom, berlaku untuk semua Fitur
+  publik di proyek itu · Pemilik.
+  _Every column has its own on/off switch, for all public Fitur of the project._
+- **Detail yang diputuskan developer (diserahkan Pemilik, dilaporkan di v1.15.0):**
+  _Developer details (delegated, reported with v1.15.0): the last update is a thirteenth column, off
+  from the start; a column that is off never leaves the server; a Fitur on hold is pink whatever its
+  stage; photos show on phases, folders, scenarios, UATs and lists, with the last tested first; the
+  upload box in the Evidence Center waits behind its button._
+  - Update Terakhir menjadi kolom ketiga belas dan mati sejak awal.
+  - Kolom yang mati tidak dikirim server, dan Tindak Lanjut tidak ada di daftar sakelar.
+  - Baris Fitur yang Ditunda berwarna merah muda, apa pun tahapnya, seperti di sheet tim.
+  - Foto bukti tampil di halaman Fase, folder Fitur, skenario, UAT, dan setiap daftar; yang terakhir
+    diuji lebih dulu. Foto & Bukti bisa disaring menurut Fase, Fitur, UAT, dan tempat dipakainya.
+  - Kotak unggah di Foto & Bukti terbuka dari tombolnya, supaya fotonya langsung terlihat.

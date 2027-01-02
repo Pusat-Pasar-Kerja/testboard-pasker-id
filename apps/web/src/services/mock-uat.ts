@@ -182,6 +182,18 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
     const runs = db.runs.filter((r) => r.projectId === projectId && r.kind !== 'ROUTINE')
     const problemsOf = (moduleId: string) =>
       db.defects.filter((d) => d.projectId === projectId && d.moduleId === moduleId).length
+    /** Photos of the results of these scenarios, each counted once (ADR 0034). */
+    const photosOf = (caseIds: Set<string>) => {
+      const runCases = new Set(
+        db.runCases.filter((rc) => caseIds.has(rc.caseId)).map((rc) => rc.id),
+      )
+      const ids = db.executions
+        .filter((e) => runCases.has(e.runCaseId))
+        .flatMap((e) => (e.files ?? []).map((link) => link.fileId))
+      return db.files.filter(
+        (f) => !f.deleted && f.evidence_type === 'SCREENSHOT' && ids.includes(f.id),
+      ).length
+    }
     const phase = (
       id: string | null,
       info: Pick<PhaseDto, 'cycle_code' | 'title' | 'status_code' | 'starts_on' | 'ends_on'>,
@@ -195,6 +207,9 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
           module,
           scenarios: 0,
           ready: 0,
+          photos: photosOf(
+            new Set(inPhase.filter((x) => x.moduleId === module.id).map((x) => x.id)),
+          ),
           problems: problemsOf(module.id),
         }
         feature.scenarios += 1
@@ -209,6 +224,7 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
             module,
             scenarios: 0,
             ready: 0,
+            photos: 0,
             problems: problemsOf(module.id),
           })
         }
@@ -220,7 +236,13 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
           db.phaseFeatures.some((f) => f.moduleId === m.id)
         const module = core.moduleRef(m.id)
         if (!used && module && !features.has(m.id)) {
-          features.set(m.id, { module, scenarios: 0, ready: 0, problems: problemsOf(m.id) })
+          features.set(m.id, {
+            module,
+            scenarios: 0,
+            ready: 0,
+            photos: 0,
+            problems: problemsOf(m.id),
+          })
         }
       }
       const list = [...features.values()].sort((a, b) =>
@@ -232,6 +254,7 @@ export function createMockUat(deps: WorkshopDeps, core: WorkshopCore) {
         ...info,
         scenarios: list.reduce((sum, f) => sum + f.scenarios, 0) + loose,
         unsorted: loose,
+        photos: photosOf(new Set(inPhase.map((c) => c.id))),
         uats: runs.filter((r) => (r.cycleId || null) === id).length,
         features: list,
       }

@@ -429,7 +429,8 @@
     "priorityHint": "Seberapa cepat perlu diperbaiki. Bisa berbeda dari tingkat dampak.",
     "phase": "Fase",
     "feature": "Fitur",
-    "latestResult": "Hasil Terakhir"
+    "latestResult": "Hasil Terakhir",
+    "photos": "Foto"
   },
   "pages": {
     "login": {
@@ -508,15 +509,20 @@
       "cloned": "Duplikat {{code}} dibuat sebagai Draf.",
       "archivedNotice": "Skenario uji ini diarsipkan. Pulihkan dulu sebelum mengubahnya.",
       "files": "Dokumen Acuan",
+      "filesHint": "Berkas pendukung skenario, misalnya desain atau aturan. Foto bukti dari penguji ada di tab Hasil.",
       "tabResults": "Hasil",
       "record": "Catat Hasil",
       "recordHint": "Catat hasil uji langsung dari sini, tanpa perlu UAT. Hasil dari UAT juga tampil di daftar ini.",
       "noResults": "Belum ada yang mengisi hasil skenario ini.",
       "latest": "Hasil Terakhir",
+      "allResults_one": "Lihat Semua Hasil ({{count}})",
+      "allResults_other": "Lihat Semua Hasil ({{count}})",
+      "latestNoPhoto": "Hasil ini dicatat tanpa foto atau berkas.",
+      "openResult": "Buka Hasil Ini",
+      "earlierEvidence_one": "{{count}} bukti lagi di hasil sebelumnya",
+      "earlierEvidence_other": "{{count}} bukti lagi di hasil sebelumnya",
       "withoutUat": "Tanpa UAT",
       "attempt": "Percobaan {{n}}",
-      "evidence_one": "{{count}} bukti",
-      "evidence_other": "{{count}} bukti",
       "resultsCapped": "Menampilkan 100 hasil terbaru."
     },
     "runs": {
@@ -862,7 +868,6 @@
       "empty": "Belum ada file bukti di proyek ini.",
       "emptyFiltered": "Tidak ada file yang cocok dengan filter.",
       "searchPlaceholder": "Cari nama file…",
-      "unlinkedOnly": "Belum Dipakai",
       "usedIn": "Dipakai di",
       "notUsed": "Belum Dipakai di Mana pun",
       "deleteTitle": "Hapus {{name}}?",
@@ -871,7 +876,14 @@
       "upload": "Unggah File",
       "uploadHint": "File yang diunggah di sini tersimpan sebagai bukti proyek dan bisa dibuka semua anggota proyek.",
       "uploader": "Diunggah oleh {{name}}",
-      "uploaderNone": "Diunggah tanpa Login"
+      "uploaderNone": "Diunggah tanpa Login",
+      "uses": {
+        "result": "Hasil Uji",
+        "problem": "Masalah",
+        "scenario": "Dokumen Acuan Skenario",
+        "unlinked": "Belum Dipakai"
+      },
+      "noFeature": "Tanpa Fitur"
     },
     "imports": {
       "title": "Impor dari Excel",
@@ -955,7 +967,7 @@
         "unchanged": "Tidak Berubah",
         "review": "Perlu Ditinjau",
         "duplicate": "Duplikat",
-        "invalid": "Tidak valid"
+        "invalid": "Tidak Valid"
       },
       "newSuites": "Kelompok Skenario Baru: {{list}}",
       "statusMap": "Pemetaan Status Hasil",
@@ -1352,7 +1364,19 @@
     "addMore": "Tambah Bukti",
     "stepBadge": "Langkah {{n}}",
     "required": "Lampirkan minimal satu foto atau berkas sebagai bukti.",
-    "requiredHint": "Wajib, minimal satu tangkapan layar atau berkas sebagai bukti."
+    "requiredHint": "Wajib, minimal satu tangkapan layar atau berkas sebagai bukti.",
+    "photoCount_one": "{{count}} foto",
+    "photoCount_other": "{{count}} foto",
+    "fileCount_one": "{{count}} dokumen",
+    "fileCount_other": "{{count}} dokumen",
+    "noPhoto": "Belum ada foto.",
+    "openPhotos_one": "Lihat {{count}} Foto {{name}}",
+    "openPhotos_other": "Lihat {{count}} Foto {{name}}",
+    "stripTitle": "Foto Bukti",
+    "seeAll": "Lihat Semua Foto",
+    "seeAllCount_one": "Lihat Semua Foto ({{count}})",
+    "seeAllCount_other": "Lihat Semua Foto ({{count}})",
+    "openScenario": "Buka {{code}}"
   },
   "importField": {
     "case_code": "Kode Skenario Uji",
@@ -2033,17 +2057,34 @@
     "development": {
       "title": "Progres Pengembangan",
       "subtitle": "Fitur yang sudah rilis, sedang dibangun, dan menunggu giliran, beserta target selesainya.",
-      "featureCount_one": "{{count}} Fitur",
-      "featureCount_other": "{{count}} Fitur",
       "ofTotal_one": "dari {{total}} Fitur",
       "ofTotal_other": "dari {{total}} Fitur",
       "noPhase": "Tanpa Fase",
       "noTarget": "Belum Ditentukan",
-      "tableCaption": "Progres pengembangan {{phase}}",
+      "tableCaption": "Progres pengembangan {{project}}",
+      "legend": "Arti Warna Baris",
+      "search": "Cari Fitur...",
+      "found_one": "Menampilkan {{shown}} dari {{total}} Fitur",
+      "found_other": "Menampilkan {{shown}} dari {{total}} Fitur",
+      "nothing": "Tidak ada Fitur yang cocok. Coba kata lain atau hapus filternya.",
+      "showAll_one": "Tampilkan Semua {{count}} Fitur",
+      "showAll_other": "Tampilkan Semua {{count}} Fitur",
+      "scrollHint": "Geser tabel ke samping untuk melihat kolom lainnya.",
       "col": {
         "feature": "Fitur",
         "stage": "Tahap",
-        "target": "Target Selesai"
+        "status": "Status",
+        "progress": "% Progres",
+        "target": "Target Selesai",
+        "dev": "Dev %",
+        "qa": "QA %",
+        "uat": "UAT %",
+        "updated": "Update Terakhir",
+        "code": "ID",
+        "phase": "Fase",
+        "release": "Sprint/Rilis",
+        "owner": "Product Owner",
+        "priority": "Prioritas"
       }
     }
   },
@@ -2310,7 +2351,6 @@
       "inboxCta_one": "{{count}} masalah baru dari meja menunggu ditinjau",
       "inboxCta_other": "{{count}} masalah baru dari meja menunggu ditinjau",
       "tables": "Kemajuan per Meja",
-      "noTables": "Belum ada meja. Buat di tab Meja.",
       "lastActivity": "Terakhir Aktif {{date}}",
       "noActivity": "Belum Ada Jawaban",
       "tableBugs_one": "{{count}} masalah dilaporkan",
@@ -2911,6 +2951,30 @@
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, tema, filter warna, pemandu baca, dan kursor besar, serta bisa membacakan halaman."
       ],
+      "photosTitle": "Melihat Foto Bukti",
+      "photosIntro": "Foto yang dilampirkan penguji tampil di setiap halaman yang memuat hasil ujinya. Buka dari tempat yang paling dekat dengan yang Anda cari.",
+      "photosSteps": [
+        {
+          "title": "Di Halaman Fase",
+          "body": "Bagian Foto Bukti menampilkan skenario yang terakhir diuji. Klik foto untuk memperbesar, atau klik kodenya untuk membuka skenarionya. Jumlah foto juga tertulis di setiap folder Fitur. Tekan Lihat Semua Foto untuk membuka semuanya."
+        },
+        {
+          "title": "Di Skenario",
+          "body": "Hasil Terakhir menampilkan foto dari hasil yang paling baru. Tab Hasil berisi semua hasil, masing-masing dengan fotonya."
+        },
+        {
+          "title": "Di Daftar Skenario dan Bug Reporting",
+          "body": "Kolom Foto menunjukkan skenario atau masalah mana yang punya foto. Klik fotonya untuk melihat tanpa meninggalkan daftar."
+        },
+        {
+          "title": "Di Halaman UAT",
+          "body": "Tab Ringkasan sebuah UAT menampilkan foto yang dikumpulkan di UAT itu saja."
+        },
+        {
+          "title": "Di Foto & Bukti",
+          "body": "Panel kiri → Kelola Proyek → Foto & Bukti berisi semua foto dan dokumen proyek. Saring menurut Fase, Fitur, atau UAT. Pilih \"Hasil Uji\" di saringan \"Dipakai di\" bila hanya ingin melihat foto hasil uji."
+        }
+      ],
       "bulkTitle": "Banyak Sekaligus",
       "bulkIntro": "Setiap daftar punya kotak centang. Centang beberapa baris atau kartu, lalu ubah atau hapus semuanya dalam satu langkah. Aturannya sama dengan mengubah atau menghapus satu per satu.",
       "bulkSteps": [
@@ -2970,7 +3034,7 @@
         },
         {
           "title": "Pengembangan: Nyalakan Tampilkan di Publik",
-          "body": "Di halaman Pengembangan, nyalakan sakelar Publik pada Fitur yang boleh dilihat, atau tekan Tampilkan Semua. Hanya nama, Fase, tahap, dan target selesai yang tampil. Sakelar ini langsung berlaku."
+          "body": "Di Semua Fitur, nyalakan sakelar Publik pada Fitur yang boleh dilihat, atau tekan Tampilkan Semua. Kolom tabelnya dipilih lewat Atur Kolom. Keduanya langsung berlaku."
         },
         {
           "title": "Lihat Pratinjau",
@@ -3077,6 +3141,11 @@
           "meaning": "Tiga jawaban hasil mencoba satu skenario. Tidak Sesuai otomatis masuk ke Bug Reporting."
         },
         {
+          "term": "Foto Bukti",
+          "original": "Evidence",
+          "meaning": "Foto layar atau berkas yang dilampirkan penguji pada hasil uji atau masalah. Hanya anggota proyek yang bisa membukanya, kecuali foto masalah yang ditampilkan Admin di halaman publik."
+        },
+        {
           "term": "Salin / Pindahkan ke Fase",
           "original": "Copy / Move",
           "meaning": "Seperti di Google Drive: menyalin skenario ke Fase lain, atau memindahkannya."
@@ -3156,6 +3225,8 @@
       "jalankan": "Halaman mencoba skenario: ikuti langkahnya di kiri, lalu catat hasilnya di kanan.",
       "beranda-proyek": "Beranda Proyek: kartu Mulai di Sini dan angka ringkas seluruh proyek.",
       "fase": "Halaman Fase: setiap fitur adalah folder berisi skenario. Centang atau seret folder untuk menyalin atau memindahkannya.",
+      "foto-fase": "Halaman Fase, bagian Foto Bukti: satu kotak untuk setiap skenario yang sudah diuji, lengkap dengan hasilnya.",
+      "foto-semua": "Foto & Bukti: semua foto proyek, disaring menurut Fase, Fitur, UAT, atau tempat dipakainya.",
       "uat": "Halaman UAT: kemajuan, peserta, kelompok, masalah masuk, dan tampilan publik, masing-masing dalam tab.",
       "unduh-impor": "Tombol Unduh / Impor: simpan ke Excel, ubah isinya, lalu impor lagi. Selalu ada pratinjau sebelum disimpan.",
       "masalah": "Bug Reporting: semua masalah beserta tingkat dampak dan status perbaikannya.",
@@ -3167,7 +3238,8 @@
       "publik": "Halaman publik UAT: yang dilihat masyarakat, hanya data yang dinyalakan Admin.",
       "pengguna": "Halaman Pengguna: buat akun dan pilih perannya.",
       "pengembangan-fase": "Masukkan Fitur: centang Fitur yang sudah tercatat di Pengembangan.",
-      "pengembangan-publik": "Halaman publik: Progres Pengembangan hanya menampilkan nama Fitur, Fase, tahap, dan target selesai.",
+      "pengembangan-publik": "Halaman depan publik: Progres Pengembangan dalam satu tabel seperti sheet tim. Warna barisnya mengikuti tahap.",
+      "pengembangan-kolom": "Atur Kolom: setiap kolom punya sakelar sendiri. Nyalakan yang boleh dilihat masyarakat, lalu Simpan.",
       "massal-pilih": "Beberapa UAT dicentang: bilah di atas daftar menyebut jumlahnya, dengan Ubah Sekaligus dan Hapus Sekaligus.",
       "massal-hapus": "Hapus Sekaligus memeriksa dulu dan menyebut akibatnya sebelum ada yang terhapus.",
       "massal-tambah": "Tab Banyak Sekaligus: baris dari Excel diperiksa satu per satu sebelum ditambahkan."
@@ -3205,7 +3277,11 @@
         },
         {
           "title": "Tampilkan di Halaman Publik",
-          "body": "Nyalakan sakelar Tampilkan di Publik pada Fitur yang boleh dilihat masyarakat, atau tekan Tampilkan Semua di halaman Pengembangan. Halaman publik hanya menampilkan nama Fitur, Fase, tahap, dan target selesai; persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil."
+          "body": "Di Semua Fitur, nyalakan sakelar Publik pada Fitur yang boleh dilihat masyarakat, atau tekan Tampilkan Semua. Fitur itu langsung muncul di halaman depan publik, dalam satu tabel seperti sheet tim: diurutkan menurut ID, dengan warna baris menurut tahapnya."
+        },
+        {
+          "title": "Atur Kolom yang Tampil",
+          "body": "Tekan Atur Kolom di Semua Fitur. Setiap kolom punya sakelar sendiri: nyalakan yang boleh dilihat masyarakat, matikan yang tidak, lalu Simpan. Product Owner dan Prioritas mati sampai Anda menyalakannya. Tindak Lanjut tidak pernah tampil."
         },
         {
           "title": "Unduh ke Excel",
@@ -3435,6 +3511,7 @@
         "what": "Semua skenario uji proyek dalam satu daftar. Biasanya lebih mudah lewat folder Fase dan Fitur di panel kiri.",
         "steps": [
           "Saring dengan Fase, Fitur, atau tombol status (Siap, Draf, Arsip).",
+          "Kolom Hasil Terakhir dan Foto menunjukkan skenario yang sudah diuji. Klik fotonya untuk melihat tanpa meninggalkan daftar.",
           "Centang skenario untuk Salin ke Fase, Pindahkan ke Fase, atau tandai Siap.",
           "Untuk banyak skenario sekaligus, pakai Impor dari Excel."
         ]
@@ -3480,10 +3557,11 @@
       },
       "evidence": {
         "title": "Foto & Bukti",
-        "what": "Semua tangkapan layar, dokumen, dan catatan yang menjadi bukti hasil uji di proyek ini.",
+        "what": "Semua tangkapan layar, dokumen, dan catatan yang menjadi bukti di proyek ini, dari hasil uji, masalah, maupun skenario.",
         "steps": [
-          "Saring menurut jenis atau kata kunci.",
-          "Buka file untuk melihat di mana file itu dipakai."
+          "Saring menurut Fase, Fitur, UAT, atau tempat dipakainya. Jenis dan status file ada di Saring Lebih Lanjut.",
+          "Klik foto untuk memperbesar. Tautan di samping \"Dipakai di\" membuka hasil uji, masalah, atau skenarionya.",
+          "Foto hasil uji juga tampil di halaman Fase, skenario, dan UAT-nya."
         ]
       },
       "reports": {
@@ -3573,6 +3651,7 @@
           "Tekan Fase Baru untuk membuat folder tahap, mis. UAT Tahap 1.",
           "Buka Fase, tekan Masukkan Fitur untuk memilih Fitur dari Pengembangan, lalu isi skenarionya atau impor dari Excel.",
           "Untuk tahap berikutnya: centang folder fitur lalu Salin/Pindahkan ke Fase, atau seret folder ke Fase di panel kiri.",
+          "Bagian Foto Bukti di halaman Fase menampilkan foto dari skenario yang terakhir diuji. Tekan Lihat Semua Foto untuk membuka semuanya.",
           "Ubah atau hapus Fase dari halamannya. Keluarkan dari Fase tidak menghapus Fitur, karena Fitur tetap tercatat di Pengembangan. Isi Fase yang dihapus dipindah dulu ke Fase lain, dan skenario yang sudah diuji diarsipkan bersama hasilnya, jadi tidak ada bukti yang hilang.",
           "Fitur yang belum ada di Fase mana pun, mis. Fitur baru dari workbook Pengembangan, ada di Belum Masuk Fase."
         ]
@@ -3585,7 +3664,7 @@
           "Tab Peserta dan Kelompok: tambahkan orang, bagi ke kelompok, cetak kartunya. Peserta yang memindai kartu tidak perlu akun.",
           "Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna; hanya yang tercantum yang mengerjakannya.",
           "Tab Publik › Bagikan UAT: buat tautan pendek dan QR untuk poster, lalu simpan gambar pratinjaunya. Tab Dokumen Acara: isi Berita Acara, lalu cetak bersama Daftar Hadir.",
-          "Tekan Mulai UAT, lalu pantau Ringkasan dan tinjau Masalah Masuk.",
+          "Tekan Mulai UAT, lalu pantau Ringkasan beserta foto buktinya dan tinjau Masalah Masuk.",
           "Hapus UAT bila tidak dipakai: hasil ujinya tetap tersimpan sebagai \"Tanpa UAT\" di skenarionya."
         ]
       },
@@ -3596,7 +3675,7 @@
           "Admin mengimpor workbook lewat Unduh / Impor. Setiap baris masuk ke Fitur yang namanya sama; saat diimpor lagi, baris dengan ID yang sama diperbarui.",
           "Tekan Tambah Fitur untuk mencatat Fitur baru, lalu masukkan ke Fase lewat Masukkan Fitur di halaman Fase.",
           "Buka sebuah Fitur untuk melihat atau menambah progresnya. QA % dan UAT % dihitung dari hasil uji skenarionya; selama belum ada hasil uji, angka dari tim yang dipakai.",
-          "Nyalakan Tampilkan di Publik supaya Fitur itu muncul di Progres Pengembangan pada halaman publik.",
+          "Nyalakan Tampilkan di Publik supaya Fitur itu muncul di tabel Progres Pengembangan pada halaman depan publik. Kolom tabelnya dipilih lewat Atur Kolom.",
           "Hapus Fitur hanya bisa bila Fitur itu sudah tidak ada di Fase mana pun dan tidak punya skenario."
         ]
       }
@@ -3831,6 +3910,7 @@
       "follow_up": "Tindak Lanjut",
       "last_update_on": "Update Terakhir",
       "dev_public": "Tampil di Halaman Publik",
+      "dev_public_columns": "Kolom Tabel Progres Publik",
       "removed_from": "Dikeluarkan dari",
       "added_to_cycle": "Dimasukkan ke Fase",
       "deleted_scenarios": "Skenario yang Dihapus",
@@ -3958,7 +4038,8 @@
     "unassignedHint": "Skenario yang belum disimpan di Fase mana pun.",
     "unassignedFeaturesHint": "Buka sebuah fitur, centang skenarionya, lalu pakai \"Pindahkan ke Fase\" atau \"Salin ke Fase\".",
     "featuresHeading": "Folder Fitur",
-    "featuresHint": "Setiap fitur adalah folder berisi skenario uji beserta foto layarnya.",
+    "featuresHint": "Setiap Fitur adalah folder berisi skenario uji. Jumlah foto bukti dari penguji tertulis di bawah namanya.",
+    "photosHint": "Skenario yang terakhir diuji di Fase ini. Klik foto untuk memperbesar, atau klik kodenya untuk membuka skenarionya.",
     "noFeatures": "Belum ada folder fitur di sini.",
     "addFeature": "Masukkan Fitur",
     "addFeatureTitle": "Masukkan Fitur ke {{phase}}",
@@ -4204,7 +4285,8 @@
       "done_one": "{{name}} dihapus. {{count}} hasil uji dipindah ke Tanpa UAT.",
       "done_other": "{{name}} dihapus. {{count}} hasil uji dipindah ke Tanpa UAT.",
       "doneEmpty": "{{name}} dihapus."
-    }
+    },
+    "photosHint": "Skenario yang terakhir diuji di UAT ini. Klik foto untuk memperbesar, atau klik kodenya untuk membuka hasilnya."
   },
   "bugReporting": {
     "title": "Bug Reporting",
@@ -4417,6 +4499,10 @@
       "ERROR": "Bermasalah"
     },
     "files": "Berkas: {{linked}} dari link TestBoard, {{uploaded}} dari ZIP, {{missing}} tidak ditemukan.",
+    "filesStored_one": "{{count}} foto atau berkas tersimpan.",
+    "filesStored_other": "{{count}} foto dan berkas tersimpan.",
+    "filesMissing_one": "{{count}} berkas disebut di Excel tetapi tidak ditemukan, jadi tidak ikut tersimpan.",
+    "filesMissing_other": "{{count}} berkas disebut di Excel tetapi tidak ditemukan, jadi tidak ikut tersimpan.",
     "showUnchanged": "Tampilkan yang Tidak Berubah",
     "row": "Baris {{row}}",
     "firstRows": "Menampilkan {{count}} baris pertama; angka di atas mencakup semuanya.",
@@ -4492,7 +4578,13 @@
       "NAME_DIFFERS": "Masuk ke Fitur {{value}}; nama Fitur di aplikasi tidak diubah.",
       "FEATURE_NOT_RECORDED": "Fitur \"{{value}}\" belum tercatat di Pengembangan; baris ini ditahan dulu.",
       "FEATURE_CODE_CLASH": "Fitur dengan nama ini sudah memakai kode {{value}} di baris sebelumnya."
-    }
+    },
+    "filesWhere": {
+      "results": "Fotonya tampil di halaman Fase, Fitur, dan skenarionya.",
+      "bugs": "Fotonya tampil di daftar Bug Reporting dan di halaman masalahnya.",
+      "other": "Berkasnya tampil di halaman skenario, tab Dokumen Acuan."
+    },
+    "filesOpen": "Buka Foto & Bukti"
   },
   "personalData": {
     "nav": "Data Pribadi",
@@ -4813,7 +4905,7 @@
       "code": "ID",
       "codeHint": "Kunci untuk impor ulang, mis. KH-DEV-023. Huruf, angka, titik, dan garis.",
       "phase": "Fase Pengembangan",
-      "phaseHint": "Mis. Fase 1, sesuai kolom Phase di workbook. Dipakai untuk menyaring Semua Fitur dan mengelompokkan halaman publik; tidak menentukan Fase tempat Fitur diuji.",
+      "phaseHint": "Mis. Fase 1, sesuai kolom Phase di workbook. Dipakai untuk menyaring Semua Fitur dan tabel di halaman publik; tidak menentukan Fase tempat Fitur diuji.",
       "release": "Sprint/Rilis",
       "owner": "Product Owner",
       "priority": "Prioritas",
@@ -4884,7 +4976,8 @@
       "on": "Tampil di Publik",
       "shownCount_one": "{{count}} dari {{total}} Fitur tampil di halaman publik",
       "shownCount_other": "{{count}} dari {{total}} Fitur tampil di halaman publik",
-      "hint": "Yang tampil hanya nama, Fase, tahap, dan target selesai. Persentase, Product Owner, prioritas, dan tindak lanjut tidak pernah tampil.",
+      "hint": "Kolom yang tampil: {{columns}}. Tindak Lanjut tidak pernah tampil.",
+      "namesHint": "Nama Fitur tampil persis seperti tertulis. Periksa dulu catatan tim di dalam kurung, mis. (hold).",
       "view": "Lihat di Halaman Publik",
       "showAll": "Tampilkan Semua",
       "hideAll": "Sembunyikan Semua",
@@ -4892,7 +4985,32 @@
       "showAllTitle_other": "Tampilkan {{count}} Fitur di Halaman Publik?",
       "allOn_one": "{{count}} Fitur kini tampil di halaman publik.",
       "allOn_other": "{{count}} Fitur kini tampil di halaman publik.",
-      "allOff": "Semua Fitur disembunyikan dari halaman publik."
+      "allOff": "Semua Fitur disembunyikan dari halaman publik.",
+      "columns": {
+        "button": "Atur Kolom",
+        "title": "Atur Kolom Tabel Publik",
+        "intro": "Nyalakan kolom yang boleh dilihat masyarakat di tabel Progres Pengembangan. Berlaku untuk semua Fitur yang tampil.",
+        "always": "Selalu tampil.",
+        "internal": "Internal",
+        "never": "Tindak Lanjut adalah catatan tim dan tidak pernah tampil di halaman publik.",
+        "reset": "Kembalikan ke Awal",
+        "saved": "Kolom tabel publik disimpan.",
+        "hint": {
+          "code": "Nomor Fitur, mis. KH-DEV-001.",
+          "phase": "Fase Pengembangan, mis. Fase 1.",
+          "release": "Rencana atau jadwal rilisnya.",
+          "owner": "Nama penanggung jawab ikut terlihat masyarakat.",
+          "priority": "Urutan penting menurut tim.",
+          "stage": "Juga menentukan warna baris dan angka di atas tabel.",
+          "status": "Rincian tahap. Yang Ditunda barisnya merah muda.",
+          "progress": "Angka yang diisi tim.",
+          "target": "Tanggal atau bulan yang diisi tim.",
+          "dev": "Angka yang diisi tim.",
+          "qa": "Dari hasil uji Tanpa UAT, atau angka dari tim.",
+          "uat": "Dari hasil uji di UAT, atau angka dari tim.",
+          "updated": "Tanggal progresnya terakhir diisi."
+        }
+      }
     },
     "featureForm": {
       "title": "Tambah Fitur",

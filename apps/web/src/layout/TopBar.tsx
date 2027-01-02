@@ -57,7 +57,7 @@ export function TopBar({
             aria-label={homeLabel}
             className="inline-flex shrink-0 items-center rounded-lg"
           >
-            <TestBoardMark className="size-9 text-brand-mark sm:hidden" />
+            <TestBoardMark className="size-[36px] text-brand-mark sm:hidden" />
             <span className="hidden sm:inline-flex">
               <TestBoardLogo size="md" />
             </span>

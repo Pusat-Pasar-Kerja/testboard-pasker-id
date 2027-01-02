@@ -4,7 +4,7 @@
  * Used by the mock data source now and by the real API from Milestone 2/3.
  */
 import type { IdString } from './api.js'
-import type { AttachedFileDto } from './files.js'
+import type { AttachedFileDto, EvidenceThumb } from './files.js'
 import type {
   CycleStatus,
   DefectPriority,
@@ -143,6 +143,11 @@ export interface TestCaseListItem {
   latest_result: { result_status: ExecutionStatus; tested_at: string | null } | null
 }
 
+/** A scenario in a list, with the photos and files of its results, newest first (ADR 0034). */
+export interface TestCaseListRow extends TestCaseListItem {
+  evidence: EvidenceThumb[]
+}
+
 export interface TestCaseStepDto {
   step_number: number
   instruction: string
@@ -184,7 +189,8 @@ export interface TestCaseResult {
   result_status: ExecutionStatus
   tested_at: string | null
   reporter: ReporterDto | null
-  files: number
+  /** The photos and files of this attempt, shown right where the result is read (ADR 0034). */
+  files: AttachedFileDto[]
 }
 
 /** Where a result without a UAT is recorded: the scenario inside its Fase's routine run. */
@@ -259,6 +265,8 @@ export interface RunCaseRow {
   attempts: number
   last_tested_at: string | null
   defect_codes: string[]
+  /** The photos and files recorded in this UAT, newest attempt first (ADR 0034). */
+  evidence: EvidenceThumb[]
 }
 
 export interface TestRunDetail extends TestRunSummary {
@@ -371,6 +379,11 @@ export interface DefectListItem {
   assigned_to: UserRef | null
   created_at: string
   updated_at: string
+}
+
+/** A problem in the Bug Reporting list, with its photos and files (ADR 0034). */
+export interface DefectListRow extends DefectListItem {
+  evidence: EvidenceThumb[]
 }
 
 export interface DefectLinkedExecution {

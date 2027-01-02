@@ -21,6 +21,7 @@ import {
   type Paginated,
   type TestCaseDetail,
   type TestCaseListItem,
+  type TestCaseListRow,
   type TestCasePriority,
   type TestCaseSourceKind,
   type TestCaseStatus,
@@ -32,7 +33,7 @@ import { Hono } from 'hono'
 import type { Pool, PoolConnection } from 'mysql2/promise'
 import { requirePermission } from '../access/project-access.js'
 import { assertAttachable, linkFiles, unlinkFile } from '../files/attach.js'
-import { attachedFiles } from '../files/dto.js'
+import { attachedFiles, evidenceThumbs, HAS_RESULT_PHOTO } from '../files/dto.js'
 import {
   execute,
   insertedId,
@@ -597,7 +598,14 @@ export function testCaseRoutes(pool: Pool) {
       where.push("tc.case_status <> 'ARCHIVED'")
     }
 
-    const sort = c.req.query('sort') === '-updated_at' ? 'tc.updated_at DESC' : 'tc.case_code'
+    // "Foto Bukti" of a Fase: the scenarios with photos, tested last first (ADR 0034).
+    if (c.req.query('photos') === '1') where.push(HAS_RESULT_PHOTO)
+
+    const sort =
+      {
+        '-updated_at': 'tc.updated_at DESC',
+        '-tested_at': 'latest_result_at DESC, tc.case_code',
+      }[c.req.query('sort') ?? ''] ?? 'tc.case_code'
     const filter = `WHERE ${where.join(' AND ')}`
     const countRow = await selectOne<{ total: number }>(
       pool,
@@ -610,8 +618,17 @@ export function testCaseRoutes(pool: Pool) {
       `${CASE_SELECT} ${filter} ORDER BY ${sort} LIMIT ? OFFSET ?`,
       [...params, pageSize, offset],
     )
-    const body: Paginated<TestCaseListItem> = {
-      data: rows.map(toListItem),
+    // The photos of the results, so a list shows what was really tested (ADR 0034).
+    const evidence = await evidenceThumbs(
+      pool,
+      'scenario',
+      rows.map((row) => String(row.id)),
+    )
+    const body: Paginated<TestCaseListRow> = {
+      data: rows.map((row) => ({
+        ...toListItem(row),
+        evidence: evidence.get(String(row.id)) ?? [],
+      })),
       page,
       page_size: pageSize,
       total: Number(countRow?.total ?? 0),
@@ -710,16 +727,12 @@ export function testCaseRoutes(pool: Pool) {
       legacy_tester_name: string | null
       tester_name: string | null
       tester_email: string | null
-      files: number
     }>(
       pool,
       `SELECT e.id AS execution_id, r.id AS run_id, trc.id AS run_case_id, r.name AS run_name,
               r.run_kind, e.attempt_number, e.result_status, e.tested_at, e.reporter_name,
               e.reporter_email, e.legacy_tester_name, u.display_name AS tester_name,
-              u.email AS tester_email,
-              (SELECT COUNT(*) FROM execution_files l
-                 JOIN file_objects f ON f.id = l.file_object_id
-                WHERE l.execution_id = e.id AND f.deleted_at IS NULL) AS files
+              u.email AS tester_email
          FROM test_executions e
          JOIN test_run_cases trc ON trc.id = e.run_case_id
          JOIN test_runs r ON r.id = trc.test_run_id
@@ -730,7 +743,12 @@ export function testCaseRoutes(pool: Pool) {
       [row.id, project.id],
     )
     const showEmail = managesProject(project)
-    const [mergedInto, mergedFrom] = await Promise.all([
+    const [resultFiles, mergedInto, mergedFrom] = await Promise.all([
+      attachedFiles(
+        pool,
+        'execution',
+        results.map((r) => String(r.execution_id)),
+      ),
       row.merged_into_id
         ? selectOne<{ id: string; case_code: string }>(
             pool,
@@ -783,7 +801,7 @@ export function testCaseRoutes(pool: Pool) {
         result_status: r.result_status,
         tested_at: iso(r.tested_at),
         reporter: reporterOf(r, showEmail),
-        files: Number(r.files),
+        files: resultFiles.get(String(r.execution_id)) ?? [],
       })),
       files: files.get(String(row.id)) ?? [],
       merged_into: mergedInto
