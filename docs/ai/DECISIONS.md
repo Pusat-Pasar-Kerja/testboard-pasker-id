@@ -704,3 +704,19 @@ the table was settled with two questions and screen previews:_
   - Foto bukti tampil di halaman Fase, folder Fitur, skenario, UAT, dan setiap daftar; yang terakhir
     diuji lebih dulu. Foto & Bukti bisa disaring menurut Fase, Fitur, UAT, dan tempat dipakainya.
   - Kotak unggah di Foto & Bukti terbuka dari tombolnya, supaya fotonya langsung terlihat.
+
+## Kode Huruf di Data Impor / Character Codes in Imported Data (2027-01-02)
+
+Pembaca Excel TestBoard menyimpan kode seperti `&#8220;` di tempat tanda kutip dan tanda pisah. Dari
+salinan data yang sama, yang kena 71 skenario dan keterangan 23 masalah. Satu pertanyaan dengan contoh
+sebelum dan sesudahnya:
+_TestBoard's Excel reader stored codes such as "&#8220;" where a mark belongs. One question, with a
+before and after:_
+
+- **Data live:** "Ya, Bersihkan (Disarankan)". Migrasi `0024` berjalan bersama `update.sh` dan hanya
+  mengganti tiga kode itu dengan tandanya, termasuk di salinan versi skenario. Isi lain, tanggal ubah,
+  foto, dan hasil uji tetap · Pemilik.
+  _Clean the live data: migration 0024 runs with update.sh and replaces only those three codes._
+- **Log aktivitas tidak diubah** dan tetap mencatat kode lamanya, karena log adalah catatan kejadian ·
+  developer.
+  _The activity log keeps the old codes: it records what happened._

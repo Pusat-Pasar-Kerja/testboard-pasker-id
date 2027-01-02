@@ -303,7 +303,7 @@ export function TableBugsPage() {
       {creating && <NewBugForm onDone={() => setParams({})} />}
 
       <div className="flex flex-wrap gap-3">
-        <label className="block min-w-60 flex-1">
+        <label className="block min-w-[min(15rem,100%)] flex-1">
           <span className="sr-only">{t('easy.bugs.search')}</span>
           <span className="relative block">
             <Search

@@ -512,6 +512,7 @@ export function PhasePage() {
                 to={`${projectPath(code, 'uat/baru')}?fase=${cycleId}`}
                 icon={FlaskConical}
                 variant="secondary"
+                className="max-w-full max-sm:whitespace-normal"
               >
                 {t('uat.newForPhase')}
               </ButtonLink>

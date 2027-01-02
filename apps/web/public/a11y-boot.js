@@ -16,7 +16,7 @@
     var root = document.documentElement
     var size = SIZES[s.size]
     if (size && size !== 1) root.style.fontSize = size * 100 + '%'
-    if (size >= 1.25) root.setAttribute('data-large-text', 'on')
+    if (size >= 1.125) root.setAttribute('data-large-text', 'on')
     var theme = THEMES.indexOf(s.theme) >= 0 ? s.theme : 'light'
     if (theme === 'system') {
       theme =

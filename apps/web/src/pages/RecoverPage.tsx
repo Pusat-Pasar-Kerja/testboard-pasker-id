@@ -140,7 +140,12 @@ function RequestForm({ kind, onSent }: { kind: RecoveryKind; onSent: () => void 
         </label>
       </div>
       <FormAlert message={alert} />
-      <Button type="submit" icon={Send} loading={send.isPending} className="w-full">
+      <Button
+        type="submit"
+        icon={Send}
+        loading={send.isPending}
+        className="w-full max-sm:whitespace-normal"
+      >
         {t('recovery.request.submit')}
       </Button>
     </form>

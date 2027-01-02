@@ -25,7 +25,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { BulkTools } from '../components/bulk/BulkTools'
-import { StatTile } from '../components/charts/StatTile'
+import { StatTile, StatTiles } from '../components/charts/StatTile'
 import { DevFeatureFormDialog } from '../components/development/DevFeatureFormDialog'
 import { DevPublicSwitch } from '../components/development/DevPublicSwitch'
 import { DevRowFormDialog } from '../components/development/DevRowFormDialog'
@@ -339,7 +339,7 @@ export function DevelopmentPage() {
       {features.isSuccess && all.length > 0 && (
         <div className="space-y-5">
           <section aria-label={t('development.summary.heading')}>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <StatTiles className="xl:grid-cols-4">
               <StatTile
                 icon={Boxes}
                 tone="lavender"
@@ -368,7 +368,7 @@ export function DevelopmentPage() {
                 label={t('development.summary.averageProgress')}
                 value={average === null ? t('fields.none') : formatPercent(average, locale, 0)}
               />
-            </div>
+            </StatTiles>
           </section>
           {writer && <PublicBar code={code} features={all} />}
           <div className="space-y-3">

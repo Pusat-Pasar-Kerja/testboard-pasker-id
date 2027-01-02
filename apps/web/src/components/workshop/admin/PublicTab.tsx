@@ -112,9 +112,9 @@ export function PublicFieldChecklist({
                     />
                     <span>
                       <span className="block font-medium">
-                        {t(`workshop.public.field.${field}.label`)}
+                        {t(`workshop.public.field.${field}.label`)}{' '}
                         {SENSITIVE.includes(field) && (
-                          <span className="ml-2 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning">
+                          <span className="ml-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning">
                             {t('workshop.public.sensitive')}
                           </span>
                         )}

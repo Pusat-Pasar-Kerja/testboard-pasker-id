@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { SelectAllRow } from './SelectBox'
+import { SoftBreaks } from './SoftBreaks'
 
 /** Optional row selection for bulk actions (a checkbox column / a checkbox beside each card). */
 export interface RowSelection<T> {
@@ -200,7 +201,9 @@ export function ResponsiveTable<T>({
                 {head.code && (
                   <span className="text-xs font-semibold text-brand-700">{head.code}</span>
                 )}
-                <span className="mt-0.5 block text-sm font-medium break-words">{head.title}</span>
+                <span className="mt-0.5 block text-sm font-medium break-words">
+                  {typeof head.title === 'string' ? <SoftBreaks text={head.title} /> : head.title}
+                </span>
                 <span className="mt-2 flex flex-wrap items-center gap-2">{cardFields(row)}</span>
               </Link>
             </li>

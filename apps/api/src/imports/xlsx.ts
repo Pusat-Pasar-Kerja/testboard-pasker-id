@@ -1,4 +1,4 @@
-import { IMPORT_LIMITS } from '@testboard/shared'
+import { cellText, IMPORT_LIMITS } from '@testboard/shared'
 import { XMLParser } from 'fast-xml-parser'
 import { posix } from 'node:path'
 import { extractZipEntry, readZipEntries, type ZipEntry } from '../files/zip.js'
@@ -43,6 +43,8 @@ const parser = new XMLParser({
   parseTagValue: false,
   parseAttributeValue: false,
   trimValues: false,
+  // Also numbers such as "&#8220;": that is how some programs (openpyxl) write a curly quote.
+  htmlEntities: true,
   isArray: (name) =>
     [
       'sheet',
@@ -145,7 +147,9 @@ export function readWorkbook(bytes: Buffer): Workbook {
   // Shared strings and date styles.
   const sharedXml = part('xl/sharedStrings.xml')
   const shared = sharedXml
-    ? asArray((parseXml(sharedXml).sst as Node | undefined)?.si as unknown[]).map(textOf)
+    ? asArray((parseXml(sharedXml).sst as Node | undefined)?.si as unknown[]).map((si) =>
+        cellText(textOf(si)),
+      )
     : []
   const dateStyles = new Set<number>()
   const stylesXml = part('xl/styles.xml')
@@ -197,10 +201,10 @@ export function readWorkbook(bytes: Buffer): Workbook {
         const raw = c.v === undefined ? '' : textOf(c.v)
         let value: string
         if (type === 's') value = shared[Number(raw)] ?? ''
-        else if (type === 'inlineStr') value = textOf(c.is)
+        else if (type === 'inlineStr') value = cellText(textOf(c.is))
         else if (type === 'b') value = raw === '1' ? 'TRUE' : 'FALSE'
         else if (type === 'e') value = ''
-        else if (type === 'str') value = raw
+        else if (type === 'str') value = cellText(raw)
         else if (
           raw !== '' &&
           dateStyles.has(Number(c['@s'] ?? -1)) &&

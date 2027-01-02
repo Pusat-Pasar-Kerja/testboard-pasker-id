@@ -29,7 +29,8 @@ export function speechPieces(text: string, max = 220): string[] {
   const sentences = text
     .replace(/\s+/g, ' ')
     .trim()
-    .split(/(?<=[.!?…:;])\s+/)
+    .replace(/([.!?…:;]) /g, '$1\n')
+    .split('\n')
     .filter(Boolean)
   const pieces: string[] = []
   let current = ''

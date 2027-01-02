@@ -3,7 +3,7 @@ import { Bug, CircleCheck, ClipboardList, Percent, TriangleAlert } from 'lucide-
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { SeverityBars } from '../components/charts/SeverityBars'
-import { StatTile } from '../components/charts/StatTile'
+import { StatTile, StatTiles } from '../components/charts/StatTile'
 import { StatusBar } from '../components/charts/StatusBar'
 import { DefectStatusBadge, RunStatusBadge, SeverityBadge } from '../components/status/StatusBadges'
 import { FilterBar, SelectFilter } from '../components/ui/Filters'
@@ -90,7 +90,7 @@ export function DashboardPage() {
           className={`space-y-6 transition-opacity ${dashboard.isPlaceholderData ? 'opacity-60' : ''}`}
           aria-busy={dashboard.isFetching}
         >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <StatTiles className="md:grid-cols-3 xl:grid-cols-5">
             <StatTile
               icon={ClipboardList}
               tone="lavender"
@@ -126,7 +126,7 @@ export function DashboardPage() {
               value={formatNumber(data.critical_high_open_defects, locale)}
               to={bugs('status=open')}
             />
-          </div>
+          </StatTiles>
 
           <Section
             title={t('pages.dashboard.statusHeading')}

@@ -105,7 +105,7 @@ export function SearchField({
   return (
     <form
       role="search"
-      className="w-full min-w-56 flex-1 sm:w-auto sm:max-w-sm"
+      className="w-full min-w-[min(14rem,100%)] flex-1 sm:w-auto sm:max-w-sm"
       onSubmit={(event) => {
         event.preventDefault()
         onSearch(draft.trim())

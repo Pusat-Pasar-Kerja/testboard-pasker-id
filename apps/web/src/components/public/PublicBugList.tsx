@@ -113,7 +113,7 @@ export function PublicBugList({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="block min-w-60 flex-1">
+        <label className="block min-w-[min(15rem,100%)] flex-1">
           <span className="mb-1 block text-sm font-medium">{t('public.searchBugs')}</span>
           <span className="relative block">
             <Search
@@ -139,7 +139,7 @@ export function PublicBugList({
               type="button"
               aria-pressed={status === value}
               onClick={() => setStatus(value)}
-              className={`min-h-12 flex-1 rounded-xl px-4 py-2 text-sm font-semibold sm:flex-none ${
+              className={`min-h-12 flex-1 rounded-xl px-2 py-2 text-sm font-semibold sm:flex-none sm:px-4 ${
                 status === value
                   ? 'bg-brand-700 text-white'
                   : 'border border-line-strong bg-surface hover:bg-neutral-soft'

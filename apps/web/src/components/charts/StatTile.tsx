@@ -4,6 +4,21 @@ import { Link } from 'react-router'
 import { PASTEL_CHIP, type Pastel } from '../ui/pastel'
 
 /**
+ * The number tiles of a page, two beside each other on a phone. `className` says how many fit on
+ * wider screens. With large text on a phone they go one below the other, so a long word
+ * ("Pengembangan") keeps to its tile.
+ */
+export function StatTiles({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className={`grid grid-cols-2 gap-3 @max-[18rem]:grid-cols-1 ${className}`}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
  * Stat tile: label (sentence case) + value (semibold, proportional figures). The icon sits
  * in a soft pastel chip; `tone` picks the pastel (decoration only).
  */
@@ -24,9 +39,11 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <span className="@container block self-center">
-        {/* With large text on a phone the icon moves above the label, which then keeps to its tile. */}
-        <span className="flex items-center gap-2 text-sm text-ink-muted @max-[6.5rem]:flex-col @max-[6.5rem]:items-start">
+      <span className="@container block">
+        {/* In a narrow tile the icon moves above the label, which then has the whole width; a
+            little sooner on a phone, where "Pengembangan" has to fit. The row is as high as the
+            longest label beside it, so the icons stay level. */}
+        <span className="flex h-full items-center gap-2 text-sm text-ink-muted @max-[8.25rem]:flex-col @max-[8.25rem]:items-start max-sm:@max-[8.75rem]:flex-col max-sm:@max-[8.75rem]:items-start">
           {Icon && (
             <span
               className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ${PASTEL_CHIP[tone]}`}

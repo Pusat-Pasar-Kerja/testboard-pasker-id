@@ -139,11 +139,11 @@ function PrivacyContent() {
             key={section.id}
             id={section.id}
             aria-labelledby={`${section.id}-title`}
-            className="scroll-mt-24 rounded-3xl card-pasker p-6 sm:p-8"
+            className="scroll-mt-24 rounded-3xl card-pasker p-6 max-sm:large-text:p-4 sm:p-8"
           >
             <h2
               id={`${section.id}-title`}
-              className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:text-xl"
+              className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:flex-col max-sm:large-text:items-start max-sm:large-text:text-[length:max(24px,1.25rem)]"
             >
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl chip-gradient">
                 <section.icon aria-hidden="true" className="size-6" />

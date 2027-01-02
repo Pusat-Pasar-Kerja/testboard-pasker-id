@@ -446,3 +446,31 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   baca judul, tombol, dan nama kolom langsung dari layar, lalu cocokkan dengan `titleCase()`.
   _Exceptions by key name hid wrong labels. Keep them as narrow as a full path, and now and then read the
   headings, buttons and columns from the screen itself and compare them with titleCase()._
+- **Teks besar diperiksa di beberapa lebar sekaligus (v1.15.2):** kartu Fase rapi di 360 px dan 390 px,
+  tetapi kata "Fase" patah tepat di 375 px pada 112,5% dan di 412 px pada 125%, karena di situlah
+  susunannya berganti. Periksa keempat ukuran teks di 360, 375, 390, dan 412 px. Selain kata yang patah,
+  cari teks yang keluar dari kotaknya, teks yang masuk ke ruang tepi kotaknya, kolom yang melewati tepi
+  halaman, dan tombol yang bertindihan. Batas susunan dihitung dari kata terpanjang yang diukur
+  ("Pengembangan" 104 px pada huruf 14 px), bukan dikira-kira. Daftar halamannya diambil dari router.
+  _Large text breaks where a layout switches, at widths in between: walk every text size at 360, 375,
+  390 and 412 px, look for spilled and cramped text, fields past the margin and overlapping buttons, and
+  derive each threshold from the measured longest word. Take the list of pages from the router._
+- **Kata yang menempel tanpa spasi (v1.15.2):** di JSX, `{nama}` yang diikuti `<span className="ml-2">`
+  di baris berikutnya tidak menghasilkan spasi. Browser menganggapnya satu kata, lalu memotongnya di
+  tengah. Tulis `{nama}{' '}` sebelum keterangan atau label kecil yang mengikuti teks.
+  _In JSX an expression and a span on the next line have no space between them, so the browser treats
+  both as one word and breaks it in the middle. Add {' '}._
+- **Excel menulis huruf sebagai nomor (v1.15.2):** openpyxl menyimpan tanda kutip lengkung sebagai
+  `&#8220;`, dan fast-xml-parser baru menerjemahkannya bila `htmlEntities: true`. Excel dan Google Sheets
+  menulis hurufnya langsung, jadi tes dengan berkas dari keduanya tetap lolos. Sesudah mencoba impor,
+  cari `&#` dan `_x000D_` di teks yang tersimpan, dan uji pembacanya dengan berkas dari program lain.
+  _openpyxl writes curly quotes as numeric references, which fast-xml-parser only decodes with
+  htmlEntities. Files saved by Excel never show it: after a trial import, search the stored texts for
+  such codes and test the reader with files from other programs._
+- **Satu pola bisa mengosongkan seluruh situs (v1.15.2):** lookbehind di sebuah konstanta di
+  `packages/shared` ikut ke berkas utama, dan browser yang tidak mengenalnya berhenti sebelum
+  menggambar apa pun. Browser baru di laptop tidak menunjukkannya. Tirukan browser lama dengan `RegExp`
+  yang menolak pola itu, lalu buka hasil `npm run build`, bukan server dev.
+  _A lookbehind in a shared constant ended up in the entry file, and a browser that cannot read it stops
+  before drawing anything. Imitate an old browser with a RegExp that refuses the pattern and open the
+  production build._

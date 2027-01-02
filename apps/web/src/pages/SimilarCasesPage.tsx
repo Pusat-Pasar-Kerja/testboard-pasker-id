@@ -11,6 +11,7 @@ import { Button } from '../components/ui/Button'
 import { FilterBar, SelectFilter } from '../components/ui/Filters'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SoftBreaks } from '../components/ui/SoftBreaks'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCan } from '../hooks/permissions'
@@ -57,9 +58,13 @@ function Side({ code, side }: { code: string; side: SimilarCaseSide }) {
         {side.module_code && <span className="text-xs text-ink-muted">{side.module_code}</span>}
         <CaseStatusBadge status={side.case_status} />
       </div>
-      <p className="text-sm font-semibold break-words">{side.title}</p>
+      <p className="text-sm font-semibold break-words">
+        <SoftBreaks text={side.title} />
+      </p>
       {side.expected_result && (
-        <p className="line-clamp-3 text-xs break-words text-ink-muted">{side.expected_result}</p>
+        <p className="line-clamp-3 text-xs break-words text-ink-muted">
+          <SoftBreaks text={side.expected_result} />
+        </p>
       )}
     </div>
   )
@@ -142,6 +147,7 @@ export function SimilarCasesPage() {
                       <Button
                         variant="secondary"
                         icon={Merge}
+                        className="max-w-full max-sm:whitespace-normal"
                         onClick={() => setMerging({ pair, keep: 'a' })}
                       >
                         {t('similar.keep', { code: pair.a.case_code })}
@@ -149,6 +155,7 @@ export function SimilarCasesPage() {
                       <Button
                         variant="secondary"
                         icon={Merge}
+                        className="max-w-full max-sm:whitespace-normal"
                         onClick={() => setMerging({ pair, keep: 'b' })}
                       >
                         {t('similar.keep', { code: pair.b.case_code })}

@@ -2,6 +2,30 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.15.2] - 2027-01-02
+
+Teks yang diperbesar kini rapi di HP di semua halaman, situs terbuka di iPhone lama, dan kode huruf dari Excel tidak lagi ikut tersimpan. Ada satu migration (`0024`) yang membersihkan kode itu dari data hasil impor, tanpa menambah tabel atau kolom.
+
+### Diperbaiki
+
+- **Kode seperti `&#8220;` di teks hasil impor.** Sebagian program menulis tanda kutip dan tanda pisah di berkas Excel sebagai nomor, dan TestBoard menyimpan nomornya apa adanya. Kini yang tersimpan adalah tandanya (“ ” –), begitu juga akhir baris yang ditulis Excel sebagai `_x000D_`. Skenario dan masalah yang telanjur memuat kodenya dibersihkan migration `0024`; isi lain dan tanggal ubahnya tetap.
+- **iPhone dengan iOS di bawah 16.4.** Satu pola di berkas utama situs tidak dikenal browser lama itu, sehingga halaman bisa tampil kosong, termasuk saat kartu meja dipindai.
+- **Teks besar di HP** (Aksesibilitas › Ukuran Teks):
+  - Tombol "Sebelumnya" dan "Berikutnya" di layar peserta tidak lagi melewati tepinya.
+  - Kotak angka di Beranda Proyek, Pengembangan, Laporan, UAT, dan pratinjau impor memuat kata panjang seperti "Pengembangan", dan ikon yang bersebelahan sejajar.
+  - Tombol di bawah judul halaman mendapat baris sendiri, jadi "Unduh / Impor" tidak patah menjadi tiga baris.
+  - Nama Fase di kartunya tidak lagi terpotong, dan ikon di bilah atas halaman publik tidak lagi bertumpuk.
+  - Judul, langkah, tips, dan daftar istilah di Panduan dan Privasi tetap di dalam kotaknya.
+  - Kolom cari, hasil pencarian, dan tombol yang panjang tidak lagi melewati tepi layar.
+- **Nama yang disambung garis miring,** misalnya "Usaha/Instansi/Lembaga", berganti baris setelah garis miring, bukan di tengah kata.
+
+### Untuk developer
+
+- Varian `large-text:` berlaku mulai ukuran teks 112,5% (`LARGE_TEXT`). Komponen baru: `StatTiles` (susunan kotak angka) dan `SoftBreaks` (tempat berganti baris di nama panjang).
+- `cellText()` di paket bersama dipakai kedua pembaca Excel (server dan browser), dan penulis Excel menyamarkan teks yang mirip kodenya, jadi unduhan yang diimpor lagi tetap sama persis.
+- ESLint menolak lookbehind (`(?<=…)`, `(?<!…)`) di kode web dan paket bersama.
+- Tes integrasi menjalankan migration `0024` dua kali dan memastikan hanya kodenya yang berubah.
+
 ## [1.15.1] - 2027-01-02
 
 Semua label memakai huruf judul yang sama, dan tanggal target di tabel progres publik ditulis satu baris. Tidak ada migration.

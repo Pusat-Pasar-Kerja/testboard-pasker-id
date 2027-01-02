@@ -6,16 +6,17 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-02 (v1.15.1: foto bukti di setiap halaman hasil uji, tabel
+_Terakhir diperbarui / Last updated: 2027-01-02 (v1.15.2: foto bukti di setiap halaman hasil uji, tabel
 progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pasker ID/`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.15.1 (label seragam) di atas v1.15.0 (foto bukti tampil di Fase, Fitur, skenario, UAT, dan daftar; tabel
-  progres publik seperti sheet tim dengan sakelar per kolom; ADR 0034 dan 0035), dirilis 2027-01-02
-  di `develop` dan `main`, tanpa migrasi baru. Di bawahnya v1.14.0 (kartu meja tanpa login dengan nama
+- **Versi / Version:** v1.15.2 (teks besar rapi di HP, iPhone lama, kode huruf dari Excel; migrasi
+  `0024`) dan v1.15.1 (label seragam) di atas v1.15.0 (foto bukti tampil di Fase, Fitur, skenario, UAT,
+  dan daftar; tabel progres publik seperti sheet tim dengan sakelar per kolom; ADR 0034 dan 0035),
+  dirilis 2027-01-02 di `develop` dan `main`. Di bawahnya v1.14.0 (kartu meja tanpa login dengan nama
   wajib, hasil yang bermasalah langsung masuk Bug Reporting, formulir publik menanyakan Fitur, satu
   rangka jendela; ADR 0033), v1.13.0 (tambah, ubah,
   dan hapus sekaligus di setiap daftar; ADR 0032), v1.12.2 (Hapus Proyek berhasil untuk proyek yang
@@ -23,13 +24,16 @@ progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pask
   sendiri di browser yang masih menyimpan pengalihan lama, impor besar selesai di latar belakang,
   impor ulang tanpa gambar ganda), v1.12.0 (Fase di dalam Pengembangan di menu kiri, ADR 0031;
   Panduan yang dibuka langsung tidak lagi dialihkan Apache) dan v1.11.0 (Pengembangan memakai Fitur
-  yang sama dengan Fase; ADR 0030). Migrasi terakhir `0023_development_features.sql` menambah
+  yang sama dengan Fase; ADR 0030). Migrasi `0023_development_features.sql` menambah
   `dev_items.module_id` dan `modules.dev_public` lalu memasangkan baris v1.10.0 dengan Fitur-nya.
+  Migrasi terakhir `0024_character_codes.sql` hanya mengganti kode huruf di teks hasil impor.
   Live v1.14.0 dengan migrasi `0023` (health 2027-01-02). Periksa lewat health. Deploy
   kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
   migrasinya lolos.
-  _v1.15.1 evens out labels; v1.15.0 (evidence photos on every page with results, a public progress table with a switch per
-  column) brings no migration; v1.14.0 was live with migration 0023 when it was released._
+  _v1.15.2 tidies large text on phones, opens on old iPhones and brings migration 0024 (character codes
+  in imported texts); v1.15.1 evens out labels; v1.15.0 shows evidence photos on every page with results
+  and a public progress table with a switch per column. v1.14.0 was live with migration 0023 when they
+  were released._
 - **Foto bukti / Evidence photos (ADR 0034, v1.15.0):** API `apps/api/src/files/dto.ts`:
   `evidenceThumbs` memberi `evidence` untuk baris `GET /test-cases`, `GET /defects`, dan skenario di
   `GET /runs/:id` (satu kueri per halaman); `photoCounts` memberi `photos` per Fase dan Fitur di
@@ -41,13 +45,26 @@ progres publik dengan sakelar per kolom; repo di folder `Aplikasi TestBoard Pask
   menampilkan fotonya. Foto demo digambar di `mocks/demo-photos.ts`.
   _Lists carry their photos in one query per page, phases and folders carry totals, and the Evidence
   Center filters by place; a new page with results shows their photos too._
-- **Ukuran teks / Text size (v1.15.0):** `lib/a11y.ts` mengubah ukuran huruf di `html` (100% sampai
-  140%) dan menandai `data-large-text` sejak 125% (`LARGE_TEXT`); `public/a11y-boot.js` memasangnya
+- **Pembaca Excel / Excel readers (v1.15.2):** server memakai `apps/api/src/imports/xlsx.ts`, Tambah
+  Sekaligus memakai `apps/web/src/lib/read-sheet.ts`. Keduanya melewatkan isi sel ke `cellText()`
+  (`packages/shared/src/tabular.ts`), dan `buildXlsx()` di berkas yang sama menulis kebalikannya, jadi
+  unduhan yang diimpor lagi sama persis. Tesnya memakai `buildXlsx(..., { numbered: true })` di
+  `apps/api/test/support/xlsx-fixture.ts` untuk menirukan berkas buatan openpyxl.
+  _Both Excel readers pass cells through cellText(), the inverse of buildXlsx(), so a download imports
+  back unchanged; the fixture's "numbered" option imitates openpyxl._
+- **Browser lama / Old browsers (v1.15.2):** kode web dan paket bersama tidak memakai lookbehind; ESLint
+  menolaknya. iPhone sebelum iOS 16.4 gagal memuat seluruh situs bila ada satu saja di berkas utama.
+  _No lookbehind in the web code or the shared package; ESLint refuses it._
+- **Ukuran teks / Text size (v1.15.2):** `lib/a11y.ts` mengubah ukuran huruf di `html` (90% sampai
+  140%) dan menandai `data-large-text` sejak 112,5% (`LARGE_TEXT`); `public/a11y-boot.js` memasangnya
   sebelum halaman tampil, jadi kedua berkas harus sama (`a11y.test.ts`). Tata letak yang perlu tahu
   hurufnya membesar memakai varian `large-text:` (`styles.css`) atau container query, bukan `sm:`.
-  Tombol bilah atas memakai `HEADER_TAP` (`layout/header-styles.ts`).
-  _Text size scales the root font and sets data-large-text from 125%; a11y.ts and a11y-boot.js must
-  agree. Layouts react through large-text: or container queries, never through sm:._
+  Tombol bilah atas memakai `HEADER_TAP` (`layout/header-styles.ts`), kotak angka `StatTiles`
+  (`components/charts/StatTile.tsx`), tombol di bawah judul `.even-buttons` (`styles.css`), dan nama
+  panjang bergaris miring `SoftBreaks` (`components/ui/SoftBreaks.tsx`).
+  _Text size scales the root font and sets data-large-text from 112.5%; a11y.ts and a11y-boot.js must
+  agree. Layouts react through large-text: or container queries, never through sm:. StatTiles,
+  .even-buttons and SoftBreaks already do._
 - **Nama di meja dan hasil yang bermasalah / Names at the table and failed results (ADR 0033,
   v1.14.0):** kartu meja tidak butuh login, tetapi setiap jawaban, laporan, dan "Saya Juga
   Mengalami" wajib bernama (`NAME_REQUIRED`); nama yang belum ada ditulis lewat

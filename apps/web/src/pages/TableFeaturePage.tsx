@@ -459,28 +459,28 @@ export function TableFeaturePage() {
               go(nextOpen >= 0 ? nextOpen : Math.min(list.length - 1, index + 1))
             }}
           />
-          <nav
-            aria-label={t('easy.feature.nav')}
-            className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:justify-between"
-          >
-            <button
-              type="button"
-              disabled={index === 0}
-              onClick={() => go(index - 1)}
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 py-2 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40 sm:px-5"
-            >
-              <ArrowLeft aria-hidden="true" className="size-5" />
-              {t('easy.feature.previous')}
-            </button>
-            <button
-              type="button"
-              disabled={index >= list.length - 1}
-              onClick={() => go(index + 1)}
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 py-2 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40 sm:px-5"
-            >
-              {t('easy.feature.nextPlain')}
-              <ArrowRight aria-hidden="true" className="size-5" />
-            </button>
+          {/* Side by side while both words fit; with large text on a phone one below the other. */}
+          <nav aria-label={t('easy.feature.nav')} className="@container pt-2">
+            <div className="grid grid-cols-2 gap-3 @max-[20rem]:grid-cols-1 sm:flex sm:justify-between">
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => go(index - 1)}
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-2 py-2 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40 sm:px-5"
+              >
+                <ArrowLeft aria-hidden="true" className="size-5" />
+                {t('easy.feature.previous')}
+              </button>
+              <button
+                type="button"
+                disabled={index >= list.length - 1}
+                onClick={() => go(index + 1)}
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-2 py-2 text-lg font-semibold hover:bg-neutral-soft disabled:opacity-40 sm:px-5"
+              >
+                {t('easy.feature.nextPlain')}
+                <ArrowRight aria-hidden="true" className="size-5" />
+              </button>
+            </div>
           </nav>
         </>
       )}

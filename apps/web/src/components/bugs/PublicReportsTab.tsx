@@ -93,11 +93,7 @@ export function PublicReportsTab({ code }: { code: string }) {
                   from={
                     <>
                       {item.reporter ?? t('bugReporting.reports.anonymous')}
-                      {item.contact && (
-                        <span className="ml-1">
-                          ({t('bugReporting.reports.contact')}: {item.contact})
-                        </span>
-                      )}
+                      {item.contact && ` (${t('bugReporting.reports.contact')}: ${item.contact})`}
                     </>
                   }
                   where={[

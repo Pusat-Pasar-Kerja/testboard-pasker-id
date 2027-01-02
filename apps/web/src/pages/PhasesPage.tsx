@@ -52,7 +52,7 @@ function PhaseFolderCard({
       }`}
     >
       {/* A narrow card, or large text: the status gets a line of its own, so the name has room. */}
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-3 @3xs:flex-nowrap">
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-3 @2xs:flex-nowrap">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span
             aria-hidden="true"
@@ -79,7 +79,7 @@ function PhaseFolderCard({
           </div>
         </div>
         {phase.status_code && (
-          <div className="order-last flex shrink-0 basis-full pl-14 @3xs:order-none @3xs:basis-auto @3xs:pl-0">
+          <div className="order-last flex shrink-0 basis-full pl-14 @2xs:order-none @2xs:basis-auto @2xs:pl-0">
             <CycleStatusBadge status={phase.status_code} />
           </div>
         )}

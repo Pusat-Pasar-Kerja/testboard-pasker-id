@@ -5,7 +5,7 @@ developer dengan atau tanpa AI.
 _One page, overwritten whenever work closes. No credentials or personal data. Works for a developer
 with or without AI._
 
-_Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch develop._
+_Diperbarui / Updated: 2027-01-02 · versi / version v1.15.2 · cabang / branch develop._
 
 ## Mulai Cepat / Quick Start
 
@@ -55,10 +55,14 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch 
   pemeriksa labelnya diperketat, dan tanggal target yang pendek di tabel progres publik satu baris.
   _v1.15.1, no migration: the last labels without title capitals, a stricter label check, and short
   target dates on one line._
-- Huruf besar di HP dibetulkan (bilah atas, kartu Fase dan Fitur, kotak angka): varian `large-text:` di
-  `styles.css` dan `HEADER_TAP` di `layout/header-styles.ts`.
-  _Large text on a phone is fixed: the large-text: variant and HEADER_TAP._
-- Live v1.14.0 dengan migrasi `0023` saat v1.15.1 dirilis. Pemilik sudah membuka 4 Fitur Fase 1, UAT
+- v1.15.2 (2027-01-02), dengan migrasi `0024`: teks yang diperbesar rapi di HP (58 halaman, empat ukuran
+  teks, empat lebar HP), situs terbuka di iPhone sebelum iOS 16.4, dan kode huruf seperti `&#8220;` dari
+  berkas Excel dibaca sebagai tandanya. Migrasinya membersihkan kode yang sudah tersimpan: di salinan
+  lokal data Karirhub 71 skenario (Fase 2 dan 3) dan keterangan 23 masalah.
+  _v1.15.2 with migration 0024: larger text is tidy on phones, the site opens on iPhones before iOS
+  16.4, and character codes from Excel files become their characters; the migration cleans the stored
+  ones, 71 scenarios and 23 problems on a local copy._
+- Live v1.14.0 dengan migrasi `0023` saat v1.15.2 dirilis. Pemilik sudah membuka 4 Fitur Fase 1, UAT
   Fase 1, dan Bug Reporting untuk umum, jadi tabel progres yang baru langsung tampil sesudah
   `update.sh`.
   _v1.14.0 was live; the owner has made four features, the Fase 1 UAT and Bug Reporting public, so the
@@ -98,9 +102,11 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch 
 
 ## Langkah Berikutnya / Next Steps
 
-1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.15.1 dan
-   Panduan live memuat "Melihat Foto Bukti" (`/testboard/panduan#foto-bukti`).
-   _After update.sh, confirm health shows 1.15.1 and the live guide holds the photo section._
+1. Setelah Pemilik menjalankan `update.sh`: pastikan `/testboard/api/v1/health` menyebut 1.15.2 dan
+   Panduan live memuat "Melihat Foto Bukti" (`/testboard/panduan#foto-bukti`). Versi baru yang jalan
+   berarti migrasi `0024` lolos; contohnya terlihat di skenario UAT-LPP-001 (tanda kutip di judul).
+   _After update.sh, confirm health shows 1.15.2 and the live guide holds the photo section; scenario
+   UAT-LPP-001 shows real quotation marks in its title._
 2. Bila Pemilik melaporkan foto yang tetap tidak tampil: bandingkan jumlah di Foto & Bukti (saringan
    Dipakai di: Hasil Uji) dengan salinan lokal (125 foto pada 76 hasil). Hanya berkas yang lolos
    pemeriksaan yang tampil.
@@ -113,8 +119,9 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch 
 
 ## Menunggu Pemilik / Waiting for the Owner
 
-- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.15.1 (sekaligus memuat v1.15.0).
-  _Run update.sh for v1.15.1, which brings v1.15.0 along._
+- Menjalankan `cd /opt/lampp/htdocs/paskerid/public/testboard && ./update.sh` untuk v1.15.2 (sekaligus
+  memuat v1.15.0 dan v1.15.1), lalu mengetik `YA` untuk migrasi `0024`.
+  _Run update.sh for v1.15.2, which brings v1.15.0 and v1.15.1 along, and answer YA for migration 0024._
 - Merapikan isi tabel progres publik, atau mematikan kolomnya lewat Atur Kolom. Keempat Fitur yang
   tampil tertulis Sudah Rilis, sedangkan Dev % dan QA % masih 0 dan UAT % dihitung dari semua skenario
   (termasuk yang belum diuji). Sebelum membuka Fitur lainnya: satu Fitur Sudah Rilis berprogres 0%, dan
@@ -128,7 +135,7 @@ _Diperbarui / Updated: 2027-01-02 · versi / version v1.15.1 · cabang / branch 
 
 ## Jangan Disentuh / Do Not Touch
 
-- Migrasi yang sudah berjalan (`0001`-`0023`) tidak pernah diubah; perubahan lewat migrasi baru.
+- Migrasi yang sudah berjalan (`0001`-`0024`) tidak pernah diubah; perubahan lewat migrasi baru.
   _Applied migrations are never edited._
 - Workbook asli (`*.xlsx`) dan data penguji tidak pernah masuk repo, termasuk nama dari isinya di
   tes. Gambar Panduan hanya dari mode demo, dan `components/guide/shots.gen.ts` hanya dibuat oleh

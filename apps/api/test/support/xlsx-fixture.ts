@@ -18,6 +18,9 @@ export interface FixtureSheet {
 const esc = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** Every character outside ASCII as its number ("&#8220;"), the way openpyxl saves a workbook. */
+const asNumbers = (xml: string) => xml.replace(/\P{ASCII}/gu, (char) => `&#${char.codePointAt(0)};`)
+
 const colName = (col: number) => {
   let n = col + 1
   let name = ''
@@ -29,7 +32,7 @@ const colName = (col: number) => {
   return name
 }
 
-export function buildXlsx(sheets: FixtureSheet[]): Buffer {
+export function buildXlsx(sheets: FixtureSheet[], options: { numbered?: boolean } = {}): Buffer {
   const entries: { name: string; data: string | Buffer }[] = []
   let media = 0
   const contentTypes = [
@@ -122,7 +125,14 @@ export function buildXlsx(sheets: FixtureSheet[]): Buffer {
     name: '[Content_Types].xml',
     data: `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">${contentTypes.join('')}</Types>`,
   })
-  return zip(entries)
+  return zip(
+    options.numbered
+      ? entries.map(({ name, data }) => ({
+          name,
+          data: typeof data === 'string' ? asNumbers(data) : data,
+        }))
+      : entries,
+  )
 }
 
 /** Header used by the legacy UAT workbooks (doc 17), with fictitious rows. */

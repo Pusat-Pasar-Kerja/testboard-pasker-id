@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../components/ui/Button'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { SoftBreaks } from '../components/ui/SoftBreaks'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import {
   CaseStatusBadge,
@@ -99,7 +100,9 @@ function ResultRow({
         <span className="font-mono text-xs font-semibold text-brand-700 sm:w-36 sm:shrink-0">
           {code}
         </span>
-        <span className="block font-medium break-words text-ink sm:min-w-0 sm:flex-1">{title}</span>
+        <span className="block font-medium break-words text-ink sm:min-w-0 sm:flex-1">
+          <SoftBreaks text={title} />
+        </span>
         <span className="mt-1 inline-flex sm:mt-0">{badge}</span>
       </Link>
     </li>
@@ -187,7 +190,7 @@ export function SearchPage() {
       )}
       {nothing && <EmptyState filtered description={t('search.nothing', { q })} />}
       {ready && !nothing && (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <ResultGroup
             title={t('search.groups.cases')}
             icon={ClipboardList}

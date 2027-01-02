@@ -1,4 +1,9 @@
-import { BULK_CREATE_COLUMNS, BULK_CREATE_MAX, type BulkCreateList } from '@testboard/shared'
+import {
+  BULK_CREATE_COLUMNS,
+  BULK_CREATE_MAX,
+  cellText,
+  type BulkCreateList,
+} from '@testboard/shared'
 
 /**
  * Reading the rows of an Add Many (ADR 0032) in the browser: cells pasted from Excel or Google
@@ -184,7 +189,7 @@ const xml = (text: string) => new DOMParser().parseFromString(text, 'application
 
 /** Every <t> under a node, joined: shared strings and inline strings may be split in runs. */
 const textOf = (node: Element) =>
-  [...node.getElementsByTagName('t')].map((t) => t.textContent ?? '').join('')
+  cellText([...node.getElementsByTagName('t')].map((t) => t.textContent ?? '').join(''))
 
 /** Column letters of a cell reference ("AB12") as a 0-based index. */
 function columnIndex(reference: string): number {
@@ -237,7 +242,9 @@ export async function readXlsx(bytes: Uint8Array): Promise<SheetRows> {
               ? value === '1'
                 ? 'TRUE'
                 : 'FALSE'
-              : value
+              : type === 'str'
+                ? cellText(value)
+                : value
     }
     rows[index] = Array.from(cells, (cell) => cell ?? '')
   }

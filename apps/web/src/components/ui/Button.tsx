@@ -50,15 +50,17 @@ export function ButtonLink({
   to,
   variant = 'primary',
   icon: Icon,
+  className = '',
   children,
 }: {
   to: string
   variant?: Variant
   icon?: LucideIcon
+  className?: string
   children: ReactNode
 }) {
   return (
-    <Link to={to} className={`${BASE} ${VARIANT[variant]}`}>
+    <Link to={to} className={`${BASE} ${VARIANT[variant]} ${className}`}>
       {Icon && <Icon aria-hidden="true" className="size-4" />}
       {children}
     </Link>

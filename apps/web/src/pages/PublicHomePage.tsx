@@ -239,7 +239,7 @@ export function PublicHomePage() {
         <p className="text-sm font-semibold tracking-wide text-brand-700 uppercase">
           {t('public.eyebrow')}
         </p>
-        <h1 className="mt-2 max-w-3xl text-3xl leading-tight font-bold max-sm:large-text:text-2xl sm:text-5xl">
+        <h1 className="mt-2 max-w-3xl text-3xl leading-tight font-bold max-sm:large-text:text-[length:max(30px,1.5rem)] sm:text-5xl">
           {t('public.title')}
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-muted">{t('public.subtitle')}</p>

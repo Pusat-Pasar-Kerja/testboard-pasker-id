@@ -32,7 +32,7 @@ import {
   useAuditLabels,
 } from '../components/audit/audit-labels'
 import { SeverityBars } from '../components/charts/SeverityBars'
-import { StatTile } from '../components/charts/StatTile'
+import { StatTile, StatTiles } from '../components/charts/StatTile'
 import type { Pastel } from '../components/ui/pastel'
 import { StatusBar } from '../components/charts/StatusBar'
 import { RunStatusBadge } from '../components/status/StatusBadges'
@@ -197,11 +197,11 @@ function OverviewBody({ code, data }: { code: string; data: ReportOverview }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <StatTiles className="md:grid-cols-3 xl:grid-cols-5">
         {tiles.map((tile) => (
           <StatTile key={tile.label} {...tile} />
         ))}
-      </div>
+      </StatTiles>
 
       <Section title={t('pages.reports.statusHeading')}>
         {data.totals.run_cases === 0 ? (

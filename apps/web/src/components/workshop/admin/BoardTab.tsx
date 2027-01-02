@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { StatTile } from '../../charts/StatTile'
+import { StatTile, StatTiles } from '../../charts/StatTile'
 import { Section } from '../../ui/Section'
 import { EmptyState } from '../../ui/States'
 import { DOT, formatNumber, formatShortDateTime, toLocale } from '../../../lib/format'
@@ -29,9 +29,9 @@ function FeatureProgress({ board }: { board: WorkshopBoardDto }) {
           {board.features.map((feature) => (
             <li key={feature.module.id}>
               <p className="text-sm font-semibold">
-                {feature.module.name}
+                {feature.module.name}{' '}
                 {feature.state !== 'OPEN' && (
-                  <span className="ml-2 text-xs font-normal text-ink-muted">
+                  <span className="text-xs font-normal text-ink-muted">
                     {t(`workshop.features.state.${feature.state}`)}
                   </span>
                 )}
@@ -68,7 +68,7 @@ export function BoardTab({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+      <StatTiles className="md:grid-cols-3 2xl:grid-cols-6">
         <StatTile
           icon={ListChecks}
           tone="lavender"
@@ -106,7 +106,7 @@ export function BoardTab({
           label={t('workshop.board.confirmations')}
           value={n(board.bugs.confirmations)}
         />
-      </div>
+      </StatTiles>
       {board.bugs.to_review > 0 && (
         <button
           type="button"

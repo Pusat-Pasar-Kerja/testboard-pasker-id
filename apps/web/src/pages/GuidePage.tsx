@@ -39,6 +39,7 @@ import {
   TableGroupIllustration,
 } from '../components/illustrations/GuideIllustrations'
 import { WelcomeIllustration } from '../components/illustrations/WelcomeIllustration'
+import { SoftBreaks } from '../components/ui/SoftBreaks'
 import { useCurrentUser } from '../hooks/queries'
 import { PublicSiteLayout } from '../layout/PublicSiteLayout'
 import { toLocale } from '../lib/format'
@@ -155,13 +156,13 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-24 rounded-3xl card-pasker p-6 sm:p-8"
+      className="scroll-mt-24 rounded-3xl card-pasker p-6 max-sm:large-text:p-4 sm:p-8"
     >
       <div className={aside ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]' : ''}>
         <div>
           <h2
             id={`${id}-title`}
-            className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:text-xl"
+            className="flex items-center gap-3 text-2xl font-bold text-brand-800 max-sm:large-text:flex-col max-sm:large-text:items-start max-sm:large-text:text-[length:max(24px,1.25rem)]"
           >
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl chip-gradient">
               <Icon aria-hidden="true" className="size-6" />
@@ -191,7 +192,7 @@ function Steps({ items, shots }: { items: Item[]; shots?: Partial<Record<number,
               {index + 1}
             </span>
             <div>
-              <p className="text-lg font-semibold">{item.title}</p>
+              <p className="text-lg font-semibold max-sm:large-text:text-base">{item.title}</p>
               <p className="text-ink-muted">{item.body}</p>
             </div>
           </div>
@@ -556,7 +557,9 @@ function GuideContent() {
             {list<string>('guide.admin.tips').map((tip) => (
               <li key={tip} className="flex gap-2">
                 <Sparkles aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                {tip}
+                <span className="min-w-0 break-words">
+                  <SoftBreaks text={tip} />
+                </span>
               </li>
             ))}
           </ul>
@@ -730,10 +733,8 @@ function GuideContent() {
               (row) => (
                 <div key={row.term} className="rounded-2xl border border-line bg-surface p-4">
                   <dt className="font-semibold">
-                    {row.term}
-                    <span className="ml-2 text-xs font-normal text-ink-muted">
-                      ({row.original})
-                    </span>
+                    {row.term}{' '}
+                    <span className="text-xs font-normal text-ink-muted">({row.original})</span>
                   </dt>
                   <dd className="mt-1 text-ink-muted">{row.meaning}</dd>
                 </div>

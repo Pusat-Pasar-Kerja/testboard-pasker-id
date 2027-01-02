@@ -364,3 +364,23 @@ CHANGELOG.md; history before v1.0.0 in short._
 - **Persetujuan / Approval:** perbaikan kecil yang tidak mengubah makna; dikerjakan langsung dan
   dilaporkan (`AGENTS.md` bagian 2).
   _Small fixes that keep the meaning, done directly and reported._
+
+## v1.15.2 - 2027-01-02
+
+- **Permintaan / Request:** tidak ada permintaan baru. Pemeriksaan terakhir v1.15.1 menemukan kata yang
+  terpotong di HP saat teksnya diperbesar, kode huruf seperti `&#8220;` di data hasil impor, dan satu
+  pola yang tidak dikenal iPhone lama.
+  _No new request: the last check of v1.15.1 found words cut off on a phone with larger text, character
+  codes in imported texts, and a pattern old iPhones cannot read._
+- **Perubahan / Change:** 58 halaman diperiksa di empat ukuran teks dan empat lebar HP (580 tampilan),
+  lalu semua temuannya dibetulkan. Pembaca Excel kini menerjemahkan kode huruf, dan migrasi `0024`
+  membersihkan yang sudah tersimpan; di salinan lokal data Karirhub itu 71 skenario dan 23 masalah.
+  Situs dicoba di browser yang menirukan iPhone lama: sebelum perbaikan halamannya kosong, sesudahnya
+  terbuka. Belum dicoba di iPhone lama sungguhan.
+  _58 pages were walked at four text sizes and four phone widths and every finding was fixed. The Excel
+  reader turns codes into their characters and migration 0024 cleans what was stored (71 scenarios and
+  23 problems on a local copy). An imitated old iPhone showed empty pages before the fix and full pages
+  after it; a real one has not been tried._
+- **Persetujuan / Approval:** pembersihan data live disetujui Pemilik ("Ya, Bersihkan (Disarankan)",
+  `DECISIONS.md` 2027-01-02). Perbaikan lainnya dikerjakan langsung dan dilaporkan.
+  _The owner approved cleaning the live data; the other fixes were done directly and reported._

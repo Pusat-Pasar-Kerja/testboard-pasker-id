@@ -29,7 +29,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { BulkTools } from '../components/bulk/BulkTools'
-import { StatTile } from '../components/charts/StatTile'
+import { StatTile, StatTiles } from '../components/charts/StatTile'
 import { StatusBar } from '../components/charts/StatusBar'
 import { EvidenceCell, EvidenceMark } from '../components/evidence/EvidenceThumbs'
 import { ExecutionStatusBadge, RunStatusBadge } from '../components/status/StatusBadges'
@@ -519,7 +519,7 @@ export function RunDetailPage() {
           <AddCasesPanel code={code} run={r} members={people} onClose={() => setAdding(false)} />
         )}
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTiles className="md:grid-cols-4">
           <StatTile
             icon={ClipboardList}
             tone="lavender"
@@ -544,7 +544,7 @@ export function RunDetailPage() {
             label={t('codes.execution.FAILED')}
             value={formatNumber(r.counts.FAILED, locale)}
           />
-        </div>
+        </StatTiles>
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Section

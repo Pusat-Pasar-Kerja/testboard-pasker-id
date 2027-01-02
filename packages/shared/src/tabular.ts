@@ -42,14 +42,32 @@ const encoder = new TextEncoder()
 /** Excel's hard limit per cell. */
 const MAX_CELL_CHARS = 32_767
 
-/** Characters XML 1.0 cannot carry (control characters, lone surrogates, U+FFFE/FFFF). */
+/**
+ * Characters XML 1.0 cannot carry: control characters, lone surrogates (the "u" flag keeps real
+ * pairs together) and U+FFFE/FFFF.
+ */
 const INVALID_XML =
   // eslint-disable-next-line no-control-regex
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu
+
+/**
+ * The text of an .xlsx cell as it was typed. Excel writes some characters as "_x000D_" (here
+ * the end of a line in Windows) and a typed "_x000D_" as "_x005F_x000D_". Lines end with a
+ * plain line feed; other control characters are left out.
+ */
+export function cellText(stored: string): string {
+  return stored
+    .replace(/_x([0-9a-f]{4})_/gi, (_, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    )
+    .replace(/\r\n?/g, '\n')
+    .replace(INVALID_XML, '')
+}
 
 function xmlText(value: string): string {
   return value
     .replace(INVALID_XML, '')
+    .replace(/_(?=x[0-9a-f]{4}_)/gi, '_x005F_')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

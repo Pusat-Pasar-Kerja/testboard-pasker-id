@@ -45,9 +45,9 @@ function ColumnSwitch({
       >
         <span className="min-w-0">
           <span className="block text-sm font-medium">
-            <span id={`${id}-name`}>{name}</span>
+            <span id={`${id}-name`}>{name}</span>{' '}
             {internal && (
-              <span className="ml-2 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning">
+              <span className="ml-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning">
                 {t('development.public.columns.internal')}
               </span>
             )}

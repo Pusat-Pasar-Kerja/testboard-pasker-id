@@ -18,7 +18,7 @@ import { CheckCheck, Download, Info, LoaderCircle, RefreshCw, Trash2 } from 'luc
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
-import { StatTile } from '../components/charts/StatTile'
+import { StatTile, StatTiles } from '../components/charts/StatTile'
 import { ExecutionStatusBadge } from '../components/status/StatusBadges'
 import { Badge, type Tone } from '../components/ui/Badge'
 import { Button, ButtonLink } from '../components/ui/Button'
@@ -755,7 +755,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                   {t('pages.importJob.applyChanges')}
                 </p>
               )}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              <StatTiles className="md:grid-cols-3 xl:grid-cols-6">
                 {(['create', 'update', 'unchanged', 'review', 'duplicate', 'invalid'] as const).map(
                   (key) => (
                     <StatTile
@@ -765,7 +765,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                     />
                   ),
                 )}
-              </div>
+              </StatTiles>
               {preview.counts.total === 0 && (
                 <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-sm text-info">
                   <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

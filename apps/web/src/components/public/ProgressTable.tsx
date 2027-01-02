@@ -273,7 +273,11 @@ export function ProgressTable({
           ))}
         </ul>
         {features.length > cards.length && (
-          <Button variant="secondary" className="mt-4 w-full" onClick={() => setAllCards(true)}>
+          <Button
+            variant="secondary"
+            className="mt-4 w-full max-sm:whitespace-normal"
+            onClick={() => setAllCards(true)}
+          >
             {t('public.development.showAll', { count: features.length })}
           </Button>
         )}

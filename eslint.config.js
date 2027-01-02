@@ -40,6 +40,20 @@ export default defineConfig([
     },
   },
   {
+    // iPhones before iOS 16.4 cannot read a lookbehind. One in a file that loads at the start
+    // leaves the whole website empty, so the browser code and the shared package do without.
+    files: ['apps/web/**/*.{ts,tsx}', 'packages/shared/src/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[regex.pattern=/\\(\\?<[=!]/]',
+          message: 'No lookbehind: iPhones before iOS 16.4 would show an empty website.',
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/api/**/*.ts', 'packages/**/*.ts', '**/*.config.{js,ts}', 'scripts/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },

@@ -653,9 +653,10 @@ html[data-theme='contrast'] a:not([class*='bg-']) {
     align-items: stretch;
     gap: 0.5rem;
   }
+  /* Two in a row, or one when the text is so large that half a row breaks the words. */
   .even-buttons > * {
     min-width: 0;
-    flex: 1 1 calc(50% - 0.25rem);
+    flex: 1 1 max(8.5rem, calc(50% - 0.25rem));
   }
   /* A button that always has a row of its own, so the two after it stay a pair. */
   .even-buttons > .even-buttons-row {

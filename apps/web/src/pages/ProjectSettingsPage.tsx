@@ -328,7 +328,7 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
                     type="submit"
                     icon={Plus}
                     loading={create.isPending}
-                    className="w-full sm:w-auto"
+                    className="w-full max-sm:whitespace-normal sm:w-auto"
                   >
                     {t('pages.projectSettings.addSuite')}
                   </Button>
