@@ -3,7 +3,7 @@ import { Globe, Layers, FlaskConical, Users, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { projectPath } from '../../hooks/route-state'
-import { formatDate, toLocale } from '../../lib/format'
+import { formatPeriod, toLocale } from '../../lib/format'
 import { groupLabel } from '../../lib/uat'
 import { RunStatusBadge } from '../status/StatusBadges'
 import { Badge } from '../ui/Badge'
@@ -29,12 +29,7 @@ export function UatCard({
 }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  const period =
-    uat.starts_at || uat.ends_at
-      ? `${uat.starts_at ? formatDate(uat.starts_at, locale) : '…'} – ${
-          uat.ends_at ? formatDate(uat.ends_at, locale) : '…'
-        }`
-      : null
+  const period = formatPeriod(t, uat.starts_at, uat.ends_at, locale)
   return (
     <li
       className={`relative flex flex-col gap-3 rounded-xl border p-5 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-brand-500 hover:shadow-md ${

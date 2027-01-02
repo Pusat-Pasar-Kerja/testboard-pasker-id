@@ -40,22 +40,34 @@ export const isAnswered = (status: ExecutionStatus | undefined | null) =>
 
 const testerKey = (tableId: string) => `tb.meja.${tableId}.tester`
 
+/** Only for a browser that keeps nothing (private window): remembered until the page closes. */
+const unsavedNames = new Map<string, string>()
+const nameListeners = new Set<() => void>()
+
 /** Who is answering on this device ("Yang mengisi"), remembered per table. */
 export function readTesterName(tableId: string): string | null {
   try {
-    return window.localStorage.getItem(testerKey(tableId))
+    return window.localStorage.getItem(testerKey(tableId)) ?? unsavedNames.get(tableId) ?? null
   } catch {
-    return null
+    return unsavedNames.get(tableId) ?? null
   }
 }
 
 export function storeTesterName(tableId: string, name: string | null): void {
+  unsavedNames.delete(tableId)
   try {
     if (name) window.localStorage.setItem(testerKey(tableId), name)
     else window.localStorage.removeItem(testerKey(tableId))
   } catch {
-    // Not stored: the name is asked again next time.
+    if (name) unsavedNames.set(tableId, name)
   }
+  for (const listener of nameListeners) listener()
+}
+
+/** Every part of the page that shows or sends the name follows the last choice. */
+export function onTesterName(listener: () => void): () => void {
+  nameListeners.add(listener)
+  return () => nameListeners.delete(listener)
 }
 
 /** A random id so a retried answer (bad connection) is saved once. */

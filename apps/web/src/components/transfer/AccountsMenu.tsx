@@ -26,7 +26,7 @@ export function AccountsMenu() {
     onError: (error) => toast.show(apiErrorText(t, error), 'error'),
   })
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <Button
         variant="secondary"
         icon={FileSpreadsheet}
@@ -48,6 +48,6 @@ export function AccountsMenu() {
         onDone={() => queryClient.invalidateQueries({ queryKey: ['admin-users'] })}
         onClose={() => setImporting(false)}
       />
-    </div>
+    </>
   )
 }

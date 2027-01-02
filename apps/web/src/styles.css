@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A very low screen (a phone on its side, a page zoomed in far): a pop-up scrolls as a whole. */
+@custom-variant short (@media (max-height: 28rem));
+
 /*
  * Design tokens. Brand follows the Kemnaker hub logo family grammar (one blue per product,
  * Inter, #1A1A1A wordmark) but in a SOFT, calm shade for all-day comfort: #4361D6
@@ -204,6 +207,8 @@
   body {
     @apply bg-canvas font-sans text-ink antialiased;
     text-wrap: pretty;
+    /* A word longer than its line (an e-mail address) continues on the next one. */
+    overflow-wrap: break-word;
   }
 
   /* Gentle, consistent feedback on every interactive element. */
@@ -224,6 +229,18 @@
     @apply outline-2 outline-offset-2 outline-brand-500;
   }
 
+  /* An area that scrolls holds its own hidden texts. Screen-reader texts are absolute:
+     without this they are placed against the page, and a long list inside the area makes
+     the whole page scroll far past its footer (v1.14.0). */
+  :where(.overflow-auto, .overflow-x-auto, .overflow-y-auto) {
+    position: relative;
+  }
+
+  /* An icon keeps its size when the text beside it needs the room. */
+  :where(.lucide) {
+    flex-shrink: 0;
+  }
+
   /* Respect the OS "reduce motion" preference: no movement, instant changes. */
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -235,6 +252,7 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
@@ -265,7 +283,8 @@ details[data-closing] > :not(summary) {
 }
 
 /*
- * Dropdowns: our own chevron with room around it (the native arrow sat against the edge).
+ * Dropdowns: our own chevron with room around it (the native arrow sat against the edge), and
+ * an ellipsis where a long name does not fit, never half a letter.
  * Unlayered on purpose, so it wins over padding utilities such as px-3 on <select>.
  */
 select:not([multiple]):not([size]) {
@@ -275,6 +294,9 @@ select:not([multiple]):not([size]) {
   background-position: right 0.875rem center;
   background-size: 1.125rem;
   padding-right: 2.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Icon chip in the Pasker style: blue to teal. Decorative; the icon is white. */
@@ -468,6 +490,7 @@ html[data-reduce-motion='on'] ::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /*
@@ -614,10 +637,49 @@ html[data-theme='contrast'] a:not([class*='bg-']) {
   text-underline-offset: 0.2em;
 }
 
+/*
+ * Buttons that belong together (a page header, a table card). On a phone they stand in two equal
+ * columns, a button without a partner fills its row, and long words wrap inside their button.
+ * From the small breakpoint up each keeps its own width. Unlayered on purpose, so it wins over
+ * the buttons' own padding utilities.
+ */
+@media (width < 40rem) {
+  .even-buttons {
+    width: 100%;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .even-buttons > * {
+    min-width: 0;
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+  /* A button that always has a row of its own, so the two after it stay a pair. */
+  .even-buttons > .even-buttons-row {
+    flex-basis: 100%;
+  }
+  .even-buttons > details > summary {
+    width: 100%;
+    height: 100%;
+  }
+  .even-buttons > :is(a, button),
+  .even-buttons > details > summary {
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 /* A selection bar is open (ADR 0032): on a phone it sits at the bottom of the screen, so the
-   page gets room below its last rows. */
+   page gets room below its last rows, as much as the bar is high (BulkBar.tsx). */
 @media (width < 40rem) {
   html.bulk-bar-open body {
-    padding-bottom: 10rem;
+    padding-bottom: var(--bulk-bar-room, 0);
+  }
+  /* Half a screen wide: the chevron moves closer, so the words keep their room. */
+  [data-bulk-bar] select:not([multiple]):not([size]) {
+    padding-right: 2rem;
+    background-position: right 0.625rem center;
   }
 }

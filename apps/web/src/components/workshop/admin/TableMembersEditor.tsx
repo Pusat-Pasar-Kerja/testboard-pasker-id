@@ -58,6 +58,7 @@ export function TableMembersEditor({
               </label>
               <label className="block text-sm">
                 <span className="font-medium">{t('workshop.tables.memberEmail')}</span>
+                <span className="text-ink-muted"> ({t('form.optional')})</span>
                 <input
                   type="email"
                   inputMode="email"

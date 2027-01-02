@@ -6,6 +6,7 @@ import {
   normalizePublicFields,
   PUBLIC_DONE_STATUSES,
   publicBugReportSchema,
+  publicReportText,
   roleCan,
   type ExecutionStatus,
   type Paginated,
@@ -30,7 +31,7 @@ import { idParam, pageParams, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
 import { uatFeatures, uatPublicFields, uatTotals, type UatRow } from '../uat/service.js'
 import { BUG_SELECT, defectFileRefs, listTables, type BugRow } from '../workshop/service.js'
-import { PUBLIC_BUGS_WHERE, readBugReporting } from './bug-reporting.js'
+import { PUBLIC_BUGS_WHERE, readBugReporting, reportFeatures } from './bug-reporting.js'
 import { nextBugCode } from './defects-write.js'
 import { serveFile, uploadEvidence } from './files.js'
 import { assertAttachable, linkFiles } from '../files/attach.js'
@@ -196,6 +197,9 @@ async function bugReportingDto(
     bug_count: settings.public_fields.includes('bugs.list') ? Number(counted?.n ?? 0) : 0,
     bug_open: settings.public_fields.includes('bugs.list') ? Number(counted?.open_n ?? 0) : 0,
     ...(showsFeatures ? { features: features.map((f) => f.name) } : {}),
+    report_features: settings.accept_reports
+      ? await reportFeatures(db, project.id, settings.report_features)
+      : [],
   }
 }
 
@@ -511,19 +515,17 @@ export function publicRoutes(pool: Pool, files: FileService) {
     if (!allowReport(clientIp(c) ?? 'unknown')) {
       throw new AppError(429, 'RATE_LIMITED', 'Too many reports from this device. Try again later.')
     }
-    const feature = input.feature
-      ? await selectOne<{ id: string }>(
-          pool,
-          'SELECT id FROM modules WHERE project_id = ? AND LOWER(name) = LOWER(?) LIMIT 1',
-          [project.id, input.feature],
-        )
-      : null
+    // Only a feature an Admin ticked for this form, picked or written by its exact name; the
+    // page is the reporter's own words.
+    const offered = await reportFeatures(pool, String(project.id), settings.report_features)
+    const written = input.feature?.toLocaleLowerCase('id')
+    const feature =
+      offered.find((f) => f.id === input.module_id) ??
+      offered.find((f) => !input.module_id && f.name.toLocaleLowerCase('id') === written) ??
+      null
     await withTransaction(pool, async (conn) => {
       const bugCode = await nextBugCode(conn, String(project.id), project.project_code)
-      const description =
-        input.feature && !feature
-          ? `Halaman/fitur: ${input.feature}\n\n${input.description}`
-          : input.description
+      const description = publicReportText(input.feature, input.description)
       const result = await execute(
         conn,
         `INSERT INTO defects

@@ -31,6 +31,7 @@ import { useDataSource } from '../services/use-data-source'
 import { HeldFeatures, RecordHeldDialog } from '../components/development/HeldFeatures'
 import { RowsList } from './ImportJobPage'
 import { ImportStatusBadge } from './ImportsPage'
+import { DOT } from '../lib/format'
 
 interface DraftSheet {
   name: string
@@ -130,7 +131,8 @@ function SheetCard({
         {info.hidden && <Badge tone="muted" label={t('pages.importJob.hidden')} />}
         <span className="text-xs text-ink-muted">
           {t('pages.importJob.rows', { count: info.row_count })}
-          {info.image_count > 0 && ` · ${t('pages.importJob.images', { count: info.image_count })}`}
+          {info.image_count > 0 &&
+            `${DOT}${t('pages.importJob.images', { count: info.image_count })}`}
         </span>
       </div>
       {sheet.include && (
@@ -470,7 +472,7 @@ export function DefectImportJob({ job }: { job: ImportJobDto }) {
                       invalid: preview.counts.invalid,
                     })}
                     {preview.images.total > 0 &&
-                      ` · ${t('defectImport.imageCount', { auto: preview.images.auto, total: preview.images.total })}`}
+                      `${DOT}${t('defectImport.imageCount', { auto: preview.images.auto, total: preview.images.total })}`}
                   </p>
                   {editable && (
                     <HeldFeatures

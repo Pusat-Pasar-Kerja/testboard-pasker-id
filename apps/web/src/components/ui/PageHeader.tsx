@@ -54,7 +54,11 @@ export function PageHeader({
           {badges && <div className="flex flex-wrap items-center gap-2">{badges}</div>}
           {subtitle && <p className="max-w-3xl text-sm text-ink-muted">{subtitle}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="even-buttons flex flex-wrap items-center gap-2 empty:hidden">
+            {actions}
+          </div>
+        )}
       </div>
     </header>
   )

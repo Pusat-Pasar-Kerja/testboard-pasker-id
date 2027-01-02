@@ -59,9 +59,9 @@ import {
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { apiErrorText } from '../lib/api-errors'
 import {
-  formatDate,
   formatNumber,
   formatPercent,
+  formatPeriod,
   formatShortDateTime,
   toLocale,
 } from '../lib/format'
@@ -72,15 +72,18 @@ import { useDataSource } from '../services/use-data-source'
 function MiniTable({
   caption,
   headers,
+  minWidth = 'min-w-[34rem]',
   children,
 }: {
   caption: string
   headers: { label: string; numeric?: boolean }[]
+  /** Below this width the table scrolls; a table with few columns needs less. */
+  minWidth?: string
   children: ReactNode
 }) {
   return (
     <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[34rem] text-sm">
+      <table className={`w-full text-sm ${minWidth}`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line text-left text-xs text-ink-muted">
@@ -101,8 +104,9 @@ function MiniTable({
   )
 }
 
-const num = 'px-2 py-2.5 text-right tabular-nums'
-const cell = 'px-2 py-2.5 align-top'
+// One line of a row, whatever its height: names, numbers and bars share the same middle.
+const num = 'px-2 py-2.5 text-right align-middle tabular-nums'
+const cell = 'px-2 py-2.5 align-middle'
 
 function GroupRows({ rows }: { rows: ReportGroupRow[] }) {
   const { t, i18n } = useTranslation()
@@ -116,6 +120,7 @@ function GroupRows({ rows }: { rows: ReportGroupRow[] }) {
         { label: t('pages.reports.col.status') },
         { label: t('pages.reports.col.passRate'), numeric: true },
       ]}
+      minWidth="min-w-[26rem]"
     >
       {rows.map((row) => (
         <tr key={row.key}>
@@ -206,26 +211,31 @@ function OverviewBody({ code, data }: { code: string; data: ReportOverview }) {
         )}
       </Section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Section title={t('pages.reports.byModule')}>
-          {data.by_module.length === 0 ? (
-            <EmptyState description={t('pages.reports.empty')} />
-          ) : (
-            <GroupRows rows={data.by_module} />
-          )}
-        </Section>
-        <Section
-          title={t('pages.reports.defectsHeading')}
-          description={t('pages.reports.defectsSummary', {
-            open: data.defects.open,
-            total: data.defects.total,
-          })}
-        >
-          <SeverityBars
-            counts={severityOpen}
-            linkFor={(severity) => `${projectPath(code, 'bugs')}?status=open&severity=${severity}`}
-          />
-        </Section>
+      {/* Side by side only when both fit: measured on the page, not the screen. */}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-6 @5xl:grid-cols-2">
+          <Section title={t('pages.reports.byModule')}>
+            {data.by_module.length === 0 ? (
+              <EmptyState description={t('pages.reports.empty')} />
+            ) : (
+              <GroupRows rows={data.by_module} />
+            )}
+          </Section>
+          <Section
+            title={t('pages.reports.defectsHeading')}
+            description={t('pages.reports.defectsSummary', {
+              open: data.defects.open,
+              total: data.defects.total,
+            })}
+          >
+            <SeverityBars
+              counts={severityOpen}
+              linkFor={(severity) =>
+                `${projectPath(code, 'bugs')}?status=open&severity=${severity}`
+              }
+            />
+          </Section>
+        </div>
       </div>
 
       <Section title={t('pages.reports.byRun')}>
@@ -257,10 +267,7 @@ function OverviewBody({ code, data }: { code: string; data: ReportOverview }) {
                   </span>
                 </td>
                 <td className={`${cell} text-xs whitespace-nowrap text-ink-muted`}>
-                  {run.starts_at ? formatDate(run.starts_at, locale) : t('fields.none')}
-                  {run.ends_at && run.ends_at !== run.starts_at
-                    ? ` - ${formatDate(run.ends_at, locale)}`
-                    : ''}
+                  {formatPeriod(t, run.starts_at, run.ends_at, locale) ?? t('fields.none')}
                 </td>
                 <td className={num}>{formatNumber(run.run_cases, locale)}</td>
                 <td className={`${cell} w-1/3 min-w-36`}>
@@ -374,7 +381,7 @@ function ExportPanel({ code, filter }: { code: string; filter: ReportFilter }) {
                   value={key}
                   checked={dataset === key}
                   onChange={() => setDataset(key)}
-                  className="mt-1"
+                  className="mt-0.5 size-4 shrink-0 accent-brand-700"
                 />
                 <span>
                   <span className="block text-sm font-semibold">
@@ -408,6 +415,7 @@ function ExportPanel({ code, filter }: { code: string; filter: ReportFilter }) {
                     value={key}
                     checked={format === key}
                     onChange={() => setFormat(key)}
+                    className="size-4 accent-brand-700"
                   />
                   {t(`pages.reports.export.formats.${key}`)}
                 </label>

@@ -170,12 +170,12 @@ export function DevRowFormDialog({
   const submit = () => {
     const next: Errors = {}
     if (!form.module_id) next.module_id = t('form.required')
-    if (!devItemCode(form.code)) next.code = t('form.invalid')
+    if (!devItemCode(form.code)) next.code = t('form.fieldInvalid')
     for (const { key } of PERCENTS) {
       if (parseDevPercent(form[key]) === 'INVALID') next[key] = t('development.field.percentHint')
     }
     if (form.last_update_on && !parseDevDate(form.last_update_on)) {
-      next.last_update_on = t('form.invalid')
+      next.last_update_on = t('form.fieldInvalid')
     }
     setErrors(next)
     if (Object.values(next).every((v) => !v)) save.mutate()

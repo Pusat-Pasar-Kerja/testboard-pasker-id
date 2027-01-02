@@ -18,7 +18,7 @@ import { ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../components/ui/toast-context'
 import { useCurrentUser, useSiteSettings } from '../hooks/queries'
 import { apiErrorText, apiFieldErrors } from '../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
 import { siteBase } from '../lib/download'
@@ -36,6 +36,15 @@ const NUMERIC: SiteSettingKey[] = [
 
 const toDraft = (values: SiteSettings): Draft =>
   Object.fromEntries(SITE_SETTING_KEYS.map((key) => [key, String(values[key])])) as Draft
+
+/** Two fields side by side only where their labels fit on one line, also when zoomed in. */
+function FieldGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">{children}</div>
+    </div>
+  )
+}
 
 function SettingsForm({ data }: { data: SiteSettingsDto }) {
   const { t, i18n } = useTranslation()
@@ -66,7 +75,9 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
     },
     onError: (error) => {
       setErrors(
-        Object.fromEntries(Object.keys(apiFieldErrors(error)).map((k) => [k, t('form.invalid')])),
+        Object.fromEntries(
+          Object.keys(apiFieldErrors(error)).map((k) => [k, t('form.fieldInvalid')]),
+        ),
       )
       setAlert(apiErrorText(t, error))
     },
@@ -84,7 +95,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
     if (!parsed.success) {
       setErrors(
         Object.fromEntries(
-          parsed.error.issues.map((issue) => [String(issue.path[0]), t('form.invalid')]),
+          parsed.error.issues.map((issue) => [String(issue.path[0]), t('form.fieldInvalid')]),
         ),
       )
       return
@@ -104,7 +115,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
         })
       : t('pages.adminSettings.isDefault')
   }
-  const hint = (text: string, key: SiteSettingKey): ReactNode => `${text} · ${meta(key)}`
+  const hint = (text: string, key: SiteSettingKey): ReactNode => `${text}${DOT}${meta(key)}`
   const number = (key: SiteSettingKey, label: string, help: string, min: number, max: number) => (
     <TextField
       label={label}
@@ -123,7 +134,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
       <Section title={t('pages.adminSettings.general')}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FieldGrid>
           <TextField
             label={t('pages.adminSettings.siteName')}
             hint={hint(t('pages.adminSettings.siteNameHint'), 'site.name')}
@@ -144,7 +155,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             }))}
           />
           <TextArea
-            className="md:col-span-2"
+            className="@3xl:col-span-2"
             label={t('pages.adminSettings.announcement')}
             hint={hint(t('pages.adminSettings.announcementHint'), 'site.announcement')}
             rows={2}
@@ -154,7 +165,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             error={errors['site.announcement']}
           />
           <TextArea
-            className="md:col-span-2"
+            className="@3xl:col-span-2"
             label={t('pages.adminSettings.supportContact')}
             hint={hint(t('pages.adminSettings.supportContactHint'), 'site.support_contact')}
             rows={2}
@@ -164,7 +175,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             error={errors['site.support_contact']}
           />
           <TextField
-            className="md:col-span-2"
+            className="@3xl:col-span-2"
             label={t('pages.adminSettings.shortLinkBase')}
             hint={hint(t('pages.adminSettings.shortLinkBaseHint'), 'site.short_link_base')}
             type="url"
@@ -175,11 +186,11 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             onChange={(e) => set('site.short_link_base')(e.target.value)}
             error={errors['site.short_link_base']}
           />
-        </div>
+        </FieldGrid>
       </Section>
 
       <Section title={t('pages.adminSettings.security')}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FieldGrid>
           {number(
             'auth.session_hours',
             t('pages.adminSettings.sessionHours'),
@@ -208,11 +219,11 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             1,
             168,
           )}
-        </div>
+        </FieldGrid>
       </Section>
 
       <Section title={t('pages.adminSettings.retention')}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FieldGrid>
           {number(
             'retention.unused_file_days',
             t('pages.adminSettings.unusedFileDays'),
@@ -227,7 +238,7 @@ function SettingsForm({ data }: { data: SiteSettingsDto }) {
             7,
             3650,
           )}
-        </div>
+        </FieldGrid>
       </Section>
 
       <FormAlert message={alert} />

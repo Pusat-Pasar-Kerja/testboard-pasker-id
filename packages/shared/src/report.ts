@@ -416,6 +416,7 @@ export const AUDIT_REF_FIELDS: Readonly<Record<string, AuditRefKind>> = {
   problems_to: 'module',
   feature_module_id: 'module',
   module_ids: 'module',
+  report_features: 'module',
   suite_id: 'suite',
   run_id: 'run',
   duplicate_of_id: 'defect',

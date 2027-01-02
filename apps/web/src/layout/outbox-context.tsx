@@ -1,8 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { CloudOff, LoaderCircle, RefreshCw, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { CloudOff, LoaderCircle, RefreshCw, UserRound, X } from 'lucide-react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { isRetryable, readOutbox, writeOutbox, type OutboxEntry } from '../lib/outbox'
+import { Link } from 'react-router'
+import { asksWho, isRetryable, readOutbox, writeOutbox, type OutboxEntry } from '../lib/outbox'
+import { onTesterName, readTesterName } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 import { OutboxContext, type Outbox } from './outbox-state'
 
@@ -15,6 +24,9 @@ export function OutboxProvider({ tableId, children }: { tableId: string; childre
   const [pending, setPending] = useState<OutboxEntry[]>(() => readOutbox(tableId))
   const [rejected, setRejected] = useState<OutboxEntry[]>([])
   const [flushing, setFlushing] = useState(false)
+  /** Some answers cannot go out yet because nobody here has said who they are (ADR 0033). */
+  const [nameless, setNameless] = useState(false)
+  const testerName = useSyncExternalStore(onTesterName, () => readTesterName(tableId))
   const busy = useRef(false)
 
   const update = useCallback(
@@ -32,13 +44,24 @@ export function OutboxProvider({ tableId, children }: { tableId: string; childre
     busy.current = true
     setFlushing(true)
     let sent = 0
+    let unnamed = false
     try {
       for (const entry of [...queue]) {
+        // An answer without a name gets the one chosen on this device; until then it waits.
+        const tester_name = entry.input.tester_name ?? readTesterName(tableId)
+        if (!tester_name) {
+          unnamed = true
+          continue
+        }
         try {
-          await ds.saveWorkshopResult(entry.run_case_id, entry.input)
+          await ds.saveWorkshopResult(entry.run_case_id, { ...entry.input, tester_name })
           sent += 1
         } catch (error) {
           if (isRetryable(error)) break
+          if (asksWho(error)) {
+            unnamed = true
+            continue
+          }
           // Refused for good (e.g. the run was closed): tell the table, do not retry forever.
           setRejected((list) => [...list, entry])
         }
@@ -48,6 +71,7 @@ export function OutboxProvider({ tableId, children }: { tableId: string; childre
     } finally {
       busy.current = false
       setFlushing(false)
+      setNameless(unnamed)
       if (sent > 0) await queryClient.invalidateQueries({ queryKey: ['workshop'] })
     }
   }, [ds, queryClient, tableId, update])
@@ -65,7 +89,8 @@ export function OutboxProvider({ tableId, children }: { tableId: string; childre
       window.removeEventListener('online', onOnline)
       clearInterval(timer)
     }
-  }, [flush, tableId])
+    // Choosing a name sends the answers that waited for it.
+  }, [flush, tableId, testerName])
 
   const value: Outbox = {
     pending,
@@ -80,6 +105,7 @@ export function OutboxProvider({ tableId, children }: { tableId: string; childre
         pending={pending}
         rejected={rejected}
         flushing={flushing}
+        nameless={nameless}
         onFlush={flush}
         onDismiss={() => setRejected([])}
       />
@@ -92,12 +118,14 @@ function OutboxBanner({
   pending,
   rejected,
   flushing,
+  nameless,
   onFlush,
   onDismiss,
 }: {
   pending: OutboxEntry[]
   rejected: OutboxEntry[]
   flushing: boolean
+  nameless: boolean
   onFlush: () => Promise<void>
   onDismiss: () => void
 }) {
@@ -111,22 +139,37 @@ function OutboxBanner({
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft p-4 text-warning"
         >
           <p className="flex items-center gap-2 text-lg font-semibold">
-            <CloudOff aria-hidden="true" className="size-6 shrink-0" />
-            {t('easy.outbox.pending', { count: pending.length })}
-          </p>
-          <button
-            type="button"
-            onClick={() => void onFlush()}
-            disabled={flushing}
-            className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-warning px-4 font-semibold text-white disabled:opacity-60"
-          >
-            {flushing ? (
-              <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+            {nameless ? (
+              <UserRound aria-hidden="true" className="size-6 shrink-0" />
             ) : (
-              <RefreshCw aria-hidden="true" className="size-5" />
+              <CloudOff aria-hidden="true" className="size-6 shrink-0" />
             )}
-            {t('easy.outbox.sendNow')}
-          </button>
+            {t(nameless ? 'easy.outbox.needsName' : 'easy.outbox.pending', {
+              count: pending.length,
+            })}
+          </p>
+          {nameless ? (
+            <Link
+              to="/meja/kerja"
+              className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-warning px-4 font-semibold text-white"
+            >
+              {t('easy.outbox.chooseName')}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void onFlush()}
+              disabled={flushing}
+              className="inline-flex min-h-12 py-2 items-center gap-2 rounded-xl bg-warning px-4 font-semibold text-white disabled:opacity-60"
+            >
+              {flushing ? (
+                <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+              ) : (
+                <RefreshCw aria-hidden="true" className="size-5" />
+              )}
+              {t('easy.outbox.sendNow')}
+            </button>
+          )}
         </div>
       )}
       {rejected.length > 0 && (

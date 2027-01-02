@@ -5,7 +5,7 @@ import { createMockDb } from '../mocks/seed'
 import { ApiClientError } from '../services/api-client'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
-import { pickPhoto, tableProof } from '../test/files'
+import { pickPhoto, publicReportFiles, tableProof, writeMyName } from '../test/files'
 
 /**
  * Mode Workshop (ADR 0016) inside a UAT (ADR 0019) in the demo data: public UAT, public Bug
@@ -87,6 +87,10 @@ describe('public front page, public UAT and public Bug Reporting', () => {
       screen.getByLabelText(/Apa yang terjadi/),
       'Setelah menekan Lamar, tidak terjadi apa-apa.',
     )
+    // The public does not know the Fase: it picks the part, or says it does not know.
+    expect(screen.queryByLabelText(/Fase/)).toBeNull()
+    await user.selectOptions(screen.getByLabelText(/Bagian yang Bermasalah/), 'Lowongan Kerja')
+    await user.type(screen.getByLabelText(/Di halaman mana/), 'halaman detail lowongan')
     await user.type(screen.getByLabelText(/Nama Anda/), 'Warga')
     await pickPhoto(user)
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
@@ -94,10 +98,52 @@ describe('public front page, public UAT and public Bug Reporting', () => {
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     const report = db.defects.at(-1)!
     expect(report).toMatchObject({ title: 'Tombol lamar tidak merespons', source_kind: 'PUBLIC' })
+    expect(db.modules.find((m) => m.id === report.moduleId)?.name).toBe('Lowongan Kerja')
+    expect(report.description).toContain('Halaman: halaman detail lowongan')
+    expect(report.cycleId).toBeNull()
     expect(report.files).toHaveLength(1)
     expect(report.reviewedAt ?? null).toBeNull()
     const waiting = await dataSource.listPublicReports(project.project_code)
     expect(waiting.map((r) => r.title)).toContain('Tombol lamar tidak merespons')
+  })
+
+  it('tells the Admin which part and which page a public report is about', async () => {
+    const { db, dataSource, project, reporting } = setup()
+    reporting.accept_reports = true
+    const send = async (report: {
+      title: string
+      description: string
+      module_id: string | null
+      feature?: string
+    }) => {
+      const files = await publicReportFiles(dataSource, project.project_code)
+      await dataSource.sendPublicBugReport(project.project_code, {
+        ...report,
+        consent: true,
+        files,
+      })
+    }
+    const loker = db.modules.find((m) => m.name === 'Lowongan Kerja')!
+    await send({
+      title: 'Tombol lamar tidak merespons',
+      description: 'Setelah menekan Lamar, tidak terjadi apa-apa.',
+      module_id: loker.id,
+      feature: 'halaman detail lowongan',
+    })
+    await send({
+      title: 'Huruf terlalu kecil',
+      description: 'Sulit dibaca oleh orang tua.',
+      module_id: null,
+    })
+    renderRoute(`/projects/${project.project_code}/bugs?tab=laporan`, { dataSource })
+    const card = (title: string) => screen.getByText(title).closest('li')!
+    await screen.findByText('Tombol lamar tidak merespons')
+    const known = card('Tombol lamar tidak merespons')
+    expect(within(known).getByText('Fitur: Lowongan Kerja')).toBeInTheDocument()
+    expect(within(known).getByText('Halaman: halaman detail lowongan')).toBeInTheDocument()
+    const unknown = card('Huruf terlalu kecil')
+    expect(within(unknown).getByText('Fitur: Tidak Tahu / Lainnya')).toBeInTheDocument()
+    expect(within(unknown).queryByText(/^Halaman:/)).toBeNull()
   })
 })
 
@@ -192,6 +238,7 @@ describe('table card and Mode Mudah', () => {
     await dataSource.saveWorkshopResult(runCase.run_case_id, {
       result_status: 'FAILED',
       note: 'Halaman kosong setelah login',
+      tester_name: 'Bu Ratna',
       evidence: [await tableProof(dataSource)],
     })
     await dataSource.logout()
@@ -201,6 +248,12 @@ describe('table card and Mode Mudah', () => {
       'li',
     ) as HTMLElement
     await user.click(within(item).getByRole('button', { name: 'Saya Juga Mengalami' }))
+    // Nobody signs in at a table, so it asks who this is from first (ADR 0033).
+    await user.click(within(item).getByRole('button', { name: 'Kirim' }))
+    expect(
+      await within(item).findByText('Pilih atau tulis nama Anda dulu.', { selector: 'p' }),
+    ).toBeInTheDocument()
+    await writeMyName(user, 'Pak Wayan')
     await user.click(within(item).getByRole('button', { name: 'Kirim' }))
     expect(await within(item).findByText('Meja Ini Sudah Mencatat')).toBeInTheDocument()
     expect(within(item).getByText('1 lainnya juga mengalami')).toBeInTheDocument()
@@ -270,7 +323,7 @@ describe('facilitator side', () => {
     const hidden = within(first).getByRole('radio', { name: 'Disembunyikan' })
     await user.click(hidden)
     const dialog = await screen.findByRole('alertdialog')
-    expect(dialog).toHaveTextContent(/menjadi "Disembunyikan"\?/)
+    expect(dialog).toHaveTextContent(/Menjadi "Disembunyikan"\?/)
     expect(dialog).toHaveTextContent(/tidak tampil di halaman publik/)
     await user.click(within(dialog).getByRole('button', { name: 'Batal' }))
     expect(hidden).toHaveAttribute('aria-checked', 'false')
@@ -296,6 +349,7 @@ describe('facilitator side', () => {
     const saved = await dataSource.saveWorkshopResult(scenario.run_case_id, {
       result_status: 'FAILED',
       note: 'Muncul pesan error merah',
+      tester_name: 'Bu Ratna',
       evidence: [await tableProof(dataSource)],
     })
     await dataSource.logout()

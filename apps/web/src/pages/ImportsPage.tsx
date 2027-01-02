@@ -17,7 +17,7 @@ import { useImports } from '../hooks/queries'
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { useSelectMatching } from '../hooks/use-select-matching'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 
@@ -198,13 +198,18 @@ function JobItem({
       >
         <FileSpreadsheet aria-hidden="true" className="size-6 shrink-0 text-ink-muted" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{job.original_filename}</span>
+          <span className="block font-semibold break-words sm:truncate">
+            {job.original_filename}
+          </span>
           <span className="block text-xs text-ink-muted">
-            {job.source_format} ·{' '}
-            {job.import_target === 'DEFECTS'
-              ? t('pages.imports.target.DEFECTS')
-              : t(`codes.importMode.${job.import_mode}`)}{' '}
-            · {job.created_by?.display_name ?? '-'} · {formatShortDateTime(job.created_at, locale)}
+            {[
+              job.source_format,
+              job.import_target === 'DEFECTS'
+                ? t('pages.imports.target.DEFECTS')
+                : t(`codes.importMode.${job.import_mode}`),
+              job.created_by?.display_name ?? '-',
+              formatShortDateTime(job.created_at, locale),
+            ].join(DOT)}
           </span>
           {job.total_rows > 0 && (
             <span className="block text-xs text-ink-muted">
@@ -216,7 +221,10 @@ function JobItem({
             </span>
           )}
         </span>
-        <ImportStatusBadge status={job.status_code} />
+        {/* On a phone the card is a column, which would stretch the badge. */}
+        <span className="self-start sm:self-auto">
+          <ImportStatusBadge status={job.status_code} />
+        </span>
       </Link>
     </li>
   )

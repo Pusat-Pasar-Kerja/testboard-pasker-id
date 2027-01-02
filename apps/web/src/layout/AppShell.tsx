@@ -161,14 +161,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
         }
         account={<UserMenu />}
       />
-      <AnnouncementBanner />
 
-      <div className="flex-1 lg:grid lg:grid-cols-[288px_minmax(0,1fr)] xl:grid-cols-[304px_minmax(0,1fr)]">
+      <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[288px_minmax(0,1fr)] xl:grid-cols-[304px_minmax(0,1fr)]">
+        {/* Exactly the screen below the header, on short and long pages alike. Nothing may come
+            between the header and this row, or the panel would end below the screen. */}
         <aside className="sticky top-[calc(4.25rem+1px)] hidden h-[calc(100dvh-4.25rem-1px)] border-r border-line bg-surface lg:block">
           <SidebarNav projectCode={projectCode} />
         </aside>
 
-        <div className="flex min-w-0 flex-col">
+        {/* As high as the screen on a phone too: a short page keeps its footer at the bottom. */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AnnouncementBanner />
           <main
             id="main"
             tabIndex={-1}

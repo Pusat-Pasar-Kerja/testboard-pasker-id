@@ -1,4 +1,4 @@
-import { codeSchema, projectCreateSchema, type AdminProjectDto } from '@testboard/shared'
+import { codeSchema, type AdminProjectDto } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -54,7 +54,7 @@ export function ProjectFormDialog({
       setErrors({ project_code: t('form.alreadyUsed') })
       return
     }
-    setErrors(Object.fromEntries(Object.keys(fields).map((key) => [key, t('form.invalid')])))
+    setErrors(Object.fromEntries(Object.keys(fields).map((key) => [key, t('form.fieldInvalid')])))
     setAlert(apiErrorText(t, error))
   }
 
@@ -93,33 +93,13 @@ export function ProjectFormDialog({
 
   const submit = () => {
     setAlert(null)
-    if (!project) {
-      const parsed = projectCreateSchema.safeParse({
-        project_code: code,
-        name,
-        description: description || null,
-      })
-      if (!parsed.success) {
-        setErrors(
-          Object.fromEntries(
-            parsed.error.issues.map((issue) => [String(issue.path[0]), t('form.invalid')]),
-          ),
-        )
-        return
-      }
-    } else {
-      const next: Record<string, string> = {}
-      if (codeChanged && !codeSchema(40).safeParse(code).success) {
-        next.project_code = t('form.invalid')
-      }
-      if (!name.trim()) next.name = t('form.invalid')
-      if (Object.keys(next).length) {
-        setErrors(next)
-        return
-      }
-    }
-    setErrors({})
-    save.mutate()
+    const next: Record<string, string> = {}
+    if (!code.trim()) next.project_code = t('form.required')
+    else if ((!project || codeChanged) && !codeSchema(40).safeParse(code).success)
+      next.project_code = t('pages.adminProjects.codeInvalid')
+    if (!name.trim()) next.name = t('form.required')
+    setErrors(next)
+    if (Object.keys(next).length === 0) save.mutate()
   }
 
   return (

@@ -608,3 +608,62 @@ many at once. Feature round with screen previews:_
   - Anggota Proyek tidak punya Ubah Sekaligus: setiap anggota punya satu tugas (ADR 0019).
   - UAT yang ditambahkan tanpa Kode Fitur mendapat semua folder Fitur di Fase-nya, termasuk Fitur
     yang hanya punya skenario di Fase itu.
+
+## Nama di Meja, Satu Daftar Masalah, dan Formulir Publik / Names at the Table, One Problem List, the Public Form (2027-01-02)
+
+Pemilik mengirim empat tangkapan layar dan tiga hal dari sisi pengguna: cara memakai QR belum jelas
+dan tidak ada di Panduan ("Apakah mereka harus login sebagai user ketika sudah mendapat qr/link?"),
+formulir publik menanyakan Fase ("kan publik gatau fase apa"), dan apakah hasil yang tidak sesuai di
+UAT langsung masuk ke Bug Reporting. Ketiganya dijawab dulu dengan keadaan saat itu, lalu Putaran
+Fitur dengan pratinjau layar (ADR 0033):
+_The owner sent four screenshots and three questions: whether people with a QR code or a link must
+sign in (the guide did not say), why the public form asks for a phase, and whether a failed UAT
+result goes straight into Bug Reporting. Answered first, then a Feature round with screen previews:_
+
+- **QR Kartu Meja:** "Tanpa Login, Nama Wajib (Disarankan)". Pindai, pilih atau tulis nama, lalu
+  langsung menguji; setiap hasil menyebut pengisinya. Caranya ditulis di Panduan, di kartu cetak,
+  dan di halaman Masuk. Email tetap ditanya sekali dan hanya untuk kontak · Pemilik.
+  _No sign-in, but a name is required. The way is written in the guide, on the printed card and on
+  the sign-in page; the e-mail is still asked once, for contact only._
+- **Fitur di formulir publik:** "Dicentang Admin (Disarankan)". Begitu formulirnya dibuka, semua
+  Fitur tercentang dan Admin membuang yang belum boleh dilihat publik. Selalu ada "Tidak Tahu /
+  Lainnya" dan isian bebas "Di halaman mana?", tanpa Fase. Laporannya tetap masuk ke daftar Bug
+  Reporting yang sama · Pemilik.
+  _Features ticked by an Admin, all of them at first; always "Don't Know / Other" and a free text, no
+  phase; reports land in the same Bug Reporting list._
+- **Tidak Bisa Dicoba:** "Masuk Bila Karena Error (Disarankan)". Alasan "Halaman error atau tidak
+  bisa dibuka" ikut masuk ke Bug Reporting beserta foto layarnya; alasan lain tercatat di hasil UAT
+  saja. Tidak Sesuai selalu masuk, dari kartu meja maupun dari penguji yang login · Pemilik.
+  _"Could Not Try" becomes a problem only when the page shows an error, with a photo; "Not as
+  Expected" always does, from tables and signed-in testers alike._
+- **Detail yang diputuskan developer (diserahkan Pemilik, dilaporkan di v1.14.0):**
+  _Developer details (delegated by the owner, reported with v1.14.0): at most 30 names per table, and
+  answers saved on a phone without a name wait for one; the tester sees open problems that are the
+  same or alike before saving, their own first, and never finished ones; features made later are not
+  ticked for the public by themselves; a Source filter and a Public Report badge; one frame for every
+  dialog; phone notices at the top and bulk buttons in two equal columns; dialog titles that ask are
+  titles too; signed-in participants may record results for the features of their group or name._
+  - Paling banyak 30 nama per meja. Jawaban yang tersimpan di HP tanpa nama menunggu sampai nama
+    dipilih, tidak dibuang.
+  - Sebelum menyimpan hasil yang bermasalah, penguji melihat masalah terbuka yang sama atau mirip.
+    Masalah yang pernah ia laporkan di skenario itu terpilih lebih dulu; yang sudah selesai tidak
+    ditawarkan.
+  - Fitur yang dibuat setelah formulir publik dibuka tidak tercentang otomatis, supaya Fitur yang
+    belum diumumkan tidak ikut tampil.
+  - Bug Reporting mendapat saringan Sumber dan tanda Laporan Publik. Nama Fitur tampil di bawah
+    judul setiap baris, dan kartu peninjauan menyebut Fitur serta halaman yang ditulis pelapor.
+  - Semua jendela memakai satu rangka: judul dan tombolnya selalu terlihat, hanya isinya yang
+    digulir, dan jaraknya ke tepi layar sama.
+  - Di HP, pemberitahuan tampil di bawah kepala halaman. Tombol kepala halaman, tombol kartu meja,
+    dan tombol aksi massal tersusun dalam dua kolom yang sama lebar.
+  - Rentang tanggal: satu hari ditulis sekali, dan ujung yang belum ada ditulis dengan kata ("Mulai
+    9 Nov 2026"). Berita Acara dan Daftar Hadir cetak tetap memakai gaya resminya.
+  - Di kartu proyek dan Beranda Proyek, Hapus Proyek menjadi tombol terakhir.
+  - Judul jendela yang berupa pertanyaan ikut memakai huruf judul ("Hapus Proyek ...?").
+  - Peserta yang login bisa mencatat hasil untuk Fitur kelompoknya atau Fitur atas namanya.
+- **Impor ulang Karirhub:** sudah dijalankan Pemilik di live. Isinya diperiksa Pemilik lain hari dan
+  tidak dikejar · Pemilik.
+  _The owner has run the live re-import and checks its contents another day._
+- **Nama folder repo:** di komputer Pemilik folder repo kini bernama `Aplikasi TestBoard Pasker ID/`,
+  sebelumnya `Aplikasi/` (ADR 0001).
+  _The repo folder on the owner's computer is now called Aplikasi TestBoard Pasker ID._

@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { StatTile } from '../../charts/StatTile'
 import { Section } from '../../ui/Section'
 import { EmptyState } from '../../ui/States'
-import { formatNumber, formatShortDateTime, toLocale } from '../../../lib/format'
+import { DOT, formatNumber, formatShortDateTime, toLocale } from '../../../lib/format'
 import { groupLabel } from '../../../lib/uat'
 import { ProgressMeter } from '../ProgressMeter'
 
@@ -104,7 +104,7 @@ export function BoardTab({
                   </div>
                   <p className="text-sm text-ink-muted">
                     {table.modules.map((m) => m.name).join(', ') || t('workshop.tables.noFeatures')}
-                    {table.member_names.length > 0 && ` · ${table.member_names.join(', ')}`}
+                    {table.member_names.length > 0 && `${DOT}${table.member_names.join(', ')}`}
                   </p>
                   <div className="mt-2">
                     <ProgressMeter counts={table.progress} />
@@ -128,7 +128,7 @@ export function BoardTab({
                 {board.recent.map((item, index) => (
                   <li key={`${item.at}-${index}`} className="text-sm">
                     <p className="font-semibold">
-                      {[item.table_name, item.tester_name].filter(Boolean).join(' · ')}
+                      {[item.table_name, item.tester_name].filter(Boolean).join(DOT)}
                     </p>
                     <p>
                       {item.kind === 'RESULT'

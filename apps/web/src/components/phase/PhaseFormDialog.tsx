@@ -104,7 +104,8 @@ export function PhaseFormDialog({
       const next: Partial<Record<keyof PhaseForm, string>> = {}
       for (const issue of result.error.issues) {
         const key = String(issue.path[0] ?? '') as keyof PhaseForm
-        next[key] =
+        // The first thing wrong with a field is the one to say: an empty code is just missing.
+        next[key] ??=
           key === 'ends_on'
             ? t('pages.cycles.dateOrder')
             : issue.code === 'too_small'

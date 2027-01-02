@@ -2,6 +2,58 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [SemVer](https://semver.org/lang/id/). Setiap entri sesuai dengan satu tag Git.
 
+## [1.14.0] - 2027-01-02
+
+Kartu meja tanpa login dengan nama wajib, satu daftar masalah untuk semua hasil uji, formulir publik yang menanyakan Fitur, serta gulir dan jendela impor yang diperbaiki (ADR 0033). Tidak ada migration.
+
+### Ditambahkan
+
+- **Cara Memakai QR dan Tautan** di Panduan. Jawabannya ada di baris pertama: peserta tidak perlu login. Bagian ini memuat empat langkah dari kartu sampai menguji, beda tiga macam QR dan tautan (Kartu Meja, Tautan UAT, Tautan Bug Reporting), cara Admin menyiapkan kartu, dan pertanyaan yang sering muncul. Tombol **Cara Ikut Menguji** di halaman depan publik dan tautan **Lihat Cara Memakai Kartu** di tab Kelompok langsung membukanya. Cara yang sama tertulis di kartu cetak (kini empat langkah), halaman Masuk, dan halaman publik UAT.
+- **Nama Saya Belum Ada.** Peserta yang namanya belum tercantum menulisnya sendiri di layar meja, lalu langsung menguji. Nama itu masuk ke daftar meja, paling banyak 30 nama per meja.
+- **Hasil yang bermasalah langsung masuk Bug Reporting,** dari kartu meja maupun dari penguji yang login, lengkap dengan bukti, skenario, langkah, dan hasil yang seharusnya. Sebelum menyimpan, penguji melihat masalah terbuka dari skenario yang sama atau yang kata-katanya mirip, lalu memilih **Masalah Baru** atau **Sama dengan BUG-…**, sehingga satu masalah tidak tercatat dua kali. Masalah yang sudah ia laporkan di skenario itu terpilih lebih dulu, misalnya saat uji ulang masih gagal.
+- **Alasan untuk Tidak Bisa Dicoba:** Halaman error atau tidak bisa dibuka, Tidak ada data untuk dicoba, Langkahnya kurang jelas, atau Alasan lain. Halaman yang error juga dicatat sebagai masalah, jadi perlu foto layarnya seperti Tidak Sesuai. Tiga alasan lainnya tetap tercatat di hasil UAT saja.
+- **Fitur yang Bisa Dipilih Publik** di tab Tampilan Publik. Saat formulir lapor pertama kali dibuka, semua Fitur tercentang dan Admin menghapus centang yang belum boleh dilihat publik. Fitur yang dibuat sesudahnya tidak tercentang otomatis, supaya Fitur yang belum diumumkan tidak ikut tampil.
+- **Saringan Sumber** di Bug Reporting (UAT, Laporan Pengguna, Laporan Publik, Lainnya), dan tanda **Laporan Publik** di barisnya. Semuanya tetap satu daftar.
+
+### Diubah
+
+- **Nama wajib di meja.** Setiap jawaban, laporan, dan "Saya Juga Mengalami" tercatat atas nama pengisinya; server menolak yang tanpa nama. Email tetap ditanya sekali dan hanya untuk kontak. Jawaban yang tersimpan di HP tanpa nama (misalnya saat sinyal hilang) tidak dibuang: HP meminta nama, lalu jawabannya terkirim sendiri.
+- **Formulir publik tidak lagi menanyakan Fase.** Pelapor memilih **Bagian yang Bermasalah** dari Fitur yang dibuka Admin, atau **Tidak Tahu / Lainnya**, lalu boleh menulis letak masalahnya dengan kata-katanya sendiri di "Di halaman mana?". Admin melihat keduanya langsung di kartu peninjauan tab Laporan Publik, dan nama Fitur kini tampil di bawah judul setiap baris Daftar Masalah.
+- **Jendela impor** disusun ulang dan sama untuk semua impor (Fitur, skenario, hasil uji, UAT, Bug Reporting, peserta, dan akun): berkas bisa diseret ke dalam kotaknya, lima angka ringkasan tampil dalam satu baris yang sama lebar, dan kemajuan unggah serta penerapan tampil sebagai bilah. Nama berkas, angka, dan kemajuannya tetap terlihat saat daftar barisnya digulir.
+- **Panduan:** empat gambar baru (tab Kelompok, menulis nama di meja, formulir lapor publik, dan Fitur yang bisa dipilih publik), semua gambar lain diambil ulang, dan teks lama yang tidak sesuai lagi dibetulkan. Panduan dan bantuan berbahasa Inggris kini memakai nama jawaban yang sama dengan tombolnya (As Expected, Not as Expected, Could Not Try).
+- **Di HP,** pemberitahuan tampil di bawah kepala halaman, sehingga tidak menutupi tombol Simpan dan Batal. Tombol di kepala halaman, di kartu meja, dan di bilah aksi massal, serta pilihan nama di layar meja, tersusun dalam dua kolom yang sama lebar; menu yang terbuka tampil di atas bilah itu, dan ruang di bawah halaman setinggi bilahnya saja. Kaki halaman selalu di dasar layar walaupun isinya pendek, dan tab yang sedang terbuka selalu terlihat di barisnya.
+- **Tanggal Fase dan UAT** lebih mudah dibaca: satu hari ditulis sekali ("30 Jul 2026"), dan yang belum punya tanggal akhir ditulis dengan kata ("Mulai 9 Nov 2026"), bukan dengan titik-titik.
+- **Judul jendela** memakai huruf judul di semua tempat, termasuk yang berupa pertanyaan, misalnya "Hapus Proyek Demo?".
+- **Pesan di bawah isian** lebih jelas: isian kosong selalu tertulis "Wajib diisi", dan kode yang salah disertai cara menulisnya.
+- Kartu folder Fitur: tombol pindah, pegangan, dan kotak centangnya sejajar, dan nama Fitur yang panjang tampil utuh.
+
+### Diperbaiki
+
+- **Halaman tidak lagi bisa digulir ke ruang kosong** di bawah kaki halaman. Penyebabnya teks bantu untuk pembaca layar di dalam menu kiri dan tabel, yang ikut memanjangkan halaman walaupun tidak terlihat.
+- **Menu kiri selalu sampai ke bawah layar** di setiap posisi gulir, juga saat ada pengumuman di atas halaman.
+- **Jendela tidak lagi terpotong di bawah.** Semua jendela kini memakai satu rangka: jaraknya ke atas dan bawah layar sama, judul serta tombolnya selalu terlihat, dan hanya isinya yang digulir. Jendela impor sebelumnya bisa lebih tinggi daripada layar, sehingga tombolnya hilang di bawah.
+- Bila ada isian yang ditolak, jendela langsung membawa ke isian pertama yang perlu dibetulkan, dan pesannya tetap terlihat di atas tombol.
+- **Peserta yang login bisa mencatat hasil** dari Tugas Saya untuk Fitur yang datang dari kelompoknya atau dari namanya. Sebelumnya tombolnya hanya muncul bila skenarionya ditugaskan satu per satu. **Simpan & Lanjut** kini berpindah di antara skenario miliknya saja.
+- Dua masalah dari skenario yang sama tidak lagi berjudul persis sama; judul yang kedua menyebut apa yang terjadi.
+- Baris yang berdesakan di HP dirapikan: Langkah Menyiapkan UAT, Kelompok Skenario di Pengaturan Proyek, hitungan langkah di halaman catat hasil, dan tombol di jendela Aksesibilitas. Jendela Buat Meja tidak lagi punya dua area gulir.
+- **Laporan:** kolom "% sesuai" di tabel Per Fitur tidak lagi terpotong di layar laptop, dan isi setiap baris tabelnya sejajar.
+- **Nama dan alamat e-mail yang panjang** tidak lagi keluar dari kotaknya atau tertutup isian di sebelahnya, misalnya di tab Peserta, Profil Saya, riwayat hasil uji, dan jendela Buat Tautan Reset. Pilihan yang tidak muat diakhiri dengan "…", bukan terpotong di tengah huruf, dan nama proyek di kepala halaman tampil utuh di layar laptop.
+- Di layar laptop, tombol Ubah dan Keluarkan di tab Peserta kembali berdampingan dan lurus di setiap baris, enam saringan Log Aktivitas Situs muat dalam satu baris, dan tombol setiap kartu proyek tersusun dua-dua dengan Hapus Proyek di urutan terakhir.
+- Di laptop yang lebih kecil, atau saat halaman diperbesar di browser, tabel Pengembangan tampil utuh sampai kolom Publik, kartu di halaman Proyek (Administrasi) menyesuaikan jumlah kolomnya dengan ruang yang ada, dan isian di Pengaturan Situs serta Tambah Anggota tetap sejajar.
+- Tab Laporan Publik selalu dibaca ulang saat dibuka, jadi laporan yang baru masuk langsung terlihat.
+- Foto yang dikirim dari meja atau formulir publik tertulis "Diunggah tanpa Login", bukan "Diunggah oleh -".
+- Kalimat di jendela Buat Proyek Baru kini lengkap: "Anda otomatis menjadi Admin proyek ini".
+
+### Untuk developer
+
+- `packages/shared/src/run-workflow.ts`: `BLOCK_REASONS` dan `isProblemResult(status, reason)` menentukan hasil mana yang menjadi masalah, dipakai API, web, dan mode demo. `apps/api/src/uat/problems.ts` (`problemFromResult`, `confirmProblem`, `similarProblems`) berjalan dalam transaksi yang sama dengan hasil ujinya. Hasil uji tidak pernah mengubah status masalah (ADR 0007).
+- Endpoint baru: `POST /workshop/members` (menulis nama di meja) dan `GET /projects/:code/run-cases/:id/similar-problems`. `POST .../executions` menerima `block_reason` dan `same_as_defect_id`, dan jawabannya memuat `defect`. `PUT .../bug-reporting` menerima `report_features`, disimpan di `project_settings` (`bugs.report_features`). `RunCaseDetail` membawa `can_answer`.
+- Web: `components/ui/DialogFrame.tsx` adalah satu-satunya rangka jendela (`Dialog`, `FormDialog`, `ConfirmDialog`). Isi yang harus selalu terlihat ditaruh di `pinned`. Setiap area yang menggulir (`overflow-auto`, `overflow-x-auto`, `overflow-y-auto`) diberi `position: relative` di `styles.css`, supaya teks `sr-only` di dalamnya tidak memanjangkan halaman. Sekelompok tombol memakai kelas `even-buttons` (dua kolom sama lebar di HP), rentang tanggal ditulis lewat `formatPeriod()`, dan titik di antara dua keterangan memakai `DOT` (`lib/format.ts`), sehingga tidak pernah mengawali baris. Teks terjemahan mendapat aturan yang sama lewat post-processor `keep-dots` di `i18n/index.ts`.
+- Tes integrasi berjalan di empat database lokal sekaligus (`testboard_test`, lalu `testboard_test_2` sampai `_4`), dari 81 menjadi 25 detik. `npm run guide:screenshots` mengambil empat gambar sekaligus, masing-masing di konteks browser sendiri.
+- `scripts/local-db.mjs` memberi tahu MariaDB letak datanya, jadi database lokal tetap berjalan setelah folder repo berpindah nama.
+- Tes baru: `problems-from-results.integration.test.ts` (API), `v1-names-at-table.test.tsx`, `v1-problems-from-results.test.tsx`, `FormDialog.test.tsx`, `BulkBar.test.tsx`, dan `Tabs.test.tsx` (web). `labels.test.ts` kini ikut memeriksa judul jendela yang berupa pertanyaan.
+- Catatan impor Karirhub (`docs/deploy/import-karirhub.md`) mencatat impor ulang yang sudah selesai di server.
+
 ## [1.13.0] - 2027-01-02
 
 Tambah, ubah, dan hapus sekaligus di setiap daftar (ADR 0032). Tidak ada migration.

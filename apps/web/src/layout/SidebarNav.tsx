@@ -674,7 +674,7 @@ export function SidebarNav({
   // Only Admins and Super Admins get the administration panel; anyone else sees home.
   const admin = pathname.startsWith('/admin') && Boolean(me.data?.system_role)
   return (
-    <nav aria-label={t('nav.main')} className="h-full overflow-y-auto px-3 py-4">
+    <nav aria-label={t('nav.main')} className="relative h-full overflow-y-auto px-3 py-4">
       {admin ? (
         <AdminNav onNavigate={onNavigate} />
       ) : projectCode ? (

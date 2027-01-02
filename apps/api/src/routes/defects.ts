@@ -1,6 +1,7 @@
 import {
   DEFECT_PRIORITIES,
   DEFECT_SEVERITIES,
+  DEFECT_SOURCE_KINDS,
   DEFECT_STATUSES,
   isOneOf,
   OPEN_DEFECT_STATUSES,
@@ -86,6 +87,7 @@ export function toDefectListItem(row: DefectRow): DefectListItem {
     cycle: row.cycle_id
       ? { id: String(row.cycle_id), cycle_code: row.cycle_code ?? '', title: row.cycle_title ?? '' }
       : null,
+    source_kind: row.source_kind,
     reported_by: person(row.reported_by, row.reporter_name),
     assigned_to: person(row.assigned_to, row.assignee_name),
     created_at: iso(row.created_at) as string,
@@ -268,6 +270,12 @@ export function defectRoutes(pool: Pool) {
     else if (cycle && /^\d{1,20}$/.test(cycle)) {
       where.push('d.cycle_id = ?')
       params.push(cycle)
+    }
+    // From a UAT, the public form, ...: one list, told apart by this filter (ADR 0033).
+    const source = c.req.query('source')
+    if (isOneOf(DEFECT_SOURCE_KINDS)(source)) {
+      where.push('d.source_kind = ?')
+      params.push(source)
     }
     const q = c.req.query('q')?.trim()
     if (q) {

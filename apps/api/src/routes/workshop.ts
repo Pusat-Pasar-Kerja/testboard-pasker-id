@@ -4,6 +4,8 @@ import {
   defectCreateSchema,
   emptyCounts,
   executionCreateSchema,
+  isOpenDefect,
+  isProblemResult,
   tableState,
   textCloseness,
   workshopBugSchema,
@@ -11,6 +13,7 @@ import {
   workshopActivateSchema,
   workshopJoinAsMemberSchema,
   workshopJoinSchema,
+  workshopMemberAddSchema,
   workshopMemberContactSchema,
   workshopMembersSchema,
   workshopResultSchema,
@@ -23,13 +26,12 @@ import {
 } from '@testboard/shared'
 import type { Context } from 'hono'
 import { Hono } from 'hono'
-import type { Pool, PoolConnection } from 'mysql2/promise'
+import type { Pool } from 'mysql2/promise'
 import { requireAuth } from '../auth/middleware.js'
 import { hashPassword } from '../auth/passwords.js'
 import { clientIp, createSession, revokeSession } from '../auth/sessions.js'
 import type { AppConfig } from '../config/env.js'
 import { execute, iso, select, selectOne, withTransaction, type Db } from '../db/tx.js'
-import { linkFiles, assertAttachable } from '../files/attach.js'
 import type { FileService } from '../files/pipeline.js'
 import { writeAudit } from '../lib/audit.js'
 import { AppError } from '../lib/errors.js'
@@ -38,8 +40,15 @@ import { idParam, parseBody } from '../lib/validation.js'
 import type { SettingsService } from '../settings/service.js'
 import type { AppEnv } from '../types.js'
 import {
+  confirmProblem,
+  problemFromResult,
+  problemsOfScenario,
+  problemToJoin,
+  SIMILAR_FROM,
+} from '../uat/problems.js'
+import {
+  addTableName,
   cycleBugRows,
-  caseView,
   featureCases,
   saveTableNamesFromTable,
   sessionMemberDto,
@@ -192,51 +201,9 @@ async function scenarioRow(db: Db, ctx: TableContext, runCaseId: string) {
   return row
 }
 
-async function assertCycleDefect(db: Db, ctx: TableContext, defectId: string) {
-  const row = await selectOne<{ id: string; duplicate_of_id: string | null }>(
-    db,
-    'SELECT id, duplicate_of_id FROM defects WHERE id = ? AND project_id = ? AND cycle_id = ?',
-    [defectId, ctx.project.id, ctx.cycle.id],
-  )
-  if (!row) throw new AppError(404, 'NOT_FOUND', 'Not found.')
-  // A "+1" on a bug that was merged goes to the bug it was merged into.
-  return row.duplicate_of_id ? String(row.duplicate_of_id) : String(row.id)
-}
-
-async function confirmDefect(
-  conn: PoolConnection,
-  c: Context<AppEnv>,
-  ctx: TableContext,
-  defectId: string,
-  input: { note?: string | null; tester_name?: string | null; evidence?: { file_id: string }[] },
-) {
-  await execute(
-    conn,
-    `INSERT INTO defect_confirmations (defect_id, user_id, tester_name, note) VALUES (?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE tester_name = VALUES(tester_name),
-                             note = COALESCE(VALUES(note), note)`,
-    [defectId, ctx.table.user_id, input.tester_name ?? null, input.note ?? null],
-  )
-  if (input.evidence?.length) {
-    await assertAttachable(conn, ctx.project.id, input.evidence)
-    await linkFiles(conn, 'defect', defectId, input.evidence)
-  }
-  await writeAudit(conn, c, {
-    projectId: ctx.project.id,
-    entityType: 'defect',
-    entityId: defectId,
-    action: 'CONFIRM',
-    newValues: {
-      table: ctx.table.name,
-      tester_name: input.tester_name ?? null,
-      note: input.note ?? null,
-      evidence_file_ids: (input.evidence ?? []).map((e) => e.file_id),
-    },
-  })
-}
-
-/** Title for a problem reported from a scenario: what was being tried. */
-const scenarioTitle = (code: string, title: string) => `${code} - ${title}`.slice(0, 500)
+/** A problem of the table's own Fase (the only ones a table may add to). */
+const tableProblem = (db: Db, ctx: TableContext, defectId: string) =>
+  problemToJoin(db, ctx.project.id, defectId, { cycleId: ctx.cycle.id })
 
 export function workshopRoutes(
   pool: Pool,
@@ -387,6 +354,25 @@ export function workshopRoutes(
     return c.json(await sessionDto(pool, await tableContext(pool, c)))
   })
 
+  /** Someone at the table writes their own name; a name that is there already is kept. */
+  routes.post('/members', async (c) => {
+    const ctx = await tableContext(pool, c)
+    const { name } = await parseBody(c, workshopMemberAddSchema)
+    const tableId = String(ctx.table.id)
+    await withTransaction(pool, async (conn) => {
+      const added = await addTableName(conn, tableId, name)
+      if (!added) return
+      await writeAudit(conn, c, {
+        projectId: ctx.project.id,
+        entityType: 'workshop_table',
+        entityId: tableId,
+        action: 'UPDATE',
+        newValues: { member_name: name },
+      })
+    })
+    return c.json(await sessionDto(pool, await tableContext(pool, c)), 201)
+  })
+
   // ---- A member's own e-mail, typed once at the table (contact only, ADR 0021) ----------
   routes.put('/members/:memberId/contact', async (c) => {
     const ctx = await tableContext(pool, c)
@@ -484,18 +470,12 @@ export function workshopRoutes(
         { field: 'run', message: 'RUN_NOT_ACTIVE' },
       ])
     }
-    const scenario = await scenarioRow(pool, ctx, runCaseId)
-    const view = caseView(scenario)
-    const sameAs = input.same_as_defect_id
-      ? await assertCycleDefect(pool, ctx, input.same_as_defect_id)
-      : null
-    const sameCode = sameAs
-      ? ((
-          await selectOne<{ bug_code: string }>(pool, 'SELECT bug_code FROM defects WHERE id = ?', [
-            sameAs,
-          ])
-        )?.bug_code ?? '')
-      : ''
+    await scenarioRow(pool, ctx, runCaseId)
+    const isProblem = isProblemResult(input.result_status, input.block_reason)
+    const sameAs =
+      isProblem && input.same_as_defect_id
+        ? await tableProblem(pool, ctx, input.same_as_defect_id)
+        : null
     const evidence = input.evidence ?? []
     const reporter = await tableReporter(pool, String(ctx.table.id), input.tester_name)
 
@@ -503,60 +483,42 @@ export function workshopRoutes(
       const executionInput = executionCreateSchema.parse({
         result_status: input.result_status,
         actual_result:
-          input.result_status === 'FAILED' ? (input.note ?? `Sama dengan ${sameCode}`) : null,
+          input.result_status === 'FAILED'
+            ? (input.note ?? `Sama dengan ${sameAs?.bug_code ?? ''}`)
+            : null,
         notes:
           input.result_status === 'BLOCKED'
             ? (input.note ?? 'Tidak bisa dicoba')
             : input.result_status === 'PASSED'
               ? input.note
               : null,
+        block_reason: input.block_reason,
         evidence,
         browser_name: null,
       })
       const executionId = await recordExecution(conn, c, ctx.project, runCaseId, executionInput, {
         userId: String(ctx.table.user_id),
         anyCase: true,
-        testerName: input.tester_name ?? null,
+        testerName: reporter.name,
         reporterName: reporter.name,
         reporterEmail: reporter.email,
       })
-      let defect: WorkshopResultSaved['defect'] = null
-      if (input.result_status === 'FAILED') {
-        if (sameAs) {
-          await confirmDefect(conn, c, ctx, sameAs, {
-            note: input.note ?? null,
-            tester_name: input.tester_name ?? null,
+      // "Tidak Sesuai" and an error page also go into Bug Reporting (ADR 0033).
+      const defect = isProblem
+        ? await problemFromResult(conn, c, ctx.project, {
+            executionId,
+            cycleId: ctx.cycle.id,
+            what: input.note ?? null,
             evidence,
+            sameAs,
+            reporter: {
+              userId: String(ctx.table.user_id),
+              name: reporter.name,
+              contact: reporter.email,
+              table: ctx.table.name,
+            },
           })
-          await execute(
-            conn,
-            'INSERT IGNORE INTO defect_execution_links (defect_id, execution_id) VALUES (?, ?)',
-            [sameAs, executionId],
-          )
-          defect = { id: sameAs, bug_code: sameCode, created: false }
-        } else {
-          const body = defectCreateSchema.parse({
-            title: scenarioTitle(view.case_code, view.title),
-            actual_behavior: input.note,
-            expected_behavior: view.expected_result,
-            steps_to_reproduce: view.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') || null,
-            module_id: scenario.module_id ? String(scenario.module_id) : null,
-            cycle_id: ctx.cycle.id,
-            execution_ids: [executionId],
-            evidence,
-          })
-          const id = await insertDefect(conn, c, ctx.project, String(ctx.table.user_id), body, {
-            reporterName: input.tester_name ?? null,
-            reporterContact: reporter.email,
-          })
-          const code = await selectOne<{ bug_code: string }>(
-            conn,
-            'SELECT bug_code FROM defects WHERE id = ?',
-            [id],
-          )
-          defect = { id, bug_code: code?.bug_code ?? '', created: true }
-        }
-      }
+        : null
       return { execution_id: executionId, defect }
     })
     if (key) idempotency.set(key, 201, saved)
@@ -575,17 +537,21 @@ export function workshopRoutes(
     if (!query)
       return c.json(await toWorkshopBugs(pool, rows.slice(0, 500), String(ctx.table.user_id)))
 
-    const sameScenario = new Set<string>()
-    if (runCaseId) {
-      const linked = await select<{ defect_id: string }>(
-        pool,
-        `SELECT DISTINCT l.defect_id FROM defect_execution_links l
-           JOIN test_executions e ON e.id = l.execution_id WHERE e.run_case_id = ?`,
-        [runCaseId],
-      )
-      for (const l of linked) sameScenario.add(String(l.defect_id))
-    }
+    // "Mungkin sudah dilaporkan": also what another UAT found in the same scenario.
+    const tested =
+      runCaseId && /^\d{1,20}$/.test(runCaseId)
+        ? await selectOne<{ test_case_id: string }>(
+            pool,
+            'SELECT test_case_id FROM test_run_cases WHERE id = ? AND test_run_id = ?',
+            [runCaseId, ctx.run?.id ?? null],
+          )
+        : null
+    const sameScenario = tested
+      ? await problemsOfScenario(pool, String(tested.test_case_id))
+      : new Set<string>()
+    // Adding a result to a closed problem would hide it from the work list.
     const scored = rows
+      .filter((row) => isOpenDefect(row.status_code))
       .map((row) => ({
         row,
         score: Math.min(
@@ -594,7 +560,7 @@ export function workshopRoutes(
             (sameScenario.has(String(row.id)) ? 0.35 : 0),
         ),
       }))
-      .filter((s) => s.score >= 0.2)
+      .filter((s) => s.score >= SIMILAR_FROM)
       .sort((a, b) => b.score - a.score)
       .slice(0, 8)
     const bugs = await toWorkshopBugs(
@@ -631,7 +597,7 @@ export function workshopRoutes(
         evidence: input.evidence ?? [],
       })
       const id = await insertDefect(conn, c, ctx.project, String(ctx.table.user_id), body, {
-        reporterName: input.tester_name ?? null,
+        reporterName: reporter.name,
         reporterContact: reporter.email,
       })
       const row = await selectOne<{ bug_code: string }>(
@@ -647,10 +613,22 @@ export function workshopRoutes(
 
   routes.post('/bugs/:defectId/confirm', async (c) => {
     const ctx = await tableContext(pool, c)
-    const target = await assertCycleDefect(pool, ctx, idParam(c, 'defectId'))
+    const target = await tableProblem(pool, ctx, idParam(c, 'defectId'))
     const input = await parseBody(c, workshopConfirmSchema)
-    await withTransaction(pool, (conn) => confirmDefect(conn, c, ctx, target, input))
-    const rows = await cycleBugRows(pool, ctx.project.id, ctx.cycle.id, { ids: [target] })
+    const reporter = await tableReporter(pool, String(ctx.table.id), input.tester_name)
+    await withTransaction(pool, (conn) =>
+      confirmProblem(conn, c, ctx.project.id, target.id, {
+        note: input.note ?? null,
+        evidence: input.evidence ?? [],
+        reporter: {
+          userId: String(ctx.table.user_id),
+          name: reporter.name,
+          contact: reporter.email,
+          table: ctx.table.name,
+        },
+      }),
+    )
+    const rows = await cycleBugRows(pool, ctx.project.id, ctx.cycle.id, { ids: [target.id] })
     const [bug] = await toWorkshopBugs(pool, rows, String(ctx.table.user_id))
     return c.json(bug)
   })

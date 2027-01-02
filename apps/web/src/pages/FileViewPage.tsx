@@ -44,10 +44,14 @@ export function FileViewPage() {
       <PageHeader
         title={f.original_filename}
         crumbs={[{ label: code, to: projectPath(code) }, { label: t('fileView.title') }]}
-        subtitle={t('fileView.uploaded', {
-          date: formatDateTime(f.uploaded_at, locale),
-          name: f.uploaded_by?.display_name ?? '-',
-        })}
+        subtitle={
+          f.uploaded_by
+            ? t('fileView.uploaded', {
+                date: formatDateTime(f.uploaded_at, locale),
+                name: f.uploaded_by.display_name,
+              })
+            : t('fileView.uploadedNone', { date: formatDateTime(f.uploaded_at, locale) })
+        }
         actions={
           ready && (
             <a

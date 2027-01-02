@@ -58,7 +58,9 @@ export function FeatureFormDialog({
 
   const submit = () => {
     const next: typeof errors = {}
-    if (!codeSchema(40).safeParse(moduleCode.trim()).success) next.module_code = t('form.invalid')
+    if (!moduleCode.trim()) next.module_code = t('form.required')
+    else if (!codeSchema(40).safeParse(moduleCode.trim()).success)
+      next.module_code = t('development.featureForm.codeInvalid')
     if (!name.trim()) next.name = t('form.required')
     setErrors(next)
     if (!next.module_code && !next.name) save.mutate()

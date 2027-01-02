@@ -4,7 +4,7 @@ import { createPool, pingDatabase } from '../src/db/pool.js'
 import { testConfig } from './support/harness.js'
 
 /**
- * Runs against the LOCAL MariaDB instance (throwaway `testboard_test` database built by
+ * Runs against the LOCAL MariaDB instance (throwaway `testboard_test` databases built by
  * global-setup). Verifies the assumptions the backend relies on (ADR 0003/0004).
  */
 const config = testConfig()

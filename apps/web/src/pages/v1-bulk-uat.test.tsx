@@ -186,7 +186,7 @@ describe('Peserta UAT in bulk', () => {
     // Taken out, as with each person's own Keluarkan: results and accounts stay.
     await user.click(screen.getByRole('button', { name: 'Keluarkan Sekaligus' }))
     const dialog = await screen.findByRole('alertdialog', {
-      name: 'Keluarkan 2 Peserta dari UAT ini?',
+      name: 'Keluarkan 2 Peserta dari UAT Ini?',
     })
     expect(await within(dialog).findByText('2 akan dikeluarkan.')).toBeInTheDocument()
     expect(within(dialog).getByText(/akunnya tidak dihapus/)).toBeInTheDocument()

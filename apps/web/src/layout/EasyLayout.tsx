@@ -18,6 +18,7 @@ import { ScrollToTop } from './ScrollToTop'
 import { SiteFooter } from './SiteFooter'
 import { SessionContext } from './table-session'
 import { TopBar } from './TopBar'
+import { DOT } from '../lib/format'
 import { groupLabel } from '../lib/uat'
 
 /** Shown when the card was blocked, renewed or has expired: a calm way back in. */
@@ -106,7 +107,11 @@ export function EasyLayout({ children }: { children?: ReactNode }) {
             <div className="min-w-0 leading-tight">
               <p className="truncate text-base font-bold text-ink">{groupLabel(t, data.table)}</p>
               <p className="truncate text-xs text-ink-muted">
-                {data.run?.name ?? data.cycle.title} · {data.project.name}
+                {data.run?.name ?? data.cycle.title}
+                <span className="max-sm:sr-only">
+                  {DOT}
+                  {data.project.name}
+                </span>
               </p>
             </div>
           }

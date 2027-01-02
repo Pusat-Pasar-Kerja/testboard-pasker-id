@@ -13,6 +13,7 @@ import { apiErrorText } from '../../lib/api-errors'
 import { saveFile } from '../../lib/download'
 import { readPasted, readSheetFile, rowsFor, type ReadRows } from '../../lib/read-sheet'
 import { Button } from '../ui/Button'
+import { DialogBody, DialogFoot } from '../ui/DialogFrame'
 
 const KNOWN_ROW_REASONS = [
   'REQUIRED',
@@ -42,12 +43,15 @@ export function BulkAddPanel({
   onDone,
   onCancel,
   onBusy,
+  inDialog = false,
 }: {
   list: BulkCreateList
   run: (rows: Record<string, string>[], dryRun: boolean) => Promise<BulkCreateResult>
   onDone: (result: BulkCreateResult) => void
   onCancel: () => void
   onBusy?: (busy: boolean) => void
+  /** Inside a pop-up: the rows scroll with the dialog and its buttons stay in view. */
+  inDialog?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language.startsWith('en') ? 'en' : 'id'
@@ -155,8 +159,8 @@ export function BulkAddPanel({
     )
     .join(', ')
 
-  return (
-    <div className="mt-4 space-y-4">
+  const content = (
+    <>
       <p className="text-sm text-ink-muted">{t('bulkAdd.intro')}</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" icon={Download} onClick={downloadTemplate}>
@@ -233,17 +237,19 @@ export function BulkAddPanel({
           <p className="text-sm font-semibold">
             {t('bulkAdd.summary', { ready: readyCount, skipped: skippedCount })}
           </p>
-          <div className="max-h-72 overflow-auto rounded-lg border border-line">
+          <div
+            className={`rounded-lg border border-line ${inDialog ? '' : 'max-h-72 overflow-auto'}`}
+          >
             <table className="w-full border-collapse text-left text-sm">
               <thead className="sticky top-0 bg-canvas text-xs text-ink-muted">
                 <tr>
-                  <th scope="col" className="px-3 py-2">
+                  <th scope="col" className="rounded-tl-lg px-3 py-2">
                     {t('bulkAdd.rowHeader')}
                   </th>
                   <th scope="col" className="px-3 py-2">
                     {t('bulkAdd.whatHeader')}
                   </th>
-                  <th scope="col" className="px-3 py-2">
+                  <th scope="col" className="rounded-tr-lg px-3 py-2">
                     {t('bulkAdd.resultHeader')}
                   </th>
                 </tr>
@@ -252,7 +258,7 @@ export function BulkAddPanel({
                 {preview.rows.map((row) => (
                   <tr key={row.row} className="border-t border-line align-top">
                     <td className="px-3 py-2 tabular-nums text-ink-muted">{row.row}</td>
-                    <td className="px-3 py-2 break-words">{row.label || '–'}</td>
+                    <td className="px-3 py-2 wrap-anywhere">{row.label || '–'}</td>
                     <td className="px-3 py-2">
                       {row.outcome === 'CREATED' ? (
                         <span className="font-semibold text-success">{t('bulkAdd.ready')}</span>
@@ -271,25 +277,41 @@ export function BulkAddPanel({
           {readyCount === 0 && <p className="text-sm">{t('bulkAdd.nothingReady')}</p>}
         </div>
       )}
-      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-        <Button variant="secondary" onClick={onCancel} disabled={busy !== null}>
-          {t('actions.cancel')}
+    </>
+  )
+  const buttons = (
+    <>
+      <Button variant="secondary" onClick={onCancel} disabled={busy !== null}>
+        {t('actions.cancel')}
+      </Button>
+      {preview && readyCount > 0 ? (
+        <Button icon={Plus} loading={busy === 'add'} onClick={() => void add()}>
+          {t('bulkAdd.add', { count: readyCount })}
         </Button>
-        {preview && readyCount > 0 ? (
-          <Button icon={Plus} loading={busy === 'add'} onClick={() => void add()}>
-            {t('bulkAdd.add', { count: readyCount })}
-          </Button>
-        ) : (
-          <Button
-            icon={ListChecks}
-            loading={busy === 'check'}
-            disabled={!read || read.rows.length === 0}
-            onClick={() => void check()}
-          >
-            {preview ? t('bulkAdd.recheck') : t('bulkAdd.check')}
-          </Button>
-        )}
-      </div>
+      ) : (
+        <Button
+          icon={ListChecks}
+          loading={busy === 'check'}
+          disabled={!read || read.rows.length === 0}
+          onClick={() => void check()}
+        >
+          {preview ? t('bulkAdd.recheck') : t('bulkAdd.check')}
+        </Button>
+      )}
+    </>
+  )
+  if (inDialog) {
+    return (
+      <>
+        <DialogBody className="space-y-4">{content}</DialogBody>
+        <DialogFoot>{buttons}</DialogFoot>
+      </>
+    )
+  }
+  return (
+    <div className="mt-4 space-y-4">
+      {content}
+      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">{buttons}</div>
     </div>
   )
 }

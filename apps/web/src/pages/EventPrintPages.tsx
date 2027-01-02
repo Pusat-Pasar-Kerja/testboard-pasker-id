@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../components/ui/States'
 import { useUatParticipants } from '../hooks/structure-queries'
 import { groupLabel } from '../lib/uat'
 import { useDataSource } from '../services/use-data-source'
+import { DOT } from '../lib/format'
 
 const CELL = 'border border-[#6b7280] px-2 py-1.5'
 const DOTS = '..............................'
@@ -311,7 +312,7 @@ export function PrintAttendancePage() {
             <td className="pr-3">{t('attendanceDoc.project')}</td>
             <td>
               : {data.project.name}
-              {data.uat.phase ? ` · ${data.uat.phase}` : ''}
+              {data.uat.phase ? `${DOT}${data.uat.phase}` : ''}
             </td>
           </tr>
         </tbody>

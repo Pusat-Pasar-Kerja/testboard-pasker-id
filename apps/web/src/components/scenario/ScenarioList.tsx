@@ -14,7 +14,7 @@ import { oneOf, projectPath, useUrlFilters } from '../../hooks/route-state'
 import { invalidateStructure } from '../../hooks/structure-queries'
 import { useRowSelection } from '../../hooks/use-row-selection'
 import { useSelectMatching } from '../../hooks/use-select-matching'
-import { formatShortDateTime, toLocale } from '../../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../../lib/format'
 import type { TestCaseQuery } from '../../services/data-source'
 import { useDataSource } from '../../services/use-data-source'
 import { BulkTools } from '../bulk/BulkTools'
@@ -236,7 +236,7 @@ export function ScenarioList({
                       t(`codes.casePriority.${row.priority_code}`),
                     ]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(DOT)}
                   </span>
                 </>
               )}

@@ -159,7 +159,7 @@ describe('accounts in bulk', () => {
     await user.selectOptions(within(bar).getByRole('combobox', { name: 'Nilai Baru' }), 'Admin')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
     // Every role change asks first, with what the role may do, as on the row.
-    let ask = await screen.findByRole('alertdialog', { name: 'Ubah peran 2 Akun menjadi Admin?' })
+    let ask = await screen.findByRole('alertdialog', { name: 'Ubah Peran 2 Akun Menjadi Admin?' })
     expect(within(ask).getByText(/Membuat dan mengelola semua proyek/)).toBeInTheDocument()
     await user.click(within(ask).getByRole('button', { name: 'Ubah Peran' }))
     expect(await screen.findByText('2 diubah')).toBeInTheDocument()
@@ -270,7 +270,7 @@ describe('project members in bulk', () => {
     // Members are taken out, as with each row's Keluarkan; their accounts stay.
     await user.click(within(bar).getByRole('button', { name: 'Keluarkan Sekaligus' }))
     const dialog = await screen.findByRole('alertdialog', {
-      name: 'Keluarkan 2 Anggota dari proyek ini?',
+      name: 'Keluarkan 2 Anggota dari Proyek Ini?',
     })
     expect(await within(dialog).findByText('2 akan dikeluarkan.')).toBeInTheDocument()
     expect(within(dialog).getByText(/Riwayat pekerjaannya tetap tersimpan/)).toBeInTheDocument()

@@ -77,7 +77,7 @@ describe('v1 admin console (ADR 0011)', () => {
     await user.clear(hours)
     await user.type(hours, '0')
     await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }))
-    expect(await screen.findByText('Periksa kembali isian yang ditandai.')).toBeInTheDocument()
+    expect(await screen.findByText('Isian ini belum benar.')).toBeInTheDocument()
 
     await user.clear(hours)
     await user.type(hours, '8')

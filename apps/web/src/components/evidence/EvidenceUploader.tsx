@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatBytes, toLocale } from '../../lib/format'
+import { DOT, formatBytes, toLocale } from '../../lib/format'
 import { fileFacts } from './file-facts'
 import { namePasted, type EvidenceUploads, type UploadItem } from './use-evidence-uploads'
 
@@ -112,7 +112,7 @@ function UploadRow({
           )}
           <span>
             {item.phase === 'uploading' || item.phase === 'processing'
-              ? `${formatBytes(item.size, locale)} · ${status}`
+              ? `${formatBytes(item.size, locale)}${DOT}${status}`
               : status}
           </span>
         </p>

@@ -178,7 +178,7 @@ describe('the e-mail of a person at a table', () => {
     )[0]!
     await user.click(feature)
 
-    expect(await screen.findByText('Pilih nama Anda dulu, lalu jawab.')).toBeInTheDocument()
+    expect(await screen.findByText(/^Tidak perlu akun atau kata sandi/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sesuai' })).toBeDisabled()
     await user.click(screen.getByRole('radio', { name: /Bu Sri/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Email untuk Bu Sri' })
@@ -186,6 +186,10 @@ describe('the e-mail of a person at a table', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: /Saya setuju/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sesuai' })).toBeEnabled())
+    // Who answers stays in view, one tap away from handing the phone to someone else.
+    expect(screen.getByText('Mengisi sebagai Bu Sri')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ganti' }))
+    expect(screen.getByRole('button', { name: 'Sesuai' })).toBeDisabled()
   })
 })
 
@@ -227,6 +231,11 @@ describe('privacy', () => {
     expect(
       await screen.findByText('Centang persetujuan ini untuk mengirim laporan.'),
     ).toBeInTheDocument()
+    expect(screen.getByText(/^Pilih bagiannya dulu/)).toBeInTheDocument()
+    await user.selectOptions(
+      screen.getByLabelText(/Bagian yang Bermasalah/),
+      'Tidak Tahu / Lainnya',
+    )
     const before = db.defects.length
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
     // A photo or document is required too.
@@ -238,5 +247,6 @@ describe('privacy', () => {
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
     expect(await screen.findByText('Terima kasih, laporan diterima.')).toBeInTheDocument()
     expect(db.defects.length).toBe(before + 1)
+    expect(db.defects.at(-1)).toMatchObject({ source_kind: 'PUBLIC', moduleId: null })
   })
 })

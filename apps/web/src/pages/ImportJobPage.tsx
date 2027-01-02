@@ -41,6 +41,7 @@ import { HeldFeatures, RecordHeldDialog } from '../components/development/HeldFe
 import { ImportStatusBadge } from './ImportsPage'
 import { DefectImportJob } from './DefectImportJob'
 import { NotFoundPage } from './NotFoundPage'
+import { DOT } from '../lib/format'
 
 interface DraftSheet {
   name: string
@@ -187,7 +188,8 @@ function SheetCard({
         {info.hidden && <Badge tone="muted" label={t('pages.importJob.hidden')} />}
         <span className="text-xs text-ink-muted">
           {t('pages.importJob.rows', { count: info.row_count })}
-          {info.image_count > 0 && ` · ${t('pages.importJob.images', { count: info.image_count })}`}
+          {info.image_count > 0 &&
+            `${DOT}${t('pages.importJob.images', { count: info.image_count })}`}
         </span>
       </div>
       {info.reference_document && (
@@ -371,7 +373,7 @@ export function RowsList({ code, job }: { code: string; job: ImportJobDto }) {
                     <span className="block break-words">{row.title ?? '-'}</span>
                     {issues.length > 0 && (
                       <span className="mt-0.5 block text-xs text-ink-muted">
-                        {issues.join(' · ')}
+                        {issues.join(DOT)}
                       </span>
                     )}
                   </span>
@@ -549,7 +551,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                       skipped: job.result.skipped_rows,
                     })}
                     {job.invalid_rows > 0 &&
-                      ` · ${t('pages.importJob.summaryInvalid', { count: job.invalid_rows })}`}
+                      `${DOT}${t('pages.importJob.summaryInvalid', { count: job.invalid_rows })}`}
                   </p>
                   {job.result.run && (
                     <p>
@@ -559,7 +561,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                         images: job.result.images_imported,
                       })}
                       {job.result.images_left_out + job.result.images_failed > 0 &&
-                        ` · ${t('pages.importJob.imagesNotUsed', { count: job.result.images_left_out + job.result.images_failed })}`}
+                        `${DOT}${t('pages.importJob.imagesNotUsed', { count: job.result.images_left_out + job.result.images_failed })}`}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -613,7 +615,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                     {IMPORT_MODES.map((mode) => (
                       <label
                         key={mode}
-                        className={`flex cursor-pointer gap-2 rounded-lg border p-3 text-sm ${
+                        className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${
                           draft.import_mode === mode
                             ? 'border-brand-500 bg-brand-50'
                             : 'border-line'
@@ -622,7 +624,7 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                         <input
                           type="radio"
                           name="import-mode"
-                          className="mt-0.5 accent-brand-700"
+                          className="mt-0.5 size-4 shrink-0 accent-brand-700"
                           checked={draft.import_mode === mode}
                           onChange={() => update({ import_mode: mode })}
                         />
@@ -808,7 +810,9 @@ function ImportJob({ job }: { job: ImportJobDto }) {
                       >
                         <span className="min-w-0">
                           <span className="block font-mono text-xs text-brand-700">
-                            {conflict.code} · {conflict.sheet}!{conflict.row}
+                            {conflict.code}
+                            {DOT}
+                            {conflict.sheet}!{conflict.row}
                           </span>
                           <span className="block break-words">{conflict.title}</span>
                         </span>

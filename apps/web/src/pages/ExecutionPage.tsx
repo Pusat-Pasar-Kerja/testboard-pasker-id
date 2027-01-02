@@ -1,5 +1,7 @@
 import {
   executionCreateSchema,
+  isProblemResult,
+  type BlockReason,
   type ExecutionDto,
   type RecordableResult,
   type RunCaseDetail,
@@ -24,7 +26,10 @@ import {
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
+import { ProblemChoice } from '../components/execution/ProblemChoice'
+import { useProblemChoice } from '../components/execution/use-problem-choice'
 import {
+  BlockReasonPicker,
   ResultPicker,
   StepResultLegend,
   StepResultPicker,
@@ -59,7 +64,7 @@ import {
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { useMediaQuery } from '../hooks/use-media-query'
 import { apiErrorText, apiFieldErrors } from '../lib/api-errors'
-import { formatDateTime, toLocale } from '../lib/format'
+import { DOT, formatDateTime, toLocale } from '../lib/format'
 import { newIdempotencyKey } from '../lib/idempotency'
 import { ApiClientError } from '../services/api-client'
 import type { ExecutionInput } from '../services/data-source'
@@ -69,10 +74,28 @@ import { NotFoundPage } from './NotFoundPage'
 type StepState = Record<number, { status: StepResult; actual: string }>
 type FieldErrors = Partial<
   Record<
-    'result_status' | 'actual_result' | 'notes' | 'reporter_name' | 'reporter_email' | 'evidence',
+    | 'result_status'
+    | 'actual_result'
+    | 'block_reason'
+    | 'notes'
+    | 'reporter_name'
+    | 'reporter_email'
+    | 'evidence',
     string
   >
 >
+
+/** One word on a phone, where two buttons share a row; the full text on wider screens. */
+function ShortOnPhone({ full, short }: { full: string; short: string }) {
+  return (
+    <>
+      <span aria-hidden="true" className="sm:hidden">
+        {short}
+      </span>
+      <span className="sr-only sm:not-sr-only">{full}</span>
+    </>
+  )
+}
 
 function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning'; children: ReactNode }) {
   const cls =
@@ -108,7 +131,7 @@ function AttemptCard({
   const locale = toLocale(i18n.resolvedLanguage)
   const env = [attempt.browser_name, attempt.device_name, attempt.operating_system]
     .filter(Boolean)
-    .join(' · ')
+    .join(DOT)
   const failedSteps = attempt.step_results.filter((s) => s.result_status !== 'PASSED')
   return (
     <article
@@ -135,16 +158,16 @@ function AttemptCard({
           <>
             {t('reporter.reportedBy', { name: attempt.reporter.name })}
             {attempt.reporter.email && <> ({attempt.reporter.email})</>}
-            {attempt.tester && attempt.tester.display_name !== attempt.reporter.name && (
-              <> · {t('reporter.recordedBy', { name: attempt.tester.display_name })}</>
-            )}
+            {attempt.tester &&
+              attempt.tester.display_name !== attempt.reporter.name &&
+              DOT + t('reporter.recordedBy', { name: attempt.tester.display_name })}
           </>
         ) : (
-          [attempt.tester?.display_name, attempt.legacy_tester_name].filter(Boolean).join(' · ') ||
+          [attempt.tester?.display_name, attempt.legacy_tester_name].filter(Boolean).join(DOT) ||
           t('fields.none')
         )}
-        {attempt.tested_at && <> · {formatDateTime(attempt.tested_at, locale)}</>}
-        {env && <> · {env}</>}
+        {attempt.tested_at && DOT + formatDateTime(attempt.tested_at, locale)}
+        {env && DOT + env}
       </p>
       {attempt.actual_result && (
         <p className="mt-2 whitespace-pre-line">
@@ -422,6 +445,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   const nextId = routine ? null : detail.next_run_case_id
 
   const [result, setResult] = useState<RecordableResult | ''>('')
+  const [blockReason, setBlockReason] = useState<BlockReason | null>(null)
   const [actual, setActual] = useState('')
   const [notes, setNotes] = useState('')
   const [kind, setKind] = useState<'RETEST' | 'RERUN'>('RETEST')
@@ -468,6 +492,10 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   const idempotencyKey = useRef(newIdempotencyKey())
   const uploads = useEvidenceUploads(code)
   const allowLeave = useRef(false)
+  // A problem goes into Bug Reporting together with the result (ADR 0033).
+  const isProblem =
+    result !== '' && isProblemResult(result, result === 'BLOCKED' ? blockReason : null)
+  const problem = useProblemChoice(code, detail, actual.trim() || notes, isProblem)
 
   // Who may record here (doc 09 + ADR 0006). The API enforces the same rules.
   const isLead = can('run.write')
@@ -475,7 +503,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
     ? t('pages.execution.readOnly')
     : detail.run.status_code !== 'ACTIVE'
       ? t(`pages.execution.locked.${detail.run.status_code}`)
-      : !isLead && detail.assigned_to?.id !== me.data?.id
+      : !detail.can_answer
         ? detail.assigned_to
           ? t('pages.execution.notAssigned', { name: detail.assigned_to.display_name })
           : t('pages.execution.notAssignedNobody')
@@ -509,11 +537,20 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
       // The scenario page and the Fase lists show the newest result (ADR 0021).
       await queryClient.invalidateQueries({ queryKey: ['test-case', code, detail.test_case_id] })
       await queryClient.invalidateQueries({ queryKey: ['test-cases', code] })
+      if (attempt.defect) await invalidateDefectData(queryClient, code)
       toast.show(
-        t('pages.execution.saved', {
-          n: attempt.attempt_number,
-          status: t(`codes.execution.${attempt.result_status}`),
-        }),
+        [
+          t('pages.execution.saved', {
+            n: attempt.attempt_number,
+            status: t(`codes.execution.${attempt.result_status}`),
+          }),
+          attempt.defect &&
+            t(`pages.execution.problem.${attempt.defect.created ? 'created' : 'joined'}`, {
+              code: attempt.defect.bug_code,
+            }),
+        ]
+          .filter(Boolean)
+          .join(' '),
       )
       uploads.clear()
       if (routine) {
@@ -527,6 +564,8 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
       // Stay for another look: clear the result, keep the environment for the next attempt.
       idempotencyKey.current = newIdempotencyKey()
       setResult('')
+      setBlockReason(null)
+      problem.reset()
       setActual('')
       setNotes('')
       setSteps({})
@@ -573,10 +612,15 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
           ]
         : []
     })
+    const reason = result === 'BLOCKED' ? blockReason : null
     const input: ExecutionInput = {
       result_status: result as RecordableResult,
       actual_result: actual.trim() || null,
-      notes: notes.trim() || null,
+      notes:
+        [reason && t(`easy.blocked.reason.${reason}`), notes.trim()].filter(Boolean).join(' - ') ||
+        null,
+      ...(reason ? { block_reason: reason } : {}),
+      ...(isProblem && problem.sameAs ? { same_as_defect_id: problem.sameAs } : {}),
       ...(detail.attempts.length > 0 ? { execution_kind: kind } : {}),
       browser_name: env.browser_name.trim() || null,
       device_name: env.device_name.trim() || null,
@@ -593,14 +637,16 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
     }
     const parsed = executionCreateSchema.safeParse(input)
     const noReporter = reporterEdit !== null && !reporterEdit.name.trim()
-    if (!parsed.success || noReporter) {
+    const noReason = result === 'BLOCKED' && !reason
+    if (!parsed.success || noReporter || noReason) {
       const next: FieldErrors = {}
       if (noReporter) next.reporter_name = t('reporter.nameRequired')
+      if (noReason) next.block_reason = t('easy.blocked.reasonRequired')
       for (const issue of parsed.success ? [] : parsed.error.issues) {
         const key = String(issue.path[0] ?? '')
         if (key === 'result_status') next.result_status = t('pages.execution.chooseResult')
         if (key === 'actual_result') next.actual_result = t('form.required')
-        if (key === 'notes') next.notes = t('form.required')
+        if (key === 'notes' && !noReason) next.notes = t('form.required')
         if (key === 'reporter_email') next.reporter_email = t('reporter.invalidEmail')
         if (key === 'evidence') next.evidence = t('evidence.required')
       }
@@ -614,7 +660,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
   }
 
   const savingNext = save.isPending && save.variables.next
-  const needsReason = result === 'BLOCKED' || result === 'SKIPPED'
+  const skipped = result === 'SKIPPED'
 
   const scenario = (
     <Section
@@ -627,7 +673,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
         snap.actor_label,
       ]
         .filter(Boolean)
-        .join(' · ')}
+        .join(DOT)}
     >
       <div className="space-y-5 text-sm">
         {snap.preconditions && (
@@ -637,11 +683,11 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
           </div>
         )}
         <div>
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">{t('fields.steps')}</h3>
             {canRecord && snap.steps.length > 0 && (
-              <span className="flex items-center gap-2">
-                <span className="text-xs text-ink-muted tabular-nums">
+              <>
+                <span className="ml-auto text-xs text-ink-muted tabular-nums">
                   {t('pages.execution.stepsMarked', { done: marked, total: snap.steps.length })}
                 </span>
                 <Button
@@ -660,7 +706,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
                 >
                   {t('pages.execution.markAllPassed')}
                 </Button>
-              </span>
+              </>
             )}
           </div>
           {snap.steps.length === 0 ? (
@@ -761,6 +807,16 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
             }}
             error={errors.result_status}
           />
+          {result === 'BLOCKED' && (
+            <BlockReasonPicker
+              value={blockReason}
+              onChange={(value) => {
+                setBlockReason(value)
+                setErrors({})
+              }}
+              error={errors.block_reason}
+            />
+          )}
           <TextArea
             label={t('fields.actualResult')}
             required={result === 'FAILED'}
@@ -774,17 +830,17 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
             rows={3}
           />
           <TextArea
-            label={needsReason ? t('fields.reason') : t('fields.notes')}
-            required={needsReason}
+            label={skipped ? t('fields.reason') : t('fields.notes')}
+            required={skipped}
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value)
               setErrors((x) => ({ ...x, notes: undefined }))
             }}
-            hint={t('pages.execution.reasonHint')}
             error={errors.notes}
             rows={2}
           />
+          {isProblem && <ProblemChoice state={problem} />}
           {detail.attempts.length > 0 && (
             <SelectField
               label={t('fields.executionKind')}
@@ -805,7 +861,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-sm font-medium">
               <span className="shrink-0">{t('reporter.heading')}</span>
               <span className="min-w-0 truncate text-xs font-normal text-ink-muted">
-                {[reporter.name, reporter.email].filter(Boolean).join(' · ')}
+                {[reporter.name, reporter.email].filter(Boolean).join(DOT)}
               </span>
             </summary>
             <div className="space-y-3 border-t border-line p-3">
@@ -848,7 +904,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
               <span className="truncate text-xs font-normal text-ink-muted">
                 {[env.browser_name, env.device_name, env.operating_system]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(DOT)}
               </span>
             </summary>
             <div className="grid grid-cols-1 gap-4 border-t border-line p-3 sm:grid-cols-3 lg:grid-cols-1 2xl:grid-cols-3">
@@ -872,14 +928,14 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
               />
             </div>
           </details>
-          {/* A "Tidak Sesuai" result always carries a photo or file (owner's choice). */}
+          {/* A result that is a problem always carries a photo or file (owner's choice). */}
           <EvidenceUploader
             uploads={uploads}
             steps={snap.steps}
             label={t('pages.execution.evidenceHeading')}
-            required={result === 'FAILED'}
-            hint={result === 'FAILED' ? t('evidence.failedWarning') : undefined}
-            error={result === 'FAILED' ? errors.evidence : null}
+            required={isProblem}
+            hint={isProblem ? t('evidence.failedWarning') : undefined}
+            error={isProblem ? errors.evidence : null}
           />
           <p className="text-xs text-ink-muted">
             {t('pages.execution.attemptNext', { n: (last?.attempt_number ?? 0) + 1 })}
@@ -995,7 +1051,7 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
                 `${t('fields.assignee')}: ${detail.assigned_to?.display_name ?? t('pages.runDetail.unassigned')}`,
               ]
                 .filter(Boolean)
-                .join(' · ')
+                .join(DOT)
         }
         actions={
           <>
@@ -1009,7 +1065,9 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
                 href={detail.run.environment_url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 ${
+                  previousId && nextId ? 'even-buttons-row' : ''
+                }`}
               >
                 <ExternalLink aria-hidden="true" className="size-4" />
                 {t('pages.execution.openEnvironment')}
@@ -1017,12 +1075,12 @@ function Workspace({ detail }: { detail: RunCaseDetail }) {
             )}
             {previousId && (
               <ButtonLink to={casePath(previousId)} variant="secondary" icon={ChevronLeft}>
-                <span className="sr-only sm:not-sr-only">{t('pages.execution.prev')}</span>
+                <ShortOnPhone full={t('pages.execution.prev')} short={t('pagination.previous')} />
               </ButtonLink>
             )}
             {nextId && (
               <ButtonLink to={casePath(nextId)} variant="secondary" icon={ChevronRight}>
-                <span className="sr-only sm:not-sr-only">{t('pages.execution.next')}</span>
+                <ShortOnPhone full={t('pages.execution.next')} short={t('pagination.next')} />
               </ButtonLink>
             )}
           </>

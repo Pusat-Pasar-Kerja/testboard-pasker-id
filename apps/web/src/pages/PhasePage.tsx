@@ -45,7 +45,7 @@ import { projectPath, useProjectCode } from '../hooks/route-state'
 import { invalidateStructure, usePhaseTree, useUats } from '../hooks/structure-queries'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
-import { formatDate, toLocale } from '../lib/format'
+import { DOT, formatPeriod, keepTogether, toLocale } from '../lib/format'
 import { UNASSIGNED_PHASE } from '../lib/uat'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
@@ -257,46 +257,54 @@ function FeatureFolderCard({
         <Folder className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        {/* Up to two lines: a cut-off name is hard to recognise. */}
+        {/* The whole name, however long: a cut-off name is hard to recognise. */}
         <Link
           to={projectPath(code, `${base}/fitur/${id}`)}
-          title={name}
-          className="line-clamp-2 font-semibold break-words after:absolute after:inset-0 after:rounded-xl focus:outline-none"
+          className="font-semibold after:absolute after:inset-0 after:rounded-xl focus:outline-none"
         >
           {name}
         </Link>
         <p className="text-xs text-ink-muted">
-          {feature.module.module_code} · {t('phases.scenarioCount', { count: feature.scenarios })}
-          {feature.scenarios > 0 && ` · ${t('phases.readyCount', { count: feature.ready })}`}
-          {/* A folder without scenarios says why it is there (ADR 0028). */}
-          {feature.scenarios === 0 &&
-            feature.problems > 0 &&
-            ` · ${t('removal.feature.problemCount', { count: feature.problems })}`}
+          {[
+            feature.module.module_code,
+            t('phases.scenarioCount', { count: feature.scenarios }),
+            feature.scenarios > 0 && t('phases.readyCount', { count: feature.ready }),
+            // A folder without scenarios says why it is there (ADR 0028).
+            feature.scenarios === 0 &&
+              feature.problems > 0 &&
+              t('removal.feature.problemCount', { count: feature.problems }),
+          ]
+            .filter((part) => typeof part === 'string')
+            .map(keepTogether)
+            .join(DOT)}
         </p>
       </div>
-      {canMove && (
-        <>
-          <button
-            type="button"
-            onClick={() => onTransfer([{ id, name }])}
-            aria-label={t('phases.transfer.open', { name })}
-            title={t('phases.transfer.open', { name })}
-            className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50"
-          >
-            <FolderInput aria-hidden="true" className="size-5" />
-          </button>
-          <GripVertical
-            aria-hidden="true"
-            className="hidden size-4 shrink-0 text-ink-muted sm:block"
-          />
-        </>
-      )}
-      {/* Top right and above the link that covers the card, so it ticks without opening it. */}
-      {select && (
-        <div className="relative z-10 shrink-0 self-start">
-          <SelectBox {...select} />
-        </div>
-      )}
+      {/* One row, level with each other. The button and the box sit above the link that covers
+          the card, so they work without opening it. */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {canMove && (
+          <>
+            <button
+              type="button"
+              onClick={() => onTransfer([{ id, name }])}
+              aria-label={t('phases.transfer.open', { name })}
+              title={t('phases.transfer.open', { name })}
+              className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50"
+            >
+              <FolderInput aria-hidden="true" className="size-5" />
+            </button>
+            <GripVertical
+              aria-hidden="true"
+              className="hidden size-4 shrink-0 text-ink-muted sm:block"
+            />
+          </>
+        )}
+        {select && (
+          <div className="relative z-10">
+            <SelectBox {...select} />
+          </div>
+        )}
+      </div>
     </li>
   )
 }
@@ -373,12 +381,7 @@ export function PhasePage() {
   const cycle = cycles.data?.find((c) => c.id === cycleId)
   const phaseUats = (uats.data ?? []).filter((u) => u.phase?.id === cycleId)
   const name = unassigned ? t('phases.unassigned') : (phase.title ?? '')
-  const period =
-    phase.starts_on || phase.ends_on
-      ? `${phase.starts_on ? formatDate(phase.starts_on, locale) : '…'} – ${
-          phase.ends_on ? formatDate(phase.ends_on, locale) : '…'
-        }`
-      : null
+  const period = formatPeriod(t, phase.starts_on, phase.ends_on, locale)
   const listPath = `${projectPath(code, 'test-cases')}?cycle=${unassigned ? 'none' : cycleId}`
 
   return (
@@ -388,7 +391,7 @@ export function PhasePage() {
         subtitle={
           unassigned
             ? t('phases.unassignedHint')
-            : [phase.cycle_code, period].filter(Boolean).join(' · ')
+            : [phase.cycle_code, period].filter(Boolean).join(DOT)
         }
         crumbs={[
           { label: code, to: projectPath(code) },

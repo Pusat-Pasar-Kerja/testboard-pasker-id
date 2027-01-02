@@ -101,11 +101,13 @@ import {
   cycleUpdateSchema,
   moduleUpdateSchema,
   executionCreateSchema,
+  isProblemResult,
   runCreateSchema,
   runUpdateSchema,
   type CaseSnapshot,
   type CycleDto,
   type ExecutionDto,
+  type ExecutionSaved,
   type ReporterDto,
   type RoutineRunCase,
   type RunCaseDetail,
@@ -366,6 +368,7 @@ export function createMockDataSource(
       const cy = db.cycles.find((x) => x.id === d.cycleId)
       return cy ? { id: cy.id, cycle_code: cy.cycle_code, title: cy.title } : null
     })(),
+    source_kind: d.source_kind,
     reported_by: userRef(d.reportedBy),
     assigned_to: userRef(d.assignedTo),
     created_at: d.created_at,
@@ -1361,7 +1364,6 @@ export function createMockDataSource(
     steps_to_reproduce: d.steps_to_reproduce || null,
     expected_behavior: d.expected_behavior || null,
     actual_behavior: d.actual_behavior || null,
-    source_kind: d.source_kind,
     environment_name: d.environment_name || null,
     build_version: d.build_version || null,
     browser_name: d.browser_name || null,
@@ -1490,7 +1492,7 @@ export function createMockDataSource(
       )
     }
   }
-  const replays = new Map<string, ExecutionDto>()
+  const replays = new Map<string, ExecutionSaved>()
 
   /** Store an upload for a project (demo pipeline: checks, then "processing"). */
   const storeUpload = async (
@@ -2534,8 +2536,11 @@ export function createMockDataSource(
         const testCase = db.cases.find((c) => c.id === rc.caseId) ?? notFound()
         const attempts = attemptsOf(rc.id).sort((a, b) => b.attempt_number - a.attempt_number)
         const executionIds = new Set(attempts.map((e) => e.id))
+        const answers = (id: string) => isLeadIn(p.id) || mayAnswer(db, p.id, id, db.currentUserId)
+        // "Simpan & Lanjut" goes to the next scenario this person answers, not someone else's.
+        const canAnswer = answers(rc.id)
         const siblings = db.runCases
-          .filter((x) => x.runId === run.id)
+          .filter((x) => x.runId === run.id && (!canAnswer || answers(x.id)))
           .sort((a, b) => a.sort_order - b.sort_order)
         const index = siblings.findIndex((x) => x.id === rc.id)
         return {
@@ -2555,6 +2560,7 @@ export function createMockDataSource(
           current_case_version: testCase.current_version,
           snapshot: rc.snapshot ?? snapshotOfCase(testCase),
           assigned_to: userRef(rc.assignedTo),
+          can_answer: canAnswer,
           latest_status: latestStatus(attempts),
           attempts: attempts.map(executionDto),
           linked_defects: db.defects
@@ -2569,6 +2575,13 @@ export function createMockDataSource(
           previous_run_case_id: siblings[index - 1]?.id ?? null,
           next_run_case_id: siblings[index + 1]?.id ?? null,
         }
+      }),
+    listSimilarProblems: (code, runCaseId, text) =>
+      delay(() => {
+        const p = project(code)
+        const rc = db.runCases.find((x) => x.id === runCaseId) ?? notFound()
+        if (!reachesRun(p.id, runIn(p.id, rc.runId).id)) notFound()
+        return workshop.core.similarProblems(p.id, rc.caseId, text.trim())
       }),
     createExecution: (code, runCaseId, input, idempotencyKey) =>
       delay(() => {
@@ -2594,6 +2607,11 @@ export function createMockDataSource(
         const run = runIn(p.id, rc.runId)
         if (run.status_code !== 'ACTIVE')
           conflict('Tests can only be recorded while the run is ACTIVE.')
+        const isProblem = isProblemResult(data.result_status, data.block_reason)
+        const sameAs =
+          isProblem && data.same_as_defect_id
+            ? workshop.core.problemToJoin(p.id, data.same_as_defect_id)
+            : null
         const attempt = attemptsOf(runCaseId).reduce((m, e) => Math.max(m, e.attempt_number), 0) + 1
         const execution: MockExecution = {
           id: newId(),
@@ -2629,9 +2647,25 @@ export function createMockDataSource(
           addLinks(execution, data.evidence)
         }
         db.executions.push(execution)
-        const dto = executionDto(execution)
-        replays.set(replayKey, dto)
-        return dto
+        // The account already is the reporter; only someone else's name is written down.
+        const me = db.users.find((u) => u.id === db.currentUserId)?.display_name
+        const other = data.reporter_name && data.reporter_name !== me
+        const defect = isProblem
+          ? workshop.core.problemFromResult(p, {
+              execution,
+              what: data.actual_result ?? data.notes ?? null,
+              sameAs,
+              files: (execution.files ?? []).map((link) => ({ ...link })),
+              reporter: {
+                userId: db.currentUserId,
+                name: other ? (data.reporter_name ?? null) : null,
+                contact: other ? (data.reporter_email ?? null) : null,
+              },
+            })
+          : null
+        const saved: ExecutionSaved = { ...executionDto(execution), defect }
+        replays.set(replayKey, saved)
+        return saved
       }),
 
     listDefects: (code, query: DefectQuery = {}) =>
@@ -2664,6 +2698,7 @@ export function createMockDataSource(
               !query.module ||
               (query.module === 'none' ? !d.moduleId : d.moduleId === query.module),
           )
+          .filter((d) => !query.source || d.source_kind === query.source)
           .filter(
             (d) => !q || d.bug_code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q),
           )

@@ -1,4 +1,10 @@
-import { RECORDABLE_RESULTS, STEP_RESULTS, type RecordableResult } from '@testboard/shared'
+import {
+  BLOCK_REASONS,
+  RECORDABLE_RESULTS,
+  STEP_RESULTS,
+  type BlockReason,
+  type RecordableResult,
+} from '@testboard/shared'
 import { Ban, Circle, CircleCheck, CircleX, SkipForward, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -77,6 +83,56 @@ export function ResultPicker({
             </label>
           )
         })}
+      </div>
+      {error && (
+        <p id={errorId} className="mt-1 text-xs font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
+/** Why it could not be tried. An error on the page is a problem too (ADR 0033). */
+export function BlockReasonPicker({
+  value,
+  onChange,
+  error,
+}: {
+  value: BlockReason | null
+  onChange: (value: BlockReason) => void
+  error?: string
+}) {
+  const { t } = useTranslation()
+  const name = useId()
+  const errorId = `${name}-error`
+  return (
+    <fieldset aria-describedby={error ? errorId : undefined}>
+      <legend className="mb-2 text-sm font-medium">
+        {t('pages.execution.blockReason')}
+        <span className="text-danger" aria-hidden="true">
+          {' '}
+          *
+        </span>
+      </legend>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {BLOCK_REASONS.map((reason) => (
+          <label key={reason} className="block">
+            <input
+              type="radio"
+              name={name}
+              value={reason}
+              checked={value === reason}
+              onChange={() => onChange(reason)}
+              className="peer sr-only"
+            />
+            <span
+              className={`${OPTION} min-h-12 h-full px-3 py-2 text-center ${STYLE.BLOCKED.checked}`}
+            >
+              {t(`easy.blocked.reason.${reason}`)}
+            </span>
+          </label>
+        ))}
       </div>
       {error && (
         <p id={errorId} className="mt-1 text-xs font-medium text-danger">

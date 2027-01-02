@@ -18,7 +18,8 @@ export function PercentBar({
   const width = value === null ? 0 : Math.min(100, Math.max(0, value))
   const fill = width >= 100 ? 'bg-success' : 'bg-brand-600'
   return (
-    <span className={`block ${size === 'lg' ? 'w-full' : 'w-20'}`}>
+    // In a narrow list (a small laptop, or a zoomed page) the bars give way first.
+    <span className={`block ${size === 'lg' ? 'w-full' : 'w-14 @5xl:w-20'}`}>
       <span
         className={`block font-semibold tabular-nums ${size === 'lg' ? 'text-2xl tracking-tight' : 'text-sm'}`}
       >

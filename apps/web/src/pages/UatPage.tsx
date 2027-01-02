@@ -47,7 +47,7 @@ import { projectPath, useProjectCode } from '../hooks/route-state'
 import { invalidateStructure, useUat } from '../hooks/structure-queries'
 import { useWorkshopBoard } from '../hooks/workshop-queries'
 import { apiErrorText } from '../lib/api-errors'
-import { formatDate, toLocale } from '../lib/format'
+import { DOT, formatPeriod, toLocale } from '../lib/format'
 import { groupLabel } from '../lib/uat'
 import { fromLocalInput, toLocalInput } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
@@ -208,27 +208,31 @@ function SetupChecklist({ uat, onTab }: { uat: UatDetailDto; onTab: (tab: string
   return (
     <Section title={t('uat.setup.title')}>
       <p className="mb-3 text-sm text-ink-muted">{t('uat.setup.intro')}</p>
-      <ol className="space-y-2">
+      <ol className="space-y-1">
         {steps.map((step, index) => (
-          <li key={step.key} className="flex flex-wrap items-center gap-3">
+          <li key={step.key} className="flex items-start gap-3">
             {step.done ? (
-              <CircleCheck aria-hidden="true" className="size-5 text-success" />
+              <CircleCheck aria-hidden="true" className="my-2 size-5 shrink-0 text-success" />
             ) : (
-              <CircleDashed aria-hidden="true" className="size-5 text-ink-muted" />
+              <CircleDashed aria-hidden="true" className="my-2 size-5 shrink-0 text-ink-muted" />
             )}
-            <span className={step.done ? 'text-ink-muted line-through' : 'font-medium'}>
-              {index + 1}. {t(`uat.setup.${step.key}`)}
-            </span>
-            {!step.done && step.tab && (
-              <button
-                type="button"
-                onClick={() => onTab(step.tab)}
-                className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+              <span
+                className={`py-1.5 ${step.done ? 'text-ink-muted line-through' : 'font-medium'}`}
               >
-                {t('workshop.setup.go')}
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </button>
-            )}
+                {index + 1}. {t(`uat.setup.${step.key}`)}
+              </span>
+              {!step.done && step.tab && (
+                <button
+                  type="button"
+                  onClick={() => onTab(step.tab)}
+                  className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  {t('workshop.setup.go')}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -315,17 +319,12 @@ export function UatPage() {
   }
   const data = uat.data
   const setTab = (id: string) => setParams({ tab: id }, { replace: true })
-  const period =
-    data.starts_at || data.ends_at
-      ? `${data.starts_at ? formatDate(data.starts_at, locale) : '…'} – ${
-          data.ends_at ? formatDate(data.ends_at, locale) : '…'
-        }`
-      : null
+  const period = formatPeriod(t, data.starts_at, data.ends_at, locale)
 
   const header = (
     <PageHeader
       title={data.name}
-      subtitle={[data.phase?.title, period].filter(Boolean).join(' · ')}
+      subtitle={[data.phase?.title, period].filter(Boolean).join(DOT)}
       crumbs={[
         { label: code, to: projectPath(code) },
         { label: manager ? t('nav.uat') : t('nav.myUat'), to: projectPath(code, 'uat') },
@@ -343,7 +342,7 @@ export function UatPage() {
       }
       actions={
         manager ? (
-          <div className="flex flex-wrap gap-2">
+          <>
             <StatusActions code={code} uat={data} />
             <DataMenu
               code={code}
@@ -378,7 +377,7 @@ export function UatPage() {
               {t('uat.edit')}
             </Button>
             <DeleteUatButton code={code} uat={data} />
-          </div>
+          </>
         ) : undefined
       }
     />
@@ -401,7 +400,7 @@ export function UatPage() {
       content: (
         <div className="space-y-4">
           {/* Screens for the room: the projector board and the public page. */}
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="even-buttons flex flex-wrap justify-end gap-2">
             <Link
               to={`/layar/${encodeURIComponent(code)}/${data.id}`}
               target="_blank"

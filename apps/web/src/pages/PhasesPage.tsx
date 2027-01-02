@@ -17,7 +17,7 @@ import { projectPath, useProjectCode } from '../hooks/route-state'
 import { invalidateStructure, usePhaseTree } from '../hooks/structure-queries'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { useDataSource } from '../services/use-data-source'
-import { formatDate, toLocale } from '../lib/format'
+import { formatPeriod, toLocale } from '../lib/format'
 import { hasPhaseContent, UNASSIGNED_PHASE } from '../lib/uat'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -39,19 +39,7 @@ function PhaseFolderCard({
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
   const unassigned = phase.id === null
-  // Each date stays whole on one line; only the dash may break.
-  const period =
-    phase.starts_on || phase.ends_on ? (
-      <>
-        <span className="whitespace-nowrap">
-          {phase.starts_on ? formatDate(phase.starts_on, locale) : '…'}
-        </span>{' '}
-        –{' '}
-        <span className="whitespace-nowrap">
-          {phase.ends_on ? formatDate(phase.ends_on, locale) : '…'}
-        </span>
-      </>
-    ) : null
+  const period = formatPeriod(t, phase.starts_on, phase.ends_on, locale)
   const ready = phase.features.reduce((sum, f) => sum + f.ready, 0)
   return (
     <li

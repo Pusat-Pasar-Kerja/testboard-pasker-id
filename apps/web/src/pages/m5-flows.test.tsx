@@ -39,7 +39,7 @@ describe('evidence while testing (TB-FILE-001)', () => {
     await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
     expect(
       screen.getByText(
-        'Hasil Tidak Sesuai wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.',
+        'Hasil ini dicatat sebagai masalah, jadi wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.',
       ),
     ).toBeInTheDocument()
     // Saving without a file is refused in plain words.
@@ -59,7 +59,9 @@ describe('evidence while testing (TB-FILE-001)', () => {
     await user.selectOptions(screen.getByLabelText('Langkah untuk login-gagal.png'), 'Langkah 2')
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
 
-    expect(await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/^Percobaan #1 tersimpan: Tidak Sesuai\. Masalah BUG-/),
+    ).toBeInTheDocument()
     const saved = db.executions.find((e) => e.runCaseId === rc.id)
     expect(saved?.files).toEqual([
       { fileId: expect.any(String), caption: 'Tombol tidak merespons', step_number: 2 },

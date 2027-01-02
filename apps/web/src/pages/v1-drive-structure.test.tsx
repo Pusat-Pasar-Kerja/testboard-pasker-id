@@ -57,7 +57,7 @@ describe('Fase > Fitur > Skenario like Google Drive', () => {
     await user.click(first)
     const bar = await screen.findByRole('region', { name: '1 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Salin ke Fase…' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Salin 1 skenario ke Fase' })
+    const dialog = await screen.findByRole('dialog', { name: 'Salin 1 Skenario ke Fase' })
     // Copies need a Fase: "Belum Masuk Fase" is not offered.
     expect(within(dialog).queryByRole('radio', { name: /Belum Masuk Fase/ })).toBeNull()
     await user.click(within(dialog).getByRole('radio', { name: /UAT Tahap 2/ }))

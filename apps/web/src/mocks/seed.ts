@@ -201,6 +201,8 @@ export interface MockBugReporting {
   public_fields: string[]
   public_intro: string | null
   accept_reports: boolean
+  /** The features people can choose in the public form; missing = never chosen. */
+  report_features?: string[] | null
 }
 
 /** A short link …/K7QM (ADR 0026); a table card's link belongs to its card code. */
@@ -1006,6 +1008,8 @@ function addStructure(db: MockDb, id: () => string) {
     public_fields: [...WORKSHOP_PUBLIC.bugFields],
     public_intro: null,
     accept_reports: false,
+    // The features with scenarios; the ones still being built are added (unticked) further down.
+    report_features: db.modules.filter((m) => m.projectId === main.id).map((m) => m.id),
   })
 
   // 4. The groups (meja) of the workshop UAT, each with a table number and its people.

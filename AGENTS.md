@@ -1,9 +1,9 @@
 # AGENTS.md - TestBoard Pasker ID
 
 Aturan kerja untuk AI dan developer di proyek ini. Setiap aturan ditulis dalam Bahasa Indonesia,
-diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.8.2.
+diikuti terjemahan Inggrisnya. Disalin dari mind bank `ai-mind-bank` v4.11.0.
 _Working rules for any AI or developer on this project. Every rule is in Indonesian, then English.
-Copied from the ai-mind-bank v4.8.2._
+Copied from the ai-mind-bank v4.11.0._
 
 > **Baca dulu sebelum mengubah apa pun** / **Read first, before changing anything:**
 >
@@ -82,6 +82,10 @@ Copied from the ai-mind-bank v4.8.2._
   dan dibuat ulang dengan skrip. Bagian "Memakai AI" hanya tampil setelah login, tanpa nama produk.
   _A detailed guide with screenshots in everyday words, from sample data by script; "Using AI" only
   after sign-in, with no product names._
+- **Aksi massal di setiap daftar:** centang per baris, Pilih Semua, Ubah Sekaligus, Hapus Sekaligus
+  (ke arsip atau tong sampah bila ada), dan tambah sekaligus lewat impor dengan pratinjau.
+  _Bulk actions on every list: row checkboxes, Select All, Edit and Delete Selected (to an archive
+  or trash where there is one), and bulk add through an import with a preview._
 
 ## 4. Isi dan Riset / Content and Research
 
@@ -228,9 +232,15 @@ docs/standards/ is not copied._
   _A detailed guide with screenshots in everyday words; screenshots come from demo mode only and
   are rebuilt by script; "Using AI" shows only after sign-in, names no AI product and always warns
   against personal data; AI never appears as the website's maker._
-- **Lengkap** (ADR 0028): setiap item bisa ditambah, diubah, dan dihapus di halamannya sendiri;
-  dialog Hapus menyebut akibatnya lebih dulu; bukti uji tidak pernah hilang diam-diam.
-  _Every item can be added, edited and deleted on its own page; nothing loses evidence silently._
+- **Lengkap** (ADR 0028 dan 0032): setiap item bisa ditambah, diubah, dan dihapus di halamannya
+  sendiri, satu per satu maupun sekaligus; dialog Hapus menyebut akibatnya lebih dulu; bukti uji
+  tidak pernah hilang diam-diam. Daftar baru langsung memakai `BulkTools`
+  (`apps/web/src/components/bulk/`), dan aturan hapus serta izinnya ditulis sekali di fungsi yang
+  dipakai tombol satu per satu (`apps/api/src/removal/`, `packages/shared/src/bulk-lists.ts`).
+  _Every item can be added, edited and deleted on its own page, one by one and in bulk; the Delete
+  dialog names its consequences first; nothing loses evidence silently. A new list uses BulkTools
+  from the start, and its delete rules and permissions are written once, in the functions the
+  single buttons use._
 - **Label dan layar:** label disimpan sudah Title Case/PUEBI dan diperiksa `labels.test.ts`;
   tampilan diperiksa di 1536 x 776, 1920 x 1080, dan 375 px.
   _Labels are stored title-cased and tested; screens are checked at three sizes._

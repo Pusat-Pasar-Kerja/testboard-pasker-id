@@ -201,6 +201,16 @@ describe('table cards and easy answers', () => {
     })
     expect(noNote.status).toBe(422)
 
+    // Nobody signs in at a table, so every answer says who it is from (ADR 0033).
+    const noName = await meja1.client.post(`/workshop/cases/${runCaseOf('LOKER', 1)}/result`, {
+      result_status: 'PASSED',
+    })
+    expect(noName.status).toBe(422)
+    expect(noName.json.error.details[0]).toMatchObject({
+      field: 'tester_name',
+      message: 'NAME_REQUIRED',
+    })
+
     // Without a photo or file a "Tidak Sesuai" answer is not taken (owner's choice).
     const noPhoto = await meja1.client.post(`/workshop/cases/${runCaseOf('LOKER', 1)}/result`, {
       result_status: 'FAILED',
@@ -267,13 +277,43 @@ describe('table cards and easy answers', () => {
 
     const blocked = await meja2.client.post(`/workshop/cases/${runCaseOf('LOKER', 0)}/result`, {
       result_status: 'BLOCKED',
+      block_reason: 'DATA',
+      tester_name: 'Bu Ani',
     })
     expect(blocked.status).toBe(201)
+    expect(blocked.json.defect).toBeNull()
 
     const names = await meja2.client.put('/workshop/members', {
       member_names: ['Bu Ani', 'Bu Ani', 'Pak Joko'],
     })
     expect(names.json.table.member_names).toEqual(['Bu Ani', 'Pak Joko'])
+  })
+
+  it('lets someone write their own name, one phone at a time', async () => {
+    const card = await newTable('Meja Nama', ['GIG'])
+    const table = await joined(card.access_code)
+    const [first, second] = await Promise.all([
+      table.client.post('/workshop/members', { name: 'Bu Rini' }),
+      table.client.post('/workshop/members', { name: 'Pak Oman' }),
+    ])
+    expect([first.status, second.status]).toEqual([201, 201])
+    // The same person again, in other capitals: still one name.
+    const again = await table.client.post('/workshop/members', { name: ' bu rini ' })
+    expect(again.status).toBe(201)
+    expect([...again.json.table.member_names].sort()).toEqual(['Bu Rini', 'Pak Oman'])
+    expect(again.json.table.members[0]).toMatchObject({ needs_email: true, account: 'NONE' })
+    expect((await table.client.post('/workshop/members', { name: '  ' })).status).toBe(422)
+    // Asked from every kind of answer, not only from a result.
+    const evidence = [await table.client.tableProof()]
+    const report = await table.client.post('/workshop/bugs', {
+      module_id: null,
+      note: 'Menu hilang',
+      evidence,
+    })
+    expect(report.json.error.details[0].message).toBe('NAME_REQUIRED')
+    const confirm = await table.client.post(`/workshop/bugs/${bugId}/confirm`, { evidence })
+    expect(confirm.json.error.details[0].message).toBe('NAME_REQUIRED')
+    expect((await lead.delete(`${W()}/groups/${card.id}`)).status).toBe(204)
   })
 
   it('shows the live board and lets the facilitator review new problems', async () => {
@@ -524,10 +564,52 @@ describe('people at a table with their own User account (ADR 0018)', () => {
   })
 })
 
+describe('an error page at a table', () => {
+  it('goes into Bug Reporting with its photo, and is offered to the next person', async () => {
+    await lead.post(`${P()}/runs/${runId}/status`, { status_code: 'ACTIVE' })
+    const card = await newTable('Meja Error', ['GIG'], ['Bu Lina'])
+    const meja = await joined(card.access_code)
+    const url = `/workshop/cases/${runCaseOf('GIG', 2)}/result`
+    const answer = {
+      result_status: 'BLOCKED',
+      block_reason: 'PAGE',
+      note: 'Halaman error atau tidak bisa dibuka - Layar putih',
+      tester_name: 'Bu Lina',
+    }
+    const noPhoto = await meja.client.post(url, answer)
+    expect(noPhoto.status).toBe(422)
+    expect(noPhoto.json.error.details[0].message).toBe('EVIDENCE_REQUIRED')
+    const saved = await meja.client.post(url, {
+      ...answer,
+      evidence: [await meja.client.tableProof()],
+    })
+    expect(saved.json.defect).toMatchObject({ created: true })
+    expect((await lead.get(`${P()}/defects/${saved.json.defect.id}`)).json).toMatchObject({
+      actual_behavior: answer.note,
+      legacy_reporter_name: 'Bu Lina',
+      linked_executions: [{ result_status: 'BLOCKED' }],
+    })
+
+    const search = async () =>
+      (
+        (await meja.client.get(`/workshop/bugs?q=layar&run_case=${runCaseOf('GIG', 2)}`)).json as {
+          id: string
+        }[]
+      ).map((b) => b.id)
+    expect(await search()).toContain(saved.json.defect.id)
+    // A finished problem is not offered: adding to it would hide the new answer.
+    await lead.post(`${P()}/defects/${saved.json.defect.id}/status`, {
+      status_code: 'WONT_FIX',
+      comment: 'Server sudah menyala lagi',
+    })
+    expect(await search()).not.toContain(saved.json.defect.id)
+  })
+})
+
 describe('photos from a table', () => {
   it('uploads a screen photo, attaches it to the problem and shows it only where allowed', async () => {
     await lead.post(`${P()}/runs/${runId}/status`, { status_code: 'ACTIVE' })
-    const meja = await joined((await newTable('Meja Foto', ['GIG'])).access_code)
+    const meja = await joined((await newTable('Meja Foto', ['GIG'], ['Bu Tuti'])).access_code)
     const upload = await meja.client.upload('/workshop/files', [
       { name: 'layar.png', data: await uiPng() },
     ])
@@ -541,6 +623,7 @@ describe('photos from a table', () => {
     const failed = await meja.client.post(`/workshop/cases/${runCaseOf('GIG', 1)}/result`, {
       result_status: 'FAILED',
       note: 'Gambar profil tidak muncul',
+      tester_name: 'Bu Tuti',
       evidence: [{ file_id: fileId }],
     })
     expect(failed.status).toBe(201)

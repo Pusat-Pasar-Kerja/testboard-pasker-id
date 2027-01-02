@@ -268,7 +268,7 @@ describe('Komentar in bulk', () => {
     await screen.findByText('Catatan dari penguji.')
     const own = screen.getAllByRole('checkbox', { name: /^Pilih Komentar / })
     expect(own).toHaveLength(1)
-    expect(own[0]).toHaveAccessibleName(/^Pilih Komentar Demo Penguji 1 · /)
+    expect(own[0]).toHaveAccessibleName(/^Pilih Komentar Demo Penguji 1\s· /)
     await user.click(own[0]!)
     const bar = screen.getByRole('region', { name: '1 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Hapus Sekaligus' }))

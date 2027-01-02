@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { ProgressMeter } from '../components/workshop/ProgressMeter'
 import { usePublicUat } from '../hooks/workshop-queries'
 import { PublicSiteLayout } from '../layout/PublicSiteLayout'
-import { formatDate, toLocale } from '../lib/format'
+import { DOT, formatPeriod, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
 import type { PublicPreview } from '../services/data-source'
 import { useDataSource } from '../services/use-data-source'
@@ -166,6 +166,7 @@ export function PublicUatPage() {
     )
   }
   const data = uat.data
+  const period = formatPeriod(t, data.period?.starts_on, data.period?.ends_on, locale)
   return (
     <PublicSiteLayout>
       {preview && <PreviewNotice />}
@@ -173,19 +174,12 @@ export function PublicUatPage() {
       <header className="mt-3 rounded-3xl border border-line bg-surface p-6 shadow-xs sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-brand-700">
-            {[data.project.name, data.phase?.title].filter(Boolean).join(' · ')}
+            {[data.project.name, data.phase?.title].filter(Boolean).join(DOT)}
           </p>
           <RunStatusBadge status={data.status_code} />
         </div>
         <h1 className="mt-1 text-3xl leading-tight font-bold sm:text-4xl">{data.name}</h1>
-        {data.period && (data.period.starts_on || data.period.ends_on) && (
-          <p className="mt-1 text-ink-muted">
-            {t('public.period', {
-              from: data.period.starts_on ? formatDate(data.period.starts_on, locale) : '…',
-              to: data.period.ends_on ? formatDate(data.period.ends_on, locale) : '…',
-            })}
-          </p>
-        )}
+        {period && <p className="mt-1 text-ink-muted">{period}</p>}
         {data.intro && <p className="mt-3 max-w-3xl text-lg whitespace-pre-line">{data.intro}</p>}
         {data.description && (
           <p className="mt-2 max-w-3xl whitespace-pre-line text-ink-muted">{data.description}</p>
@@ -213,6 +207,7 @@ export function PublicUatPage() {
             </Link>
           )}
         </div>
+        <p className="mt-3 text-sm text-ink-muted">{t('public.joinHint')}</p>
       </header>
       <section aria-labelledby="fitur" className="mt-8">
         <h2 id="fitur" className="text-2xl font-bold">

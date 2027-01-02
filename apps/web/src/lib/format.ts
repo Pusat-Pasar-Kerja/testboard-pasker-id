@@ -1,4 +1,5 @@
 import type { Locale } from '@testboard/shared'
+import type { TFunction } from 'i18next'
 
 /** UI timezone. API timestamps are always UTC ISO 8601; display is Asia/Jakarta (doc 10). */
 export const DISPLAY_TIME_ZONE = 'Asia/Jakarta'
@@ -57,6 +58,37 @@ export function formatDate(iso: string, locale: Locale): string {
     year: 'numeric',
     timeZone: DISPLAY_TIME_ZONE,
   }).format(date)
+}
+
+const NBSP = String.fromCharCode(0xa0)
+
+/**
+ * Between two facts on one line ("Meja 1 · Bu Sri"). The dot stays with the fact before it, so a
+ * line that wraps on a phone never starts with a dot.
+ */
+export const DOT = `${NBSP}· `
+
+/** The words of a short text stay together: it moves to the next line as a whole. */
+export function keepTogether(text: string): string {
+  return text.replaceAll(' ', NBSP)
+}
+
+/**
+ * The days something runs: "9 Nov 2026 – 12 Nov 2026", a single day once, and words for an open
+ * end ("Mulai 9 Nov 2026"), since a dash followed by dots reads as text that was cut off.
+ */
+export function formatPeriod(
+  t: TFunction,
+  from: string | null | undefined,
+  to: string | null | undefined,
+  locale: Locale,
+): string | null {
+  const first = from ? keepTogether(formatDate(from, locale)) : null
+  const last = to ? keepTogether(formatDate(to, locale)) : null
+  if (first && last) return first === last ? first : `${first} – ${last}`
+  if (first) return t('period.from', { date: first })
+  if (last) return t('period.until', { date: last })
+  return null
 }
 
 export function formatNumber(value: number, locale: Locale): string {

@@ -128,17 +128,17 @@ function ProjectCard({
             })
           : t('pages.adminProjects.createdAt', { date: formatDate(project.created_at, locale) })}
       </p>
-      <div className="mt-auto flex flex-wrap gap-2 pt-1">
+      {/* Two by two, in the order of the project's own page; deleting comes last. */}
+      <div className="even-buttons mt-auto grid grid-cols-2 gap-2 pt-1 *:px-2.5 *:odd:last:col-span-2">
         <Link
           to={projectPath(project.project_code)}
-          className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
         >
           {t('pages.adminProjects.open')}
         </Link>
         <Button variant="secondary" icon={Pencil} onClick={() => onEdit(project)}>
           {t('pages.adminProjects.edit')}
         </Button>
-        {isSuperAdmin && <DeleteProjectButton project={project} />}
         {project.is_archived ? (
           <Button
             variant="ghost"
@@ -153,6 +153,7 @@ function ProjectCard({
             {t('pages.adminProjects.archive')}
           </Button>
         )}
+        {isSuperAdmin && <DeleteProjectButton project={project} />}
       </div>
       <ConfirmDialog
         open={confirm}
@@ -211,20 +212,24 @@ export function AdminProjectsPage() {
       {projects.isSuccess && projects.data.length > 0 && (
         <>
           <SelectAllRow selection={picked.selection} />
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {projects.data.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onEdit={(selected) => setDialog({ project: selected })}
-                select={{
-                  checked: picked.selection.isSelected(project),
-                  onChange: () => picked.selection.onToggle(project),
-                  label: t('bulk.selectRow', { code: project.project_code }),
-                }}
-              />
-            ))}
-          </ul>
+          {/* Three columns only when two buttons fit side by side in a card, whatever the screen
+              and the page's zoom. */}
+          <div className="@container">
+            <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @min-[60rem]:grid-cols-3">
+              {projects.data.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onEdit={(selected) => setDialog({ project: selected })}
+                  select={{
+                    checked: picked.selection.isSelected(project),
+                    onChange: () => picked.selection.onToggle(project),
+                    label: t('bulk.selectRow', { code: project.project_code }),
+                  }}
+                />
+              ))}
+            </ul>
+          </div>
         </>
       )}
       {dialog && <ProjectFormDialog project={dialog.project} onClose={() => setDialog(null)} />}

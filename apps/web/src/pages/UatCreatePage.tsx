@@ -19,6 +19,7 @@ import { bulkAddText } from '../lib/bulk-report'
 import { fromLocalInput } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
+import { DOT } from '../lib/format'
 
 function Step({
   number,
@@ -217,7 +218,8 @@ export function UatCreatePage() {
                           <span className="min-w-0">
                             <span className="block font-semibold break-words">{p.title}</span>
                             <span className="block text-xs text-ink-muted">
-                              {t('phases.featureCount', { count: p.features.length })} ·{' '}
+                              {t('phases.featureCount', { count: p.features.length })}
+                              {DOT}
                               {t('phases.scenarioCount', { count: p.scenarios })}
                             </span>
                           </span>

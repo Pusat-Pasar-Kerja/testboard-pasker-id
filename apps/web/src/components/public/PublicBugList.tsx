@@ -128,14 +128,18 @@ export function PublicBugList({
             />
           </span>
         </label>
-        <div role="group" aria-label={t('public.statusFilter')} className="flex gap-1">
+        <div
+          role="group"
+          aria-label={t('public.statusFilter')}
+          className="flex w-full gap-1 sm:w-auto"
+        >
           {(['', 'OPEN', 'DONE'] as const).map((value) => (
             <button
               key={value || 'all'}
               type="button"
               aria-pressed={status === value}
               onClick={() => setStatus(value)}
-              className={`min-h-12 py-2 rounded-xl px-4 text-sm font-semibold ${
+              className={`min-h-12 flex-1 rounded-xl px-4 py-2 text-sm font-semibold sm:flex-none ${
                 status === value
                   ? 'bg-brand-700 text-white'
                   : 'border border-line-strong bg-surface hover:bg-neutral-soft'
@@ -146,12 +150,12 @@ export function PublicBugList({
           ))}
         </div>
         {features.length > 0 && (
-          <label className="block">
+          <label className="block w-full sm:w-auto">
             <span className="mb-1 block text-sm font-medium">{t('public.bugFeature')}</span>
             <select
               value={feature}
               onChange={(e) => setFeature(e.target.value)}
-              className="min-h-12 rounded-xl border border-line-strong bg-surface px-3 text-base"
+              className="min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3 text-base sm:w-auto"
             >
               <option value="">{t('public.allFeatures')}</option>
               {features.map((f) => (

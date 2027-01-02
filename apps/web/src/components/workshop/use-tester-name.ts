@@ -1,6 +1,12 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { useTableSession } from '../../layout/table-session'
-import { readTesterName, storeTesterName } from '../../lib/workshop'
+import { onTesterName, readTesterName, storeTesterName } from '../../lib/workshop'
+
+/** The person of the table with this name, in any capitals. */
+export const memberNamed = <T extends { name: string }>(members: T[], name: string) => {
+  const key = name.trim().toLocaleLowerCase('id')
+  return members.find((m) => m.name.toLocaleLowerCase('id') === key)
+}
 
 /**
  * The name on this device ("Yang mengisi"), remembered per table; text only. A listed name
@@ -8,16 +14,11 @@ import { readTesterName, storeTesterName } from '../../lib/workshop'
  */
 export function useTesterName(tableId: string) {
   const session = useTableSession()
-  const [name, setName] = useState<string | null>(() => readTesterName(tableId))
-  const key = name?.toLocaleLowerCase('id')
-  const member = key
-    ? session.table.members.find((m) => m.name.toLocaleLowerCase('id') === key)
-    : undefined
+  const stored = useSyncExternalStore(onTesterName, () => readTesterName(tableId))
+  const member = stored ? memberNamed(session.table.members, stored) : undefined
   return {
-    name: member?.needs_email ? null : name,
-    choose: (value: string | null) => {
-      storeTesterName(tableId, value)
-      setName(value)
-    },
+    name: member?.needs_email ? null : (member?.name ?? stored),
+    choose: (value: string | null) => storeTesterName(tableId, value),
   }
 }
+export type Tester = ReturnType<typeof useTesterName>

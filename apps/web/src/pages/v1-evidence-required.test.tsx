@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createMockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
-import { pickPhoto } from '../test/files'
+import { pickPhoto, writeMyName } from '../test/files'
 import { renderRoute } from '../test/render'
 
 /**
@@ -35,6 +35,10 @@ describe('the public report form', () => {
     await user.type(
       screen.getByLabelText(/Apa yang terjadi/),
       'Setelah menekan Lamar, tidak terjadi apa-apa.',
+    )
+    await user.selectOptions(
+      screen.getByLabelText(/Bagian yang Bermasalah/),
+      'Tidak Tahu / Lainnya',
     )
     await user.click(screen.getByRole('checkbox', { name: /Saya setuju laporan ini/ }))
     await user.click(screen.getByRole('button', { name: 'Kirim Laporan' }))
@@ -100,12 +104,18 @@ describe('a new problem from a table card', () => {
     const before = db.defects.length
     await user.click(within(form).getByRole('button', { name: 'Kirim Laporan' }))
     expect(await within(form).findByText(REQUIRED)).toBeInTheDocument()
+    expect(within(form).getByText('Pilih atau tulis nama Anda dulu.')).toBeInTheDocument()
     expect(db.defects.length).toBe(before)
+    await writeMyName(user, 'Pak Wayan')
 
     await pickPhoto(user, form)
     expect(within(form).queryByText(REQUIRED)).toBeNull()
     await user.click(within(form).getByRole('button', { name: 'Kirim Laporan' }))
     await waitFor(() => expect(db.defects.length).toBe(before + 1))
     expect(db.defects.at(-1)?.files).toHaveLength(1)
+    expect(db.defects.at(-1)).toMatchObject({
+      legacyReporterName: 'Pak Wayan',
+      reporterContact: 'peserta@contoh.invalid',
+    })
   })
 })

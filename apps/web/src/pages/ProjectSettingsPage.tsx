@@ -25,6 +25,7 @@ import { bulkAddText } from '../lib/bulk-report'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 import { TeamTabs } from './MembersPage'
+import { DOT } from '../lib/format'
 
 function apiMessage(t: TFunction, error: unknown) {
   if (error instanceof ApiClientError) {
@@ -269,21 +270,25 @@ function SuitesSection({ code, manage }: { code: string; manage: boolean }) {
                   label={t('bulk.selectRow', { code: s.name })}
                 />
               )}
-              <span className="min-w-0 flex-1">
-                <span className="font-medium">{s.name}</span>
-                {s.module && (
-                  <span className="ml-2 text-xs text-brand-700">{s.module.module_code}</span>
-                )}
-                {s.reference_document && (
-                  <span className="block text-xs text-ink-muted">
-                    {s.reference_document}
-                    {s.reference_version ? ` · v${s.reference_version}` : ''}
-                  </span>
-                )}
-              </span>
-              <span className="shrink-0 text-xs text-ink-muted">
-                {t('pages.projectSettings.caseCount', { count: s.case_count })}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                <div className="min-w-0 flex-1 basis-40">
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-medium">{s.name}</span>
+                    {s.module && (
+                      <span className="text-xs text-brand-700">{s.module.module_code}</span>
+                    )}
+                  </p>
+                  {s.reference_document && (
+                    <p className="text-xs text-ink-muted">
+                      {s.reference_document}
+                      {s.reference_version ? `${DOT}v${s.reference_version}` : ''}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 text-xs text-ink-muted">
+                  {t('pages.projectSettings.caseCount', { count: s.case_count })}
+                </span>
+              </div>
               {manage && <SuiteActions code={code} suite={s} />}
             </li>
           ))}

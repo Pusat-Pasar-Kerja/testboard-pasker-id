@@ -27,7 +27,7 @@ describe('account recovery (ADR 0012)', () => {
     const { dataSource } = setup()
     const { router } = renderRoute('/login', { dataSource })
 
-    await user.click(await screen.findByRole('link', { name: 'Lupa kata sandi?' }))
+    await user.click(await screen.findByRole('link', { name: 'Lupa Kata Sandi?' }))
     expect(router.state.location.pathname).toBe('/recover')
     await user.click(await screen.findByRole('button', { name: 'Kirim ke Administrator' }))
     expect(await screen.findAllByText('Wajib diisi')).toHaveLength(2)
@@ -73,7 +73,7 @@ describe('account recovery (ADR 0012)', () => {
     await user.click(within(card).getByRole('button', { name: 'Buat Tautan Reset' }))
     const dialog = await screen.findByRole('dialog', { name: /Buat Tautan Reset untuk/ })
     expect(within(dialog).getByText(/berlaku 24 jam/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Buat tautan' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Buat Tautan' }))
 
     const issued = await screen.findByRole('dialog', { name: 'Tautan Reset Siap Dikirim' })
     const url = (within(issued).getByLabelText(/^Tautan untuk/) as HTMLInputElement).value

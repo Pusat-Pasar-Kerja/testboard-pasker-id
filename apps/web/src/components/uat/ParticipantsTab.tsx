@@ -35,6 +35,18 @@ const NO_GROUP = ''
  */
 const NO_GROUP_CHOICE = 'none'
 
+/** An address with too little room breaks before its @, so both halves stay readable. */
+function EmailAddress({ value }: { value: string }) {
+  const at = value.lastIndexOf('@')
+  return (
+    <span className="min-w-0 wrap-anywhere">
+      {value.slice(0, at)}
+      <wbr />
+      {value.slice(at)}
+    </span>
+  )
+}
+
 function AddPeople({
   code,
   uat,
@@ -313,8 +325,9 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
           <>
             {bulk && <SelectAllRow selection={picked.selection} />}
             {/* Sized by the room this column really has (it shares the width with the side
-                panel from xl up): one line per person only when the name keeps 12rem beside
-                the group and the buttons; otherwise the group and the buttons go under it. */}
+                panel from xl up): one line per person only when the name keeps almost 12rem
+                beside the group and the buttons; otherwise the group and the buttons go under
+                it. Every row has the same two buttons, so the columns line up. */}
             <ul className="@container divide-y divide-line" aria-label={t('uat.people.listLabel')}>
               {people.data.map((person) => {
                 const ticked = bulk && picked.selection.isSelected(person)
@@ -323,10 +336,10 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                     {/* The highlight of a ticked person reaches into the card's padding, so the
                         text stays where it was and the dividers keep their length. */}
                     <div
-                      className={`-mx-2 grid items-start gap-3 rounded-lg px-2 py-1.5 @2xl:items-center ${
+                      className={`-mx-2 grid items-start gap-3 rounded-lg px-2 py-1.5 @min-[44rem]:items-center ${
                         bulk
-                          ? 'grid-cols-[auto_minmax(0,1fr)] @2xl:grid-cols-[auto_minmax(12rem,1fr)_14rem_auto]'
-                          : 'grid-cols-[minmax(0,1fr)] @2xl:grid-cols-[minmax(12rem,1fr)_14rem_auto]'
+                          ? 'grid-cols-[auto_minmax(0,1fr)] @min-[44rem]:grid-cols-[auto_minmax(0,1fr)_13.75rem_auto]'
+                          : 'grid-cols-[minmax(0,1fr)] @min-[44rem]:grid-cols-[minmax(0,1fr)_13.75rem_auto]'
                       } ${ticked ? 'bg-brand-50/70' : ''}`}
                     >
                       {bulk && (
@@ -338,29 +351,40 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                       )}
                       <div className="min-w-0">
                         <p className="font-semibold break-words">{person.name}</p>
-                        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                          {person.email ??
-                            (person.contact_email ? (
-                              // Typed by the person at their table: a contact, not an account.
-                              <>
-                                {person.contact_email}
-                                <Badge tone="muted" label={t('uat.people.typedAtTable')} />
-                              </>
-                            ) : (
-                              t('uat.people.noEmail')
-                            ))}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
+                          {person.email ? (
+                            <EmailAddress value={person.email} />
+                          ) : person.contact_email ? (
+                            // Typed by the person at their table: a contact, not an account.
+                            <>
+                              <EmailAddress value={person.contact_email} />
+                              <Badge tone="muted" label={t('uat.people.typedAtTable')} />
+                            </>
+                          ) : (
+                            t('uat.people.noEmail')
+                          )}
                           {person.account === 'ACTIVE' && (
                             <Badge tone="success" label={t('workshop.tables.accountActive')} />
                           )}
                           {person.account === 'NOT_ACTIVATED' && (
                             <Badge tone="warning" label={t('uat.people.notActivated')} />
                           )}
-                        </p>
+                          {person.account === 'NOT_ACTIVATED' && person.user_id && (
+                            <button
+                              type="button"
+                              onClick={() => setActivation(person)}
+                              className="-my-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+                            >
+                              <KeyRound aria-hidden="true" className="size-4" />
+                              {t('workshop.tables.activationLink')}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       {/* One block under the name (beside the checkbox column); on one line
                           it dissolves into the row's own columns. */}
                       <div
-                        className={`flex flex-wrap items-center gap-3 @2xl:contents ${
+                        className={`flex flex-wrap items-center gap-3 @min-[44rem]:contents ${
                           bulk ? 'col-start-2' : ''
                         }`}
                       >
@@ -369,7 +393,7 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                         </label>
                         <select
                           id={`group-${person.id}`}
-                          className="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm @md:w-56 @2xl:w-full"
+                          className="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm @md:w-56 @min-[44rem]:w-full"
                           value={person.group?.id ?? NO_GROUP}
                           disabled={move.isPending}
                           onChange={(e) =>
@@ -383,16 +407,7 @@ export function ParticipantsTab({ code, uat }: { code: string; uat: UatDetailDto
                             </option>
                           ))}
                         </select>
-                        <div className="flex flex-wrap gap-1">
-                          {person.account === 'NOT_ACTIVATED' && person.user_id && (
-                            <Button
-                              variant="ghost"
-                              icon={KeyRound}
-                              onClick={() => setActivation(person)}
-                            >
-                              {t('workshop.tables.activationLink')}
-                            </Button>
-                          )}
+                        <div className="flex gap-1">
                           <Button
                             variant="ghost"
                             icon={Pencil}

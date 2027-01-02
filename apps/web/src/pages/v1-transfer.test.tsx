@@ -66,6 +66,12 @@ const held: TransferPreview = {
   ),
 }
 
+/** The five numbers of the preview, as they are read out. */
+const countsOf = async (dialog: HTMLElement) =>
+  within(await within(dialog).findByRole('list', { name: 'Ringkasan' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+
 describe('Unduh / Impor', () => {
   afterEach(() => vi.restoreAllMocks())
 
@@ -118,10 +124,14 @@ describe('Unduh / Impor', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Periksa Berkas' }))
 
     // A Fitur that is not recorded yet holds its rows; recording it checks the file again.
-    expect(await within(dialog).findByText('Ditambah: 0')).toBeInTheDocument()
     // The held row is skipped for now, like the server says; the broken row stays a problem.
-    expect(within(dialog).getByText('Dilewati: 1')).toBeInTheDocument()
-    expect(within(dialog).getByText('Bermasalah: 1')).toBeInTheDocument()
+    expect(await countsOf(dialog)).toEqual([
+      '0 Ditambah',
+      '1 Diperbarui',
+      '3 Tidak Berubah',
+      '1 Dilewati',
+      '1 Bermasalah',
+    ])
     expect(within(dialog).getByText('Ada Fitur yang Belum Tercatat')).toBeVisible()
     expect(within(dialog).getByText(/^1 baris ditahan karena memakai Fitur/)).toBeVisible()
     expect(
@@ -148,9 +158,16 @@ describe('Unduh / Impor', () => {
       name: 'Pencarian Loker',
     })
     const again = await screen.findByRole('dialog', { name: 'Impor Skenario' })
-    expect(await within(again).findByText('Ditambah: 1')).toBeInTheDocument()
-    expect(check).toHaveBeenCalledTimes(2)
-    expect(within(again).getByText('Bermasalah: 1')).toBeInTheDocument()
+    await waitFor(() => expect(check).toHaveBeenCalledTimes(2))
+    await waitFor(async () =>
+      expect(await countsOf(again)).toEqual([
+        '1 Ditambah',
+        '1 Diperbarui',
+        '3 Tidak Berubah',
+        '0 Dilewati',
+        '1 Bermasalah',
+      ]),
+    )
     expect(within(again).queryByText('Ada Fitur yang Belum Tercatat')).toBeNull()
     expect(within(again).getByText('Judul wajib diisi (minimal 3 huruf).')).toBeInTheDocument()
     // Unchanged rows stay out of the way until asked for.
@@ -217,9 +234,12 @@ describe('Unduh / Impor', () => {
       'Berkas ini besar, jadi penerapannya dilanjutkan di server',
     )
     act(() => report(4, 6))
-    expect(
-      await within(dialog).findByRole('button', { name: 'Menerapkan 4 dari 6 Baris' }),
-    ).toBeDisabled()
+    const bar = within(dialog).getByRole('progressbar', { name: 'Menerapkan' })
+    expect(bar).toHaveAttribute('aria-valuenow', '4')
+    expect(bar).toHaveAttribute('aria-valuetext', '4 dari 6 baris')
+    expect(within(dialog).getByText(/^Sedang diterapkan\./)).toBeVisible()
+    expect(within(dialog).queryByText(/^Belum ada yang disimpan/)).toBeNull()
+    expect(within(dialog).getByRole('button', { name: 'Menerapkan' })).toBeDisabled()
     // Nothing else on the dialog takes the progress off the screen meanwhile.
     expect(within(dialog).getByRole('button', { name: 'Pilih Berkas Lain' })).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: 'Batal' })).toBeDisabled()
@@ -288,7 +308,7 @@ describe('Data Pribadi', () => {
     expect(results).toHaveTextContent('1')
     await user.click(screen.getByRole('button', { name: 'Hapus Data Pribadi Ini' }))
     const confirm = await screen.findByRole('alertdialog', {
-      name: 'Hapus data pribadi warga@contoh.invalid?',
+      name: 'Hapus Data Pribadi warga@contoh.invalid?',
     })
     expect(confirm).toHaveTextContent('tidak bisa dibatalkan')
     await user.click(within(confirm).getByRole('button', { name: 'Hapus Data Pribadi Ini' }))

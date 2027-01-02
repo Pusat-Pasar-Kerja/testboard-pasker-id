@@ -17,13 +17,17 @@ masuk tanpa baris bermasalah, impor ulang tidak mengubah apa pun, dan Hapus Proy
 bersih. Hapus Proyek untuk proyek yang punya kelompok skenario dari impor Excel versi awal baru
 berhasil sejak v1.12.2; Karirhub di live sudah dihapus dengan versi itu.
 
+**Sudah dijalankan di live (2 Januari 2027, v1.13.0).** Keempat berkas masuk tanpa baris bermasalah,
+dan jumlahnya sama dengan tabel di bagian 2: 20 Fitur, 903 skenario, 90 hasil uji dengan 125 berkas,
+serta 74 masalah dengan 78 berkas. Panduan ini disimpan untuk mengulanginya bila perlu.
+
 ## 0. Sebelum mulai
 
 1. Server sudah v1.12.2 atau lebih baru (`./update.sh`). Sejak v1.12.1, Terapkan yang lebih dari
    20 detik dilanjutkan di server, jadi tidak terpotong batas waktu server di depan Apache. Sejak
    v1.12.2, Hapus Proyek berhasil untuk proyek yang punya kelompok skenario terhubung ke Fitur.
-2. Masuk sebagai Super Admin. Catat Kode Proyek, Nama Proyek, anggota beserta perannya, dan sakelar
-   publik yang menyala, karena semuanya ikut terhapus.
+2. Masuk sebagai Super Admin. Catat Kode Proyek, Nama Proyek, daftar anggotanya, dan sakelar publik
+   yang menyala, karena semuanya ikut terhapus.
 3. Backup di VPS:
    `cd /opt/lampp/htdocs/paskerid/public/testboard && bash ops/testboard.sh backup sebelum-reset`.
    Baris terakhirnya adalah folder backup; catat untuk `bash ops/testboard.sh restore <folder> --production`.
@@ -38,7 +42,9 @@ berhasil sejak v1.12.2; Karirhub di live sudah dihapus dengan versi itu.
    yang hilang; berhenti di sini. Sebab galatnya tercatat di log API server
    (`/home/testboard/testboard-data/logs/api.log`, baris `unhandled error`).
 2. **Semua Proyek > Buat Proyek** dengan kode dan nama yang sama, lalu **Anggota > Tambah Anggota**
-   untuk setiap anggota.
+   untuk setiap anggota, atau **Banyak Sekaligus** (sejak v1.13.0) dengan satu email per baris.
+   Setiap anggota otomatis menjadi Pengguna. Admin dan Super Admin bisa membuka semua proyek tanpa
+   ditambahkan.
 
 ## 2. Impor
 
@@ -70,6 +76,6 @@ berhasil sejak v1.12.2; Karirhub di live sudah dihapus dengan versi itu.
   beberapa menit. Setiap impor tercatat di **Log Aktivitas**. Bila jumlahnya masih kurang, berkas
   skenario atau masalah boleh diperiksa lagi: yang sudah masuk tertulis **Tidak Berubah**, dan
   gambar yang sudah ada tidak ditambahkan lagi. Berkas hasil UAT jangan diterapkan lagi.
-- Batas ukuran unggahan di server depan belum pernah dicoba dengan berkas 18 MB. Bila **Periksa
-  Berkas** ditolak karena ukurannya, berhenti di langkah itu.
+- Berkas 18 MB diterima server depan (2 Januari 2027). Bila **Periksa Berkas** ditolak karena
+  ukurannya, batas unggahan di server depan sudah berubah; berhenti di langkah itu.
 - Salah langkah yang besar: hapus proyeknya lagi dan ulangi dari bagian 1, atau pulihkan backup.

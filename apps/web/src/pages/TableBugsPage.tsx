@@ -8,12 +8,13 @@ import { DefectStatusBadge } from '../components/status/StatusBadges'
 import { FormAlert } from '../components/ui/Form'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { PhotoPicker } from '../components/workshop/PhotoPicker'
+import { AskName } from '../components/workshop/TesterPicker'
 import { usePhotoUploads } from '../components/workshop/use-photo-uploads'
 import { useTesterName } from '../components/workshop/use-tester-name'
 import { useWorkshopBugs } from '../hooks/workshop-queries'
 import { useTableSession } from '../layout/table-session'
 import { apiErrorText } from '../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import { clientId } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 
@@ -26,6 +27,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
   const tester = useTesterName(session.table.id)
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
+  const [nameError, setNameError] = useState(false)
   const uploads = usePhotoUploads()
   const confirm = useMutation({
     mutationFn: () =>
@@ -46,15 +48,15 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
       <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <span className="font-mono">{bug.bug_code}</span>
         <DefectStatusBadge status={bug.status_code} />
-        {bug.module && <span>· {bug.module.name}</span>}
+        {bug.module && <span>{bug.module.name}</span>}
       </div>
       <h3 className="mt-2 text-xl leading-snug font-semibold break-words">{bug.title}</h3>
       {bug.description && (
         <p className="mt-1 text-lg whitespace-pre-line break-words">{bug.description}</p>
       )}
       <p className="mt-2 text-sm text-ink-muted">
-        {[bug.table_name, bug.tester_name].filter(Boolean).join(' · ')}
-        {bug.reported_at ? ` · ${formatShortDateTime(bug.reported_at, locale)}` : ''}
+        {[bug.table_name, bug.tester_name].filter(Boolean).join(DOT)}
+        {bug.reported_at ? `${DOT}${formatShortDateTime(bug.reported_at, locale)}` : ''}
       </p>
       {bug.files.some((f) => f.ready) && (
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -106,6 +108,7 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
       </div>
       {open && (
         <div className="mt-4 space-y-4 rounded-2xl border-2 border-brand-200 p-4">
+          {!tester.name && <AskName tester={tester} missing={nameError} />}
           <label className="block">
             <span className="block text-lg font-semibold">{t('easy.bugs.metooNote')}</span>
             <textarea
@@ -122,7 +125,10 @@ function BugItem({ bug }: { bug: WorkshopBugDto }) {
             <button
               type="button"
               disabled={confirm.isPending || uploads.busy}
-              onClick={() => confirm.mutate()}
+              onClick={() => {
+                setNameError(!tester.name)
+                if (tester.name) confirm.mutate()
+              }}
               className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-brand-700 px-5 text-lg font-semibold text-white disabled:opacity-50"
             >
               {confirm.isPending && (
@@ -157,6 +163,7 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
   )
   const [note, setNote] = useState('')
   const [submission] = useState(clientId)
+  const [nameError, setNameError] = useState(false)
   const [photoError, setPhotoError] = useState(false)
   const uploads = usePhotoUploads()
   const report = useMutation({
@@ -186,6 +193,7 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
           {t('easy.cancel')}
         </button>
       </div>
+      {!tester.name && <AskName tester={tester} missing={nameError} />}
       {session.features.length > 1 && (
         <div role="radiogroup" aria-label={t('easy.bugs.whichFeature')} className="space-y-2">
           <p className="text-lg font-semibold">{t('easy.bugs.whichFeature')}</p>
@@ -235,7 +243,8 @@ function NewBugForm({ onDone }: { onDone: () => void }) {
           // A new problem always carries a photo or file (owner's choice, 2 Dec 2026).
           const noPhoto = uploads.readyCount === 0
           setPhotoError(noPhoto)
-          if (!noPhoto) report.mutate()
+          setNameError(!tester.name)
+          if (!noPhoto && tester.name) report.mutate()
         }}
         className="inline-flex min-h-16 py-3 w-full items-center justify-center gap-3 rounded-2xl bg-danger px-6 text-xl font-semibold text-white disabled:opacity-50"
       >
@@ -311,12 +320,12 @@ export function TableBugsPage() {
           </span>
         </label>
         {session.features.length > 1 && (
-          <label className="block">
+          <label className="block w-full sm:w-auto">
             <span className="sr-only">{t('easy.bugs.whichFeature')}</span>
             <select
               value={module}
               onChange={(e) => setModule(e.target.value)}
-              className="min-h-14 rounded-xl border border-line-strong bg-surface px-3 text-lg"
+              className="min-h-14 w-full rounded-xl border border-line-strong bg-surface px-3 text-lg sm:w-auto"
             >
               <option value="">{t('easy.bugs.allFeatures')}</option>
               {session.features.map((f) => (

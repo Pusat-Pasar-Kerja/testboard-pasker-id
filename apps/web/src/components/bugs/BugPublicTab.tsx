@@ -8,14 +8,17 @@ import { ExternalLink, MessageSquarePlus, Save, ShieldAlert } from 'lucide-react
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useModules } from '../../hooks/queries'
 import { apiErrorText } from '../../lib/api-errors'
 import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
 import { FormAlert, TextArea } from '../ui/Form'
 import { Section } from '../ui/Section'
+import { ErrorState, LoadingState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
 import { PublicFieldChecklist, PublicHowTo, PublicSwitch } from '../workshop/admin/PublicTab'
 import { BugShareCard } from './BugShareCard'
+import { ReportFeatures } from './ReportFeatures'
 
 const onlyBugs = (fields: readonly PublicField[]) =>
   normalizePublicFields([...fields]).filter((f) => f.startsWith('bugs.'))
@@ -42,6 +45,17 @@ export function BugPublicTab({
   const [fields, setFields] = useState<PublicField[]>(settings.public_fields)
   const [intro, setIntro] = useState(settings.public_intro ?? '')
   const effective = onlyBugs(fields)
+  // The features of the report form (ADR 0033). Never chosen yet: all of them are suggested,
+  // and the form offers them only once saved.
+  const modules = useModules(code)
+  const [features, setFeatures] = useState(settings.report_features)
+  const ticked = (ids: string[] | null) =>
+    (modules.data ?? []).map((m) => m.id).filter((id) => ids === null || ids.includes(id))
+  const chosen = ticked(features)
+  const featuresDirty =
+    acceptReports &&
+    modules.isSuccess &&
+    (settings.report_features === null || chosen.join() !== ticked(settings.report_features).join())
   const save = useMutation({
     mutationFn: () =>
       ds.updateBugReporting(code, {
@@ -49,6 +63,8 @@ export function BugPublicTab({
         public_fields: effective,
         public_intro: intro.trim() || null,
         accept_reports: acceptReports,
+        // Left out while the form is closed: the earlier choice stays.
+        ...(featuresDirty ? { report_features: chosen } : {}),
       }),
     onSuccess: async (saved) => {
       setFields(saved.public_fields)
@@ -64,6 +80,7 @@ export function BugPublicTab({
   const dirty =
     isPublic !== settings.is_public ||
     acceptReports !== settings.accept_reports ||
+    featuresDirty ||
     (intro.trim() || null) !== settings.public_intro ||
     effective.join() !== settings.public_fields.join()
   const publicUrl = `/publik/masalah/${encodeURIComponent(code)}`
@@ -101,6 +118,14 @@ export function BugPublicTab({
               {t('bugReporting.public.formNeedsPublic')}
             </p>
           )}
+          {acceptReports &&
+            (modules.isSuccess ? (
+              <ReportFeatures features={modules.data} chosen={chosen} onChange={setFeatures} />
+            ) : modules.isError ? (
+              <ErrorState error={modules.error} onRetry={() => void modules.refetch()} />
+            ) : (
+              <LoadingState rows={3} />
+            ))}
           <TextArea
             label={t('bugReporting.public.intro')}
             hint={t('bugReporting.public.introHint')}
@@ -117,18 +142,18 @@ export function BugPublicTab({
       </p>
       <PublicFieldChecklist groups={['bugs']} fields={effective} onToggle={toggle} />
       <FormAlert message={save.isError ? apiErrorText(t, save.error) : null} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="even-buttons flex flex-wrap items-center justify-between gap-3">
         {settings.is_public ? (
           <Link
             to={publicUrl}
             target="_blank"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline max-sm:text-sm"
           >
             <ExternalLink aria-hidden="true" className="size-4" />
             {t('workshop.public.preview')}
           </Link>
         ) : (
-          <span />
+          <span className="max-sm:hidden" />
         )}
         <Button
           icon={Save}

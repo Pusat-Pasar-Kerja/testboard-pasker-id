@@ -207,7 +207,7 @@ describe('a problem and its comments', () => {
 
     const mine = screen.getByText('Terjadi di HP Android').closest('li') as HTMLElement
     await user.click(within(mine).getByRole('button', { name: 'Hapus Komentar' }))
-    let dialog = await screen.findByRole('alertdialog', { name: 'Hapus komentar ini?' })
+    let dialog = await screen.findByRole('alertdialog', { name: 'Hapus Komentar Ini?' })
     await user.click(within(dialog).getByRole('button', { name: 'Hapus Komentar' }))
     expect(await screen.findByText('Komentar dihapus.')).toBeInTheDocument()
 
@@ -232,7 +232,7 @@ describe('a recorded result', () => {
     await dataSource.createExecution('DEMO-KARIR', rc.id, { result_status: 'PASSED' }, 'k-2')
     renderRoute(`${P}/runs/${run.id}/cases/${rc.id}`, { dataSource })
     await user.click(await screen.findByRole('button', { name: 'Hapus Percobaan #1' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Hapus percobaan #1?' })
+    const dialog = await screen.findByRole('alertdialog', { name: 'Hapus Percobaan #1?' })
     await user.click(within(dialog).getByRole('button', { name: 'Hapus Hasil' }))
     expect(await screen.findByText('Percobaan #1 dihapus.')).toBeInTheDocument()
     const left = db.executions.filter((e) => e.runCaseId === rc.id)
@@ -271,7 +271,7 @@ describe('people', () => {
     expect(db.users.find((u) => u.id === '3')?.email).toBe('penguji.satu@demo.invalid')
 
     await user.click(within(row).getByRole('button', { name: 'Hapus' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Hapus akun Demo Penguji 1?' })
+    const dialog = await screen.findByRole('alertdialog', { name: 'Hapus Akun Demo Penguji 1?' })
     expect(await within(dialog).findByText(/Akun ini sudah punya pekerjaan/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Hapus Akun' }))
     expect(await screen.findByText('Akun Demo Penguji 1 dihapus.')).toBeInTheDocument()
@@ -287,7 +287,7 @@ describe('a project', () => {
     const { db, dataSource } = setup()
     const { router } = renderRoute('/projects/DEMO-LATIH', { dataSource })
     await user.click(await screen.findByRole('button', { name: 'Hapus Proyek' }))
-    const dialog = await screen.findByRole('alertdialog', { name: /^Hapus proyek / })
+    const dialog = await screen.findByRole('alertdialog', { name: /^Hapus Proyek / })
     const confirm = within(dialog).getByRole('button', { name: 'Hapus Proyek' })
     await user.type(within(dialog).getByLabelText(/^Kode Proyek/), 'SALAH')
     expect(confirm).toBeDisabled()

@@ -213,7 +213,7 @@ function BugFormBody({
             field,
             error instanceof ApiClientError && error.status === 403
               ? t('pages.bugForm.lockedField')
-              : (serverText(t, message) ?? t('form.invalid')),
+              : (serverText(t, message) ?? t('form.fieldInvalid')),
           ]),
         ),
       )

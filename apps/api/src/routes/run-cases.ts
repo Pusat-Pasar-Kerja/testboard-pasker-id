@@ -1,11 +1,13 @@
 import {
   executionCreateSchema,
+  isProblemResult,
   type CaseSnapshot,
   type DefectSeverity,
   type DefectStatus,
   type ExecutionCreateInput,
   type ExecutionDto,
   type ExecutionKind,
+  type ExecutionSaved,
   type ExecutionStatus,
   type RunCaseDetail,
   type ReporterDto,
@@ -33,7 +35,13 @@ import { AppError } from '../lib/errors.js'
 import { IdempotencyStore } from '../lib/idempotency.js'
 import { idParam, parseBody } from '../lib/validation.js'
 import type { AppEnv } from '../types.js'
-import { assertParticipantCase, assertRunCaseAccess, managesProject } from '../uat/service.js'
+import { problemFromResult, problemToJoin, similarProblems } from '../uat/problems.js'
+import {
+  answerableCases,
+  assertParticipantCase,
+  assertRunCaseAccess,
+  managesProject,
+} from '../uat/service.js'
 
 interface RunCaseRow {
   run_case_id: string
@@ -320,7 +328,7 @@ export function runCaseRoutes(pool: Pool) {
     const project = c.get('project')
     await assertRunCaseAccess(c, pool, idParam(c, 'runCaseId'))
     const row = await loadRunCase(pool, project.id, idParam(c, 'runCaseId'))
-    const [attempts, defects, siblings] = await Promise.all([
+    const [attempts, defects, siblings, mine] = await Promise.all([
       listExecutions(pool, row.run_case_id, { showEmail: managesProject(project) }),
       select<{
         id: string
@@ -343,8 +351,12 @@ export function runCaseRoutes(pool: Pool) {
         'SELECT id FROM test_run_cases WHERE test_run_id = ? ORDER BY sort_order, id',
         [row.run_id],
       ),
+      answerableCases(c, pool, String(row.run_id)),
     ])
-    const index = siblings.findIndex((s) => String(s.id) === String(row.run_case_id))
+    // "Simpan & Lanjut" goes to the next scenario this person answers, not someone else's.
+    const canAnswer = mine === null || mine.includes(String(row.run_case_id))
+    const order = mine && canAnswer ? mine : siblings.map((s) => String(s.id))
+    const index = order.indexOf(String(row.run_case_id))
     const detail: RunCaseDetail = {
       run_case_id: String(row.run_case_id),
       test_case_id: String(row.test_case_id),
@@ -364,12 +376,12 @@ export function runCaseRoutes(pool: Pool) {
       assigned_to: row.assigned_to
         ? { id: String(row.assigned_to), display_name: row.assignee_name ?? '' }
         : null,
+      can_answer: canAnswer,
       latest_status: attempts[0]?.result_status ?? 'NOT_RUN',
       attempts,
       linked_defects: defects.map((d) => ({ ...d, id: String(d.id) })),
-      previous_run_case_id: index > 0 ? String(siblings[index - 1]?.id) : null,
-      next_run_case_id:
-        index >= 0 && index < siblings.length - 1 ? String(siblings[index + 1]?.id) : null,
+      previous_run_case_id: order[index - 1] ?? null,
+      next_run_case_id: index >= 0 ? (order[index + 1] ?? null) : null,
     }
     return c.json(detail)
   })
@@ -382,10 +394,22 @@ export function runCaseRoutes(pool: Pool) {
     )
   })
 
+  /** Open problems this result may belong to, so the same one is not recorded twice. */
+  routes.get('/:runCaseId/similar-problems', requirePermission('project.read'), async (c) => {
+    const project = c.get('project')
+    const runCaseId = idParam(c, 'runCaseId')
+    await assertRunCaseAccess(c, pool, runCaseId)
+    const row = await loadRunCase(pool, project.id, runCaseId)
+    const text = (c.req.query('q') ?? '').trim().slice(0, 2000)
+    c.header('Cache-Control', 'no-store')
+    return c.json(await similarProblems(pool, project.id, String(row.test_case_id), text))
+  })
+
   /**
    * Record one attempt (TB-EXEC-001..004, TB-RUN-002). The run case row is locked so two
    * testers saving at the same moment get attempt N and N+1, never the same number.
-   * Tester and time always come from the server, never from the request body.
+   * Tester and time always come from the server, never from the request body. A result that is
+   * a problem goes into Bug Reporting in the same step (ADR 0033).
    */
   routes.post('/:runCaseId/executions', requirePermission('execution.run'), async (c) => {
     const project = c.get('project')
@@ -397,12 +421,17 @@ export function runCaseRoutes(pool: Pool) {
       c.req.header('Idempotency-Key'),
     )
     const replay = idemKey ? idempotency.get(idemKey) : null
-    if (replay) return c.json(replay.body as ExecutionDto, replay.status as 201)
+    if (replay) return c.json(replay.body as ExecutionSaved, replay.status as 201)
 
     const input = await parseBody(c, executionCreateSchema)
     // A Pengguna answers the scenarios of their own UAT and group (ADR 0019); the old
     // per-scenario assignment no longer limits them.
     await assertParticipantCase(c, pool, runCaseId)
+    const isProblem = isProblemResult(input.result_status, input.block_reason)
+    const sameAs =
+      isProblem && input.same_as_defect_id
+        ? await problemToJoin(pool, project.id, input.same_as_defect_id)
+        : null
     // "Dilaporkan oleh" defaults to the signed-in account (ADR 0021).
     const me = auth?.userId
       ? await selectOne<{ display_name: string; email: string }>(
@@ -411,19 +440,35 @@ export function runCaseRoutes(pool: Pool) {
           [auth.userId],
         )
       : null
-    const executionId = await withTransaction(pool, (conn) =>
-      recordExecution(conn, c, project, runCaseId, input, {
+    const { executionId, defect } = await withTransaction(pool, async (conn) => {
+      const executionId = await recordExecution(conn, c, project, runCaseId, input, {
         userId: auth?.userId ?? null,
         anyCase: true,
         reporterName: me?.display_name ?? null,
         reporterEmail: me?.email ?? null,
-      }),
-    )
+      })
+      if (!isProblem || !auth?.userId) return { executionId, defect: null }
+      const other = input.reporter_name && input.reporter_name !== me?.display_name
+      const defect = await problemFromResult(conn, c, project, {
+        executionId,
+        what: input.actual_result ?? input.notes ?? null,
+        evidence: input.evidence ?? [],
+        sameAs,
+        reporter: {
+          userId: auth.userId,
+          // The account already is the reporter; only someone else's name is written down.
+          name: other ? (input.reporter_name ?? null) : null,
+          contact: other ? (input.reporter_email ?? null) : null,
+        },
+      })
+      return { executionId, defect }
+    })
     const created = (
       await listExecutions(pool, runCaseId, { showEmail: managesProject(project) })
     ).find((e) => e.id === executionId)
-    if (idemKey) idempotency.set(idemKey, 201, created)
-    return c.json(created, 201)
+    const saved = { ...created, defect }
+    if (idemKey) idempotency.set(idemKey, 201, saved)
+    return c.json(saved, 201)
   })
 
   return routes

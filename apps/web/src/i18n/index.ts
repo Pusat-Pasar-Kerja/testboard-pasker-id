@@ -1,8 +1,9 @@
 import { isOneOf, LOCALES, type Locale } from '@testboard/shared'
-import i18next, { type i18n } from 'i18next'
+import i18next, { type i18n, type PostProcessorModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import enCommon from './locales/en/common.json'
 import idCommon from './locales/id/common.json'
+import { DOT } from '../lib/format'
 
 export const resources = {
   id: { common: idCommon },
@@ -33,20 +34,32 @@ export function storeLocale(locale: Locale): void {
   }
 }
 
+/** "12 dibuat · 3 diperbarui": the dot stays with the words before it when the line wraps. */
+const keepDots: PostProcessorModule = {
+  type: 'postProcessor',
+  name: 'keep-dots',
+  process: (value: string) =>
+    typeof value === 'string' ? value.replaceAll(' \u00b7 ', DOT) : value,
+}
+
 export function createI18n(initialLocale: Locale): i18n {
   const instance = i18next.createInstance()
-  void instance.use(initReactI18next).init({
-    resources,
-    lng: initialLocale,
-    fallbackLng: 'id',
-    supportedLngs: [...LOCALES],
-    defaultNS: 'common',
-    ns: ['common'],
-    interpolation: { escapeValue: false }, // React already escapes output.
-    returnNull: false,
-    initAsync: false,
-    showSupportNotice: false,
-  })
+  void instance
+    .use(initReactI18next)
+    .use(keepDots)
+    .init({
+      postProcess: [keepDots.name],
+      resources,
+      lng: initialLocale,
+      fallbackLng: 'id',
+      supportedLngs: [...LOCALES],
+      defaultNS: 'common',
+      ns: ['common'],
+      interpolation: { escapeValue: false }, // React already escapes output.
+      returnNull: false,
+      initAsync: false,
+      showSupportNotice: false,
+    })
   instance.on('languageChanged', (lng) => {
     document.documentElement.lang = lng
   })

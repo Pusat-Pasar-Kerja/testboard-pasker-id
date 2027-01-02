@@ -1,6 +1,7 @@
 import {
   PUBLIC_REPORT_FILES,
   publicBugReportSchema,
+  type PublicBugReportingDto,
   type PublicBugReportInput,
 } from '@testboard/shared'
 import { useMutation } from '@tanstack/react-query'
@@ -12,13 +13,17 @@ import { apiErrorText } from '../../lib/api-errors'
 import { ApiClientError } from '../../services/api-client'
 import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
-import { CheckboxField, FormAlert, TextArea, TextField } from '../ui/Form'
+import { CheckboxField, FormAlert, SelectField, TextArea, TextField } from '../ui/Form'
 import { PhotoPicker } from '../workshop/PhotoPicker'
 import { usePhotoUploads, type PhotoTransport } from '../workshop/use-photo-uploads'
+
+/** "Tidak Tahu / Lainnya": a choice of its own, so nobody has to guess. */
+const UNKNOWN_PART = 'unknown'
 
 const EMPTY = {
   title: '',
   description: '',
+  module_id: '',
   feature: '',
   reporter_name: '',
   contact: '',
@@ -29,10 +34,18 @@ const EMPTY = {
  * "Laporkan masalah" for the public (after go-live, ADR 0019). Name and contact are
  * optional and never shown publicly; an Admin reviews every report before it appears. The
  * reporter agrees to the privacy policy before sending; the hidden "website" field catches
- * robots. At least one photo or document goes with every report (owner's choice, 2 Dec 2026);
- * the files are sent first and each comes back with a proof that ties it to this form.
+ * robots. The form never asks for the Fase: people pick one of the features an Admin ticked,
+ * or "Tidak Tahu / Lainnya", and may name the page in their own words (ADR 0033). At least one
+ * photo or document goes with every report (owner's choice, 2 Dec 2026); the files are sent
+ * first and each comes back with a proof that ties it to this form.
  */
-export function PublicReportForm({ projectCode }: { projectCode: string }) {
+export function PublicReportForm({
+  projectCode,
+  features,
+}: {
+  projectCode: string
+  features: PublicBugReportingDto['report_features']
+}) {
   const { t } = useTranslation()
   const ds = useDataSource()
   const [form, setForm] = useState(EMPTY)
@@ -96,6 +109,7 @@ export function PublicReportForm({ projectCode }: { projectCode: string }) {
     const input = {
       title: form.title.trim(),
       description: form.description.trim(),
+      module_id: form.module_id === UNKNOWN_PART ? null : form.module_id || null,
       feature: form.feature.trim() || null,
       reporter_name: form.reporter_name.trim() || null,
       contact: form.contact.trim() || null,
@@ -103,9 +117,11 @@ export function PublicReportForm({ projectCode }: { projectCode: string }) {
       files: uploads.claimed(),
     }
     const parsed = publicBugReportSchema.safeParse(input)
-    if (!parsed.success) {
+    const noPart = features.length > 0 && !form.module_id
+    if (!parsed.success || noPart) {
       const next: typeof errors = {}
-      for (const issue of parsed.error.issues) {
+      if (noPart) next.module_id = t('public.report.partRequired')
+      for (const issue of parsed.success ? [] : parsed.error.issues) {
         const key = String(issue.path[0] ?? '') as keyof typeof errors
         next[key] =
           key === 'title'
@@ -161,11 +177,26 @@ export function PublicReportForm({ projectCode }: { projectCode: string }) {
         onChange={(e) => set('description')(e.target.value)}
         error={errors.description}
       />
+      {features.length > 0 && (
+        <SelectField
+          label={t('public.report.part')}
+          required
+          value={form.module_id}
+          options={[
+            { value: '', label: t('public.report.partChoose') },
+            ...features.map((feature) => ({ value: feature.id, label: feature.name })),
+            { value: UNKNOWN_PART, label: t('public.report.partUnknown') },
+          ]}
+          onChange={(e) => set('module_id')(e.target.value)}
+          error={errors.module_id}
+        />
+      )}
       <TextField
         label={t('public.report.feature')}
         value={form.feature}
         maxLength={200}
         placeholder={t('public.report.featurePlaceholder')}
+        hint={t('public.report.featureHint')}
         onChange={(e) => set('feature')(e.target.value)}
         error={errors.feature}
       />

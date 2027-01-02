@@ -138,6 +138,7 @@ export function RecordHeldDialog({
   return (
     <FormDialog
       open
+      wide
       title={t('development.hold.recordTitle')}
       description={t('development.hold.recordIntro')}
       submitLabel={t('development.hold.recordSubmit', { count: held.length })}
@@ -145,7 +146,7 @@ export function RecordHeldDialog({
       onSubmit={submit}
       onCancel={onClose}
     >
-      <ul className="max-h-[50vh] space-y-4 overflow-y-auto">
+      <ul className="space-y-4">
         {held.map((f) => (
           <li key={f.module_code}>
             <TextField

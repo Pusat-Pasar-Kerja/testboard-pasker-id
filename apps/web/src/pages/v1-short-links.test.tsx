@@ -115,7 +115,7 @@ describe('sharing', () => {
     const base = await screen.findByLabelText(/^Alamat Tautan Pendek/)
     await user.type(base, 'bukan alamat')
     await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }))
-    expect(await screen.findByText('Periksa kembali isian yang ditandai.')).toBeInTheDocument()
+    expect(await screen.findByText('Isian ini belum benar.')).toBeInTheDocument()
     await user.clear(base)
     await user.type(base, 'https://contoh.id/')
     await user.click(screen.getByRole('button', { name: 'Simpan Pengaturan' }))

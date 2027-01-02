@@ -9,7 +9,7 @@ import { projectPath } from '../../hooks/route-state'
 import { useRowSelection } from '../../hooks/use-row-selection'
 import { useDataSource } from '../../services/use-data-source'
 import { BulkTools } from '../bulk/BulkTools'
-import { formatDate, formatPercent, toLocale } from '../../lib/format'
+import { DOT, formatDate, formatPercent, toLocale } from '../../lib/format'
 import { UNASSIGNED_PHASE } from '../../lib/uat'
 import { DevPriorityBadge, DevStageBadge, DevStatusBadge } from '../status/StatusBadges'
 import { Badge } from '../ui/Badge'
@@ -54,7 +54,7 @@ function PercentTile({
 
 /** "KH-DEV-007 · Fase 2 · Rilis Q4-2026": how the team names a row. */
 function rowTitle(row: DevRowDto) {
-  return [row.code, row.phase_label?.trim(), row.release_label].filter(Boolean).join(' · ')
+  return [row.code, row.phase_label?.trim(), row.release_label].filter(Boolean).join(DOT)
 }
 
 /**

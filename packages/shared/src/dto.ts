@@ -291,6 +291,30 @@ export interface ExecutionDto {
   files: AttachedFileDto[]
 }
 
+/** Where a result went in Bug Reporting: a new problem, or one that was already there. */
+export interface SavedProblem {
+  id: IdString
+  bug_code: string
+  created: boolean
+}
+
+/** A result just recorded, with its problem when it has one (ADR 0033). */
+export interface ExecutionSaved extends ExecutionDto {
+  defect: SavedProblem | null
+}
+
+/** An open problem a result may belong to, so the same one is not recorded twice. */
+export interface SimilarProblem {
+  id: IdString
+  bug_code: string
+  title: string
+  /** What happened, in the reporter's words. */
+  description: string | null
+  status_code: DefectStatus
+  /** Found before while testing this scenario. */
+  same_scenario: boolean
+}
+
 /** Test case definition frozen when the case joined the run (doc 02, TB-CASE-003). */
 export interface CaseSnapshot {
   case_code: string
@@ -319,6 +343,8 @@ export interface RunCaseDetail {
   current_case_version: number
   snapshot: CaseSnapshot
   assigned_to: UserRef | null
+  /** This person may record a result here: the same rule as saving one (ADR 0020). */
+  can_answer: boolean
   latest_status: ExecutionStatus
   attempts: ExecutionDto[]
   linked_defects: Pick<
@@ -339,6 +365,8 @@ export interface DefectListItem {
   module: ModuleDto | null
   /** Phase / test cycle the bug belongs to (ADR 0013). */
   cycle: Pick<CycleDto, 'id' | 'cycle_code' | 'title'> | null
+  /** A UAT, the public form, ... : every source is in the same list (ADR 0033). */
+  source_kind: DefectSourceKind
   reported_by: UserRef | null
   assigned_to: UserRef | null
   created_at: string
@@ -378,7 +406,6 @@ export interface DefectDetail extends DefectListItem {
   steps_to_reproduce: string | null
   expected_behavior: string | null
   actual_behavior: string | null
-  source_kind: DefectSourceKind
   environment_name: string | null
   build_version: string | null
   browser_name: string | null

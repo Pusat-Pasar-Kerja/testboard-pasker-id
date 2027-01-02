@@ -1,11 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react'
 
-const FOCUSABLE =
+export const FOCUSABLE =
   'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * Modal focus management: focus the first control (or `initial`), keep Tab inside,
- * close on Escape, lock page scroll and restore focus to the trigger on close.
+ * close on Escape, lock page scroll and restore focus to the trigger on close. The page keeps
+ * the room its scrollbar had, so nothing behind the dialog moves sideways.
  */
 export function useFocusTrap(
   active: boolean,
@@ -27,8 +28,10 @@ export function useFocusTrap(
       (initialSelector && container?.querySelector<HTMLElement>(initialSelector)) ||
       container?.querySelector<HTMLElement>(FOCUSABLE)
     initial?.focus()
-    const overflow = document.body.style.overflow
+    const { overflow, paddingRight } = document.body.style
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth
     document.body.style.overflow = 'hidden'
+    if (scrollbar > 0 && scrollbar < 40) document.body.style.paddingRight = `${scrollbar}px`
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -53,6 +56,7 @@ export function useFocusTrap(
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = overflow
+      document.body.style.paddingRight = paddingRight
       previouslyFocused?.focus()
     }
   }, [active, containerRef, initialSelector])

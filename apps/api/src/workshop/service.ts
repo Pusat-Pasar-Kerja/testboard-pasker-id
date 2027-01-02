@@ -1,8 +1,10 @@
 import {
   countResult,
   emptyCounts,
+  NAME_REQUIRED,
   normalizePublicFields,
   stepsFromText,
+  TABLE_MEMBERS_MAX,
   tableState,
   type DefectSeverity,
   type DefectStatus,
@@ -216,14 +218,18 @@ export const sessionMemberDto = (row: TableMemberRow): TableSessionMember => ({
 /**
  * "Dilaporkan oleh" for an answer from a table (ADR 0021): the picked member and their
  * e-mail (account first, then the one typed at the table). A member without any e-mail must
- * give one first; tables without names keep answering as the table.
+ * give one first. Nobody signs in at a table, so every answer needs a name (ADR 0033).
  */
 export async function tableReporter(
   db: Db,
   tableId: string,
   testerName: string | null | undefined,
-): Promise<{ name: string | null; email: string | null }> {
-  if (!testerName) return { name: null, email: null }
+): Promise<{ name: string; email: string | null }> {
+  if (!testerName) {
+    throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+      { field: 'tester_name', message: NAME_REQUIRED },
+    ])
+  }
   const member = await selectOne<{ email: string | null; contact_email: string | null }>(
     db,
     `SELECT u.email, m.contact_email
@@ -272,6 +278,39 @@ export async function saveTableMembers(
       [tableId, index, member.name, member.userId],
     )
   }
+}
+
+/**
+ * One name someone wrote at their table (ADR 0033), added to the others. The table's row is
+ * locked, so phones adding names at the same moment all keep theirs. false = the name was
+ * already there (in any capitals), which is fine: that is the person.
+ */
+export async function addTableName(
+  conn: PoolConnection,
+  tableId: string,
+  name: string,
+): Promise<boolean> {
+  const table = await selectOne<{ run_id: string | null }>(
+    conn,
+    'SELECT run_id FROM workshop_tables WHERE id = ? FOR UPDATE',
+    [tableId],
+  )
+  const rows = (await tableMemberRows(conn, [tableId])).get(tableId) ?? []
+  const keyOf = (value: string) => value.trim().toLocaleLowerCase('id')
+  if (rows.some((row) => keyOf(row.display_name) === keyOf(name))) return false
+  if (rows.length >= TABLE_MEMBERS_MAX) {
+    throw new AppError(422, 'VALIDATION_ERROR', 'The submitted data is invalid.', [
+      { field: 'name', message: 'TABLE_FULL' },
+    ])
+  }
+  const next = rows.reduce((max, row) => Math.max(max, Number(row.sort_order) + 1), 0)
+  const added = await execute(
+    conn,
+    `INSERT IGNORE INTO workshop_table_members (run_id, table_id, sort_order, display_name)
+     VALUES (?, ?, ?, ?)`,
+    [table?.run_id ?? null, tableId, next, name],
+  )
+  return added.affectedRows > 0
 }
 
 /**

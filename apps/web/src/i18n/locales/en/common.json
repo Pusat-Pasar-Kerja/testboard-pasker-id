@@ -135,6 +135,10 @@
     "summary": "{{from}}-{{to}} of {{total}}",
     "page": "Page {{page}} of {{pages}}"
   },
+  "period": {
+    "from": "From {{date}}",
+    "until": "Until {{date}}"
+  },
   "filters": {
     "keyword": "Keyword",
     "module": "Feature",
@@ -148,6 +152,7 @@
     "openOnly": "Not Done Yet",
     "fileStatus": "File Status",
     "cycle": "Phase",
+    "source": "Source",
     "phase": "Phase",
     "more": "More Filters"
   },
@@ -610,7 +615,7 @@
       "commentSubmit": "Send Comment",
       "commentAdded": "Comment sent.",
       "unlink": "Unlink {{case}} Attempt #{{n}}",
-      "unlinkTitle": "Unlink {{case}} attempt #{{n}}?",
+      "unlinkTitle": "Unlink {{case}} Attempt #{{n}}?",
       "unlinkBody": "The test result is not deleted; only its link to this problem is removed.",
       "unlinked": "Link removed.",
       "files": "Attachments",
@@ -652,7 +657,7 @@
       "emailHint": "If this person has no account yet, you will be asked for their name to create one.",
       "added": "{{name}} added as {{role}}.",
       "roleChanged": "{{name}} is now {{role}}.",
-      "removeTitle": "Remove {{name}} from the project?",
+      "removeTitle": "Remove {{name}} from the Project?",
       "removeBody": "Access to this project is removed right away. Their work history is kept.",
       "removed": "{{name}} was removed from the project.",
       "you": "You",
@@ -663,7 +668,7 @@
       "nameHint": "There is no account with this e-mail yet. Enter the name and press Add to create one. The person activates it with an activation link.",
       "notActivated": "Not Activated",
       "notActivatedHint": "The account was made from a name and e-mail; the person has not chosen a password yet.",
-      "changeTitle": "Change the task of {{name}}?",
+      "changeTitle": "Change the Task of {{name}}?",
       "changeBody": "New task: {{role}}. {{help}}",
       "change": "Change Task",
       "tasksTitle": "Kind of Member",
@@ -709,7 +714,7 @@
         "rememberedUntil": "Remembered Until {{date}}",
         "notRemembered": "Signs out when the browser closes or after inactivity",
         "revokeOthers": "Sign Out All Other Devices",
-        "revokeTitle": "Sign out all other devices?",
+        "revokeTitle": "Sign Out All Other Devices?",
         "revokeBody_one": "{{count}} other device will be signed out and must sign in again. This device stays signed in.",
         "revokeBody_other": "{{count}} other devices will be signed out and must sign in again. This device stays signed in.",
         "revoked": "All other devices have been signed out."
@@ -784,7 +789,7 @@
       "resultHeading": "Record Result",
       "resultLabel": "Test Result",
       "actualHint": "Required for \"Not as Expected\". Describe what happened, not what was expected.",
-      "reasonHint": "Required for \"Could Not Try\" or \"Skipped\".",
+      "blockReason": "Why It Could Not Be Tried",
       "envHeading": "Test Environment",
       "attemptNext": "Will be saved as attempt #{{n}}.",
       "previous": "Previous Attempt",
@@ -816,12 +821,21 @@
       "linkEmpty": "No matching open problems.",
       "linkAction": "Link {{code}}",
       "linked": "Problem {{code}} linked to attempt #{{n}}.",
-      "bugsHint": "A \"Not as Expected\" result does not become a problem report by itself. Report a new problem or link an existing one.",
+      "bugsHint": "A \"Not as Expected\" result and a page with an error are recorded in Bug Reporting by themselves and appear here. Found another problem? Report it, or link one that is already there.",
       "bugsNeedAttempt": "Record a test result first to report or link a problem.",
       "evidenceHeading": "Evidence (Screenshots, Documents, Logs)",
       "stepLegend": "Mark each step (optional):",
       "routineTitle": "Record Result",
-      "backToScenario": "Back to the Scenario"
+      "backToScenario": "Back to the Scenario",
+      "problem": {
+        "title": "Goes into Bug Reporting",
+        "new": "This result is recorded as a new problem in Bug Reporting by itself, together with its evidence.",
+        "choose": "This result is recorded in Bug Reporting by itself, together with its evidence. If the problem is already below, choose it so it is not recorded twice.",
+        "newOption": "New Problem",
+        "sameAs": "Same as {{code}}",
+        "created": "Problem {{code}} was recorded in Bug Reporting.",
+        "joined": "Added to problem {{code}}."
+      }
     },
     "bugForm": {
       "newTitle": "Report a Problem",
@@ -856,7 +870,8 @@
       "deleted": "File deleted.",
       "upload": "Upload Files",
       "uploadHint": "Files uploaded here are kept as project evidence and can be opened by every project member.",
-      "uploader": "Uploaded by {{name}}"
+      "uploader": "Uploaded by {{name}}",
+      "uploaderNone": "Uploaded Without Signing In"
     },
     "imports": {
       "title": "Import from Excel",
@@ -967,11 +982,11 @@
       "duplicateExisting": "already in the project",
       "downloadErrors": "Download the issue list (CSV)",
       "apply": "Apply Import",
-      "applyTitle": "Apply import {{name}}?",
+      "applyTitle": "Apply Import {{name}}?",
       "applyBody": "{{create}} test scenarios are created and {{update}} updated. Invalid and duplicate rows are left out. Everything is applied at once.",
       "applying": "Applying the import… screenshots are being checked and compressed.",
       "cancel": "Cancel Import",
-      "cancelTitle": "Cancel import {{name}}?",
+      "cancelTitle": "Cancel Import {{name}}?",
       "cancelBody": "The uploaded file is deleted. No data changes.",
       "cancelled": "Import cancelled.",
       "done": {
@@ -1122,6 +1137,7 @@
       "editTitle": "Edit Project {{code}}",
       "code": "Project Code",
       "codeHint": "Capital letters, digits, dot, underscore or hyphen; 2-40 characters, e.g. KARIRHUB. Used in the project links; changing it later makes old links stop working.",
+      "codeInvalid": "Use 2 to 40 capital letters, numbers, dots, underscores, or hyphens, e.g. KARIRHUB.",
       "name": "Project Name",
       "description": "Description",
       "created": "Project {{code}} created.",
@@ -1247,15 +1263,19 @@
       "idUsed": "This ID is already used. Use another ID.",
       "featureRecorded": "This feature is already recorded in Development.",
       "featureInUse": "This feature is still in a phase or still has scenarios, so it cannot be deleted yet.",
-      "featureNotRecorded": "This feature is not recorded in Development yet. Record it there first."
+      "featureNotRecorded": "This feature is not recorded in Development yet. Record it there first.",
+      "nameRequired": "Choose or write your name first.",
+      "emailRequired": "This name has no e-mail yet. Choose your name again to add it.",
+      "tableFull": "This table already has 30 names. First remove the unused ones with \"Edit Members\"."
     }
   },
   "form": {
     "optional": "optional",
     "required": "Required",
     "invalid": "Please check the highlighted fields.",
+    "fieldInvalid": "This entry is not right yet.",
     "tooShort": "Too short (at least {{min}} characters)",
-    "unsavedTitle": "Leave this page?",
+    "unsavedTitle": "Leave This Page?",
     "unsavedBody": "Unsaved changes will be lost.",
     "leave": "Leave",
     "conflict": "Someone else changed this item. Reload to see the latest version.",
@@ -1328,7 +1348,7 @@
     "detach": "Detach {{name}}",
     "detached": "File detached.",
     "empty": "No attachments yet.",
-    "failedWarning": "A \"Not as Expected\" result needs at least one screenshot or file as evidence.",
+    "failedWarning": "This result is recorded as a problem, so it needs at least one screenshot or file as evidence.",
     "addMore": "Add Evidence",
     "stepBadge": "Step {{n}}",
     "required": "Attach at least one photo or file as evidence.",
@@ -1374,8 +1394,8 @@
   },
   "recovery": {
     "help": "Sign-In Help",
-    "forgotPassword": "Forgot password?",
-    "forgotEmail": "Forgot e-mail?",
+    "forgotPassword": "Forgot Password?",
+    "forgotEmail": "Forgot E-mail?",
     "forgotPasswordTab": "Forgot Password",
     "forgotEmailTab": "Forgot E-mail",
     "backToLogin": "Back to Sign In",
@@ -1454,7 +1474,7 @@
       "body_other": "The link is valid for {{count}} hours and works only once.",
       "bodyNoHours": "The link is valid for a limited time and works only once.",
       "activeWarning": "This account already has an active link. To never have two links for one account, the old link is revoked when the new one is created.",
-      "issue": "Create link",
+      "issue": "Create Link",
       "replace": "Revoke & Create New Link",
       "issued": "Reset link for {{email}} created.",
       "issuedTitle": "Reset Link Ready to Send",
@@ -1473,7 +1493,7 @@
       "requests": "Requests",
       "issuedBy": "Created by {{name}}",
       "revoke": "Revoke",
-      "revokeTitle": "Revoke the link for {{email}}?",
+      "revokeTitle": "Revoke the Link for {{email}}?",
       "revokeBody": "The link stops working immediately. You can create a new one at any time.",
       "revoked": "Link for {{email}} revoked.",
       "pickAccount": "Choose an account…",
@@ -1585,8 +1605,8 @@
       "merge": "Merge (Duplicates)"
     },
     "noOpenRun": "No Planned or Active UAT Yet",
-    "archiveTitle_one": "Archive {{count}} test scenario?",
-    "archiveTitle_other": "Archive {{count}} test scenarios?",
+    "archiveTitle_one": "Archive {{count}} Test Scenario?",
+    "archiveTitle_other": "Archive {{count}} Test Scenarios?",
     "archiveBody": "Archived test scenarios cannot be used in new UATs. Old results stay, and a test scenario can be restored at any time.",
     "noCode": "One selected item",
     "edit": "Edit Selected",
@@ -1611,12 +1631,12 @@
         "titles": {
           "phase_features_one": "Remove {{count}} Feature Folder from {{phase}}?",
           "phase_features_other": "Remove {{count}} Feature Folders from {{phase}}?",
-          "participants_one": "Remove {{count}} Participant from this UAT?",
-          "participants_other": "Remove {{count}} Participants from this UAT?",
-          "run_cases_one": "Remove {{count}} Scenario from this UAT?",
-          "run_cases_other": "Remove {{count}} Scenarios from this UAT?",
-          "members_one": "Remove {{count}} Member from this project?",
-          "members_other": "Remove {{count}} Members from this project?"
+          "participants_one": "Remove {{count}} Participant from This UAT?",
+          "participants_other": "Remove {{count}} Participants from This UAT?",
+          "run_cases_one": "Remove {{count}} Scenario from This UAT?",
+          "run_cases_other": "Remove {{count}} Scenarios from This UAT?",
+          "members_one": "Remove {{count}} Member from This Project?",
+          "members_other": "Remove {{count}} Members from This Project?"
         },
         "will_one": "{{count}} will be removed.",
         "will_other": "{{count}} will be removed.",
@@ -1796,8 +1816,8 @@
     }
   },
   "merge": {
-    "title_one": "Merge {{count}} test scenario",
-    "title_other": "Merge {{count}} test scenarios",
+    "title_one": "Merge {{count}} Test Scenario",
+    "title_other": "Merge {{count}} Test Scenarios",
     "description": "Choose the test scenario to keep. The others are archived and point to it. Old results do not change.",
     "keepWhich": "Which one stays?",
     "kept": "Kept",
@@ -1890,10 +1910,9 @@
     "guide": "Guide",
     "tableSignIn": "Sign In with a Table Card",
     "footer": "Pusat Pasar Kerja · Ministry of Manpower",
-    "period": "{{from}} - {{to}}",
     "eyebrow": "User Acceptance Testing (UAT) Together",
     "title": "Together we make sure Labour Market services are ready for the public",
-    "subtitle": "Here you can see the UATs in progress, the features being tried and the problems found. Participants sign in with their group's table card, without e-mail or password.",
+    "subtitle": "Here you can see the UATs in progress, the features being tried and the problems found. Participants just scan the card on their table, without an account or password.",
     "howTo": "How to Take Part",
     "stepsTitle": "How to Test at the Workshop",
     "stepNumber": "Step {{n}}",
@@ -1904,7 +1923,7 @@
       },
       "scan": {
         "title": "Scan the table card",
-        "body": "Point your phone camera at the QR code on the card, or type the 6 digits under it."
+        "body": "Point your phone camera at the QR code on the card, or type its 6 digits, then choose your name. No account or password needed."
       },
       "answer": {
         "title": "Try It, Then Answer",
@@ -1946,6 +1965,7 @@
     "bugsTab": "Problem List",
     "noFeatures": "No feature is open in this phase yet.",
     "joinAsTable": "I Am a Participant: Sign In with a Table Card",
+    "joinHint": "This page is only for reading. To take part in the testing, scan the card on your table. No account or password needed.",
     "nothingShared": "The organisers have not shared these details with the public yet.",
     "tabsLabel": "Phase Content",
     "backToApp": "Open TestBoard",
@@ -1990,8 +2010,13 @@
       "titleHint": "At least 5 letters.",
       "description": "What happened?",
       "descriptionHint": "At least 10 letters. Say what you did and what you saw.",
-      "feature": "Page or Feature (If You Know)",
-      "featurePlaceholder": "e.g. The sign-up page",
+      "part": "Part with the Problem",
+      "partChoose": "Choose a Feature",
+      "partUnknown": "Don't Know / Other",
+      "partRequired": "Choose the part first. If you do not know, choose \"Don't Know / Other\".",
+      "feature": "On which page?",
+      "featurePlaceholder": "e.g. the sign-up page",
+      "featureHint": "In your own words. Leave it empty if you do not know.",
       "name": "Your Name",
       "contact": "E-mail or Phone Number",
       "contactHint": "So the team can ask you. Never shown.",
@@ -2025,7 +2050,7 @@
   "easy": {
     "help": "Help",
     "leave": "Sign Out",
-    "leaveTitle": "Sign out of {{name}}?",
+    "leaveTitle": "Sign Out of {{name}}?",
     "leaveBody": "Answers already sent stay saved. To come back, scan the table card or type its code.",
     "cancel": "Cancel",
     "closed": {
@@ -2045,7 +2070,7 @@
     },
     "join": {
       "title": "Sign In with a Table Card",
-      "subtitle": "Scan the QR code on the table card with your phone camera, or type the 6 digits printed on it.",
+      "subtitle": "Scan the QR code on the table card with your phone camera, or type the 6 digits printed on it. No account or password needed.",
       "checking": "Checking the table card...",
       "codeLabel": "Table Code (6 Digits)",
       "codeHint": "For example: 246 810",
@@ -2072,8 +2097,16 @@
     },
     "tester": {
       "title": "Who is answering?",
-      "edit": "Edit Members",
-      "noMembers": "No names yet. Press \"Edit Members\" to add some (optional)."
+      "why": "No account or password needed. Just choose your name, so every answer is recorded under it.",
+      "notListed": "My Name Is Not Here",
+      "newLabel": "Write Your Name",
+      "newExample": "e.g. Bu Sri",
+      "use": "Use This Name",
+      "nameRequired": "Write your name first.",
+      "chooseFirst": "Choose or write your name first.",
+      "as": "Answering as {{name}}",
+      "change": "Change",
+      "edit": "Edit Members"
     },
     "home": {
       "welcome": "Welcome, {{name}}",
@@ -2116,8 +2149,7 @@
       "answered": "Answered: {{result}}",
       "change": "Change the Answer",
       "question": "After trying it, was the result as expected?",
-      "queued": "Waiting to Be Sent: {{result}}",
-      "whoFirst": "Choose your name first, then answer."
+      "queued": "Waiting to Be Sent: {{result}}"
     },
     "result": {
       "PASSED": "As Expected",
@@ -2150,6 +2182,8 @@
       "whatHint": "Use everyday words, e.g. \"After pressing Save, an error appeared\".",
       "maybeSame": "Maybe Already Reported",
       "maybeSameHint": "If it is the same problem, press \"Yes, the Same as This\" so it is not recorded twice.",
+      "yours": "This Table Already Reported It",
+      "yoursHint": "This answer is added to the problem below, so it is not recorded twice. If it is a different problem, press \"No, This Is a Different Problem\".",
       "same": "Yes, the Same as This",
       "notSame": "No, This Is a Different Problem",
       "sendSame": "Send: Same as the Chosen Problem",
@@ -2158,13 +2192,15 @@
     },
     "blocked": {
       "title": "Could Not Try",
-      "why": "Why could it not be tried?",
+      "why": "Why could it not be tried? Choose one.",
       "reason": {
-        "PAGE": "The page would not open",
+        "PAGE": "The page shows an error or does not open",
         "DATA": "No data to try with",
         "STEPS": "The steps are unclear",
         "OTHER": "Another reason"
       },
+      "reasonRequired": "Choose the reason first.",
+      "pageHint": "A page with an error is also recorded as a problem, so a photo of the screen is needed.",
       "more": "Extra Note (Optional)",
       "send": "Send"
     },
@@ -2197,6 +2233,9 @@
     "outbox": {
       "pending_one": "{{count}} answer not sent yet. It is sent automatically when the internet is back.",
       "pending_other": "{{count}} answers not sent yet. They are sent automatically when the internet is back.",
+      "needsName_one": "{{count}} answer is waiting for a name. Choose your name, and it is sent automatically.",
+      "needsName_other": "{{count}} answers are waiting for a name. Choose your name, and they are sent automatically.",
+      "chooseName": "Choose My Name",
       "sendNow": "Send Now",
       "rejected_one": "{{count}} answer could not be sent (the UAT may be closed). Tell the organisers:",
       "rejected_other": "{{count}} answers could not be sent (the UAT may be closed). Tell the organisers:",
@@ -2215,7 +2254,7 @@
       "chooseFirst": "Choose your name first.",
       "tooShort": "The password needs at least 8 characters.",
       "mismatch": "The two passwords are not the same.",
-      "alreadyActive": "This account is already active. If you forgot the password, use \"Forgot password?\" on the sign-in page.",
+      "alreadyActive": "This account is already active. If you forgot the password, use \"Forgot Password?\" on the sign-in page.",
       "doneTitle": "Your Account Is Active",
       "doneBody": "You can now sign in with the e-mail {{email}} and that password, through User Account on the sign-in page.",
       "doneNote": "You can keep testing at this table as usual."
@@ -2285,7 +2324,8 @@
       "noFeatures": "No features yet. Choose the features to test in the Features tab."
     },
     "tables": {
-      "intro": "Each table gets a card with a QR code and a 6-digit code. Participants sign in without e-mail or password, only while the card is valid.",
+      "intro": "Every table gets a card with a QR code and a 6-digit code. Participants scan it and start testing right away, without an account or password.",
+      "guide": "See How the Cards Work",
       "noFeatures": "No Features Yet",
       "saved": "{{name}} saved.",
       "created": "{{name}} created. Print its card with Print Card.",
@@ -2342,7 +2382,7 @@
       },
       "confirm": {
         "code": {
-          "title": "Create a new code for {{name}}?",
+          "title": "Create a New Code for {{name}}?",
           "body": "The old card stops working and every device of this table is signed out. Existing answers stay saved.",
           "action": "Create New Code"
         },
@@ -2363,7 +2403,7 @@
         }
       },
       "memberName": "Name of Person {{n}}",
-      "memberEmail": "E-mail (Optional)",
+      "memberEmail": "E-mail",
       "memberEmailPlaceholder": "name@example.go.id",
       "accountActive": "Account Active",
       "activationLink": "Activation Link",
@@ -2375,6 +2415,8 @@
       "empty": "No problems waiting for review.",
       "markedDuplicate": "{{code}} marked as the same problem.",
       "reviewed": "{{code}} reviewed.",
+      "feature": "Feature: {{name}}",
+      "page": "Page: {{page}}",
       "scenario": "Scenario: {{code}} - {{title}}",
       "similar": "Maybe the Same As",
       "sameAs": "Same as {{code}}",
@@ -2477,16 +2519,16 @@
           }
         }
       },
-      "sensitive": "Personal data?",
+      "sensitive": "Personal Data?",
       "needs": "Turn on \"{{field}}\" first.",
       "preview": "See the Public Page",
       "save": "Save Public View",
       "howTitle": "How to Open This UAT to the Public",
       "how": {
         "step1": "Switch on \"Show This UAT on the Front Page\" below.",
-        "step2": "Tick the data the public may see (everything starts hidden). A safe start: Feature list and Progress per Feature.",
+        "step2": "Tick the data the public may see (everything starts hidden). A safe start: Feature List and Progress per Feature.",
         "step3": "Press \"Preview the public view\" to check the result first, then press \"Save Public View\" at the bottom.",
-        "step4": "Done: anyone opening paskerid.kemnaker.go.id/testboard/ without signing in sees this UAT. The problem list is set up separately in Bug Reporting."
+        "step4": "Done: anyone who opens the site without signing in can see this UAT. The problem list is set up separately in Bug Reporting."
       },
       "previewButton": "Preview Public View",
       "guideLink": "Full Explanation in the Guide"
@@ -2499,7 +2541,7 @@
         "DONE": "Done",
         "HIDDEN": "Hidden"
       },
-      "confirmTitle": "Change the status of feature {{name}} to \"{{state}}\"?",
+      "confirmTitle": "Change the Status of Feature {{name}} to \"{{state}}\"?",
       "confirmBody": {
         "OPEN": "The public page shows this feature as \"To Do\". Tables keep working on it as usual. You can change it again at any time.",
         "DONE": "The public page shows this feature as \"Done\". Tables can still record results if something needs another try. You can change it again at any time.",
@@ -2528,7 +2570,8 @@
       "members": "Members",
       "step1": "Open the phone camera and point it at the QR code on the right.",
       "step2": "Or open {{address}} and type the 6-digit code.",
-      "step3": "Try each scenario, then press As Expected / Not as Expected / Could Not Try.",
+      "step3": "Choose or write your name. No account or password needed.",
+      "step4": "Try each scenario, then press As Expected / Not as Expected / Could Not Try.",
       "qrLabel": "QR Code to Sign In as {{name}}",
       "orType": "or type the code",
       "validUntil": "Valid Until {{date}}",
@@ -2556,6 +2599,7 @@
     "stepNumber": "Step {{n}}",
     "sections": {
       "cara-kerja": "How TestBoard Works",
+      "qr": "How to Use QR Codes and Links",
       "masuk": "How to Sign In",
       "peserta": "For Participants at a Table",
       "penguji": "For UAT Users",
@@ -2574,12 +2618,12 @@
       "test": {
         "title": "Testing",
         "menu": "My UATs or a Table Card",
-        "body": "Participants try every scenario and choose Passed, Failed or Could Not Try."
+        "body": "Participants scan the table card without signing in, try every scenario, then choose As Expected, Not as Expected or Could Not Try."
       },
       "bugs": {
         "title": "Bug Reporting",
         "menu": "Left Panel › Bug Reporting",
-        "body": "Failed results land here. After go-live the public can report too; an Admin reviews every report before it shows."
+        "body": "Not as Expected results land here by themselves. The public can report too when the form is open; an Admin reviews every report before it shows."
       },
       "example": "Example: the Karirhub project has the phase \"UAT round 1\" with the features Job posting and Gig workers. The Admin makes \"UAT 1\" from it, adds 30 participants in 10 numbered groups, and starts the UAT. Every \"Not as Expected\" answer lands in Bug Reporting for the Admin to review.",
       "phase": {
@@ -2600,9 +2644,114 @@
       "people": {
         "title": "Participants and Groups",
         "menu": "UAT › Participants, Groups",
-        "body": "Add the UAT users, put them in numbered groups, then assign every feature to groups and users. Only those listed work on that feature."
+        "body": "Add the UAT users, put them in numbered groups, then assign every feature to groups and users. At the table, participants may write their own name."
       },
       "development": "At the top sits Development: every feature of the project with its build progress from the developers' workbook. Each feature is recorded here first, then added to one or more phases for testing."
+    },
+    "qr": {
+      "intro": "TestBoard has three kinds of QR codes and links. All of them open without signing in, but each has its own use.",
+      "answerTitle": "Do participants have to sign in?",
+      "answer": "No. Participants scan the QR code on the table card, choose or write their name, and start testing. There is no registration, account or password.",
+      "answerNote": "A name is required, so it is clear who gave each answer. The e-mail is asked only once, so the team can reach people when needed. It never shows on the table screen or the public pages.",
+      "flowTitle": "From Card to Testing",
+      "flow": {
+        "print": {
+          "title": "An Admin Prints the Cards",
+          "body": "One card for every table, with a QR code and 6 digits."
+        },
+        "scan": {
+          "title": "Participants Scan the QR",
+          "body": "With the phone camera, or by typing the 6 digits on the Sign In page."
+        },
+        "name": {
+          "title": "Choose or Write a Name",
+          "body": "Tap a name in the list. Not there yet? Write it."
+        },
+        "test": {
+          "title": "Start Testing",
+          "body": "Try it, then press the answer. Problems go into Bug Reporting by themselves."
+        }
+      },
+      "kindsTitle": "Three Kinds of QR Codes and Links",
+      "line": {
+        "who": "For Whom",
+        "signIn": "Sign-In Needed?",
+        "can": "What They Can Do",
+        "where": "Where It Is Made"
+      },
+      "kinds": {
+        "table": {
+          "title": "Table Card",
+          "who": "Participants testing at a group table.",
+          "signIn": "No. Just choose or write a name.",
+          "can": "Try the scenarios, record the results and report problems.",
+          "where": "UAT › Groups › Print Card"
+        },
+        "uat": {
+          "title": "UAT Link",
+          "who": "Anyone who wants to follow the UAT, such as leaders.",
+          "signIn": "No.",
+          "can": "Only see the data an Admin switched on, without testing.",
+          "where": "UAT › Public › Share the UAT"
+        },
+        "bugs": {
+          "title": "Bug Reporting Link",
+          "who": "Members of the public who found a problem.",
+          "signIn": "No.",
+          "can": "See the problem list and, when the form is open, send a report.",
+          "where": "Bug Reporting › Public View › Share the Problem List"
+        }
+      },
+      "adminTitle": "Preparing the Table Cards",
+      "adminIntro": "Done by an Admin before the event, on the UAT page under the Groups tab.",
+      "adminSteps": [
+        {
+          "title": "Create the Tables",
+          "body": "Press Create a Table, or Create Several Tables to make many at once. Set the features to test and how long the card stays valid. Member names may stay empty, because participants can write their own name."
+        },
+        {
+          "title": "Print the Cards",
+          "body": "Press Print All Cards, or Print Card on one table. One A4 sheet holds two cards, each with the QR code, the 6 digits and four steps for participants."
+        },
+        {
+          "title": "Try One Card First",
+          "body": "Scan one card with your own phone. The table name and its features should appear. If that phone is signed in with your account, TestBoard first tells you that the account will be signed out there."
+        },
+        {
+          "title": "Press Start UAT",
+          "body": "Participants can only answer once the UAT has started. Until then, the table screen asks them to wait for the organisers."
+        },
+        {
+          "title": "Put the Cards on the Tables",
+          "body": "Several phones may use the same card. Follow the results under the Overview and Incoming Problems tabs."
+        },
+        {
+          "title": "Replace a Lost or Shared Card",
+          "body": "Press New Code, then print the card again. The old card stops working at once, and answers already given are kept. Press Block when the table is no longer used."
+        }
+      ],
+      "faq": [
+        {
+          "q": "I already have an account. Do I still need the table card?",
+          "a": "Not necessarily. Sign in with your account, open My Tasks, then press \"Open This Table\"; your name is already chosen. Scanning the card works too."
+        },
+        {
+          "q": "We take turns on one phone. What about the names?",
+          "a": "Press \"Change\" next to the name before the next person answers, then choose or write their name. Every answer is recorded under the name chosen at that moment."
+        },
+        {
+          "q": "What if someone takes a photo of the card?",
+          "a": "The card only opens that table's screen, never any other data, and only while it is valid. If in doubt, ask an Admin to press \"New Code\"; the old card stops working at once."
+        },
+        {
+          "q": "Can the QR code on a poster be used for testing?",
+          "a": "No. The QR code on a poster opens the public page, which is only for reading. To test, scan the QR code on the table card."
+        },
+        {
+          "q": "Does the public have to sign in to report a problem?",
+          "a": "No. While an Admin keeps the form open, anyone can send a report from the public Bug Reporting page. They choose the feature with the problem, or \"Don't Know / Other\", then say in their own words where it happened. The phase is never asked."
+        }
+      ]
     },
     "signIn": {
       "intro": "The sign-in page has two choices. Pick the one that fits you.",
@@ -2610,15 +2759,15 @@
       "tableSteps": [
         {
           "title": "Scan the QR on the Table Card",
-          "body": "Open the phone camera and point it at the QR. You are signed in to the table right away."
+          "body": "Open the phone camera and point it at the QR code. The table screen opens right away."
         },
         {
           "title": "Or Type the 6 Digits",
           "body": "Open Sign In, choose Table Card, then type the 6 digits under the QR."
         },
         {
-          "title": "Tap Your Name",
-          "body": "On the table screen, tap your name so answers are recorded under it. No e-mail or password needed."
+          "title": "Choose or Write Your Name",
+          "body": "Tap your name, or press \"My Name Is Not Here\" and write it. No account or password needed. The e-mail is asked only once, so the team can reach you when needed."
         }
       ],
       "userTitle": "User Account: For People with an Account",
@@ -2633,7 +2782,7 @@
         },
         {
           "title": "Forgot Your Password?",
-          "body": "Press \"Forgot password?\". Your request goes to the Super Admin, who sends a link to create a new password."
+          "body": "Press \"Forgot Password?\". Your request goes to the Super Admin, who sends a link to create a new password."
         }
       ],
       "activationTitle": "Activating a New Account",
@@ -2645,12 +2794,12 @@
         },
         {
           "title": "On the Table Screen",
-          "body": "At a group, press \"Activate My Account\", choose your name and create a password. Only once."
+          "body": "At a group, press \"Activate My Account\", choose your name and create a password. Only once, and not needed for testing at the table."
         }
       ]
     },
     "participant": {
-      "intro": "You test together with your group at a table, from a phone or tablet, with large text and buttons.",
+      "intro": "You test together with your group at a table, without an account or password. Everything is done on a phone or tablet, with large text and buttons.",
       "steps": [
         {
           "title": "Sit at Your Group's Table",
@@ -2661,8 +2810,8 @@
           "body": "Point the phone camera at the QR on the card, or type the 6 digits under it."
         },
         {
-          "title": "Tap Your Name",
-          "body": "Choose who is answering. You can change it any time."
+          "title": "Choose or Write Your Name",
+          "body": "Tap your name in the list. Not there yet? Press \"My Name Is Not Here\", write it, then press \"Use This Name\". You can change the name at any time."
         },
         {
           "title": "Choose a Feature, Then Try One by One",
@@ -2670,14 +2819,18 @@
         },
         {
           "title": "Tell Us About Problems",
-          "body": "Write what happened and attach a photo of the screen; at least one is required. If another table already reported the same problem, just press \"I Saw This Too\"."
+          "body": "Write what happened and attach a photo of the screen; at least one is required. The problem goes into Bug Reporting by itself. If TestBoard shows the same problem, press \"Yes, the Same as This\" so it is not recorded twice."
         }
       ],
       "buttons": "Three Answer Buttons",
-      "passed": "As expected: the result matches what was expected.",
-      "failed": "Not as expected: the result is different or something is wrong. You will be asked to describe it.",
-      "blocked": "Could not try: the step could not be done, e.g. the page did not open.",
+      "passed": "As Expected: the result matches what was expected.",
+      "failed": "Not as Expected: the result is different or something is wrong. Describe it; the report goes into Bug Reporting by itself.",
+      "blocked": "Could Not Try: the step could not be done. Choose the reason. A page with an error is also recorded as a problem, so a photo of the screen is needed.",
       "faq": [
+        {
+          "q": "Do I need an account?",
+          "a": "No. The table card and your name are enough. Accounts are only for Admins, and for UAT users who test without a table card."
+        },
         {
           "q": "The internet dropped while answering. Are my answers lost?",
           "a": "No. Answers are kept on the phone and sent automatically once the internet is back. An answer is never recorded twice."
@@ -2688,7 +2841,7 @@
         },
         {
           "q": "My name is not in the list.",
-          "a": "Press \"Edit Members\" and add your name. Names with an account (listed by the organisers) cannot be changed at the table."
+          "a": "Press \"My Name Is Not Here\" and write your name. It joins the table's list at once. To correct a name, press \"Edit Members\". Names with an account (listed by the organisers) cannot be changed at the table."
         },
         {
           "q": "The table card does not work.",
@@ -2709,11 +2862,11 @@
         },
         {
           "title": "Record the Result",
-          "body": "Choose Passed, Failed or Could Not Try. For Failed, write what happened and attach at least one screenshot or file (required)."
+          "body": "Choose As Expected, Not as Expected or Could Not Try. For Not as Expected, write what happened and attach at least one screenshot or file (required). For Could Not Try, choose the reason."
         },
         {
-          "title": "Report a Problem",
-          "body": "From a Failed result press \"Report a Problem\". It is filled in from your attempt and lands in Bug Reporting."
+          "title": "Problems Are Recorded Automatically",
+          "body": "As soon as a Not as Expected result is saved, its problem is recorded in Bug Reporting. So is Could Not Try when the page shows an error. Leave \"New Problem\", or choose \"Same as BUG-...\" when it was reported before. The \"Report a Problem\" button is for anything else you find."
         },
         {
           "title": "Check Again After a Fix",
@@ -2742,7 +2895,7 @@
         },
         {
           "title": "Add Participants, Groups and Assignments",
-          "body": "Participants tab: write names (and e-mails if any). Groups tab: make numbered groups. Features tab: assign every feature to groups and users."
+          "body": "Participants tab: write names (and e-mails if any). Groups tab: make numbered groups, then print their cards. Features tab: assign every feature to groups and users."
         },
         {
           "title": "Start, Follow, Review",
@@ -2753,7 +2906,7 @@
         "A phase may have several UATs, and a person may take part in UAT 1 and UAT 2 when added.",
         "Results can be recorded without a UAT event too: open the scenario and press \"Record Result\". Every result, from a UAT or not, is collected on that scenario's Results tab.",
         "Every data page has a \"Download / Import\" button: download to Excel (or a ZIP with the photos), edit, then import again. Imports always show a preview first, and \"Download Everything (ZIP)\" on Project Home keeps the whole project in one ZIP.",
-        "For a UAT event, Public tab › Share the UAT makes a short link (…/testboard/K7QM), a QR code for posters and a preview picture for WhatsApp. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
+        "For a UAT event, Public tab › Share the UAT makes a short link (…/testboard/K7QM), a QR code for posters and a preview picture for WhatsApp. That QR code is only for reading; to test, participants use the table card. The Event Documents tab prepares the official minutes (test figures counted for you) and the attendance list, ready to print on A4.",
         "A UAT made by mistake or no longer used can be removed with Delete UAT. Its results are not lost: they all move to \"Without a UAT\" on their scenarios, and reported problems stay.",
         "Important changes, like starting a UAT, locking results or throwing away a report, always ask for confirmation.",
         "The Help button in the top bar explains the page you are on; the Accessibility button sets the language, text size, theme, colour filter, reading guide and big cursor, and can read the page aloud."
@@ -2813,7 +2966,7 @@
         },
         {
           "title": "Bug Reporting: Open the Public View Tab",
-          "body": "Switch on Bug Reporting, choose which problem data may be seen and, if needed, open the report form."
+          "body": "Switch on Bug Reporting, choose which problem data may be seen and, if needed, open the report form. Then tick the features the public may choose; the phase is never asked."
         },
         {
           "title": "Development: Switch On Show on the Public Page",
@@ -2906,12 +3059,12 @@
         {
           "term": "Table Card",
           "original": "Table Card",
-          "meaning": "A card with a QR code and 6 digits to enter the group's Easy Mode."
+          "meaning": "A card with a QR code and 6 digits that opens the group's Easy Mode, without an account or password."
         },
         {
           "term": "Bug Reporting",
           "original": "Bug Reporting",
-          "meaning": "The project's problem list, from UAT and from public reports after go-live."
+          "meaning": "One list for every problem of the project, from UATs and from public reports."
         },
         {
           "term": "Public Report",
@@ -2919,9 +3072,9 @@
           "meaning": "A report from the public form; shows after an Admin reviewed it."
         },
         {
-          "term": "Passed / Failed / Could Not Try",
+          "term": "As Expected / Not as Expected / Could Not Try",
           "original": "Passed / Failed / Blocked",
-          "meaning": "The three answers when trying a scenario."
+          "meaning": "The three answers when trying a scenario. Not as Expected goes into Bug Reporting by itself."
         },
         {
           "term": "Copy / Move to Phase",
@@ -2945,19 +3098,19 @@
       ]
     },
     "bugReporting": {
-      "intro": "Bug Reporting stands on its own in every project. It holds the problems from UAT and, after the application went live, reports from the public. It has its own public ON/OFF switch.",
+      "intro": "Bug Reporting stands on its own in every project. Every problem is in one list: from UATs, from results without a UAT, and from the public. It has its own public ON/OFF switch.",
       "steps": [
         {
           "title": "Problem List",
-          "body": "Every problem with its impact, priority and fix status. Tick several to change them together."
+          "body": "Every problem with its impact, priority and fix status. Not as Expected results land here by themselves. The Source filter separates problems from UATs and from the public. Tick several to change them together."
         },
         {
           "title": "Public Reports",
-          "body": "Reports from the public form wait in the Public Reports tab. Mark them reviewed, join them with the same problem, or throw them away when they are not a problem."
+          "body": "The public reports without signing in. They choose the feature with the problem, or \"Don't Know / Other\", then say in their own words where it happened. Reports wait in the Public Reports tab: mark them reviewed, join them with the same problem, or throw them away when they are not a problem."
         },
         {
           "title": "Public View",
-          "body": "Switch on to show the problem list on the public pages, choose its data, and if needed open the report form."
+          "body": "Switch on to show the problem list on the public pages, choose its data, and if needed open the report form. Under Features the Public Can Choose, untick the features they may not see yet. New features are not ticked by themselves."
         },
         {
           "title": "Fix and Check Again",
@@ -2971,7 +3124,7 @@
       "cards": {
         "peserta": {
           "title": "Participant at a Table",
-          "body": "Sign in with the table card, try the feature, then press As Expected, Not as Expected or Could Not Try."
+          "body": "Scan the table card, choose or write your name, then start testing. No account or password."
         },
         "penguji": {
           "title": "UAT User",
@@ -2995,7 +3148,9 @@
     },
     "shots": {
       "kartu-meja": "The table card: scan its QR code with a phone camera, or type the 6 digits under it.",
+      "uat-kelompok": "The Groups tab of a UAT: every table has its own card, code, features and progress.",
       "meja-kerja": "The table screen on a phone: tap your name, then pick a feature to try.",
+      "meja-nama": "Name not in the list yet? Write it, then press Use This Name.",
       "meja-skenario": "Read the preparation and the steps, then try them in the app being tested.",
       "meja-jawab": "After trying, press the result. If it is Not as Expected, tell what happened and attach a photo.",
       "jalankan": "The scenario page: follow the steps on the left, then record the result on the right.",
@@ -3004,6 +3159,8 @@
       "uat": "A UAT page: progress, participants, groups, incoming problems and the public view, each in its own tab.",
       "unduh-impor": "The Download / Import button: save to Excel, change it, then import it again. There is always a preview before saving.",
       "masalah": "Bug Reporting: every problem with its impact and repair status.",
+      "lapor-publik": "The public report form: just choose a feature, or Don't Know / Other. The phase is not asked.",
+      "fitur-publik": "The Public View tab: an Admin ticks the features the public may choose.",
       "pengembangan": "The Development page: every feature of the project with its progress. The Public switch chooses which features the public page shows.",
       "pengembangan-tambah": "Add Feature: just a name and a code. A new feature sits in Not in a Phase Yet until it is added to a phase.",
       "pengembangan-fitur": "A feature page: the Development Progress box above its scenarios, test results and problems.",
@@ -3125,7 +3282,7 @@
     "choose": "Choose the way that fits you.",
     "meja": {
       "title": "Table Card",
-      "who": "For participants testing at a group table. No e-mail or password."
+      "who": "For participants testing at a group table. No account or password: scan the card, then choose your name."
     },
     "pengguna": {
       "title": "User Account",
@@ -3161,7 +3318,7 @@
     "tableLine": "As {{name}} · {{cycle}} · {{project}}",
     "validUntil": "This table card is valid until {{date}}.",
     "openTable": "Open This Table",
-    "openTitle": "Open {{table}} on this device?",
+    "openTitle": "Open {{table}} on This Device?",
     "openBody": "This device switches to the table screen with {{name}} already chosen. Your account signs out of this device; sign in again any time with your e-mail and password.",
     "runsTitle": "UATs Assigned to Me",
     "runsHint": "Scenarios you should try yourself and record the results of.",
@@ -3202,7 +3359,7 @@
       },
       "test": {
         "title": "Run the UAT",
-        "body": "Press Start UAT. Participants try every scenario and choose Passed, Failed or Could Not Try.",
+        "body": "Press Start UAT. Participants try every scenario and choose As Expected, Not as Expected or Could Not Try.",
         "action": "Open UAT"
       },
       "review": {
@@ -3262,7 +3419,7 @@
       },
       "dashboard": {
         "title": "Project Home",
-        "what": "The project at a glance: how many scenarios were tried, how many passed, and the problems still open.",
+        "what": "The project at a glance: how many scenarios were tried, how many came out as expected, and the problems still open.",
         "steps": [
           "Admins: follow the Start Here card from top to bottom.",
           "Choose one UAT to see only its results.",
@@ -3293,8 +3450,8 @@
         "what": "The scenarios of one UAT with their latest result. Open a scenario here to try it.",
         "steps": [
           "Open a scenario not tried yet.",
-          "Record the result: Passed, Failed or Could Not Try.",
-          "For Failed, report the problem; it lands in Bug Reporting."
+          "Record the result: As Expected, Not as Expected or Could Not Try.",
+          "For Not as Expected, say what happened; the problem goes into Bug Reporting by itself."
         ]
       },
       "execution": {
@@ -3302,19 +3459,19 @@
         "what": "Here you try one scenario and record the result.",
         "steps": [
           "Follow its steps in the service under test.",
-          "Choose As Expected, Not as Expected, or Could Not Try.",
-          "For Not as Expected, describe what happened, attach at least one screenshot or file (required), then report the problem.",
+          "Choose As Expected, Not as Expected, or Could Not Try with its reason.",
+          "For Not as Expected and for a page with an error, describe what happened, then attach at least one screenshot or file (required). The problem goes into Bug Reporting by itself.",
           "Admins can delete a result recorded by mistake from the attempt history; later attempts move up one number."
         ]
       },
       "bugs": {
         "title": "Bug Reporting",
-        "what": "Every problem of the project: from UAT and, after go-live, from the public. Admins review public reports and set up the public view with its own ON/OFF switch.",
+        "what": "Every problem of the project in one list, from UATs and from the public. Admins review public reports and set up the public view with its own ON/OFF switch.",
         "steps": [
           "Open a problem to see its details, photos and history.",
           "Every new problem needs at least one screenshot or file as evidence.",
           "Public reports tab: review reports from the public before they show.",
-          "Public View tab: switch it on, choose what may be seen, then share its short link and QR code.",
+          "Public View tab: switch it on, choose what may be seen, tick the features the public may choose, then share its short link and QR code.",
           "Admins can delete a problem recorded by mistake; the writer of a comment can edit or delete it."
         ]
       },
@@ -3416,7 +3573,7 @@
         "what": "A UAT tests one phase: the chosen features, participants and their groups with table numbers, incoming problems and its own public page.",
         "steps": [
           "New UAT: choose the phase, choose the features, give it a name.",
-          "Participants and Groups tabs: add people, put them in groups, print the cards.",
+          "Participants and Groups tabs: add people, put them in groups, print the cards. Participants who scan a card need no account.",
           "Features tab: assign every feature to groups and users; only those listed work on it.",
           "Public tab › Share the UAT: make a short link and a QR code for posters, then save its preview picture. Event documents tab: fill in the minutes, then print them with the attendance list.",
           "Press Start UAT, then follow the Overview and review Incoming Problems.",
@@ -3671,7 +3828,10 @@
       "archived_scenarios": "Scenarios Archived",
       "problems_to": "Problems Moved To",
       "dev_rows": "Progress Rows",
-      "source": "Source"
+      "source": "Source",
+      "bug_reporting": "Bug Reporting",
+      "accept_reports": "Report Form Open",
+      "report_features": "Features in the Report Form"
     },
     "openItem": "Open {{name}}"
   },
@@ -3821,8 +3981,8 @@
     "unsorted_one": "{{count}} scenario here has no feature yet.",
     "unsorted_other": "{{count}} scenarios here have no feature yet.",
     "transfer": {
-      "title_one": "Copy or move {{count}} feature",
-      "title_other": "Copy or move {{count}} features",
+      "title_one": "Copy or Move {{count}} Feature",
+      "title_other": "Copy or Move {{count}} Features",
       "features": "Features: {{names}}",
       "modeLabel": "What to Do",
       "move": "Move",
@@ -3843,10 +4003,10 @@
       "bulkMove": "Move to Phase…",
       "dragHint": "Tip: drag feature folders onto a phase folder in the left panel to move them, like in Google Drive.",
       "dropHere": "Drop to Move to {{name}}",
-      "copyScenarios_one": "Copy {{count}} scenario to a phase",
-      "copyScenarios_other": "Copy {{count}} scenarios to a phase",
-      "moveScenarios_one": "Move {{count}} scenario to a phase",
-      "moveScenarios_other": "Move {{count}} scenarios to a phase",
+      "copyScenarios_one": "Copy {{count}} Scenario to a Phase",
+      "copyScenarios_other": "Copy {{count}} Scenarios to a Phase",
+      "moveScenarios_one": "Move {{count}} Scenario to a Phase",
+      "moveScenarios_other": "Move {{count}} Scenarios to a Phase",
       "copyScenariosHint": "Copies are made in the target phase with new codes and their screenshots; Ready stays Ready.",
       "moveScenariosHint": "The scenarios move to the target phase. UATs that already use them keep their results."
     },
@@ -3991,7 +4151,7 @@
       "groupOf": "Group of {{name}}",
       "noGroup": "Not in a Group",
       "remove": "Remove {{name}} from the UAT",
-      "removeTitle": "Remove {{name}} from this UAT?",
+      "removeTitle": "Remove {{name}} from This UAT?",
       "removeBody": "Results already recorded stay. The account is not deleted.",
       "removed": "{{name}} removed from the UAT.",
       "moved": "{{name}} joined {{group}}.",
@@ -4054,7 +4214,7 @@
       "anonymous": "Visitor (No Name)",
       "contact": "contact",
       "discard": "Throw Away",
-      "discardTitle": "Throw away report {{code}}?",
+      "discardTitle": "Throw Away Report {{code}}?",
       "discardBody": "The report is deleted and will never show. Use it for pranks, tests or reports in the wrong place.",
       "discarded": "Report {{code}} thrown away."
     },
@@ -4063,16 +4223,20 @@
       "how": {
         "step1": "Switch on \"Show Bug Reporting\".",
         "step2": "Choose which problem data may be seen (start with \"Problem List\").",
-        "step3": "If needed, open the report form so the public can report. You review every report first."
+        "step3": "If needed, open the report form so the public can report, then tick the features they may choose. You review every report first."
       },
       "mainTitle": "Public Switch",
       "main": "Show Bug Reporting on the Public Pages",
       "mainOn": "The public can see the problem list as chosen below.",
       "mainOff": "Hidden. Only Admins can see it.",
-      "form": "Open the report form to the public",
+      "form": "Open the Report Form to the Public",
       "formOn": "The public can send reports. A report shows after you review it.",
       "formOff": "The report form is closed.",
       "formNeedsPublic": "The report form is only visible while Bug Reporting is public.",
+      "features": "Features the Public Can Choose",
+      "featuresHint": "The public picks the part with the problem from this list, not the phase. Untick the features they may not see yet. \"Don't Know / Other\" and a free text field are always there. New features are not ticked by themselves.",
+      "featuresCount": "{{count}} of {{total}} features ticked",
+      "featuresNone": "This project has no features yet. The form still works with its free text field.",
       "intro": "Introduction for visitors",
       "introHint": "E.g. how to report, service hours, or when problems are answered.",
       "privacy": "The name and contact of public reporters never show. Switch on \"Reporter\" or \"Screenshots\" only when it is safe.",
@@ -4222,13 +4386,17 @@
     },
     "chooseFile": "File (.xlsx, .csv or .zip)",
     "chooseFirst": "Choose the file first.",
+    "drop": "Drag the file here, or choose it from your device.",
+    "choose": "Choose File",
+    "change": "Change File",
     "check": "Check the File",
     "checking": "Checking",
-    "uploading": "Uploading {{percent}}%",
+    "uploading": "Uploading",
     "apply": "Apply",
     "applying": "Applying",
-    "applyingProgress": "Applying {{done}} of {{total}} Rows",
-    "applyingLong": "This file is big, so the server carries on with it, which can take a few minutes. Keep this page open until it is done. If the browser closes, the import still finishes on the server.",
+    "applyingNote": "Applying now. Keep this page open until it is done.",
+    "applyingProgress": "{{done}} of {{total}} rows",
+    "applyingLong": "This file is big, so the server carries on with it, which can take a few minutes. If the browser closes, the import still finishes on the server.",
     "another": "Choose Another File",
     "previewNote": "Nothing is saved yet. Check this list, then press Apply.",
     "summary": "Summary",
@@ -4337,7 +4505,7 @@
       "activity_mentions": "Activity Log Entries Naming This Email"
     },
     "erase": "Erase This Personal Data",
-    "eraseTitle": "Erase the personal data of {{email}}?",
+    "eraseTitle": "Erase the Personal Data of {{email}}?",
     "eraseBody": "Test results and problems stay, but the reporter's name and email become \"Data dihapus\". The account (if any) is deactivated and anonymised, and the email in the activity log is masked. This cannot be undone.",
     "erased": "Personal Data Erased",
     "erasedSummary": "The personal data of {{email}} in TestBoard Pasker ID has been erased: {{results}} test results, {{contacts}} contacts and {{logs}} activity log entries anonymised.",
@@ -4355,11 +4523,12 @@
     "title": "File",
     "download": "Download the File",
     "notReady": "This file is not ready or cannot be opened.",
-    "uploaded": "Uploaded {{date}} by {{name}}"
+    "uploaded": "Uploaded {{date}} by {{name}}",
+    "uploadedNone": "Uploaded {{date}} Without Signing In"
   },
   "share": {
     "title": "Share the UAT",
-    "intro": "A short link, a QR code and a preview picture for WhatsApp and social media.",
+    "intro": "A short link, a QR code and a preview picture for WhatsApp and social media. Anyone can open it without signing in, but only to read. To take part in the testing, participants use the Table Card from the Groups tab.",
     "notPublic": "This UAT is not open to the public yet. Switch on the public view below so others can open the link.",
     "create": "Make a Short Link",
     "copy": "Copy the Link",
@@ -4446,7 +4615,7 @@
   },
   "bugShare": {
     "title": "Share the Problem List",
-    "intro": "A short link and QR code to this project's public problem list, including the report form.",
+    "intro": "A short link and QR code to this project's public problem list, including the report form. Anyone can open it without signing in.",
     "notPublic": "The problem list is not open to the public yet. Switch on the public view below so others can open the link.",
     "qrLabel": "QR Code of the Problem List of {{name}}"
   },
@@ -4538,14 +4707,14 @@
       "edit": "Edit Comment",
       "delete": "Delete Comment",
       "edited": "edited",
-      "deleteTitle": "Delete this comment?",
+      "deleteTitle": "Delete This Comment?",
       "deleteBody": "The comment is removed from this problem.",
       "saved": "Comment saved.",
       "deleted": "Comment deleted."
     },
     "result": {
       "delete": "Delete Attempt #{{n}}",
-      "title": "Delete attempt #{{n}}?",
+      "title": "Delete Attempt #{{n}}?",
       "body": "This result leaves the history and every count. Later attempts move up one number, photos used only by it go too, and linked problems stay. The activity log keeps a record.",
       "confirm": "Delete Result",
       "done": "Attempt #{{n}} deleted."
@@ -4563,7 +4732,7 @@
       "permanentEmail": "The main Super Admin's e-mail is set on the server.",
       "saved": "Account {{name}} saved.",
       "delete": "Delete",
-      "title": "Delete the account of {{name}}?",
+      "title": "Delete the Account of {{name}}?",
       "removableBody": "This account has not done any work yet, so it is removed completely.",
       "retireBody": "This account has done work: {{results}} results, {{problems}} problems, {{comments}} comments and {{scenarios}} scenarios. Its name stays on that work, but the account leaves every project and UAT, can never sign in again, and its e-mail can be used for a new account.",
       "confirm": "Delete Account",
@@ -4572,7 +4741,7 @@
     "project": {
       "edit": "Edit Project",
       "delete": "Delete Project",
-      "title": "Delete the project {{name}}?",
+      "title": "Delete the Project {{name}}?",
       "body": "Everything in it is deleted permanently: phases, features, scenarios, UATs, results, problems, members and all files. To keep it unchanged instead, use Archive.",
       "typeLabel": "Project Code",
       "typeHint": "Type {{code}} to confirm.",
@@ -4710,8 +4879,8 @@
       "view": "View on the Public Page",
       "showAll": "Show All",
       "hideAll": "Hide All",
-      "showAllTitle_one": "Show {{count}} feature on the public page?",
-      "showAllTitle_other": "Show {{count}} features on the public page?",
+      "showAllTitle_one": "Show {{count}} Feature on the Public Page?",
+      "showAllTitle_other": "Show {{count}} Features on the Public Page?",
       "allOn_one": "{{count}} feature is now shown on the public page.",
       "allOn_other": "{{count}} features are now shown on the public page.",
       "allOff": "Every feature is hidden from the public page."

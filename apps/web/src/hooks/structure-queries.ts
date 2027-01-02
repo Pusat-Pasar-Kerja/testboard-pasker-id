@@ -78,6 +78,8 @@ export function usePublicReports(code: string, enabled = true) {
     queryKey: ['public-reports', code],
     queryFn: () => ds.listPublicReports(code),
     enabled,
+    // What waits for a review is read again whenever its tab opens.
+    staleTime: 0,
     refetchInterval: 60_000,
     retry: noRetryOnAuth,
   })

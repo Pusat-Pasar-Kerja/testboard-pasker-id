@@ -43,7 +43,7 @@ export function PhasePicker({
       {tree.isSuccess && options.length === 0 ? (
         <p className="text-sm text-ink-muted">{t('phases.transfer.noTargets')}</p>
       ) : (
-        <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {options.map((option) => (
             <label
               key={option.value}

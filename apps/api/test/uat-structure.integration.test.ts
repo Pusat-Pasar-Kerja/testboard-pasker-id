@@ -402,7 +402,7 @@ describe('Bug Reporting (public switch and public report form)', () => {
   const report = {
     title: 'Tombol daftar tidak bisa diklik',
     description: 'Di halaman daftar akun, tombolnya diam saja.',
-    feature: 'Lapor Loker',
+    feature: 'Halaman pendaftaran',
     reporter_name: 'Warga',
     contact: 'warga@contoh.invalid',
     consent: true,
@@ -432,6 +432,7 @@ describe('Bug Reporting (public switch and public report form)', () => {
       public_fields: [],
       public_intro: null,
       accept_reports: false,
+      report_features: null,
     })
     const anonymous = new Client(h)
     expect((await anonymous.get(`/public/projects/${project.code}/bug-reporting`)).status).toBe(404)
@@ -455,8 +456,11 @@ describe('Bug Reporting (public switch and public report form)', () => {
       public_fields: ['bugs.list', 'bugs.reporter', 'features.progress'],
       public_intro: 'Laporkan kendala di sini',
       accept_reports: true,
+      // A feature of another project is left out quietly.
+      report_features: [modules.LOKER, '999999999'],
     })
     expect(saved.json.public_fields).toEqual(['bugs.list', 'bugs.reporter'])
+    expect(saved.json.report_features).toEqual([modules.LOKER])
     const anonymous = new Client(h)
     expect(
       (await anonymous.get(`/public/projects/${project.code}/bug-reporting`)).json,
@@ -465,6 +469,8 @@ describe('Bug Reporting (public switch and public report form)', () => {
       intro: 'Laporkan kendala di sini',
       accept_reports: true,
       bug_count: 0,
+      // The form offers only what an Admin ticked.
+      report_features: [{ id: modules.LOKER, name: 'Lapor Loker' }],
     })
     expect(
       (await anonymous.get('/public/bug-reporting')).json.some(
@@ -475,7 +481,7 @@ describe('Bug Reporting (public switch and public report form)', () => {
     expect((await send(anonymous, { ...report, title: 'abc' })).status).toBe(422)
     // Not sent without the privacy policy tick (ADR 0021).
     expect((await send(anonymous, { ...report, consent: false })).status).toBe(422)
-    expect((await send(anonymous, report)).status).toBe(201)
+    expect((await send(anonymous, { ...report, module_id: modules.LOKER })).status).toBe(201)
     expect((await anonymous.get(`/public/projects/${project.code}/bugs`)).json.total).toBe(0)
     const waiting = (await lead.get(`${P()}/bug-reporting/reports`)).json
     expect(waiting).toHaveLength(1)
@@ -483,7 +489,13 @@ describe('Bug Reporting (public switch and public report form)', () => {
       title: report.title,
       reporter: 'Warga',
       contact: 'warga@contoh.invalid',
+      module: { module_code: 'LOKER' },
+      page: 'Halaman pendaftaran',
     })
+    // The same list as the problems of a UAT: no Fase, the page in the reporter's own words.
+    const saved1 = (await lead.get(`${P()}/defects/${waiting[0].id}`)).json
+    expect(saved1).toMatchObject({ source_kind: 'PUBLIC', cycle: null })
+    expect(saved1.description).toBe(`Halaman: Halaman pendaftaran\n\n${report.description}`)
     // A robot filling the hidden field gets a friendly answer, and nothing is saved.
     expect((await send(anonymous, { ...report, website: 'http://spam.invalid' })).status).toBe(201)
     expect((await lead.get(`${P()}/bug-reporting/reports`)).json).toHaveLength(1)
@@ -506,6 +518,8 @@ describe('Bug Reporting (public switch and public report form)', () => {
       public_intro: null,
       accept_reports: true,
     })
+    // Saved without the ticks: they stay as they were.
+    expect((await lead.get(`${P()}/bug-reporting`)).json.report_features).toEqual([modules.LOKER])
     expect(
       (await anonymous.get(`/public/projects/${project.code}/bug-reporting`)).json.features,
     ).toEqual(['Lapor Loker'])
@@ -516,6 +530,20 @@ describe('Bug Reporting (public switch and public report form)', () => {
     expect(
       (await anonymous.get(`/public/projects/${project.code}/bugs?feature=Lainnya`)).json.total,
     ).toBe(0)
+  })
+
+  it('keeps a feature the public may not choose out of the form and out of the report', async () => {
+    const anonymous = new Client(h)
+    const sent = await send(
+      anonymous,
+      { ...report, title: 'Fitur yang belum dibuka', feature: null, module_id: modules.GIG },
+      '198.51.100.23',
+    )
+    expect(sent.status).toBe(201)
+    const [item] = (await lead.get(`${P()}/bug-reporting/reports`)).json
+    expect(item).toMatchObject({ title: 'Fitur yang belum dibuka', module: null })
+    expect((await lead.get(`${P()}/defects/${item.id}`)).json.description).toBe(report.description)
+    expect((await lead.delete(`${P()}/bug-reporting/reports/${item.id}`)).status).toBe(204)
   })
 
   it('throws away a report that is not a problem, and slows down a flood', async () => {

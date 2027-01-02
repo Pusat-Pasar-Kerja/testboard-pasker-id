@@ -46,7 +46,7 @@ import {
   NO_DEV_PHASE,
   type DevLine,
 } from '../lib/development'
-import { formatNumber, formatPercent, toLocale } from '../lib/format'
+import { DOT, formatNumber, formatPercent, toLocale } from '../lib/format'
 import { publicHomeHref } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
 
@@ -211,6 +211,7 @@ export function DevelopmentPage() {
             </span>
           </>
         ),
+      hideBelow: 'lg',
       className: 'whitespace-nowrap',
     },
     {
@@ -331,7 +332,7 @@ export function DevelopmentPage() {
                 hint={[
                   t('development.summary.backlogHint', { count: stageCount('BACKLOG') }),
                   ...(bare > 0 ? [t('development.summary.noProgressHint', { count: bare })] : []),
-                ].join(' · ')}
+                ].join(DOT)}
               />
               <StatTile
                 icon={Rocket}
@@ -474,9 +475,11 @@ export function DevelopmentPage() {
                   {line.row && (
                     // A line of its own, so every card puts the public badge in the same place.
                     <span className="basis-full text-xs text-ink-muted tabular-nums">
-                      {t('development.col.progress')} {percent(line.row.progress_pct)} ·{' '}
+                      {t('development.col.progress')} {percent(line.row.progress_pct)}
+                      {DOT}
                       {t('development.col.qa')}{' '}
-                      {percent(devPercent(line.row, line.feature.tests, 'qa').value)} ·{' '}
+                      {percent(devPercent(line.row, line.feature.tests, 'qa').value)}
+                      {DOT}
                       {t('development.col.uat')}{' '}
                       {percent(devPercent(line.row, line.feature.tests, 'uat').value)}
                     </span>
@@ -567,7 +570,7 @@ function PublicBar({ code, features }: { code: string; features: readonly DevFea
         </p>
         <p className="mt-0.5 text-xs text-ink-muted">{t('development.public.hint')}</p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="even-buttons flex shrink-0 flex-wrap gap-2">
         <a
           href={publicHomeHref('#pengembangan')}
           target="_blank"

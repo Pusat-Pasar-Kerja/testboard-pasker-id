@@ -126,7 +126,8 @@ describe('report overview', () => {
       retests: 1,
     })
     expect(o.by_tester[0].counts).toMatchObject({ FAILED: 1, PASSED: 2, BLOCKED: 1 })
-    expect(o.defects).toMatchObject({ total: 2, open: 2 })
+    // The two reported by hand, and the one the failed result made by itself (ADR 0033).
+    expect(o.defects).toMatchObject({ total: 3, open: 3 })
     expect(o.defects.by_severity.HIGH).toEqual({ open: 1, total: 1 })
   })
 
@@ -135,7 +136,7 @@ describe('report overview', () => {
     expect(one.totals.run_cases).toBe(3)
     expect(one.by_run).toHaveLength(1)
     // Only bugs linked to the run's attempts.
-    expect(one.defects.total).toBe(1)
+    expect(one.defects.total).toBe(2)
 
     const pay = await lead.get(
       `${P()}/reports/overview?module_id=${(await select<{ id: string }>(h.pool, "SELECT id FROM modules WHERE project_id = ? AND module_code = 'PAY'", [project.id]))[0]?.id}`,
@@ -203,7 +204,7 @@ describe('report export (TB-REPORT-001)', () => {
     const sheet = book.sheets[0]!
     expect(sheet.name).toBe('Masalah')
     expect(sheet.rows[0]?.slice(0, 3)).toEqual(['Kode masalah', 'Judul', 'Tingkat dampak'])
-    expect(sheet.rows).toHaveLength(3)
+    expect(sheet.rows).toHaveLength(4)
     expect(sheet.rows.flat()).toEqual(
       expect.arrayContaining(['Berat', 'Ringan', 'Baru Dilaporkan']),
     )

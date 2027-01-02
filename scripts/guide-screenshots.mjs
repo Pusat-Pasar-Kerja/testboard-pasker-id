@@ -45,6 +45,9 @@ const manifestFile = join(webDir, 'src/components/guide/shots.gen.ts')
 const LOCALES = ['id', 'en']
 const P = '/projects/DEMO-KARIR'
 
+/** Pictures taken side by side, each in a tab of its own. */
+const TABS = 4
+
 const DESKTOP = { width: 1280, height: 800, deviceScaleFactor: 1.5, mobile: false }
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }
 
@@ -55,9 +58,12 @@ const words = (id, en) => ({ id, en })
  * The pictures. `path` opens a page; `steps` then act inside it like a person would (links
  * are followed inside the page, so the demo keeps its state): `wait` for text, `follow` or
  * `click` by text, `followFirst` by selector, `focusFirst` to put the cursor in a field (a click
- * from a script does not), `type` into the focused field, `pause` in milliseconds. `then` opens another address made from the current one; `ready` is text that
- * must be on screen; `scroll` brings that text into view (to the middle, or just under the page
- * header with `scrollTo: 'top'`); `clip` keeps only one element.
+ * from a script does not), `type` into the focused field, `choose` an option by its text (`in` is
+ * the list), `pause` in milliseconds, `go` to another page without loading again, so what the
+ * steps before it saved in the demo stays. `then` opens another address made from the current
+ * one; `ready` is text that must be on screen; `scroll` brings that text into view (to the
+ * middle, or just under the page header with `scrollTo: 'top'`), looking inside `scrollIn` when
+ * the text is on the page more than once; `clip` keeps only one element.
  */
 const SHOTS = [
   {
@@ -70,10 +76,35 @@ const SHOTS = [
     clip: 'article',
   },
   {
+    name: 'uat-kelompok',
+    view: DESKTOP,
+    path: `${P}/uat`,
+    steps: [
+      { follow: words('UAT Sprint 2', 'UAT Sprint 2'), in: 'main' },
+      { click: words('Kelompok', 'Groups'), in: 'main' },
+    ],
+    ready: words('Cetak Semua Kartu', 'Print All Cards'),
+  },
+  {
     name: 'meja-kerja',
     view: PHONE,
     path: '/meja#246810',
     ready: words('Meja 1', 'Meja 1'),
+  },
+  {
+    // A participant who is not in the list writes their own name (ADR 0033).
+    name: 'meja-nama',
+    view: PHONE,
+    path: '/meja#246810',
+    steps: [
+      { wait: words('Meja 1', 'Meja 1') },
+      { click: words('Nama Saya Belum Ada', 'My Name Is Not Here'), in: 'main' },
+      { focusFirst: 'main input[autocomplete="name"]' },
+      { type: 'Bu Tini' },
+    ],
+    ready: words('Pakai Nama Ini', 'Use This Name'),
+    scroll: words('Siapa yang sedang mengisi?', 'Who is answering?'),
+    scrollTo: 'top',
   },
   {
     name: 'meja-skenario',
@@ -147,6 +178,49 @@ const SHOTS = [
     view: DESKTOP,
     path: `${P}/bugs`,
     ready: words('Bug Reporting', 'Bug Reporting'),
+  },
+  {
+    // The demo keeps its report form closed, so an Admin opens it first; then the same visit
+    // shows what the public sees.
+    name: 'lapor-publik',
+    view: PHONE,
+    path: `${P}/bugs?tab=publik`,
+    steps: [
+      { click: words('Buka Formulir Lapor untuk Publik', 'Open the Report Form to the Public') },
+      { click: words('Simpan Tampilan Publik', 'Save Public View') },
+      { pause: 4500 },
+      { go: '/publik/masalah/DEMO-KARIR' },
+      { focusFirst: '#lapor input' },
+      { type: words('Tombol daftar tidak bisa diklik', 'The sign-up button does nothing') },
+      { focusFirst: '#lapor textarea' },
+      {
+        type: words(
+          'Setelah tombol Daftar ditekan, tidak terjadi apa-apa.',
+          'Nothing happens after pressing the Sign Up button.',
+        ),
+      },
+      { choose: words('Tidak Tahu / Lainnya', "Don't Know / Other"), in: '#lapor select' },
+      {
+        focusFirst:
+          '#lapor input[placeholder*="halaman daftar"], #lapor input[placeholder*="sign-up page"]',
+      },
+      { type: words('halaman daftar akun', 'the sign-up page') },
+    ],
+    ready: words('Bagian yang Bermasalah', 'Part with the Problem'),
+    scroll: words('Laporkan Masalah', 'Report a Problem'),
+    scrollTo: 'top',
+    scrollIn: '#lapor',
+  },
+  {
+    name: 'fitur-publik',
+    view: DESKTOP,
+    path: `${P}/bugs?tab=publik`,
+    steps: [
+      { click: words('Buka Formulir Lapor untuk Publik', 'Open the Report Form to the Public') },
+    ],
+    ready: words('Fitur yang Bisa Dipilih Publik', 'Features the Public Can Choose'),
+    scroll: words('Sakelar Publik', 'Public Switch'),
+    scrollTo: 'top',
   },
   {
     name: 'pengembangan',
@@ -507,7 +581,13 @@ async function waitFor(cdp, sessionId, expression, what, timeoutMs = 20_000) {
  * cannot be taken says why.
  */
 async function openTab(cdp, dir, view) {
-  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' })
+  // Like a private window: nothing another picture chose (a name at the table, a language, a
+  // dismissed note) carries over, also while several are taken at once.
+  const { browserContextId } = await cdp.send('Target.createBrowserContext')
+  const { targetId } = await cdp.send('Target.createTarget', {
+    url: 'about:blank',
+    browserContextId,
+  })
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
   const errors = []
   const stops = [
@@ -522,6 +602,7 @@ async function openTab(cdp, dir, view) {
   const close = async () => {
     for (const stop of stops) stop()
     await cdp.send('Target.closeTarget', { targetId }).catch(() => {})
+    await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {})
   }
   try {
     await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId)
@@ -529,6 +610,8 @@ async function openTab(cdp, dir, view) {
     await cdp.send('Page.enable', {}, sessionId)
     await cdp.send('Runtime.enable', {}, sessionId)
     await cdp.send('Emulation.setDeviceMetricsOverride', view, sessionId)
+    // Every tab acts as the one in front, so the cursor shows in the field being filled in.
+    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId)
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: view.mobile }, sessionId)
     await cdp.send(
       'Emulation.setEmulatedMedia',
@@ -598,9 +681,11 @@ const scrollToText = (text) => `(() => {
 })()`
 
 /** Text brought just under the sticky page header, so what follows it fills the picture. */
-const scrollTextToTop = (text) => `(() => {
+const scrollTextToTop = (text, scope = 'body') => `(() => {
   const want = ${js(text)}.trim().toLowerCase()
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const inside = document.querySelector(${js(scope)})
+  if (!inside) return false
+  const walker = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     if ((walker.currentNode.textContent || '').trim().toLowerCase() === want) {
       const header = document.querySelector('body header')
@@ -645,6 +730,17 @@ const focusFirst = (selector) => `(() => {
   return document.activeElement === target
 })()`
 
+/** Chooses an option of a list by its text, the way a person's choice reaches the page. */
+const chooseOption = (text, selector) => `(() => {
+  const want = ${js(text)}.trim().toLowerCase()
+  const list = document.querySelector(${js(selector)})
+  const option = [...(list?.options ?? [])].find((o) => o.text.trim().toLowerCase() === want)
+  if (!option) return false
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, option.value)
+  list.dispatchEvent(new Event('change', { bubbles: true }))
+  return true
+})()`
+
 /** The app shows its first screen, or the run stops at once with the page's own error. */
 async function checkAppStarts(cdp, dir) {
   const tab = await openTab(cdp, dir, DESKTOP)
@@ -667,9 +763,6 @@ async function photograph(cdp, dir, shot, locale) {
   const tab = await openTab(cdp, dir, shot.view)
   const { sessionId } = tab
   try {
-    // Every picture starts from the demo's own data: nothing a previous picture chose (a
-    // name at the table, a dismissed note) carries over.
-    await cdp.send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'all' }, sessionId)
     // The language, and the welcome tour already seen, before the app starts.
     await cdp.send(
       'Page.addScriptToEvaluateOnNewDocument',
@@ -702,6 +795,16 @@ async function photograph(cdp, dir, shot, locale) {
         // Into the field that has the focus, as typing would (one text, or one per language).
         const text = typeof step.type === 'string' ? step.type : step.type[locale]
         await cdp.send('Input.insertText', { text }, sessionId)
+      } else if (step.choose) {
+        const text = step.choose[locale]
+        await waitFor(cdp, sessionId, chooseOption(text, step.in), `the option "${text}"`)
+      } else if (step.go) {
+        await evaluate(
+          cdp,
+          sessionId,
+          `history.pushState({}, '', ${js(`${BASE_PATH}${step.go}`)}),
+          dispatchEvent(new PopStateEvent('popstate', { state: history.state }))`,
+        )
       } else if (step.pause) {
         // Lets a short message (a toast) go away before the picture.
         await sleep(step.pause)
@@ -716,7 +819,8 @@ async function photograph(cdp, dir, shot, locale) {
     await waitFor(cdp, sessionId, hasText(shot.ready[locale]), `"${shot.ready[locale]}"`)
     if (shot.scroll) {
       const text = shot.scroll[locale]
-      const scroll = shot.scrollTo === 'top' ? scrollTextToTop(text) : scrollToText(text)
+      const scroll =
+        shot.scrollTo === 'top' ? scrollTextToTop(text, shot.scrollIn) : scrollToText(text)
       await waitFor(cdp, sessionId, scroll, `"${text}" to scroll to`)
       await sleep(300)
       await evaluate(cdp, sessionId, ALIGN_TOP)
@@ -805,9 +909,11 @@ try {
   mkdirSync(profile)
   browser = await launch(profile)
   await checkAppStarts(browser.cdp, dist)
-  for (const locale of LOCALES) {
-    mkdirSync(join(outDir, locale), { recursive: true })
-    for (const shot of wanted) {
+  for (const locale of LOCALES) mkdirSync(join(outDir, locale), { recursive: true })
+  const jobs = LOCALES.flatMap((locale) => wanted.map((shot) => ({ locale, shot })))
+  const takeTurns = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const { locale, shot } = job
       try {
         const data = await photograph(browser.cdp, dist, shot, locale)
         writeFileSync(join(outDir, locale, `${shot.name}.webp`), data)
@@ -822,6 +928,7 @@ try {
       }
     }
   }
+  await Promise.all(Array.from({ length: TABS }, takeTurns))
 } finally {
   await browser?.close()
   await removeDir(work)

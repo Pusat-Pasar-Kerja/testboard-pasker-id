@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useExitRef } from './exit'
 
 export interface TabItem {
@@ -25,8 +25,17 @@ export function Tabs({
 }) {
   const baseId = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const listRef = useRef<HTMLDivElement>(null)
   const panelRef = useExitRef<HTMLDivElement>({ overlay: true })
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0]
+  const currentIndex = current ? tabs.indexOf(current) : -1
+
+  // On a phone the tabs scroll sideways: a page opened at a later tab shows that tab.
+  useEffect(() => {
+    const list = listRef.current
+    const tab = refs.current[currentIndex]
+    if (list && tab) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2
+  }, [currentIndex])
 
   function onKeyDown(event: KeyboardEvent, index: number) {
     const last = tabs.length - 1
@@ -56,9 +65,10 @@ export function Tabs({
   return (
     <div>
       <div
+        ref={listRef}
         role="tablist"
         aria-label={label}
-        className="-mx-4 flex gap-1 overflow-x-auto px-4 shadow-[inset_0_-1px_0_var(--color-line)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="-mx-4 flex gap-1 overflow-x-auto scroll-smooth px-4 shadow-[inset_0_-1px_0_var(--color-line)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === current.id

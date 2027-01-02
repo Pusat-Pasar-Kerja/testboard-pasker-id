@@ -26,16 +26,15 @@ import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { ProgressMeter } from '../components/workshop/ProgressMeter'
 import { usePublicBugReportingList, usePublicUats } from '../hooks/workshop-queries'
 import { PublicSiteLayout } from '../layout/PublicSiteLayout'
-import { formatDate, formatNumber, toLocale } from '../lib/format'
+import { DOT, formatNumber, formatPeriod, toLocale } from '../lib/format'
 import { triedPercent } from '../lib/workshop'
 
 export function Period({ uat }: { uat: PublicUatSummary }) {
   const { t, i18n } = useTranslation()
   const locale = toLocale(i18n.resolvedLanguage)
-  if (!uat.period || (!uat.period.starts_on && !uat.period.ends_on)) return null
-  const from = uat.period.starts_on ? formatDate(uat.period.starts_on, locale) : '…'
-  const to = uat.period.ends_on ? formatDate(uat.period.ends_on, locale) : '…'
-  return <p className="text-sm text-ink-muted">{t('public.period', { from, to })}</p>
+  const period = formatPeriod(t, uat.period?.starts_on, uat.period?.ends_on, locale)
+  if (!period) return null
+  return <p className="text-sm text-ink-muted">{period}</p>
 }
 
 function UatCard({ uat }: { uat: PublicUatSummary }) {
@@ -44,7 +43,7 @@ function UatCard({ uat }: { uat: PublicUatSummary }) {
     <li className="flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-xs transition-shadow hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-sm font-semibold text-brand-700">
-          {[uat.project.name, uat.phase?.title].filter(Boolean).join(' · ')}
+          {[uat.project.name, uat.phase?.title].filter(Boolean).join(DOT)}
         </p>
         <RunStatusBadge status={uat.status_code} />
       </div>
@@ -247,14 +246,14 @@ export function PublicHomePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/meja"
-            className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl bg-brand-700 px-6 text-lg font-semibold text-white shadow-sm hover:bg-brand-800"
+            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-lg font-semibold text-white shadow-sm hover:bg-brand-800 sm:w-auto sm:px-6"
           >
             <QrCode aria-hidden="true" className="size-6" />
             {t('public.tableSignIn')}
           </Link>
           <Link
-            to="/panduan"
-            className="inline-flex min-h-14 py-2 items-center gap-2 rounded-xl border border-line-strong bg-surface px-6 text-lg font-semibold text-ink hover:bg-neutral-soft"
+            to="/panduan#qr"
+            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2 text-lg font-semibold text-ink hover:bg-neutral-soft sm:w-auto sm:px-6"
           >
             <BookOpen aria-hidden="true" className="size-6" />
             {t('public.howTo')}

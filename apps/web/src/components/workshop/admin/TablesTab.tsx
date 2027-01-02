@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Ban,
   CircleCheck,
+  CircleHelp,
   FileText,
   KeyRound,
   Pencil,
@@ -132,7 +133,7 @@ function TableFormDialog({
         Object.fromEntries(
           Object.keys(fields).map((key) => [
             key,
-            key === 'name' ? t('form.alreadyUsed') : t('form.invalid'),
+            key === 'name' ? t('form.alreadyUsed') : t('form.fieldInvalid'),
           ]),
         ),
       )
@@ -174,7 +175,7 @@ function TableFormDialog({
       onSubmit={submit}
       onCancel={onClose}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TextField
           label={t('workshop.tables.name')}
           required
@@ -201,7 +202,7 @@ function TableFormDialog({
         {features.length === 0 ? (
           <p className="text-sm text-ink-muted">{t('workshop.tables.featuresEmpty')}</p>
         ) : (
-          <div className="grid max-h-56 grid-cols-1 gap-1 overflow-y-auto rounded-lg border border-line p-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-1 rounded-lg border border-line p-2 sm:grid-cols-2">
             {features.map((m) => (
               <label
                 key={m.id}
@@ -389,9 +390,18 @@ export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-2xl text-sm text-ink-muted">{t('workshop.tables.intro')}</p>
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 max-w-2xl flex-1 basis-80 text-sm">
+          <p className="text-ink-muted">{t('workshop.tables.intro')}</p>
+          <Link
+            to="/panduan#qr"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline"
+          >
+            <CircleHelp aria-hidden="true" className="size-4" />
+            {t('workshop.tables.guide')}
+          </Link>
+        </div>
+        <div className="even-buttons flex flex-wrap gap-2">
           <Button variant="secondary" icon={Rows3} onClick={() => setBulk(true)}>
             {t('workshop.tables.bulk')}
           </Button>
@@ -402,7 +412,7 @@ export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
             <Link
               to={`/cetak/kartu/${encodeURIComponent(code)}/${uat.id}`}
               target="_blank"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-sm font-semibold hover:bg-neutral-soft"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold hover:bg-neutral-soft"
             >
               <Printer aria-hidden="true" className="size-4" />
               {t('workshop.tables.printAll')}
@@ -482,7 +492,7 @@ export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
             return (
               <li
                 key={table.id}
-                className={`flex flex-col gap-3 rounded-xl border p-4 shadow-xs ${
+                className={`@container flex flex-col gap-3 rounded-xl border p-4 shadow-xs ${
                   ticked
                     ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500'
                     : 'border-line bg-surface'
@@ -552,7 +562,8 @@ export function TablesTab({ code, uat }: { code: string; uat: UatDetailDto }) {
                   </p>
                 )}
                 <ProgressMeter counts={table.progress} size="sm" />
-                <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
+                {/* Equal columns: three where the card is wide enough, two on a phone. */}
+                <div className="mt-auto grid grid-cols-2 gap-1 border-t border-line pt-3 *:justify-center *:px-1.5 *:text-center *:whitespace-normal @lg:grid-cols-3">
                   <Button variant="ghost" icon={Pencil} onClick={() => setDialog({ table })}>
                     {t('workshop.tables.edit')}
                   </Button>

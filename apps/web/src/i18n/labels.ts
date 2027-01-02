@@ -25,7 +25,21 @@ const PHRASE_KEYS = new Set([
 /** A sentence ends with a full stop, question or exclamation mark, a colon or an ellipsis. */
 const SENTENCE_END = /[.!?:;…]["'”’)\]]*\s*$/
 const SENTENCE_BREAK = /[.!?]["'”’)\]]*\s+\S/
+/** The title of a dialog is a title, also when it asks: "Hapus Proyek {{name}}?" */
+const QUESTION_TITLE = /(^|\.)(title|[a-zA-Z]+Title)(_(one|other))?$|\.titles\.[a-zA-Z_]+$/
+/** Questions put to the reader in so many words; they stay sentences. */
+const QUESTION_SENTENCES = new Set(['easy.tester.title', 'guide.qr.answerTitle'])
 const MAX_LABEL_WORDS = 6
+
+/** A dialog title that ends in one question mark, however many words it has. */
+export function isQuestionTitle(path: string, value: string): boolean {
+  return (
+    QUESTION_TITLE.test(path) &&
+    !QUESTION_SENTENCES.has(path) &&
+    /\?$/.test(value) &&
+    !SENTENCE_BREAK.test(value)
+  )
+}
 
 const words = (text: string) =>
   text

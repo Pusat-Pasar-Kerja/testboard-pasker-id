@@ -17,11 +17,14 @@ import {
   MessagesSquare,
   PlayCircle,
   Presentation,
+  Printer,
   QrCode,
+  ScanQrCode,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   UserCog,
+  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -53,8 +56,25 @@ const FLOW: { key: FlowKey; icon: LucideIcon }[] = [
   { key: 'bugs', icon: Bug },
 ]
 
+/** From the printed card to the first answer: the four moments of a table card (ADR 0033). */
+const CARD_FLOW: { key: 'print' | 'scan' | 'name' | 'test'; icon: LucideIcon }[] = [
+  { key: 'print', icon: Printer },
+  { key: 'scan', icon: ScanQrCode },
+  { key: 'name', icon: UserRound },
+  { key: 'test', icon: ClipboardCheck },
+]
+
+/** The three kinds of QR codes and links, and the same questions answered for each. */
+const QR_KINDS: { key: 'table' | 'uat' | 'bugs'; icon: LucideIcon }[] = [
+  { key: 'table', icon: QrCode },
+  { key: 'uat', icon: PlayCircle },
+  { key: 'bugs', icon: Bug },
+]
+const QR_LINES = ['who', 'signIn', 'can', 'where'] as const
+
 type SectionId =
   | 'cara-kerja'
+  | 'qr'
   | 'masuk'
   | 'peserta'
   | 'penguji'
@@ -71,6 +91,7 @@ type SectionId =
 /** The parts of the guide in reading order; "Memakai AI" only for signed-in people. */
 const SECTIONS: { id: SectionId; icon: LucideIcon }[] = [
   { id: 'cara-kerja', icon: BookOpen },
+  { id: 'qr', icon: ScanQrCode },
   { id: 'masuk', icon: LogIn },
   { id: 'peserta', icon: QrCode },
   { id: 'penguji', icon: FlaskConical },
@@ -332,6 +353,87 @@ function GuideContent() {
         </Section>
 
         <Section
+          id="qr"
+          icon={ScanQrCode}
+          title={t('guide.sections.qr')}
+          intro={t('guide.qr.intro')}
+        >
+          {/* The question everyone asks first, answered first. */}
+          <div className="rounded-2xl bg-success-soft p-5">
+            <h3 className="flex items-center gap-2 text-xl font-semibold text-success">
+              <CircleCheckBig aria-hidden="true" className="size-6 shrink-0" />
+              {t('guide.qr.answerTitle')}
+            </h3>
+            <p className="mt-2 text-lg">{t('guide.qr.answer')}</p>
+            <p className="mt-2 text-ink-muted">{t('guide.qr.answerNote')}</p>
+          </div>
+
+          <h3 className="mt-8 mb-3 text-xl font-semibold">{t('guide.qr.flowTitle')}</h3>
+          {/* The cards share their rows, so a title of one line sits level with one of two. */}
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {CARD_FLOW.map((step, index) => (
+              <li
+                key={step.key}
+                className="grid content-start justify-items-center gap-1.5 rounded-2xl border border-line bg-surface p-4 text-center sm:row-span-4 sm:grid-rows-subgrid"
+              >
+                <span className="inline-flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                  <step.icon aria-hidden="true" className="size-6" />
+                </span>
+                <span className="text-sm font-semibold text-ink-muted">
+                  {t('guide.stepNumber', { n: index + 1 })}
+                </span>
+                <p className="self-center text-lg leading-snug font-semibold text-balance">
+                  {t(`guide.qr.flow.${step.key}.title`)}
+                </p>
+                <p className="text-balance text-ink-muted">{t(`guide.qr.flow.${step.key}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+
+          <h3 className="mt-8 mb-3 text-xl font-semibold">{t('guide.qr.kindsTitle')}</h3>
+          {/* The same five rows in every card, so the answers line up across the three. */}
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {QR_KINDS.map((kind) => (
+              <li
+                key={kind.key}
+                className="grid gap-3 rounded-2xl border border-line bg-surface p-5 md:row-span-5 md:grid-rows-subgrid"
+              >
+                <h4 className="flex items-center gap-3 text-lg leading-snug font-semibold text-brand-800">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl chip-gradient">
+                    <kind.icon aria-hidden="true" className="size-5" />
+                  </span>
+                  {t(`guide.qr.kinds.${kind.key}.title`)}
+                </h4>
+                <dl className="grid gap-3 md:row-span-4 md:grid-rows-subgrid">
+                  {QR_LINES.map((line) => (
+                    <div key={line}>
+                      <dt className="text-sm font-semibold text-teal-700">
+                        {t(`guide.qr.line.${line}`)}
+                      </dt>
+                      <dd>{t(`guide.qr.kinds.${kind.key}.${line}`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <h3 id="menyiapkan-kartu" className="mt-10 scroll-mt-24 text-xl font-semibold">
+            {t('guide.qr.adminTitle')}
+          </h3>
+          <p className="mt-2 mb-4 text-ink-muted">{t('guide.qr.adminIntro')}</p>
+          <Steps
+            items={list<Item>('guide.qr.adminSteps')}
+            shots={{ 0: <Shot name="uat-kelompok" /> }}
+          />
+
+          <h3 className="mt-8 text-xl font-semibold">{t('guide.faqTitle')}</h3>
+          <div className="mt-3">
+            <Faq items={list<{ q: string; a: string }>('guide.qr.faq')} />
+          </div>
+        </Section>
+
+        <Section
           id="masuk"
           icon={LogIn}
           title={t('guide.sections.masuk')}
@@ -386,7 +488,7 @@ function GuideContent() {
             items={list<Item>('guide.participant.steps')}
             shots={{
               1: <Shot name="kartu-meja" className="max-w-md" />,
-              2: <PhoneShots names={['meja-kerja']} />,
+              2: <PhoneShots names={['meja-kerja', 'meja-nama']} />,
               3: <PhoneShots names={['meja-skenario', 'meja-jawab']} />,
             }}
           />
@@ -509,7 +611,11 @@ function GuideContent() {
           <span id="pemantau" className="block scroll-mt-24" />
           <Steps
             items={list<Item>('guide.bugReporting.steps')}
-            shots={{ 0: <Shot name="masalah" /> }}
+            shots={{
+              0: <Shot name="masalah" />,
+              1: <PhoneShots names={['lapor-publik']} />,
+              2: <Shot name="fitur-publik" />,
+            }}
           />
         </Section>
 

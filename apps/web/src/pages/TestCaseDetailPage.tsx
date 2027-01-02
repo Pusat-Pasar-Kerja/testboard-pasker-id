@@ -12,7 +12,7 @@ import { Tabs } from '../components/ui/Tabs'
 import { useCan } from '../hooks/permissions'
 import { useTestCase } from '../hooks/queries'
 import { projectPath, useProjectCode } from '../hooks/route-state'
-import { formatDateTime, toLocale } from '../lib/format'
+import { DOT, formatDateTime, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
@@ -192,8 +192,9 @@ export function TestCaseDetailPage() {
                         </span>
                         <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                           <ExecutionStatusBadge status={usage.latest_status} />
-                          {t('fields.version')} {usage.case_version} · {t('fields.attempts')}{' '}
-                          {usage.attempts}
+                          {t('fields.version')} {usage.case_version}
+                          {DOT}
+                          {t('fields.attempts')} {usage.attempts}
                         </span>
                       </Link>
                     </li>
@@ -220,7 +221,8 @@ export function TestCaseDetailPage() {
                       </p>
                       <p className="mt-1 text-sm">{revision.change_reason ?? none}</p>
                       <p className="mt-1 text-xs text-ink-muted">
-                        {revision.changed_by?.display_name ?? none} ·{' '}
+                        {revision.changed_by?.display_name ?? none}
+                        {DOT}
                         {formatDateTime(revision.changed_at, locale)}
                       </p>
                     </li>

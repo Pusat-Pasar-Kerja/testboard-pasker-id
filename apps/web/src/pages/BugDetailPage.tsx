@@ -47,7 +47,7 @@ import { invalidateDefectData, useCurrentUser, useDefect } from '../hooks/querie
 import { projectPath, useProjectCode } from '../hooks/route-state'
 import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
-import { formatDateTime, formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatDateTime, formatShortDateTime, toLocale } from '../lib/format'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
@@ -539,9 +539,7 @@ export function BugDetailPage() {
                   label: t('fields.reporter'),
                   // A workshop table reports with its card account plus the member's name.
                   value: d.reported_by
-                    ? [d.reported_by.display_name, d.legacy_reporter_name]
-                        .filter(Boolean)
-                        .join(' · ')
+                    ? [d.reported_by.display_name, d.legacy_reporter_name].filter(Boolean).join(DOT)
                     : d.legacy_reporter_name
                       ? t('pages.bugDetail.legacyReporter', { name: d.legacy_reporter_name })
                       : none,
@@ -607,7 +605,8 @@ export function BugDetailPage() {
                     <p className="mt-1 text-sm break-words">{entry.change_comment}</p>
                   )}
                   <p className="mt-1 text-xs text-ink-muted">
-                    {entry.changed_by?.display_name ?? none} ·{' '}
+                    {entry.changed_by?.display_name ?? none}
+                    {DOT}
                     {formatDateTime(entry.changed_at, locale)}
                   </p>
                 </li>

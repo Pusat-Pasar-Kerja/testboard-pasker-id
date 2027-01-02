@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import { useWorkshopInbox } from '../../../hooks/workshop-queries'
 import { projectPath } from '../../../hooks/route-state'
 import { apiErrorText } from '../../../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../../../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../../../lib/format'
 import type { DefectReviewInput } from '@testboard/shared'
 import { useDataSource } from '../../../services/use-data-source'
 import { Button } from '../../ui/Button'
@@ -25,6 +25,7 @@ export function InboxCard({
   review: send,
   refreshKeys,
   from,
+  where,
   actions,
 }: {
   code: string
@@ -34,6 +35,8 @@ export function InboxCard({
   refreshKeys: unknown[][]
   /** Who sent it (default: the group and the tester). */
   from?: ReactNode
+  /** Where it happened, a line each (default: the feature and the scenario). */
+  where?: string[]
   /** Extra buttons next to "Sudah ditinjau". */
   actions?: ReactNode
 }) {
@@ -53,23 +56,37 @@ export function InboxCard({
     onError: (error) => toast.show(apiErrorText(t, error), 'error'),
   })
 
+  const places = (
+    where ?? [
+      item.module ? t('workshop.inbox.feature', { name: item.module.name }) : '',
+      item.scenario
+        ? t('workshop.inbox.scenario', {
+            code: item.scenario.case_code,
+            title: item.scenario.title,
+          })
+        : '',
+    ]
+  ).filter(Boolean)
+
   return (
     <li className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-xs">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-sm text-brand-700">{item.bug_code}</p>
         <p className="text-sm text-ink-muted">
-          {from ?? [item.table_name, item.tester_name].filter(Boolean).join(' · ')} ·{' '}
+          {from ?? [item.table_name, item.tester_name].filter(Boolean).join(DOT)}
+          {DOT}
           {formatShortDateTime(item.reported_at, locale)}
         </p>
       </div>
       <p className="text-lg font-semibold break-words">{item.title}</p>
-      {item.scenario && (
-        <p className="text-sm text-ink-muted">
-          {t('workshop.inbox.scenario', {
-            code: item.scenario.case_code,
-            title: item.scenario.title,
-          })}
-        </p>
+      {places.length > 0 && (
+        <div className="space-y-0.5 text-sm text-ink-muted">
+          {places.map((place) => (
+            <p key={place} className="break-words">
+              {place}
+            </p>
+          ))}
+        </div>
       )}
       {item.description && <p className="whitespace-pre-line break-words">{item.description}</p>}
       {item.files.some((f) => f.ready) && (

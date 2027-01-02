@@ -1,4 +1,4 @@
-import type { WorkshopResultInput } from '@testboard/shared'
+import { NAME_REQUIRED, type WorkshopResultInput } from '@testboard/shared'
 import { ApiClientError } from '../services/api-client'
 
 /**
@@ -32,6 +32,14 @@ export function writeOutbox(tableId: string, entries: OutboxEntry[]): void {
   } catch {
     // Storage blocked: the entries stay in memory for this page only.
   }
+}
+
+/** Refused only because it is not clear who answers (no name, or a name without an e-mail). */
+export function asksWho(error: unknown): boolean {
+  return (
+    error instanceof ApiClientError &&
+    error.details.some((d) => d.message === NAME_REQUIRED || d.message === 'EMAIL_REQUIRED')
+  )
 }
 
 /** No connection, or the server / proxy is briefly unavailable: worth trying again later. */

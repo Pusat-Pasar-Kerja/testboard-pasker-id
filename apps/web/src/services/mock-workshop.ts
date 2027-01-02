@@ -7,15 +7,22 @@ import {
   countResult,
   defectReviewSchema,
   emptyCounts,
+  isOpenDefect,
+  isProblemResult,
+  NAME_REQUIRED,
   normalizePublicFields,
   PUBLIC_DONE_STATUSES,
   publicBugReportSchema,
+  publicReportPage,
+  publicReportText,
+  TABLE_MEMBERS_MAX,
   tableState,
   textCloseness,
   workshopActivateSchema,
   workshopBugSchema,
   workshopConfirmSchema,
   workshopJoinSchema,
+  workshopMemberAddSchema,
   workshopMemberContactSchema,
   workshopMembersSchema,
   workshopResultSchema,
@@ -36,6 +43,8 @@ import {
   type PublicUatDetail,
   type PublicUatSummary,
   type ResultCounts,
+  type SavedProblem,
+  type SimilarProblem,
   type TableMemberAccount,
   type TableMemberDto,
   type TableSessionMember,
@@ -51,6 +60,7 @@ import type {
   MockDb,
   MockDefect,
   MockExecution,
+  MockFileLink,
   MockParticipant,
   MockProject,
   MockRun,
@@ -81,6 +91,7 @@ type WorkshopMethods = Pick<
   | 'joinWorkshop'
   | 'getWorkshopSession'
   | 'updateWorkshopMembers'
+  | 'addWorkshopMember'
   | 'activateTableMember'
   | 'setTableMemberContact'
   | 'joinWorkshopAsMember'
@@ -106,6 +117,14 @@ interface Confirmation {
   testerName: string | null
   note: string | null
   at: string
+}
+
+/** Who reports: the account or table, the name given with it, and how to reach them. */
+interface Reporter {
+  userId: string
+  /** null = the account itself. */
+  name: string | null
+  contact: string | null
 }
 
 export interface WorkshopDeps {
@@ -306,18 +325,18 @@ export function createMockWorkshop(deps: WorkshopDeps) {
       needs_email: !email,
     }
   }
-  /** "Dilaporkan oleh" at a table: the picked person and their e-mail, asked once (ADR 0021). */
-  const tableReporter = (
-    t: MockTable,
-    testerName: string | null | undefined,
-  ): { name: string | null; email: string | null } => {
-    if (!testerName) return { name: null, email: null }
+  /**
+   * "Dilaporkan oleh" at a table: the picked person and their e-mail, asked once (ADR 0021).
+   * Nobody signs in at a table, so every answer needs a name (ADR 0033).
+   */
+  const tableReporter = (t: MockTable, testerName: string | null | undefined): Reporter => {
+    if (!testerName) return problem(422, 'VALIDATION_ERROR', 'tester_name', NAME_REQUIRED)
     const key = testerName.toLocaleLowerCase('id')
     const member = membersOf(t).find((p) => p.name.toLocaleLowerCase('id') === key)
-    if (!member) return { name: testerName, email: null }
-    const email = emailOf(member) ?? member.contactEmail ?? null
-    if (!email) return problem(422, 'VALIDATION_ERROR', 'tester_name', 'EMAIL_REQUIRED')
-    return { name: testerName, email }
+    if (!member) return { userId: t.userId, name: testerName, contact: null }
+    const contact = emailOf(member) ?? member.contactEmail ?? null
+    if (!contact) return problem(422, 'VALIDATION_ERROR', 'tester_name', 'EMAIL_REQUIRED')
+    return { userId: t.userId, name: testerName, contact }
   }
 
   // ---- groups (meja) -------------------------------------------------------------------------
@@ -650,17 +669,17 @@ export function createMockWorkshop(deps: WorkshopDeps) {
 
   const newDefect = (
     project: MockProject,
-    t: MockTable,
-    values: Partial<MockDefect> & { title: string; testerName: string | null },
+    reporter: Reporter,
+    values: Partial<MockDefect> & { title: string },
   ): MockDefect => {
     const at = now()
     const defect: MockDefect = {
       id: newId(),
       projectId: project.id,
       moduleId: values.moduleId ?? null,
-      cycleId: t.cycleId,
-      legacyReporterName: values.testerName,
-      reporterContact: values.reporterContact ?? null,
+      cycleId: values.cycleId ?? null,
+      legacyReporterName: reporter.name,
+      reporterContact: reporter.contact,
       bug_code: deps.nextBugCode(project),
       title: values.title,
       description: '',
@@ -671,16 +690,16 @@ export function createMockWorkshop(deps: WorkshopDeps) {
       priority_code: 'MEDIUM',
       status_code: 'OPEN',
       source_kind: 'UAT',
-      environment_name: '',
-      build_version: '',
-      browser_name: '',
+      environment_name: values.environment_name ?? '',
+      build_version: values.build_version ?? '',
+      browser_name: values.browser_name ?? '',
       fixed_in_version: null,
-      reportedBy: t.userId,
+      reportedBy: reporter.userId,
       assignedTo: null,
       created_at: at,
       updated_at: at,
       executionIds: values.executionIds ?? [],
-      history: [{ from: null, to: 'OPEN', by: t.userId, comment: null, at }],
+      history: [{ from: null, to: 'OPEN', by: reporter.userId, comment: null, at }],
       comments: [],
       files: values.files ?? [],
     }
@@ -688,24 +707,23 @@ export function createMockWorkshop(deps: WorkshopDeps) {
     return defect
   }
 
+  /** "Juga mengalami": one per account or table, never on a problem they reported themselves. */
   const confirm = (
     defect: MockDefect,
-    t: MockTable,
-    input: {
-      note?: string | null
-      tester_name?: string | null
-      files: { fileId: string; caption: null; step_number: null }[]
-    },
+    reporter: Reporter,
+    input: { note?: string | null; files: MockFileLink[] },
   ) => {
-    const existing = confirmations.find((c) => c.defectId === defect.id && c.userId === t.userId)
+    const existing = confirmations.find(
+      (c) => c.defectId === defect.id && c.userId === reporter.userId,
+    )
     if (existing) {
-      existing.testerName = input.tester_name ?? null
+      existing.testerName = reporter.name
       existing.note = input.note ?? existing.note
-    } else {
+    } else if (defect.reportedBy !== reporter.userId) {
       confirmations.push({
         defectId: defect.id,
-        userId: t.userId,
-        testerName: input.tester_name ?? null,
+        userId: reporter.userId,
+        testerName: reporter.name,
         note: input.note ?? null,
         at: now(),
       })
@@ -716,13 +734,105 @@ export function createMockWorkshop(deps: WorkshopDeps) {
     ]
   }
 
-  /** A problem of the table's Fase; a "+1" on a merged problem goes to the one it joined. */
-  const cycleDefect = (projectId: string, cycleId: string, defectId: string) => {
+  /**
+   * A problem to add a result to, or the one it was merged into. A table only reaches the
+   * problems of its own Fase.
+   */
+  const problemToJoin = (projectId: string, defectId: string, cycleId?: string) => {
     const found =
       db.defects.find(
-        (d) => d.id === defectId && d.projectId === projectId && d.cycleId === cycleId,
+        (d) =>
+          d.id === defectId &&
+          d.projectId === projectId &&
+          (cycleId === undefined || d.cycleId === cycleId),
       ) ?? notFound()
     return found.duplicateOf ? (db.defects.find((d) => d.id === found.duplicateOf) ?? found) : found
+  }
+
+  /**
+   * "KHUB-014 - Melamar Lowongan"; a second problem in the same scenario also says what
+   * happened, so the list never shows two problems with one title.
+   */
+  const titleFor = (
+    projectId: string,
+    scenario: { case_code: string; title: string },
+    what: string | null,
+  ) => {
+    const title = `${scenario.case_code} - ${scenario.title}`.slice(0, 500)
+    const firstLine = what?.split('\n')[0]?.trim()
+    const taken = db.defects.some((d) => d.projectId === projectId && d.title === title)
+    if (!firstLine || !taken) return title
+    const short = firstLine.length > 120 ? `${firstLine.slice(0, 117)}...` : firstLine
+    return `${title}: ${short}`.slice(0, 500)
+  }
+
+  /** Put a result that was just recorded into Bug Reporting (ADR 0033), like the API. */
+  const problemFromResult = (
+    project: MockProject,
+    input: {
+      execution: MockExecution
+      what: string | null
+      sameAs: MockDefect | null
+      files: MockFileLink[]
+      reporter: Reporter
+    },
+  ): SavedProblem => {
+    const { execution, what, sameAs, files, reporter } = input
+    if (sameAs) {
+      confirm(sameAs, reporter, { note: what, files })
+      if (!sameAs.executionIds.includes(execution.id)) sameAs.executionIds.push(execution.id)
+      return { id: sameAs.id, bug_code: sameAs.bug_code, created: false }
+    }
+    const rc = runCaseOf(execution.runCaseId)
+    const run = db.runs.find((r) => r.id === rc?.runId)
+    const c = caseOf(rc?.caseId) as MockCase
+    const scenario = rc?.snapshot ?? deps.snapshotOfCase(c)
+    const steps = scenario.steps?.length ? scenario.steps.map((s) => s.instruction) : c.steps
+    const created = newDefect(project, reporter, {
+      title: titleFor(project.id, scenario, what),
+      moduleId: c.moduleId || null,
+      cycleId: run?.cycleId || null,
+      actual_behavior: what ?? '',
+      expected_behavior: scenario.expected_result ?? '',
+      steps_to_reproduce: steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+      environment_name: run?.environment_name ?? '',
+      build_version: run?.build_version ?? '',
+      browser_name: execution.browser_name ?? '',
+      executionIds: [execution.id],
+      files,
+    })
+    return { id: created.id, bug_code: created.bug_code, created: true }
+  }
+
+  /** Problems found before while testing this scenario, in any UAT of the project. */
+  const problemsOfScenario = (caseId: string | undefined) => {
+    const runCaseIds = new Set(db.runCases.filter((rc) => rc.caseId === caseId).map((rc) => rc.id))
+    const attempts = new Set(
+      db.executions.filter((e) => runCaseIds.has(e.runCaseId)).map((e) => e.id),
+    )
+    return new Set(
+      db.defects.filter((d) => d.executionIds.some((id) => attempts.has(id))).map((d) => d.id),
+    )
+  }
+
+  /** Open problems a result may belong to: same scenario first, then nearly the same words. */
+  const similarProblems = (projectId: string, caseId: string, text: string): SimilarProblem[] => {
+    const ofScenario = problemsOfScenario(caseId)
+    return db.defects
+      .filter((d) => d.projectId === projectId && !d.duplicateOf && isOpenDefect(d.status_code))
+      .sort(newestCreatedFirst)
+      .map((d) => ({ d, same: ofScenario.has(d.id), score: textCloseness(text, bugText(d)) }))
+      .filter((x) => x.same || x.score >= 0.2)
+      .sort((a, b) => Number(b.same) - Number(a.same) || b.score - a.score)
+      .slice(0, 5)
+      .map(({ d, same }) => ({
+        id: d.id,
+        bug_code: d.bug_code,
+        title: d.title,
+        description: d.actual_behavior || d.description || null,
+        status_code: d.status_code,
+        same_scenario: same,
+      }))
   }
 
   // ---- public pages: UAT ---------------------------------------------------------------------
@@ -736,8 +846,16 @@ export function createMockWorkshop(deps: WorkshopDeps) {
       public_fields: onlyBugFields(row?.public_fields ?? []),
       public_intro: row?.public_intro?.trim() ? row.public_intro : null,
       accept_reports: row?.accept_reports ?? false,
+      report_features: row?.report_features ? [...row.report_features] : null,
     }
   }
+
+  /** The ticked features that still exist, by name (ADR 0033). */
+  const reportFeatures = (projectId: string, ids: readonly string[] | null) =>
+    db.modules
+      .filter((m) => m.projectId === projectId && (ids ?? []).includes(m.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'id'))
+      .map(({ id, name }) => ({ id, name }))
 
   const publicSummary = (
     run: MockRun,
@@ -832,6 +950,9 @@ export function createMockWorkshop(deps: WorkshopDeps) {
       bug_count: listed ? bugs.length : 0,
       bug_open: listed ? bugs.filter((d) => !isDone(d.status_code)).length : 0,
       ...(showsFeatures ? { features } : {}),
+      report_features: settings.accept_reports
+        ? reportFeatures(project.id, settings.report_features)
+        : [],
     }
   }
 
@@ -1036,10 +1157,12 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         if (!allowReport()) {
           refuse(429, 'RATE_LIMITED', 'Too many reports from this device. Try again later.')
         }
-        const named = data.feature?.toLowerCase()
-        const feature = named
-          ? db.modules.find((m) => m.projectId === project.id && m.name.toLowerCase() === named)
-          : undefined
+        // Only a feature an Admin ticked for this form, picked or written by its exact name.
+        const offered = reportFeatures(project.id, settings.report_features)
+        const written = data.feature?.toLocaleLowerCase('id')
+        const feature =
+          offered.find((f) => f.id === data.module_id) ??
+          offered.find((f) => !data.module_id && f.name.toLocaleLowerCase('id') === written)
         const at = now()
         db.defects.push({
           id: newId(),
@@ -1051,10 +1174,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           reportedAt: at,
           bug_code: deps.nextBugCode(project),
           title: data.title,
-          description:
-            data.feature && !feature
-              ? `Halaman/fitur: ${data.feature}\n\n${data.description}`
-              : data.description,
+          description: publicReportText(data.feature, data.description),
           steps_to_reproduce: '',
           expected_behavior: '',
           actual_behavior: data.description,
@@ -1136,6 +1256,29 @@ export function createMockWorkshop(deps: WorkshopDeps) {
           })
           next += 1
         }
+        return sessionDto()
+      }),
+
+    addWorkshopMember: (name) =>
+      delay(() => {
+        const { t } = ctx()
+        const parsed = workshopMemberAddSchema.safeParse({ name })
+        if (!parsed.success) return invalid(parsed.error.issues)
+        const keyOf = (value: string) => value.trim().toLocaleLowerCase('id')
+        const members = membersOf(t)
+        // A name that is there already is that person, whatever the capitals.
+        if (members.some((p) => keyOf(p.name) === keyOf(parsed.data.name))) return sessionDto()
+        if (members.length >= TABLE_MEMBERS_MAX) {
+          return problem(422, 'VALIDATION_ERROR', 'name', 'TABLE_FULL')
+        }
+        db.participants.push({
+          id: newId(),
+          runId: t.runId,
+          tableId: t.id,
+          sortOrder: members.reduce((max, p) => Math.max(max, p.sortOrder + 1), 0),
+          name: parsed.data.name,
+          userId: null,
+        })
         return sessionDto()
       }),
 
@@ -1288,10 +1431,11 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         if (replay) return replay as WorkshopResultSaved
         if (run?.status_code !== 'ACTIVE') problem(409, 'CONFLICT', 'run', 'RUN_NOT_ACTIVE')
         const rc = tableRunCases(t).find((x) => x.id === runCaseId) ?? notFound()
-        const c = caseOf(rc.caseId) as MockCase
-        const sameAs = data.same_as_defect_id
-          ? cycleDefect(project.id, t.cycleId, data.same_as_defect_id)
-          : null
+        const isProblem = isProblemResult(data.result_status, data.block_reason)
+        const sameAs =
+          isProblem && data.same_as_defect_id
+            ? problemToJoin(project.id, data.same_as_defect_id, t.cycleId)
+            : null
         const files = assertFiles(project.id, data.evidence)
         const reporter = tableReporter(t, data.tester_name)
         const attempt = db.executions.filter((e) => e.runCaseId === rc.id).length + 1
@@ -1313,35 +1457,22 @@ export function createMockWorkshop(deps: WorkshopDeps) {
                 : null,
           testerId: t.userId,
           tested_at: now(),
-          legacyTester: data.tester_name ?? null,
+          legacyTester: reporter.name,
           reporterName: reporter.name,
-          reporterEmail: reporter.email,
+          reporterEmail: reporter.contact,
           files,
         }
         db.executions.push(execution)
-        let defect: { id: string; bug_code: string; created: boolean } | null = null
-        if (data.result_status === 'FAILED') {
-          if (sameAs) {
-            confirm(sameAs, t, { note: data.note, tester_name: data.tester_name, files })
-            if (!sameAs.executionIds.includes(execution.id)) sameAs.executionIds.push(execution.id)
-            defect = { id: sameAs.id, bug_code: sameAs.bug_code, created: false }
-          } else {
-            const view = rc.snapshot
-            const steps = view?.steps?.length ? view.steps.map((s) => s.instruction) : c.steps
-            const created = newDefect(project, t, {
-              title: `${view?.case_code ?? c.case_code} - ${view?.title ?? c.title}`.slice(0, 500),
-              testerName: data.tester_name ?? null,
-              reporterContact: reporter.email,
-              moduleId: c.moduleId || null,
-              actual_behavior: data.note ?? '',
-              expected_behavior: view?.expected_result ?? c.expected_result,
-              steps_to_reproduce: steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
-              executionIds: [execution.id],
+        // "Tidak Sesuai" and an error page also go into Bug Reporting (ADR 0033).
+        const defect = isProblem
+          ? problemFromResult(project, {
+              execution,
+              what: data.note ?? null,
+              sameAs,
               files,
+              reporter,
             })
-            defect = { id: created.id, bug_code: created.bug_code, created: true }
-          }
-        }
+          : null
         const saved: WorkshopResultSaved = { execution_id: execution.id, defect }
         if (key) replays.set(key, saved)
         return saved
@@ -1354,16 +1485,11 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         if (query.module) rows = rows.filter((d) => d.moduleId === query.module)
         const q = query.q?.trim().slice(0, 2000) ?? ''
         if (!q) return rows.slice(0, 500).map((d) => bugDto(d, t.userId))
-        const sameScenario = new Set(
-          db.defects
-            .filter((d) =>
-              d.executionIds.some(
-                (id) => db.executions.find((e) => e.id === id)?.runCaseId === query.run_case,
-              ),
-            )
-            .map((d) => d.id),
-        )
+        const tested = runCaseOf(query.run_case)
+        const sameScenario = tested ? problemsOfScenario(tested.caseId) : new Set<string>()
+        // Adding a result to a closed problem would hide it from the work list.
         return rows
+          .filter((d) => isOpenDefect(d.status_code))
           .map((d) => ({
             d,
             score: Math.min(1, textCloseness(q, bugText(d)) + (sameScenario.has(d.id) ? 0.35 : 0)),
@@ -1388,14 +1514,13 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         }
         const firstLine = data.note.split('\n')[0]?.trim() ?? ''
         const reporter = tableReporter(t, data.tester_name)
-        const created = newDefect(project, t, {
+        const created = newDefect(project, reporter, {
           title:
             (data.title ??
               (firstLine.length > 120 ? `${firstLine.slice(0, 117)}...` : firstLine)) ||
             'Masalah',
-          testerName: data.tester_name ?? null,
-          reporterContact: reporter.email,
           moduleId: data.module_id,
+          cycleId: t.cycleId,
           actual_behavior: data.note,
           files: assertFiles(project.id, data.evidence),
         })
@@ -1407,12 +1532,11 @@ export function createMockWorkshop(deps: WorkshopDeps) {
     confirmWorkshopBug: (defectId, input) =>
       delay(() => {
         const { t, project } = ctx()
-        const target = cycleDefect(project.id, t.cycleId, defectId)
+        const target = problemToJoin(project.id, defectId, t.cycleId)
         const parsed = workshopConfirmSchema.safeParse(input)
         if (!parsed.success) return invalid(parsed.error.issues)
-        confirm(target, t, {
+        confirm(target, tableReporter(t, parsed.data.tester_name), {
           note: parsed.data.note,
-          tester_name: parsed.data.tester_name,
           files: assertFiles(project.id, parsed.data.evidence),
         })
         return bugDto(target, t.userId)
@@ -1442,11 +1566,15 @@ export function createMockWorkshop(deps: WorkshopDeps) {
         const project = staffProject(code, 'run.write')
         const parsed = bugReportingSettingsSchema.safeParse(input)
         if (!parsed.success) return invalid(parsed.error.issues)
+        const ticked = parsed.data.report_features
         const next: BugReportingSettings = {
           is_public: parsed.data.is_public,
           public_fields: onlyBugFields(parsed.data.public_fields),
           public_intro: parsed.data.public_intro ?? null,
           accept_reports: parsed.data.accept_reports,
+          report_features: ticked
+            ? reportFeatures(project.id, ticked).map((f) => f.id)
+            : bugReportingOf(project.id).report_features,
         }
         removeWhere(db.bugReporting, (b) => b.projectId === project.id)
         db.bugReporting.push({
@@ -1472,6 +1600,7 @@ export function createMockWorkshop(deps: WorkshopDeps) {
             scenario: null,
             reporter: d.legacyReporterName ?? null,
             contact: d.reporterContact ?? null,
+            page: publicReportPage(d.description),
             similar: similarTo(`${d.title} ${d.description || ''}`, all, d.id),
           }))
       }),
@@ -1524,6 +1653,9 @@ export function createMockWorkshop(deps: WorkshopDeps) {
     bugText,
     similarTo,
     reviewDefect,
+    problemToJoin,
+    problemFromResult,
+    similarProblems,
     /** "+1" given by these accounts (the groups of a UAT). */
     confirmationsBy: (userIds: Set<string>) => confirmations.filter((c) => userIds.has(c.userId)),
     /** A new card code or a blocked card signs the table's device out. */

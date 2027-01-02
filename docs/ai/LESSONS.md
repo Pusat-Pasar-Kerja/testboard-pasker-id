@@ -250,11 +250,12 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   `node_modules/@testboard/{api,shared,web}` sebagai junction ke alamat lengkap, dan
   `.local-db/data/my.ini` menyimpan alamat lengkap folder data. Setelah folder repo dipindah,
   keduanya masih menunjuk ke alamat lama. Buat ulang junction-nya (`npm install`, atau
-  `mklink /J` per paket) dan ganti alamat di `my.ini`, lalu jalankan `npm run db:start` dan satu
-  tes integrasi sebelum bekerja lagi.
+  `mklink /J` per paket), lalu jalankan `npm run db:start` dan satu tes integrasi sebelum bekerja
+  lagi. Sejak v1.14.0 `scripts/local-db.mjs` memberi `--datadir` sendiri, jadi `my.ini` tidak perlu
+  diubah.
   _npm workspace links on Windows are junctions to absolute paths, and my.ini holds the data
-  folder's absolute path; after moving the repo, recreate the junctions, fix my.ini, then start
-  the database and run one integration test._
+  folder's absolute path; after moving the repo, recreate the junctions, start the database and run
+  one integration test. Since v1.14.0 the script passes --datadir, so my.ini can stay as it is._
 - **Dua pratinjau hapus bersamaan di mode demo (v1.13.0, 2027-01-01):** React StrictMode
   menjalankan efek dua kali, jadi dua pratinjau (`dry_run`) berjalan bersamaan. Setiap pratinjau
   menyimpan salinan data, menunggu `setTimeout`, lalu mengembalikan salinannya, sehingga yang satu
@@ -312,3 +313,95 @@ Format: **Masalah** - penyebab - solusi (versi, tanggal).
   `npx vitest list --filesOnly`.
   _Vitest v5 here also runs test files in dist, and the shared build compiled its tests, so they
   ran twice after a build; the build config now leaves the tests out._
+- **Halaman bisa digulir ke ruang kosong (v1.14.0, 2027-01-02):** teks `sr-only` memakai
+  `position: absolute`. Bila area gulirnya (`overflow-auto`) tidak diberi posisi, teks itu dihitung
+  terhadap halaman, bukan areanya, sehingga teks di dasar daftar yang panjang ikut memanjangkan
+  halaman walaupun tidak terlihat. `styles.css` kini memberi `position: relative` untuk semua area
+  gulir. Cara mengukurnya: bandingkan `document.documentElement.scrollHeight` dengan dasar kaki
+  halaman.
+  _sr-only text is absolutely positioned, so inside an unpositioned scroll area it stretches the whole
+  page. Every scroll area is now relative; compare the document height with the end of the footer to
+  catch it._
+- **Jendela perlu satu rangka dengan batas tinggi (v1.14.0):** jendela yang tingginya mengikuti isi
+  terpotong di layar laptop begitu pratinjaunya panjang, dan tombolnya hilang di bawah. `DialogFrame`
+  membatasi tinggi, menahan judul dan tombol, dan hanya menggulir isinya. Daftar di dalam jendela
+  tidak diberi area gulir sendiri (`in-data-dialog-body:max-h-none`), karena dua area gulir
+  bertumpuk membingungkan di HP.
+  _A dialog as tall as its content loses its buttons on a laptop. One frame caps the height, pins the
+  title and the buttons and scrolls only the body; lists inside it have no scroll area of their own._
+- **`space-y-*` ikut menggeser elemen `fixed` (v1.14.0):** kelas itu memberi margin bawah pada setiap
+  anak, termasuk bilah yang `fixed` di dasar layar, sehingga bilah di halaman UAT melayang 16 px lebih
+  tinggi daripada di halaman lain. Elemen `fixed` diberi `mb-0` sendiri.
+  _space-y puts a bottom margin on fixed children too, lifting a bar pinned to the bottom; give the
+  fixed element mb-0._
+- **Pemberitahuan di dasar layar HP menutupi tombol (v1.14.0):** jendela di HP menempel di bawah, jadi
+  pemberitahuan di tempat yang sama menutupi Simpan dan Batal. Di HP pemberitahuan kini tampil di
+  bawah kepala halaman.
+  _On a phone, notices at the bottom covered the dialog's buttons; they now show below the header._
+- **Dua `span` tanpa spasi tidak bisa pindah baris (v1.14.0):** JSX membuang baris baru di antara dua
+  elemen, jadi kode dan jumlah saling menindih di layar sempit. Pakai `flex flex-wrap` dengan `gap`,
+  atau tulis spasinya.
+  _JSX drops the line break between two inline elements, so they cannot wrap; use flex-wrap with a gap
+  or write the space._
+- **Pesan zod yang terakhir menimpa yang pertama (v1.14.0):** kode yang kosong memberi dua masalah
+  sekaligus (`too_small`, lalu pola hurufnya). Formulir memakai pesan pertama per isian (`??=`),
+  supaya isian kosong tertulis "Wajib diisi".
+  _An empty code fails both the length and the pattern; keep the first issue per field so it reads
+  "required"._
+- **Gambar yang diambil bersamaan butuh konteks browser sendiri (v1.14.0):** tab di satu konteks
+  berbagi `localStorage`, sehingga bahasa dan nama peserta dari satu gambar terbawa ke gambar lain.
+  `guide-screenshots.mjs` memakai `Target.createBrowserContext` untuk setiap gambar; 48 gambar selesai
+  dalam sekitar satu menit.
+  _Tabs of one context share localStorage; every picture gets a browser context of its own, and all 48
+  take about a minute._
+- **Tes integrasi bersamaan (v1.14.0):** setiap pekerja Vitest memakai databasenya sendiri
+  (`VITEST_POOL_ID`, `testboard_test` sampai `testboard_test_4`), jadi 32 berkas tes berjalan dalam
+  sekitar 25 detik. Tes yang menyebut nama database harus memakai `TEST_DATABASE`, bukan nama tetap.
+  _Each Vitest worker has a database of its own; a test that names the database must use
+  TEST_DATABASE._
+- **Daftar yang kosong di data demo menyembunyikan celah (v1.14.0):** kartu peninjauan laporan publik
+  tidak menampilkan Fitur dan halaman yang ditulis pelapor, walaupun server menyimpannya dan semua
+  tes lulus. Celahnya baru terlihat setelah satu laporan dikirim di mode demo. Setiap daftar yang
+  kosong di demo diisi dulu lewat formulirnya sendiri, lalu dilihat.
+  _A list the demo leaves empty hides gaps: the review card did not show what the public had written,
+  though the server kept it and every test passed. Fill such a list through its own form, then look._
+- **Tabel yang terpotong di laptop (v1.14.0):** `overflow-x-auto` di layar lebar tidak memberi tanda
+  apa pun, jadi kolom terakhir hilang tanpa ada yang sadar. Saat mengukur layar, `scrollWidth` setiap
+  area gulir mendatar dibandingkan dengan `clientWidth`, dan dua kolom kartu memakai lebar halaman
+  (`@container`), bukan lebar layar.
+  _A table cut at the side of a laptop gives no hint: compare scrollWidth with clientWidth on every
+  sideways scroll area, and split into two columns by the width of the page, not the screen._
+- **Tombol yang berkelompok di HP (v1.14.0):** `flex-wrap` dengan lebar alami membuat baris tombol
+  bergerigi di 375 px. Kelompok tombol memakai kelas `even-buttons` (`styles.css`): dua kolom sama
+  lebar, dan tombol yang tersisa memenuhi barisnya. Anaknya harus tombolnya langsung, jadi komponen
+  yang mengembalikan beberapa tombol memakai fragment, bukan `div`.
+  _Wrapping buttons at their natural width leaves ragged rows on a phone. Put even-buttons on the
+  group; its children must be the buttons themselves, so components return fragments._
+- **Tanggal tanpa akhir (v1.14.0):** "9 Nov 2026 – …" terbaca seperti teks yang terpotong. Semua
+  rentang tanggal lewat `formatPeriod()`.
+  _A dash followed by dots reads as cut-off text; every period goes through formatPeriod()._
+- **Nama contoh terlalu pendek (v1.14.0):** dengan "Bu Sri" semuanya muat, sedangkan alamat e-mail
+  yang panjang masuk ke bawah isian di sebelahnya. Sebelum rilis, halaman dilihat juga dengan salinan
+  demo yang namanya panjang: plugin Vite kecil di luar repo mengganti nama di `mocks/seed.ts` saat
+  build. Tombol tambahan yang hanya muncul di sebagian baris ditaruh di dekat namanya, supaya kolom
+  tombol setiap baris tetap lurus.
+  _Short sample names hide overflow: also look at a copy of the demo with long names, made by a small
+  Vite plugin outside the repo. A button only some rows have belongs beside the name, so the button
+  columns stay straight._
+- **Foto satu halaman penuh tidak punya bilah gulir (v1.14.0):** peramban menata ulang halaman
+  15 px lebih lebar daripada di layar, jadi dua tombol yang berdampingan di foto ternyata bertumpuk di
+  laptop. Ukur barisnya di dalam halaman, jangan hanya dari fotonya.
+  _A full-page picture is laid out without the scrollbar, 15 px wider than the real screen: measure
+  the row in the page, not in the picture._
+- **Titik di antara dua keterangan (v1.14.0):** `' · '` biasa bisa pindah ke awal baris berikutnya.
+  Pakai `DOT` (`lib/format.ts`); teks terjemahan mendapatkannya otomatis (`keep-dots`). Nama untuk
+  pembaca layar ikut memuat spasi tak terputus itu, jadi tes yang mencari nama harus memakai `DOT`.
+  _A plain dot can start the next line: use DOT; translated texts get it by themselves. Accessible
+  names carry its non-breaking space, so tests that look for a name use DOT as well._
+- **Kata di tombol dipakai skrip Panduan (v1.14.0):** `guide-screenshots.mjs` mencari tombol dari
+  tulisannya. Label yang diganti di aplikasi ikut diganti di skrip itu.
+  _The guide script finds buttons by their words, so a changed label changes there too._
+- **Aturan hasil dan masalah di satu tempat (v1.14.0):** "hasil mana yang menjadi masalah" dipakai API,
+  web, dan mode demo. Tulis di `isProblemResult()` (`packages/shared/src/run-workflow.ts`),
+  jangan membandingkan status di tempat lain.
+  _Which results become problems is decided once, in isProblemResult()._

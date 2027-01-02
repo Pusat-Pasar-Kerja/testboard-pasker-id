@@ -56,6 +56,7 @@ import { useRowSelection } from '../hooks/use-row-selection'
 import { apiErrorText } from '../lib/api-errors'
 import { inSteps } from '../lib/bulk-steps'
 import {
+  DOT,
   formatDateTime,
   formatNumber,
   formatPercent,
@@ -283,8 +284,8 @@ function AddCasesPanel({
                         {c.case_code}
                         {c.module && (
                           <span className="font-normal text-ink-muted">
-                            {' '}
-                            · {c.module.module_code}
+                            {DOT}
+                            {c.module.module_code}
                           </span>
                         )}
                       </span>
@@ -670,7 +671,8 @@ export function RunDetailPage() {
                 <>
                   <ExecutionStatusBadge status={row.latest_status} />
                   <span className="text-xs text-ink-muted">
-                    {row.assigned_to?.display_name ?? t('pages.runDetail.unassigned')} ·{' '}
+                    {row.assigned_to?.display_name ?? t('pages.runDetail.unassigned')}
+                    {DOT}
                     {t('fields.attempts')} {row.attempts}
                   </span>
                 </>

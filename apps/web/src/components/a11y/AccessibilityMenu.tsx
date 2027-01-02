@@ -358,12 +358,12 @@ export function AccessibilityMenu() {
                 </Group>
               </div>
 
-              <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface p-4">
+              <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-line bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={reset}
                   disabled={!changed}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 font-semibold hover:bg-neutral-soft disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 font-semibold hover:bg-neutral-soft disabled:opacity-50"
                 >
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {t('a11y.reset')}
@@ -371,7 +371,7 @@ export function AccessibilityMenu() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
                 >
                   {t('a11y.done')}
                 </button>

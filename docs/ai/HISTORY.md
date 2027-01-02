@@ -287,3 +287,37 @@ CHANGELOG.md; history before v1.0.0 in short._
   (2027-01-01). Rincian tampilan diserahkan ke developer dan dilaporkan.
   _Four data and folder choices, then three bulk choices, all the recommended options, recorded in
   DECISIONS.md; layout details were delegated and reported._
+
+## v1.14.0 - 2027-01-02
+
+- **Permintaan / Request:** setelah mengimpor ulang Karirhub, Pemilik mengirim empat tangkapan layar:
+  halaman yang bisa digulir ke ruang kosong dengan menu kiri yang berhenti di tengah layar, dan
+  jendela impor yang terpotong di bawah ("FIX IT dan harus SIMETRIS!"). Pemilik juga menyampaikan tiga
+  hal dari sisi pengguna: cara memakai QR, isian Fase di formulir publik, dan hasil yang tidak sesuai
+  yang harus masuk ke Bug Reporting.
+  _After the Karirhub re-import the owner sent four screenshots (pages scrolling into empty space
+  with the left menu stopping halfway, and import dialogs cut off at the bottom) and three questions
+  from the users' side: how the QR cards work, the phase on the public form, and failed results going
+  into Bug Reporting._
+- **Perubahan / Change:** ruang kosong di bawah halaman berasal dari teks pembaca layar di dalam area
+  gulir yang tidak diberi posisi; menu kiri kini selalu sampai bawah layar. Semua jendela memakai satu
+  rangka (`DialogFrame`), dan jendela impor disusun ulang. Kartu meja tidak butuh login tetapi nama
+  wajib, dan nama yang belum ada ditulis di tempat. Hasil Tidak Sesuai dan halaman yang error langsung
+  masuk ke Bug Reporting, dengan pilihan "Sama dengan BUG-..." supaya tidak kembar. Formulir publik
+  menanyakan Fitur yang dicentang Admin, bukan Fase. Panduan mendapat bagian "Cara Memakai QR dan
+  Tautan" dan semua gambarnya diambil ulang. Sekitar 320 layar, jendela, dan menu diukur dengan skrip
+  di tiga ukuran, lalu dilihat; yang tidak rata ikut dirapikan: tombol kepala halaman dua kolom di
+  HP, kaki halaman selalu di dasar layar, dan tanggal yang belum berakhir ditulis dengan kata. Tes
+  integrasi berjalan di empat database sekaligus. Tanpa migrasi.
+  _Hidden screen-reader text in unpositioned scroll areas made pages too long; the left menu now
+  always reaches the bottom. Every dialog shares one frame and the import dialog was rebuilt. Table
+  cards need no sign-in but a name. Failed results and error pages become problems by themselves, with
+  a "same as" choice against twins. The public form asks for ticked features, not the phase. The guide
+  gained a QR section and new pictures. About 320 views were measured by script at three sizes and
+  looked at, and what stood uneven was evened out (header buttons in two columns on phones, a footer
+  at the bottom of short pages, open-ended dates in words). Integration tests use four databases side
+  by side. No migration._
+- **Persetujuan / Approval:** tiga pilihan lewat pratinjau layar, semuanya opsi yang disarankan, dan
+  tercatat di `DECISIONS.md` (2027-01-02). Rincian tampilan diserahkan ke developer dan dilaporkan.
+  _Three choices made from screen previews, all the recommended options, recorded in DECISIONS.md;
+  layout details were delegated and reported._

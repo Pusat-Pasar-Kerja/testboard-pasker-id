@@ -269,6 +269,11 @@ export interface BugReportingSettings {
   public_intro: string | null
   /** The public may send reports (after go-live); an Admin reviews each one first. */
   accept_reports: boolean
+  /**
+   * Features (module ids) the public form offers, ticked by an Admin (ADR 0033). null: never
+   * chosen yet, so the form shows none and the settings page suggests all of them.
+   */
+  report_features: IdString[] | null
 }
 
 export const bugReportingSettingsSchema = z.object({
@@ -276,15 +281,25 @@ export const bugReportingSettingsSchema = z.object({
   public_fields: z.array(z.string().max(60)).max(60),
   public_intro: optionalText(2000),
   accept_reports: z.boolean(),
+  /** Left out: the saved choice stays as it is. */
+  report_features: z.array(idString).max(1000).nullable().optional(),
 })
+/** What the settings page sends; `report_features` only when it changed. */
+export type BugReportingInput = Omit<BugReportingSettings, 'report_features'> &
+  Partial<Pick<BugReportingSettings, 'report_features'>>
 
 /**
- * A report from the public form. `website` is a trap field people never see: anything in it
- * means a robot, and the report is dropped quietly.
+ * A report from the public form. The public does not know the Fase, so the form asks for the
+ * feature instead (ADR 0033): one of those an Admin ticked, or "Tidak tahu / lainnya", plus
+ * the page in the reporter's own words. `website` is a trap field people never see: anything
+ * in it means a robot, and the report is dropped quietly.
  */
 export const publicBugReportSchema = z.object({
   title: z.string().trim().min(5).max(200),
   description: z.string().trim().min(10).max(5000),
+  /** One of PublicBugReportingDto.report_features; null = "Tidak tahu / lainnya". */
+  module_id: idString.nullable().optional(),
+  /** "Di halaman mana?", free text. */
   feature: optionalText(200),
   reporter_name: optionalText(100),
   contact: optionalText(200),
@@ -326,10 +341,24 @@ export interface PublicBugReportingDto {
   bug_open: number
   /** Feature names of the public problems (only with "Fitur" switched on), for the filter. */
   features?: string[]
+  /** What the report form offers under "Bagian yang bermasalah" (empty: the form is closed). */
+  report_features: { id: IdString; name: string }[]
 }
 
 /** A public report waiting for an Admin, with the reporter's details (never public). */
 export interface PublicReportItem extends WorkshopInboxItem {
   reporter: string | null
   contact: string | null
+  /** "Di halaman mana?" in the reporter's own words. */
+  page: string | null
+}
+
+/** A public report keeps "Di halaman mana?" in the problem itself, one line above the text. */
+export function publicReportText(page: string | null | undefined, text: string): string {
+  return page ? `Halaman: ${page}\n\n${text}` : text
+}
+
+/** That line read back for the review card (before v1.14.0 it was called "Halaman/fitur"). */
+export function publicReportPage(description: string | null): string | null {
+  return /^Halaman(?:\/fitur)?: (.+)\n\n/.exec(description ?? '')?.[1] ?? null
 }

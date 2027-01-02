@@ -312,7 +312,7 @@ describe('an Admin records Fitur and their progress', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tampilkan Semua' }))
     const ask = await screen.findByRole('alertdialog', {
-      name: 'Tampilkan 11 Fitur di halaman publik?',
+      name: 'Tampilkan 11 Fitur di Halaman Publik?',
     })
     await user.click(within(ask).getByRole('button', { name: 'Tampilkan Semua' }))
     expect(await screen.findByText('11 Fitur kini tampil di halaman publik.')).toBeInTheDocument()

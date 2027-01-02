@@ -151,7 +151,7 @@ export function SelectFilter({
   const { t } = useTranslation()
   const id = useId()
   return (
-    <div className="w-[calc(50%-0.375rem)] min-w-36 sm:w-44">
+    <div className="w-[calc(50%-0.375rem)] min-w-36 sm:w-43">
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-ink-muted">
         {label}
       </label>
@@ -188,7 +188,7 @@ export function DateFilter({
 }) {
   const id = useId()
   return (
-    <div className="w-[calc(50%-0.375rem)] min-w-36 sm:w-44">
+    <div className="w-[calc(50%-0.375rem)] min-w-36 sm:w-43">
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-ink-muted">
         {label}
       </label>

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { createI18n } from '.'
+import { DOT } from '../lib/format'
 import en from './locales/en/common.json'
 import id from './locales/id/common.json'
 
@@ -29,6 +31,14 @@ describe('translations (TB-I18N-001)', () => {
     for (const key of Object.keys(idKeys)) {
       expect(placeholders(enKeys[key] ?? ''), key).toEqual(placeholders(idKeys[key] ?? ''))
     }
+  })
+
+  // A line that wraps on a phone never starts with the dot.
+  it('keeps the dot between two facts with the fact before it', () => {
+    const t = createI18n('id').getFixedT('id')
+    expect(t('pages.imports.rowsSummary', { total: 9, valid: 8, invalid: 1 })).toBe(
+      `9 baris${DOT}8 valid${DOT}1 tidak valid`,
+    )
   })
 
   // Plain words replace the blueprint labels (doc 10):

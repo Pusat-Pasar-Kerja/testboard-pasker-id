@@ -97,7 +97,7 @@ export function PublicBugsPage() {
             {t('public.report.title2')}
           </h2>
           <p className="mt-1 mb-5 max-w-3xl text-ink-muted">{t('public.report.intro')}</p>
-          <PublicReportForm projectCode={data.project.code} />
+          <PublicReportForm projectCode={data.project.code} features={data.report_features} />
         </section>
       )}
       {!listed && !data.accept_reports && (

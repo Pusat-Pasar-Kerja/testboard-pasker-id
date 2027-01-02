@@ -93,11 +93,12 @@ async function start() {
     return
   }
   const log = openSync(LOG, 'a')
-  const child = spawn(exe('mysqld'), [`--defaults-file=${join(DATA, 'my.ini')}`, '--console'], {
-    detached: true,
-    stdio: ['ignore', log, log],
-    windowsHide: true,
-  })
+  // my.ini remembers the folder it was made in; --datadir keeps it working after a rename.
+  const child = spawn(
+    exe('mysqld'),
+    [`--defaults-file=${join(DATA, 'my.ini')}`, `--datadir=${DATA}`, '--console'],
+    { detached: true, stdio: ['ignore', log, log], windowsHide: true },
+  )
   child.unref()
   if (!(await waitForPort(true))) fail(`server did not start; see ${LOG}`)
   console.log(`[db] MariaDB running on 127.0.0.1:${PORT} (data: ${DATA})`)

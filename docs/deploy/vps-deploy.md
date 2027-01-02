@@ -139,7 +139,7 @@ Bila pemilik akun itu lupa kata sandi, website tidak bisa mereset akun Super Adm
 bash ops/testboard.sh create-admin --email email-anda@instansi.go.id --reset-password
 ```
 
-Pengguna lain yang lupa email atau kata sandi memakai tautan "Lupa kata sandi?" / "Lupa email?"
+Pengguna lain yang lupa email atau kata sandi memakai tautan "Lupa Kata Sandi?" / "Lupa Email?"
 di halaman masuk. Permintaannya muncul di menu **Administrasi > Pemulihan akun** (angka merah),
 tempat Super Admin membuat tautan reset berbatas waktu.
 

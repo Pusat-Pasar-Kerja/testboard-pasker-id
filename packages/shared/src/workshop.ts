@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import type { IdString } from './api.js'
+import type { SavedProblem } from './dto.js'
 import type { DefectSeverity, DefectStatus, ExecutionStatus, RunStatus } from './enums.js'
 import { DEFECT_PRIORITIES, DEFECT_SEVERITIES } from './enums.js'
 import { EVIDENCE_REQUIRED, evidenceRefSchema } from './files.js'
+import { BLOCK_REASONS, isProblemResult } from './run-workflow.js'
 import { emailSchema, passwordSchema } from './schemas.js'
 import { wordTokens } from './similarity.js'
 
@@ -100,9 +102,13 @@ export const workshopFeatureStateSchema = z.object({
 
 // ---- Tables (meja) -----------------------------------------------------------------------
 
+/** The most names at one table. */
+export const TABLE_MEMBERS_MAX = 30
+const memberName = z.string().trim().min(1).max(100)
+
 export const memberNamesSchema = z
-  .array(z.string().trim().min(1).max(100))
-  .max(30)
+  .array(memberName)
+  .max(TABLE_MEMBERS_MAX)
   .transform((names) => [...new Set(names)])
 
 /**
@@ -188,6 +194,15 @@ export const workshopJoinSchema = z.object({
 export const workshopMembersSchema = z.object({ member_names: memberNamesSchema })
 
 /**
+ * Someone at the table writes their own name (ADR 0033). One name at a time, so two phones at
+ * the same table never overwrite each other's list.
+ */
+export const workshopMemberAddSchema = z.object({ name: memberName })
+
+/** Every answer and report from a table says who it is from (ADR 0033). */
+export const NAME_REQUIRED = 'NAME_REQUIRED'
+
+/**
  * A member's own e-mail, typed once at the table so their results carry it. Stored as a
  * contact only: it never creates or links an account (ADR 0021). Needs the privacy consent.
  */
@@ -222,7 +237,9 @@ export const workshopResultSchema = z
     note: optionalText(5000),
     tester_name: testerName,
     evidence: z.array(evidenceRefSchema).max(10).optional(),
-    /** FAILED only: report a new problem, or add "+1" to one already reported. */
+    /** BLOCKED only. "PAGE" (an error, or it does not open) also goes into Bug Reporting. */
+    block_reason: z.enum(BLOCK_REASONS).nullable().optional(),
+    /** A result that is a problem: report a new one, or add "+1" to one already reported. */
     same_as_defect_id: idString.nullable().optional(),
     /** Client-generated id so a retried submission (offline outbox) is saved once. */
     client_id: z.string().max(64).optional(),
@@ -231,7 +248,7 @@ export const workshopResultSchema = z
     path: ['note'],
     message: 'Describe what happened',
   })
-  .refine((v) => v.result_status !== 'FAILED' || Boolean(v.evidence?.length), {
+  .refine((v) => !isProblemResult(v.result_status, v.block_reason) || Boolean(v.evidence?.length), {
     path: ['evidence'],
     message: EVIDENCE_REQUIRED,
   })
@@ -434,7 +451,7 @@ export interface WorkshopBugDto {
 
 export interface WorkshopResultSaved {
   execution_id: IdString
-  defect: { id: IdString; bug_code: string; created: boolean } | null
+  defect: SavedProblem | null
 }
 
 // ---- Facilitator board -------------------------------------------------------------------

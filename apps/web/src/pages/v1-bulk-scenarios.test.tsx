@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { DOT } from '../lib/format'
 import { createMockDb, type MockDb } from '../mocks/seed'
 import { createMockDataSource } from '../services/mock-data-source'
 import { renderRoute } from '../test/render'
@@ -141,7 +142,7 @@ describe('Skenario di UAT in bulk', () => {
     // Taken out of the UAT, as with the single Keluarkan; the scenario itself stays.
     await user.click(within(bar).getByRole('button', { name: 'Keluarkan Sekaligus' }))
     const dialog = await screen.findByRole('alertdialog', {
-      name: 'Keluarkan 2 Skenario dari UAT ini?',
+      name: 'Keluarkan 2 Skenario dari UAT Ini?',
     })
     expect(await within(dialog).findByText('1 akan dikeluarkan.')).toBeInTheDocument()
     expect(within(dialog).getByText(/bisa dimasukkan nanti/)).toBeInTheDocument()
@@ -190,6 +191,9 @@ describe('Skenario di UAT in bulk', () => {
   })
 })
 
+/** The checkbox of the first attempt in one UAT. */
+const attemptName = (uat: string) => `Pilih Percobaan 1${DOT}${uat}`
+
 describe('Percobaan in bulk', () => {
   it('deletes the ticked attempts and skips the one in a locked UAT', async () => {
     const { db, dataSource } = setup()
@@ -212,8 +216,8 @@ describe('Percobaan in bulk', () => {
     const user = userEvent.setup()
     renderRoute(`${P}/test-cases/${scenario.id}?tab=results`, { dataSource })
     expect(await screen.findByRole('checkbox', { name: 'Pilih Semua' })).toBeInTheDocument()
-    await user.click(screen.getByRole('checkbox', { name: 'Pilih Percobaan 1 · UAT Sprint 1' }))
-    await user.click(screen.getByRole('checkbox', { name: 'Pilih Percobaan 1 · UAT Sprint 2' }))
+    await user.click(screen.getByRole('checkbox', { name: attemptName('UAT Sprint 1') }))
+    await user.click(screen.getByRole('checkbox', { name: attemptName('UAT Sprint 2') }))
     const bar = screen.getByRole('region', { name: '2 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Hapus Sekaligus' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Hapus 2 Percobaan?' })
@@ -226,9 +230,9 @@ describe('Percobaan in bulk', () => {
     expect(db.executions.some((e) => e.id === locked.id)).toBe(true)
     // The list follows: the deleted attempt is gone, the locked one stays.
     expect(
-      await screen.findByRole('checkbox', { name: 'Pilih Percobaan 1 · UAT Sprint 1' }),
+      await screen.findByRole('checkbox', { name: attemptName('UAT Sprint 1') }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox', { name: 'Pilih Percobaan 1 · UAT Sprint 2' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: attemptName('UAT Sprint 2') })).toBeNull()
   })
 
   it('keeps the outcome in view when the last attempt is deleted', async () => {

@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config'
+import { TEST_WORKERS } from './test/support/global-setup.js'
 
 /**
  * Integration tests against the LOCAL database (npm run db:start first). Never the VPS.
- * global-setup rebuilds a dedicated `testboard_test` database for every run.
+ * global-setup rebuilds the dedicated `testboard_test` databases for every run, one per worker.
  */
 export default defineConfig({
   resolve: { conditions: ['source'] },
@@ -11,7 +12,7 @@ export default defineConfig({
     environment: 'node',
     include: ['test/**/*.integration.test.ts'],
     globalSetup: ['test/support/global-setup.ts'],
-    fileParallelism: false,
+    maxWorkers: TEST_WORKERS,
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },

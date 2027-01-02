@@ -109,7 +109,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     const bar = screen.getByRole('region', { name: '1 dipilih' })
     await user.selectOptions(within(bar).getByLabelText('Aksi'), 'Arsipkan')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 1' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Arsipkan 1 skenario uji?' })
+    const dialog = await screen.findByRole('alertdialog', { name: 'Arsipkan 1 Skenario Uji?' })
     await user.click(within(dialog).getByRole('button', { name: 'Arsipkan' }))
     await waitFor(() => expect(target.case_status).toBe('ARCHIVED'))
   })
@@ -127,7 +127,7 @@ describe('bulk actions and bug cycle (ADR 0013)', () => {
     const bar = screen.getByRole('region', { name: '2 dipilih' })
     await user.selectOptions(within(bar).getByLabelText('Aksi'), 'Gabungkan (Duplikat)')
     await user.click(within(bar).getByRole('button', { name: 'Terapkan ke 2' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Gabungkan 2 skenario uji' })
+    const dialog = await screen.findByRole('dialog', { name: 'Gabungkan 2 Skenario Uji' })
     await user.click(within(dialog).getByRole('radio', { name: new RegExp(keep!.case_code) }))
     await user.click(
       within(dialog).getByRole('button', { name: `Gabungkan 1 ke ${keep!.case_code}` }),

@@ -1,6 +1,8 @@
 import { CircleAlert } from 'lucide-react'
 import {
+  useEffect,
   useId,
+  useRef,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -186,13 +188,21 @@ export function CheckboxField({
   )
 }
 
-/** Announces a form-level error (conflict, network, permission) above the actions. */
+/**
+ * Announces a form-level error (conflict, network, permission) above the actions. In a dialog
+ * that scrolls it stays at the lower edge, next to the buttons; on a page it comes into view.
+ */
 export function FormAlert({ message }: { message: string | null }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (message) ref.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [message])
   if (!message) return null
   return (
     <p
+      ref={ref}
       role="alert"
-      className="flex animate-fade-in items-start gap-2 rounded-lg bg-danger-soft p-3 text-sm text-danger"
+      className="flex scroll-mt-20 animate-fade-in items-start gap-2 rounded-lg bg-danger-soft p-3 text-sm text-danger in-data-dialog-body:sticky in-data-dialog-body:bottom-0 in-data-dialog-body:ring-8 in-data-dialog-body:ring-surface"
     >
       <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <span>{message}</span>

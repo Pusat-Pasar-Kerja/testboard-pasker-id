@@ -6,7 +6,7 @@ import { useParams } from 'react-router'
 import { TestBoardMark } from '../components/brand/TestBoardMark'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { useWorkshopBoard } from '../hooks/workshop-queries'
-import { formatNumber, toLocale } from '../lib/format'
+import { DOT, formatNumber, toLocale } from '../lib/format'
 import { triedPercent } from '../lib/workshop'
 
 /** Projector palette: Kemnaker navy with the site's sky-to-teal accent. */
@@ -176,7 +176,7 @@ export function BigScreenPage() {
               </div>
               <p className="mb-3 text-[#cfe3f7]">
                 {table.modules.map((m) => m.name).join(', ')}
-                {' · '}
+                {DOT}
                 {t('workshop.screen.tableTried', {
                   tried: n(table.progress.tried),
                   total: n(table.progress.total),
@@ -193,7 +193,7 @@ export function BigScreenPage() {
             {data.recent.slice(0, 8).map((item, index) => (
               <li key={`${item.at}-${index}`} className="text-lg leading-snug">
                 <p className="font-semibold text-[#7fd6c9]">
-                  {[item.table_name, item.tester_name].filter(Boolean).join(' · ')}
+                  {[item.table_name, item.tester_name].filter(Boolean).join(DOT)}
                 </p>
                 <p>
                   {item.kind === 'RESULT'

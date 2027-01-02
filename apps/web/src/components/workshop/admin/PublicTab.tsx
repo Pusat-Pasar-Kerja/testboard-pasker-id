@@ -57,14 +57,14 @@ export function PublicSwitch({
       />
       <span
         aria-hidden="true"
-        className="relative mt-1 inline-flex h-8 w-14 shrink-0 rounded-full bg-line-strong transition-colors peer-checked:bg-success peer-focus-visible:ring-4 peer-focus-visible:ring-brand-300 after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
+        className="relative inline-flex h-8 w-14 shrink-0 rounded-full bg-line-strong transition-colors peer-checked:bg-success peer-focus-visible:ring-4 peer-focus-visible:ring-brand-300 after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
       />
-      <span>
-        <span className="flex items-center gap-2 text-lg font-semibold">
+      <span className="min-w-0 pt-0.5">
+        <span className="flex items-start gap-2 text-lg font-semibold">
           {checked ? (
-            <IconOn aria-hidden="true" className="size-5 text-success" />
+            <IconOn aria-hidden="true" className="mt-1 size-5 text-success" />
           ) : (
-            <Lock aria-hidden="true" className="size-5 text-ink-muted" />
+            <Lock aria-hidden="true" className="mt-1 size-5 text-ink-muted" />
           )}
           {title}
         </span>
@@ -169,18 +169,18 @@ export function PublicHowTo({
           </li>
         ))}
       </ol>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="even-buttons mt-4 flex flex-wrap gap-2">
         <Link
           to={previewUrl}
           target="_blank"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
+          className="even-buttons-row inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800"
         >
           <Eye aria-hidden="true" className="size-4" />
           {previewLabel}
         </Link>
         <Link
           to="/panduan#publik"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          className="even-buttons-row inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50"
         >
           <CircleHelp aria-hidden="true" className="size-4" />
           {t('workshop.public.guideLink')}
@@ -282,24 +282,26 @@ export function PublicTab({
         onToggle={toggle}
       />
 
-      <p className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-4 text-sm">
+      <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
         <Bug aria-hidden="true" className="size-5 shrink-0 text-brand-700" />
-        <span>{t('uat.public.bugsElsewhere')}</span>
-        <Link
-          to={`${projectPath(code, 'bugs')}?tab=publik`}
-          className="font-semibold text-brand-700 hover:underline"
-        >
-          {t('uat.public.bugsLink')}
-        </Link>
-      </p>
+        <p>
+          {t('uat.public.bugsElsewhere')}{' '}
+          <Link
+            to={`${projectPath(code, 'bugs')}?tab=publik`}
+            className="font-semibold text-brand-700 hover:underline"
+          >
+            {t('uat.public.bugsLink')}
+          </Link>
+        </p>
+      </div>
 
       <FormAlert message={save.isError ? apiErrorText(t, save.error) : null} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="even-buttons flex flex-wrap items-center justify-between gap-3">
         {uat.is_public ? (
           <Link
             to={`/publik/uat/${uat.id}`}
             target="_blank"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline max-sm:text-sm"
           >
             <ExternalLink aria-hidden="true" className="size-4" />
             {t('workshop.public.preview')}
@@ -308,7 +310,7 @@ export function PublicTab({
           <Link
             to={previewUrl}
             target="_blank"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline max-sm:text-sm"
           >
             <Eye aria-hidden="true" className="size-4" />
             {t('workshop.public.previewButton')}

@@ -38,6 +38,9 @@ const SERVER_TEXT: Record<string, ServerTextKey> = {
   'An applied import is kept as history.': 'importLocked',
   'This file is not available.': 'fileUnavailable',
   EVIDENCE_REQUIRED: 'evidenceRequired',
+  NAME_REQUIRED: 'nameRequired',
+  EMAIL_REQUIRED: 'emailRequired',
+  TABLE_FULL: 'tableFull',
   FEATURE_IN_USE: 'featureInUse',
   FEATURE_NOT_RECORDED: 'featureNotRecorded',
   'The uploaded file is no longer available.': 'fileUnavailable',
@@ -131,6 +134,9 @@ type ServerTextKey =
   | 'notTableFeature'
   | 'unknownAccount'
   | 'evidenceRequired'
+  | 'nameRequired'
+  | 'emailRequired'
+  | 'tableFull'
   | 'selfDelete'
   | 'caseTested'
   | 'commentNotYours'

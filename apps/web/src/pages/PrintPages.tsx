@@ -7,7 +7,7 @@ import { TestBoardLogo } from '../components/brand/TestBoardLogo'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { QrCode } from '../components/workshop/QrCode'
 import { useWorkshopTables } from '../hooks/workshop-queries'
-import { formatDateTime, toLocale } from '../lib/format'
+import { DOT, formatDateTime, toLocale } from '../lib/format'
 import { readableUrl, shortUrl, useShortBase } from '../lib/short-link'
 import { cardUrl, joinAddress, spacedCode } from '../lib/workshop'
 import { useDataSource } from '../services/use-data-source'
@@ -87,6 +87,9 @@ function TableCard({ table, link }: { table: WorkshopTableDto; link: string | nu
             </li>
             <li>
               <strong>3.</strong> {t('workshop.print.step3')}
+            </li>
+            <li>
+              <strong>4.</strong> {t('workshop.print.step4')}
             </li>
           </ol>
         </div>
@@ -195,8 +198,9 @@ export function PrintSheetPage() {
         <h1 className="text-3xl font-extrabold">
           {table.name}
           {table.table_number !== null &&
-            ` · ${t('uat.groups.tableNumber', { number: table.table_number })}`}{' '}
-          · {table.run?.name ?? table.cycle.title}
+            `${DOT}${t('uat.groups.tableNumber', { number: table.table_number })}`}
+          {DOT}
+          {table.run?.name ?? table.cycle.title}
         </h1>
         <p className="mt-1">{t('workshop.print.sheetIntro')}</p>
         <p className="mt-2 text-sm">

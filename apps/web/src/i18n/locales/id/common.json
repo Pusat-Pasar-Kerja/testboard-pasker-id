@@ -135,6 +135,10 @@
     "summary": "{{from}}-{{to}} dari {{total}}",
     "page": "Halaman {{page}} dari {{pages}}"
   },
+  "period": {
+    "from": "Mulai {{date}}",
+    "until": "Sampai {{date}}"
+  },
   "filters": {
     "keyword": "Kata Kunci",
     "module": "Fitur",
@@ -148,6 +152,7 @@
     "openOnly": "Belum Selesai",
     "fileStatus": "Status File",
     "cycle": "Fase",
+    "source": "Sumber",
     "phase": "Fase",
     "more": "Saring Lebih Lanjut"
   },
@@ -533,7 +538,7 @@
       "confirm": {
         "ACTIVE": "Mulai UAT {{code}}?",
         "COMPLETED": "Selesaikan UAT {{code}}?",
-        "REOPEN": "Buka lagi UAT {{code}}?",
+        "REOPEN": "Buka Lagi UAT {{code}}?",
         "LOCKED": "Kunci UAT {{code}}?"
       },
       "confirmBody": {
@@ -595,7 +600,7 @@
         "CLOSED": "Tutup Masalah",
         "WONT_FIX": "Tidak Akan Diperbaiki"
       },
-      "statusTitle": "Ubah status {{code}} menjadi \"{{status}}\"?",
+      "statusTitle": "Ubah Status {{code}} Menjadi \"{{status}}\"?",
       "statusNote": "Perubahan dicatat di riwayat status beserta nama Anda.",
       "statusHint": {
         "VERIFIED": "Pastikan hasil uji ulangnya Sesuai. Hasil uji lama tidak berubah.",
@@ -610,7 +615,7 @@
       "commentSubmit": "Kirim Komentar",
       "commentAdded": "Komentar terkirim.",
       "unlink": "Lepas Tautan {{case}} Percobaan #{{n}}",
-      "unlinkTitle": "Lepas tautan ke {{case}} percobaan #{{n}}?",
+      "unlinkTitle": "Lepas Tautan ke {{case}} Percobaan #{{n}}?",
       "unlinkBody": "Hasil uji tidak terhapus; hanya tautannya ke masalah ini yang dilepas.",
       "unlinked": "Tautan dilepas.",
       "files": "Lampiran",
@@ -652,7 +657,7 @@
       "emailHint": "Bila orang ini belum punya akun, Anda akan diminta mengisi namanya untuk dibuatkan akun.",
       "added": "{{name}} ditambahkan sebagai {{role}}.",
       "roleChanged": "Tugas {{name}} sekarang {{role}}.",
-      "removeTitle": "Keluarkan {{name}} dari proyek?",
+      "removeTitle": "Keluarkan {{name}} dari Proyek?",
       "removeBody": "Akses ke proyek ini langsung dicabut. Riwayat pekerjaannya tetap tersimpan.",
       "removed": "{{name}} dikeluarkan dari proyek.",
       "you": "Anda",
@@ -663,7 +668,7 @@
       "nameHint": "Belum ada akun dengan email ini. Isi namanya, lalu tekan Tambah untuk membuatkan akun. Orangnya mengaktifkan akun dengan tautan aktivasi.",
       "notActivated": "Belum Aktif",
       "notActivatedHint": "Akun dibuat dari nama dan email; orangnya belum membuat kata sandi.",
-      "changeTitle": "Ubah tugas {{name}}?",
+      "changeTitle": "Ubah Tugas {{name}}?",
       "changeBody": "Tugas baru: {{role}}. {{help}}",
       "change": "Ubah Tugas",
       "tasksTitle": "Jenis Anggota",
@@ -709,7 +714,7 @@
         "rememberedUntil": "Diingat sampai {{date}}",
         "notRemembered": "Keluar otomatis saat browser ditutup atau lama tidak dipakai",
         "revokeOthers": "Keluar dari Semua Perangkat Lain",
-        "revokeTitle": "Keluar dari semua perangkat lain?",
+        "revokeTitle": "Keluar dari Semua Perangkat Lain?",
         "revokeBody_one": "{{count}} perangkat lain akan keluar dan harus login lagi. Perangkat ini tetap masuk.",
         "revokeBody_other": "{{count}} perangkat lain akan keluar dan harus login lagi. Perangkat ini tetap masuk.",
         "revoked": "Semua perangkat lain sudah dikeluarkan."
@@ -754,7 +759,7 @@
       "edit": "Ubah",
       "editTitle": "Ubah Fase {{code}}",
       "editCodeHint": "Huruf, angka, titik, strip, atau garis bawah (mis. FASE-1). UAT dan masalah yang sudah ada tetap terhubung ke fase ini.",
-      "statusConfirmTitle": "Ubah status {{code}} menjadi {{status}}?",
+      "statusConfirmTitle": "Ubah Status {{code}} Menjadi {{status}}?",
       "statusConfirmBody": "Status fase menentukan apakah UAT dan meja di dalamnya sedang dikerjakan. Status bisa diubah lagi kapan saja.",
       "statusConfirm": "Ubah Status"
     },
@@ -784,7 +789,7 @@
       "resultHeading": "Catat Hasil",
       "resultLabel": "Hasil Uji",
       "actualHint": "Wajib bila hasilnya Tidak Sesuai. Tulis apa yang terjadi, bukan yang diharapkan.",
-      "reasonHint": "Wajib bila hasilnya Tidak Bisa Dicoba atau Dilewati.",
+      "blockReason": "Kenapa Tidak Bisa Dicoba",
       "envHeading": "Lingkungan Uji",
       "attemptNext": "Akan disimpan sebagai percobaan #{{n}}.",
       "previous": "Percobaan Sebelumnya",
@@ -816,12 +821,21 @@
       "linkEmpty": "Tidak ada masalah terbuka yang cocok.",
       "linkAction": "Tautkan {{code}}",
       "linked": "Masalah {{code}} ditautkan ke percobaan #{{n}}.",
-      "bugsHint": "Hasil Tidak Sesuai tidak otomatis menjadi laporan masalah. Laporkan masalah baru atau tautkan masalah yang sudah ada.",
+      "bugsHint": "Hasil Tidak Sesuai dan halaman yang error otomatis dicatat di Bug Reporting dan muncul di sini. Menemukan masalah lain? Laporkan, atau tautkan yang sudah ada.",
       "bugsNeedAttempt": "Catat hasil uji dulu untuk melaporkan atau menautkan masalah.",
       "evidenceHeading": "Bukti (Tangkapan Layar, Dokumen, Log)",
       "stepLegend": "Tandai tiap langkah (tidak wajib):",
       "routineTitle": "Catat Hasil",
-      "backToScenario": "Kembali ke Skenario"
+      "backToScenario": "Kembali ke Skenario",
+      "problem": {
+        "title": "Masuk ke Bug Reporting",
+        "new": "Hasil ini otomatis dicatat sebagai masalah baru di Bug Reporting, lengkap dengan buktinya.",
+        "choose": "Hasil ini otomatis dicatat di Bug Reporting, lengkap dengan buktinya. Bila masalahnya sudah ada di bawah, pilih yang sama supaya tidak tercatat dua kali.",
+        "newOption": "Masalah Baru",
+        "sameAs": "Sama dengan {{code}}",
+        "created": "Masalah {{code}} dicatat di Bug Reporting.",
+        "joined": "Ditambahkan ke masalah {{code}}."
+      }
     },
     "bugForm": {
       "newTitle": "Laporkan Masalah",
@@ -856,7 +870,8 @@
       "deleted": "File dihapus.",
       "upload": "Unggah File",
       "uploadHint": "File yang diunggah di sini tersimpan sebagai bukti proyek dan bisa dibuka semua anggota proyek.",
-      "uploader": "Diunggah oleh {{name}}"
+      "uploader": "Diunggah oleh {{name}}",
+      "uploaderNone": "Diunggah tanpa Login"
     },
     "imports": {
       "title": "Impor dari Excel",
@@ -967,11 +982,11 @@
       "duplicateExisting": "sudah ada di proyek",
       "downloadErrors": "Unduh daftar masalah (CSV)",
       "apply": "Terapkan Impor",
-      "applyTitle": "Terapkan impor {{name}}?",
+      "applyTitle": "Terapkan Impor {{name}}?",
       "applyBody": "{{create}} skenario uji dibuat dan {{update}} diperbarui. Baris tidak valid dan duplikat tidak ikut. Semua perubahan diterapkan sekaligus.",
       "applying": "Menerapkan impor… tangkapan layar sedang diperiksa dan dikompres.",
       "cancel": "Batalkan Impor",
-      "cancelTitle": "Batalkan impor {{name}}?",
+      "cancelTitle": "Batalkan Impor {{name}}?",
       "cancelBody": "File yang diunggah dihapus. Tidak ada data yang berubah.",
       "cancelled": "Impor dibatalkan.",
       "done": {
@@ -1118,10 +1133,11 @@
       "subtitle": "Semua proyek di website, termasuk yang diarsipkan. Pembuat proyek otomatis menjadi Admin itu.",
       "create": "Buat Proyek",
       "createTitle": "Buat Proyek Baru",
-      "createHint": "Anda otomatis menjadi Admin ini dan bisa menambahkan anggota tim setelahnya.",
+      "createHint": "Anda otomatis menjadi Admin proyek ini dan bisa menambahkan anggota tim setelahnya.",
       "editTitle": "Ubah Proyek {{code}}",
       "code": "Kode Proyek",
       "codeHint": "Huruf besar, angka, titik, garis bawah atau tanda hubung; 2-40 karakter, mis. KARIRHUB. Dipakai di alamat link proyek; bila nanti diubah, link lama tidak bisa dibuka lagi.",
+      "codeInvalid": "Pakai 2 sampai 40 huruf besar, angka, titik, garis bawah, atau tanda hubung, mis. KARIRHUB.",
       "name": "Nama Proyek",
       "description": "Deskripsi",
       "created": "Proyek {{code}} dibuat.",
@@ -1247,15 +1263,19 @@
       "idUsed": "ID ini sudah dipakai. Pakai ID lain.",
       "featureRecorded": "Fitur ini sudah tercatat di Pengembangan.",
       "featureInUse": "Fitur ini masih ada di Fase atau masih punya skenario, jadi belum bisa dihapus.",
-      "featureNotRecorded": "Fitur ini belum tercatat di Pengembangan. Catat dulu di Pengembangan."
+      "featureNotRecorded": "Fitur ini belum tercatat di Pengembangan. Catat dulu di Pengembangan.",
+      "nameRequired": "Pilih atau tulis nama Anda dulu.",
+      "emailRequired": "Nama ini belum punya email. Pilih nama Anda lagi untuk mengisinya.",
+      "tableFull": "Meja ini sudah punya 30 nama. Hapus dulu nama yang tidak dipakai lewat \"Ubah Nama Anggota\"."
     }
   },
   "form": {
     "optional": "opsional",
     "required": "Wajib diisi",
     "invalid": "Periksa kembali isian yang ditandai.",
+    "fieldInvalid": "Isian ini belum benar.",
     "tooShort": "Terlalu pendek (minimal {{min}} karakter)",
-    "unsavedTitle": "Tinggalkan halaman ini?",
+    "unsavedTitle": "Tinggalkan Halaman Ini?",
     "unsavedBody": "Perubahan yang belum disimpan akan hilang.",
     "leave": "Tinggalkan",
     "conflict": "Data ini sudah diubah orang lain. Muat ulang untuk melihat versi terbaru.",
@@ -1328,7 +1348,7 @@
     "detach": "Lepas {{name}}",
     "detached": "File dilepas.",
     "empty": "Belum ada lampiran.",
-    "failedWarning": "Hasil Tidak Sesuai wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.",
+    "failedWarning": "Hasil ini dicatat sebagai masalah, jadi wajib disertai minimal satu tangkapan layar atau berkas sebagai bukti.",
     "addMore": "Tambah Bukti",
     "stepBadge": "Langkah {{n}}",
     "required": "Lampirkan minimal satu foto atau berkas sebagai bukti.",
@@ -1374,8 +1394,8 @@
   },
   "recovery": {
     "help": "Bantuan Masuk",
-    "forgotPassword": "Lupa kata sandi?",
-    "forgotEmail": "Lupa email?",
+    "forgotPassword": "Lupa Kata Sandi?",
+    "forgotEmail": "Lupa Email?",
     "forgotPasswordTab": "Lupa Kata Sandi",
     "forgotEmailTab": "Lupa Email",
     "backToLogin": "Kembali ke Halaman Masuk",
@@ -1454,7 +1474,7 @@
       "body_other": "Tautan berlaku {{count}} jam dan hanya bisa dipakai sekali.",
       "bodyNoHours": "Tautan berlaku terbatas dan hanya bisa dipakai sekali.",
       "activeWarning": "Akun ini sudah punya tautan aktif. Agar tidak ada dua tautan untuk satu akun, tautan lama akan dicabut saat tautan baru dibuat.",
-      "issue": "Buat tautan",
+      "issue": "Buat Tautan",
       "replace": "Cabut & Buat Tautan Baru",
       "issued": "Tautan reset untuk {{email}} dibuat.",
       "issuedTitle": "Tautan Reset Siap Dikirim",
@@ -1473,7 +1493,7 @@
       "requests": "Permintaan",
       "issuedBy": "Dibuat oleh {{name}}",
       "revoke": "Cabut",
-      "revokeTitle": "Cabut tautan untuk {{email}}?",
+      "revokeTitle": "Cabut Tautan untuk {{email}}?",
       "revokeBody": "Tautan langsung tidak bisa dipakai lagi. Anda bisa membuat tautan baru kapan saja.",
       "revoked": "Tautan untuk {{email}} dicabut.",
       "pickAccount": "Pilih akun…",
@@ -1585,8 +1605,8 @@
       "merge": "Gabungkan (Duplikat)"
     },
     "noOpenRun": "Belum ada UAT yang direncanakan atau aktif",
-    "archiveTitle_one": "Arsipkan {{count}} skenario uji?",
-    "archiveTitle_other": "Arsipkan {{count}} skenario uji?",
+    "archiveTitle_one": "Arsipkan {{count}} Skenario Uji?",
+    "archiveTitle_other": "Arsipkan {{count}} Skenario Uji?",
     "archiveBody": "Skenario uji yang diarsipkan tidak bisa dipakai di UAT baru. Hasil uji lama tetap tersimpan, dan skenario uji bisa diaktifkan lagi kapan saja.",
     "noCode": "Satu data yang dipilih",
     "edit": "Ubah Sekaligus",
@@ -1611,12 +1631,12 @@
         "titles": {
           "phase_features_one": "Keluarkan {{count}} Folder Fitur dari {{phase}}?",
           "phase_features_other": "Keluarkan {{count}} Folder Fitur dari {{phase}}?",
-          "participants_one": "Keluarkan {{count}} Peserta dari UAT ini?",
-          "participants_other": "Keluarkan {{count}} Peserta dari UAT ini?",
-          "run_cases_one": "Keluarkan {{count}} Skenario dari UAT ini?",
-          "run_cases_other": "Keluarkan {{count}} Skenario dari UAT ini?",
-          "members_one": "Keluarkan {{count}} Anggota dari proyek ini?",
-          "members_other": "Keluarkan {{count}} Anggota dari proyek ini?"
+          "participants_one": "Keluarkan {{count}} Peserta dari UAT Ini?",
+          "participants_other": "Keluarkan {{count}} Peserta dari UAT Ini?",
+          "run_cases_one": "Keluarkan {{count}} Skenario dari UAT Ini?",
+          "run_cases_other": "Keluarkan {{count}} Skenario dari UAT Ini?",
+          "members_one": "Keluarkan {{count}} Anggota dari Proyek Ini?",
+          "members_other": "Keluarkan {{count}} Anggota dari Proyek Ini?"
         },
         "will_one": "{{count}} akan dikeluarkan.",
         "will_other": "{{count}} akan dikeluarkan.",
@@ -1771,8 +1791,8 @@
         "action": "Nonaktifkan"
       },
       "roleUsers": {
-        "title_one": "Ubah peran {{count}} Akun menjadi {{role}}?",
-        "title_other": "Ubah peran {{count}} Akun menjadi {{role}}?",
+        "title_one": "Ubah Peran {{count}} Akun Menjadi {{role}}?",
+        "title_other": "Ubah Peran {{count}} Akun Menjadi {{role}}?",
         "action": "Ubah Peran"
       },
       "archiveProjects": {
@@ -1788,16 +1808,16 @@
         "action": "Nonaktifkan"
       },
       "allowTables": {
-        "title_one": "Aktifkan lagi {{count}} Meja?",
-        "title_other": "Aktifkan lagi {{count}} Meja?",
+        "title_one": "Aktifkan Lagi {{count}} Meja?",
+        "title_other": "Aktifkan Lagi {{count}} Meja?",
         "body": "Kartu dengan kode yang sama bisa dipakai lagi selama masa berlakunya.",
         "action": "Aktifkan"
       }
     }
   },
   "merge": {
-    "title_one": "Gabungkan {{count}} skenario uji",
-    "title_other": "Gabungkan {{count}} skenario uji",
+    "title_one": "Gabungkan {{count}} Skenario Uji",
+    "title_other": "Gabungkan {{count}} Skenario Uji",
     "description": "Pilih skenario uji yang dipertahankan. Yang lain diarsipkan dan menunjuk ke skenario uji itu. Hasil uji lama tidak berubah.",
     "keepWhich": "Mana yang dipertahankan?",
     "kept": "Dipertahankan",
@@ -1890,10 +1910,9 @@
     "guide": "Panduan",
     "tableSignIn": "Masuk dengan Kartu Meja",
     "footer": "Pusat Pasar Kerja · Kementerian Ketenagakerjaan",
-    "period": "{{from}} - {{to}}",
     "eyebrow": "Uji Penerimaan Pengguna (UAT) Bersama",
     "title": "Bersama memastikan layanan Pasar Kerja siap dipakai masyarakat",
-    "subtitle": "Di sini terlihat UAT yang sedang berjalan, fitur yang sedang dicoba, dan masalah yang ditemukan. Peserta masuk dengan kartu meja kelompoknya, tanpa email dan kata sandi.",
+    "subtitle": "Di sini terlihat UAT yang sedang berjalan, fitur yang sedang dicoba, dan masalah yang ditemukan. Peserta cukup memindai kartu di mejanya, tanpa akun dan kata sandi.",
     "howTo": "Cara Ikut Menguji",
     "stepsTitle": "Cara Ikut Menguji di Workshop",
     "stepNumber": "Langkah {{n}}",
@@ -1904,7 +1923,7 @@
       },
       "scan": {
         "title": "Pindai kartu meja",
-        "body": "Arahkan kamera HP ke kode QR di kartu meja, atau ketik 6 angka di bawahnya."
+        "body": "Arahkan kamera HP ke kode QR di kartu meja, atau ketik 6 angkanya, lalu pilih nama Anda. Tidak perlu akun atau kata sandi."
       },
       "answer": {
         "title": "Coba Lalu Jawab",
@@ -1946,6 +1965,7 @@
     "bugsTab": "Daftar Masalah",
     "noFeatures": "Belum ada fitur yang dibuka di fase ini.",
     "joinAsTable": "Saya Peserta: Masuk dengan Kartu Meja",
+    "joinHint": "Halaman ini hanya untuk melihat. Untuk ikut menguji, pindai kartu di meja Anda. Tidak perlu akun atau kata sandi.",
     "nothingShared": "Panitia belum membagikan rincian ini untuk umum.",
     "tabsLabel": "Isi Fase",
     "backToApp": "Buka TestBoard",
@@ -1990,8 +2010,13 @@
       "titleHint": "Minimal 5 huruf.",
       "description": "Apa yang terjadi?",
       "descriptionHint": "Minimal 10 huruf. Sebutkan langkahnya dan apa yang Anda lihat.",
-      "feature": "Halaman atau Fitur (jika Tahu)",
-      "featurePlaceholder": "mis. Halaman daftar akun",
+      "part": "Bagian yang Bermasalah",
+      "partChoose": "Pilih Fitur/Modul",
+      "partUnknown": "Tidak Tahu / Lainnya",
+      "partRequired": "Pilih bagiannya dulu. Bila tidak tahu, pilih \"Tidak Tahu / Lainnya\".",
+      "feature": "Di halaman mana?",
+      "featurePlaceholder": "mis. halaman daftar akun",
+      "featureHint": "Tulis dengan kata-kata Anda sendiri. Boleh dikosongkan bila tidak tahu.",
       "name": "Nama Anda",
       "contact": "E-mail atau Nomor HP",
       "contactHint": "Agar tim bisa bertanya. Tidak ditampilkan.",
@@ -2045,7 +2070,7 @@
     },
     "join": {
       "title": "Masuk dengan Kartu Meja",
-      "subtitle": "Pindai kode QR di kartu meja dengan kamera HP, atau ketik 6 angka yang tertulis di kartu.",
+      "subtitle": "Pindai kode QR di kartu meja dengan kamera HP, atau ketik 6 angka yang tertulis di kartu. Tidak perlu akun atau kata sandi.",
       "checking": "Memeriksa kartu meja...",
       "codeLabel": "Kode Meja (6 Angka)",
       "codeHint": "Contoh: 246 810",
@@ -2072,8 +2097,16 @@
     },
     "tester": {
       "title": "Siapa yang sedang mengisi?",
-      "edit": "Ubah Nama Anggota",
-      "noMembers": "Belum ada nama. Tekan \"Ubah Nama Anggota\" untuk menambahkan (boleh dilewati)."
+      "why": "Tidak perlu akun atau kata sandi. Cukup pilih nama Anda, supaya setiap jawaban tercatat atas nama Anda.",
+      "notListed": "Nama Saya Belum Ada",
+      "newLabel": "Tulis Nama Anda",
+      "newExample": "mis. Bu Sri",
+      "use": "Pakai Nama Ini",
+      "nameRequired": "Tulis nama Anda dulu.",
+      "chooseFirst": "Pilih atau tulis nama Anda dulu.",
+      "as": "Mengisi sebagai {{name}}",
+      "change": "Ganti",
+      "edit": "Ubah Nama Anggota"
     },
     "home": {
       "welcome": "Selamat Datang, {{name}}",
@@ -2116,8 +2149,7 @@
       "answered": "Sudah Dijawab: {{result}}",
       "change": "Ubah Jawaban",
       "question": "Setelah mencoba, apakah hasilnya sesuai?",
-      "queued": "Menunggu Dikirim: {{result}}",
-      "whoFirst": "Pilih nama Anda dulu, lalu jawab."
+      "queued": "Menunggu Dikirim: {{result}}"
     },
     "result": {
       "PASSED": "Sesuai",
@@ -2150,6 +2182,8 @@
       "whatHint": "Tulis dengan bahasa sehari-hari, mis. \"Setelah tekan Simpan, muncul tulisan error\".",
       "maybeSame": "Mungkin Sudah Dilaporkan",
       "maybeSameHint": "Bila masalahnya sama, tekan \"Ya, Sama seperti Ini\" supaya tidak tercatat dua kali.",
+      "yours": "Meja Ini Sudah Melaporkannya",
+      "yoursHint": "Jawaban ini ditambahkan ke masalah di bawah, supaya tidak tercatat dua kali. Bila masalahnya lain, tekan \"Bukan, Ini Masalah Lain\".",
       "same": "Ya, Sama seperti Ini",
       "notSame": "Bukan, Ini Masalah Lain",
       "sendSame": "Kirim: Sama seperti Masalah yang Dipilih",
@@ -2158,13 +2192,15 @@
     },
     "blocked": {
       "title": "Tidak Bisa Dicoba",
-      "why": "Kenapa tidak bisa dicoba?",
+      "why": "Kenapa tidak bisa dicoba? Pilih satu.",
       "reason": {
-        "PAGE": "Halaman tidak bisa dibuka",
+        "PAGE": "Halaman error atau tidak bisa dibuka",
         "DATA": "Tidak ada data untuk dicoba",
         "STEPS": "Langkahnya kurang jelas",
         "OTHER": "Alasan lain"
       },
+      "reasonRequired": "Pilih alasannya dulu.",
+      "pageHint": "Halaman yang error juga dicatat sebagai masalah, jadi perlu foto layarnya.",
       "more": "Keterangan Tambahan (Boleh Dikosongkan)",
       "send": "Kirim"
     },
@@ -2197,6 +2233,9 @@
     "outbox": {
       "pending_one": "{{count}} jawaban belum terkirim. Akan dikirim otomatis saat internet tersambung.",
       "pending_other": "{{count}} jawaban belum terkirim. Akan dikirim otomatis saat internet tersambung.",
+      "needsName_one": "{{count}} jawaban menunggu nama pengisinya. Pilih nama Anda, lalu jawaban dikirim otomatis.",
+      "needsName_other": "{{count}} jawaban menunggu nama pengisinya. Pilih nama Anda, lalu jawaban dikirim otomatis.",
+      "chooseName": "Pilih Nama Saya",
       "sendNow": "Kirim Sekarang",
       "rejected_one": "{{count}} jawaban tidak bisa dikirim (UAT mungkin sudah ditutup). Sampaikan ke panitia:",
       "rejected_other": "{{count}} jawaban tidak bisa dikirim (UAT mungkin sudah ditutup). Sampaikan ke panitia:",
@@ -2215,7 +2254,7 @@
       "chooseFirst": "Pilih nama Anda terlebih dahulu.",
       "tooShort": "Kata sandi minimal 8 karakter.",
       "mismatch": "Kedua kata sandi belum sama.",
-      "alreadyActive": "Akun ini sudah aktif. Bila lupa kata sandi, gunakan \"Lupa kata sandi?\" di halaman masuk.",
+      "alreadyActive": "Akun ini sudah aktif. Bila lupa kata sandi, gunakan \"Lupa Kata Sandi?\" di halaman masuk.",
       "doneTitle": "Akun Anda Sudah Aktif",
       "doneBody": "Sekarang Anda bisa masuk dengan email {{email}} dan kata sandi tadi, lewat pilihan Akun Pengguna di halaman masuk.",
       "doneNote": "Anda tetap bisa melanjutkan pengujian di meja ini seperti biasa."
@@ -2285,7 +2324,8 @@
       "noFeatures": "Belum ada fitur. Pilih fitur yang diuji di tab Fitur."
     },
     "tables": {
-      "intro": "Setiap meja mendapat kartu berisi kode QR dan kode 6 angka. Peserta masuk tanpa email dan kata sandi, hanya selama masa berlaku kartu.",
+      "intro": "Setiap meja mendapat kartu berisi QR dan kode 6 angka. Peserta memindainya lalu langsung menguji, tanpa akun dan kata sandi.",
+      "guide": "Lihat Cara Memakai Kartu",
       "noFeatures": "Belum Ada Fitur",
       "saved": "{{name}} disimpan.",
       "created": "{{name}} dibuat. Cetak kartunya dari tombol Cetak Kartu.",
@@ -2342,7 +2382,7 @@
       },
       "confirm": {
         "code": {
-          "title": "Buat kode baru untuk {{name}}?",
+          "title": "Buat Kode Baru untuk {{name}}?",
           "body": "Kartu lama tidak bisa dipakai lagi dan semua perangkat meja ini keluar. Jawaban yang sudah ada tetap tersimpan.",
           "action": "Buat Kode Baru"
         },
@@ -2352,7 +2392,7 @@
           "action": "Nonaktifkan"
         },
         "restore": {
-          "title": "Aktifkan lagi {{name}}?",
+          "title": "Aktifkan Lagi {{name}}?",
           "body": "Kartu dengan kode yang sama bisa dipakai lagi selama masa berlakunya.",
           "action": "Aktifkan"
         },
@@ -2363,7 +2403,7 @@
         }
       },
       "memberName": "Nama Anggota {{n}}",
-      "memberEmail": "Email (Opsional)",
+      "memberEmail": "Email",
       "memberEmailPlaceholder": "nama@contoh.go.id",
       "accountActive": "Akun Aktif",
       "activationLink": "Tautan Aktivasi",
@@ -2375,6 +2415,8 @@
       "empty": "Tidak ada masalah yang menunggu ditinjau.",
       "markedDuplicate": "{{code}} ditandai sebagai masalah yang sama.",
       "reviewed": "{{code}} sudah ditinjau.",
+      "feature": "Fitur: {{name}}",
+      "page": "Halaman: {{page}}",
       "scenario": "Skenario: {{code}} - {{title}}",
       "similar": "Mungkin Sama dengan",
       "sameAs": "Sama dengan {{code}}",
@@ -2477,16 +2519,16 @@
           }
         }
       },
-      "sensitive": "Data pribadi?",
+      "sensitive": "Data Pribadi?",
       "needs": "Aktifkan dulu \"{{field}}\".",
       "preview": "Lihat Halaman Publik",
       "save": "Simpan Tampilan Publik",
       "howTitle": "Cara Membuka UAT Ini untuk Umum",
       "how": {
         "step1": "Nyalakan tombol \"Tampilkan UAT Ini di Halaman Depan\" di bawah.",
-        "step2": "Centang data yang boleh dilihat umum (bawaannya semua tersembunyi). Contoh aman untuk awal: Daftar fitur dan Kemajuan per Fitur.",
+        "step2": "Centang data yang boleh dilihat umum (bawaannya semua tersembunyi). Contoh aman untuk awal: Daftar Fitur dan Kemajuan per Fitur.",
         "step3": "Tekan \"Pratinjau Tampilan Publik\" untuk melihat hasilnya dulu, lalu tekan \"Simpan Tampilan Publik\" di paling bawah.",
-        "step4": "Selesai: siapa pun yang membuka paskerid.kemnaker.go.id/testboard/ tanpa login melihat UAT ini. Daftar masalah diatur terpisah di Bug Reporting."
+        "step4": "Selesai: siapa pun yang membuka alamat situs tanpa login bisa melihat UAT ini. Daftar masalah diatur terpisah di Bug Reporting."
       },
       "previewButton": "Pratinjau Tampilan Publik",
       "guideLink": "Penjelasan Lengkap di Panduan"
@@ -2499,7 +2541,7 @@
         "DONE": "Selesai",
         "HIDDEN": "Disembunyikan"
       },
-      "confirmTitle": "Ubah status fitur {{name}} menjadi \"{{state}}\"?",
+      "confirmTitle": "Ubah Status Fitur {{name}} Menjadi \"{{state}}\"?",
       "confirmBody": {
         "OPEN": "Halaman publik menampilkan fitur ini sebagai \"Perlu Dikerjakan\". Meja tetap mengerjakannya seperti biasa. Bisa diubah lagi kapan saja.",
         "DONE": "Halaman publik menampilkan fitur ini sebagai \"Selesai\". Meja masih bisa mencatat hasil bila ada yang perlu dicoba lagi. Bisa diubah lagi kapan saja.",
@@ -2528,7 +2570,8 @@
       "members": "Anggota",
       "step1": "Buka kamera HP, arahkan ke kode QR di kanan.",
       "step2": "Atau buka {{address}} lalu ketik kode 6 angka.",
-      "step3": "Coba setiap skenario, lalu tekan Sesuai / Tidak Sesuai / Tidak Bisa Dicoba.",
+      "step3": "Pilih atau tulis nama Anda. Tidak perlu akun atau kata sandi.",
+      "step4": "Coba setiap skenario, lalu tekan Sesuai / Tidak Sesuai / Tidak Bisa Dicoba.",
       "qrLabel": "Kode QR untuk Masuk sebagai {{name}}",
       "orType": "atau ketik kode",
       "validUntil": "Berlaku sampai {{date}}",
@@ -2556,6 +2599,7 @@
     "stepNumber": "Langkah {{n}}",
     "sections": {
       "cara-kerja": "Cara Kerja TestBoard",
+      "qr": "Cara Memakai QR dan Tautan",
       "masuk": "Cara Masuk",
       "peserta": "Untuk Peserta di Meja",
       "penguji": "Untuk Pengguna UAT",
@@ -2574,12 +2618,12 @@
       "test": {
         "title": "Mencoba",
         "menu": "UAT Saya atau Kartu Meja",
-        "body": "Peserta mencoba setiap skenario lalu memilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba."
+        "body": "Peserta memindai kartu meja tanpa login, mencoba setiap skenario, lalu memilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba."
       },
       "bugs": {
         "title": "Bug Reporting",
         "menu": "Panel Kiri › Bug Reporting",
-        "body": "Hasil Tidak Sesuai masuk ke sini. Setelah go-live, masyarakat juga bisa melapor; Admin meninjau dulu sebelum tampil."
+        "body": "Hasil Tidak Sesuai otomatis masuk ke sini. Masyarakat juga bisa melapor bila formulirnya dibuka; Admin meninjau dulu sebelum tampil."
       },
       "example": "Contoh: proyek Karirhub punya Fase \"UAT Tahap 1\" dengan fitur Lapor Loker dan Gig Workers. Admin membuat \"UAT 1\" dari Fase itu, menambahkan 30 peserta dalam 10 kelompok bernomor meja, lalu memulai UAT. Setiap jawaban Tidak Sesuai otomatis masuk ke Bug Reporting dan ditinjau Admin.",
       "phase": {
@@ -2600,9 +2644,114 @@
       "people": {
         "title": "Peserta dan Kelompok",
         "menu": "UAT › Peserta, Kelompok",
-        "body": "Tambahkan Pengguna UAT, bagi ke kelompok bernomor meja, lalu tugaskan tiap fitur ke kelompok dan pengguna. Hanya yang tercantum yang mengerjakan fitur itu."
+        "body": "Tambahkan Pengguna UAT, bagi ke kelompok bernomor meja, lalu tugaskan tiap fitur ke kelompok dan pengguna. Di meja, peserta boleh menulis namanya sendiri."
       },
       "development": "Paling atas ada Pengembangan: semua Fitur proyek beserta progres pembuatannya dari workbook tim pengembang. Setiap Fitur dicatat di sini dulu, lalu dimasukkan ke satu atau beberapa Fase untuk diuji."
+    },
+    "qr": {
+      "intro": "Di TestBoard ada tiga macam QR dan tautan. Semuanya dibuka tanpa login, tetapi gunanya berbeda.",
+      "answerTitle": "Apakah peserta harus login?",
+      "answer": "Tidak. Peserta cukup memindai QR di kartu meja, memilih atau menulis namanya, lalu langsung menguji. Tidak ada pendaftaran, akun, atau kata sandi.",
+      "answerNote": "Nama wajib ada supaya setiap jawaban jelas dari siapa. Email ditanyakan sekali saja, agar tim bisa menghubungi bila perlu. Email tidak tampil di layar meja maupun di halaman publik.",
+      "flowTitle": "Dari Kartu sampai Menguji",
+      "flow": {
+        "print": {
+          "title": "Admin Mencetak Kartu",
+          "body": "Satu kartu untuk setiap meja, berisi QR dan 6 angka."
+        },
+        "scan": {
+          "title": "Peserta Memindai QR",
+          "body": "Dengan kamera HP, atau ketik 6 angkanya di halaman Masuk."
+        },
+        "name": {
+          "title": "Pilih atau Tulis Nama",
+          "body": "Ketuk nama di daftar. Bila belum ada, tulis sendiri."
+        },
+        "test": {
+          "title": "Langsung Menguji",
+          "body": "Coba, lalu tekan jawabannya. Masalah otomatis masuk ke Bug Reporting."
+        }
+      },
+      "kindsTitle": "Tiga Macam QR dan Tautan",
+      "line": {
+        "who": "Untuk Siapa",
+        "signIn": "Perlu Login?",
+        "can": "Yang Bisa Dilakukan",
+        "where": "Dibuat di Mana"
+      },
+      "kinds": {
+        "table": {
+          "title": "Kartu Meja",
+          "who": "Peserta yang menguji di meja kelompok.",
+          "signIn": "Tidak. Cukup memilih atau menulis nama.",
+          "can": "Mencoba skenario, mencatat hasilnya, dan melaporkan masalah.",
+          "where": "UAT › Kelompok › Cetak Kartu"
+        },
+        "uat": {
+          "title": "Tautan UAT",
+          "who": "Siapa saja yang ingin mengikuti jalannya UAT, misalnya pimpinan.",
+          "signIn": "Tidak.",
+          "can": "Hanya melihat data yang dinyalakan Admin, tidak bisa menguji.",
+          "where": "UAT › Publik › Bagikan UAT"
+        },
+        "bugs": {
+          "title": "Tautan Bug Reporting",
+          "who": "Masyarakat yang menemukan masalah.",
+          "signIn": "Tidak.",
+          "can": "Melihat daftar masalah dan, bila formulirnya dibuka, mengirim laporan.",
+          "where": "Bug Reporting › Tampilan Publik › Bagikan Laporan Masalah"
+        }
+      },
+      "adminTitle": "Menyiapkan Kartu Meja",
+      "adminIntro": "Dikerjakan Admin sebelum acara, di halaman UAT pada tab Kelompok.",
+      "adminSteps": [
+        {
+          "title": "Buat Mejanya",
+          "body": "Tekan Buat Meja, atau Buat Beberapa Meja untuk membuat banyak sekaligus. Tentukan fitur yang dikerjakan dan sampai kapan kartunya berlaku. Nama anggota boleh dikosongkan karena peserta bisa menulis namanya sendiri."
+        },
+        {
+          "title": "Cetak Kartunya",
+          "body": "Tekan Cetak Semua Kartu, atau Cetak Kartu pada satu meja. Satu lembar A4 memuat dua kartu, lengkap dengan QR, 6 angka, dan empat langkah untuk peserta."
+        },
+        {
+          "title": "Coba Satu Kartu Dulu",
+          "body": "Pindai satu kartu dengan HP Anda. Nama meja dan fiturnya harus muncul. Bila HP itu sedang memakai akun Anda, TestBoard memberi tahu dulu bahwa akunnya akan keluar dari HP itu."
+        },
+        {
+          "title": "Tekan Mulai UAT",
+          "body": "Peserta baru bisa menjawab setelah UAT dimulai. Sebelum itu, layar meja meminta mereka menunggu aba-aba panitia."
+        },
+        {
+          "title": "Letakkan Kartu di Meja",
+          "body": "Beberapa HP boleh memakai kartu yang sama. Pantau hasilnya di tab Ringkasan dan Masalah Masuk."
+        },
+        {
+          "title": "Ganti Kartu yang Hilang atau Tersebar",
+          "body": "Tekan Kode Baru, lalu cetak ulang kartunya. Kartu lama langsung tidak berlaku, dan jawaban yang sudah masuk tetap tersimpan. Tekan Nonaktifkan bila mejanya tidak dipakai lagi."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Saya sudah punya akun. Apakah tetap perlu kartu meja?",
+          "a": "Tidak harus. Masuk dengan akun Anda, buka Tugas Saya, lalu tekan \"Buka Meja Ini\"; nama Anda langsung terpilih. Memindai kartunya juga boleh."
+        },
+        {
+          "q": "Satu HP dipakai bergantian. Bagaimana namanya?",
+          "a": "Tekan \"Ganti\" di samping nama sebelum orang berikutnya mengisi, lalu pilih atau tulis namanya. Setiap jawaban tercatat atas nama yang sedang terpilih."
+        },
+        {
+          "q": "Bagaimana bila kartu difoto orang lain?",
+          "a": "Kartu hanya membuka layar meja itu, tidak pernah data lain, dan hanya selama masa berlakunya. Bila ragu, minta Admin menekan \"Kode Baru\"; kartu lama langsung tidak berlaku."
+        },
+        {
+          "q": "Apakah QR di poster bisa dipakai untuk menguji?",
+          "a": "Tidak. QR poster membuka halaman publik yang hanya bisa dilihat. Untuk menguji, pindai QR di kartu meja."
+        },
+        {
+          "q": "Masyarakat ingin melaporkan masalah. Apakah harus login?",
+          "a": "Tidak. Selama Admin membuka formulirnya, siapa pun bisa mengirim laporan dari halaman publik Bug Reporting. Pelapor memilih Fitur yang bermasalah, atau \"Tidak Tahu / Lainnya\", lalu menulis letak masalahnya dengan kata-katanya sendiri. Fase tidak ditanyakan."
+        }
+      ]
     },
     "signIn": {
       "intro": "Halaman masuk punya dua pilihan. Pilih yang sesuai dengan Anda.",
@@ -2610,15 +2759,15 @@
       "tableSteps": [
         {
           "title": "Pindai QR di Kartu Meja",
-          "body": "Buka kamera HP, arahkan ke QR. Halaman masuk terbuka dan Anda langsung masuk ke meja."
+          "body": "Buka kamera HP, lalu arahkan ke QR. Layar meja langsung terbuka."
         },
         {
           "title": "Atau Ketik 6 Angka",
           "body": "Buka halaman Masuk, pilih Kartu Meja, lalu ketik 6 angka yang tertulis di bawah QR."
         },
         {
-          "title": "Ketuk Nama Anda",
-          "body": "Di layar meja, ketuk nama Anda agar jawaban tercatat atas nama Anda. Tidak perlu email atau kata sandi."
+          "title": "Pilih atau Tulis Nama Anda",
+          "body": "Ketuk nama Anda, atau tekan \"Nama Saya Belum Ada\" lalu tulis. Tidak perlu akun atau kata sandi. Email ditanyakan sekali saja, agar tim bisa menghubungi bila perlu."
         }
       ],
       "userTitle": "Akun Pengguna: Untuk yang Punya Akun",
@@ -2633,7 +2782,7 @@
         },
         {
           "title": "Lupa Kata Sandi?",
-          "body": "Tekan \"Lupa kata sandi?\". Permintaan Anda masuk ke Super Admin, yang akan mengirim tautan untuk membuat kata sandi baru."
+          "body": "Tekan \"Lupa Kata Sandi?\". Permintaan Anda masuk ke Super Admin, yang akan mengirim tautan untuk membuat kata sandi baru."
         }
       ],
       "activationTitle": "Mengaktifkan Akun Baru",
@@ -2645,12 +2794,12 @@
         },
         {
           "title": "Lewat Layar Meja",
-          "body": "Saat di kelompok, tekan \"Aktifkan Akun Saya\", pilih nama Anda, lalu buat kata sandi. Cukup sekali."
+          "body": "Saat di kelompok, tekan \"Aktifkan Akun Saya\", pilih nama Anda, lalu buat kata sandi. Cukup sekali, dan tidak wajib untuk menguji di meja."
         }
       ]
     },
     "participant": {
-      "intro": "Anda menguji bersama kelompok di meja. Semuanya dikerjakan dari HP atau tablet, dengan huruf dan tombol besar.",
+      "intro": "Anda menguji bersama kelompok di meja, tanpa akun dan kata sandi. Semuanya dikerjakan dari HP atau tablet, dengan huruf dan tombol besar.",
       "steps": [
         {
           "title": "Duduk di Meja Kelompok",
@@ -2661,8 +2810,8 @@
           "body": "Arahkan kamera HP ke QR di kartu meja, atau ketik 6 angka di bawahnya."
         },
         {
-          "title": "Ketuk Nama Anda",
-          "body": "Pilih siapa yang sedang mengisi. Nama bisa diganti kapan saja."
+          "title": "Pilih atau Tulis Nama Anda",
+          "body": "Ketuk nama Anda di daftar. Bila belum ada, tekan \"Nama Saya Belum Ada\", tulis nama Anda, lalu tekan \"Pakai Nama Ini\". Nama bisa diganti kapan saja."
         },
         {
           "title": "Pilih Fitur, Lalu Coba Satu per Satu",
@@ -2670,14 +2819,18 @@
         },
         {
           "title": "Ceritakan bila Ada Masalah",
-          "body": "Tulis apa yang terjadi dan lampirkan foto layarnya, wajib minimal satu. Bila masalah yang sama sudah dilaporkan meja lain, cukup tekan \"Saya Juga Mengalami\"."
+          "body": "Tulis apa yang terjadi dan lampirkan foto layarnya, wajib minimal satu. Masalahnya otomatis masuk ke Bug Reporting. Bila TestBoard menampilkan masalah yang sama, tekan \"Ya, Sama seperti Ini\" supaya tidak tercatat dua kali."
         }
       ],
       "buttons": "Tiga Tombol Jawaban",
       "passed": "Sesuai: hasilnya sama dengan yang diharapkan.",
-      "failed": "Tidak sesuai: hasilnya berbeda atau ada yang salah. Anda akan diminta menceritakan masalahnya.",
-      "blocked": "Tidak bisa dicoba: langkahnya tidak bisa dijalankan, mis. halaman tidak terbuka.",
+      "failed": "Tidak Sesuai: hasilnya berbeda atau ada yang salah. Ceritakan masalahnya; laporannya otomatis masuk ke Bug Reporting.",
+      "blocked": "Tidak Bisa Dicoba: langkahnya tidak bisa dijalankan. Pilih alasannya. Halaman yang error juga dicatat sebagai masalah, jadi perlu foto layarnya.",
       "faq": [
+        {
+          "q": "Apakah saya harus punya akun?",
+          "a": "Tidak. Kartu meja dan nama Anda sudah cukup. Akun hanya dipakai Admin, dan Pengguna UAT yang menguji tanpa kartu meja."
+        },
         {
           "q": "Internet putus saat mengisi. Apakah jawaban hilang?",
           "a": "Tidak. Jawaban disimpan di HP dan dikirim otomatis begitu internet tersambung lagi. Jawaban tidak pernah tercatat dua kali."
@@ -2688,7 +2841,7 @@
         },
         {
           "q": "Nama saya tidak ada di daftar.",
-          "a": "Tekan \"Ubah Nama Anggota\" lalu tambahkan nama Anda. Nama yang berakun (didaftarkan panitia) tidak bisa diubah dari meja."
+          "a": "Tekan \"Nama Saya Belum Ada\", lalu tulis nama Anda. Namanya langsung masuk ke daftar meja. Bila salah tulis, tekan \"Ubah Nama Anggota\". Nama yang berakun (didaftarkan panitia) tidak bisa diubah dari meja."
         },
         {
           "q": "Kartu meja tidak bisa dipakai.",
@@ -2709,11 +2862,11 @@
         },
         {
           "title": "Catat Hasilnya",
-          "body": "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba. Untuk Tidak Sesuai, tulis apa yang terjadi dan lampirkan minimal satu foto layar atau berkas (wajib)."
+          "body": "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba. Untuk Tidak Sesuai, tulis apa yang terjadi dan lampirkan minimal satu foto layar atau berkas (wajib). Untuk Tidak Bisa Dicoba, pilih alasannya."
         },
         {
-          "title": "Laporkan Masalah",
-          "body": "Dari hasil Tidak Sesuai, tekan \"Laporkan Masalah\". Isinya terisi otomatis dan masuk ke Bug Reporting."
+          "title": "Masalah Masuk Otomatis",
+          "body": "Begitu hasil Tidak Sesuai disimpan, masalahnya langsung tercatat di Bug Reporting. Begitu juga Tidak Bisa Dicoba karena halamannya error. Biarkan \"Masalah Baru\", atau pilih \"Sama dengan BUG-...\" bila masalahnya sudah pernah dilaporkan. Tombol \"Laporkan Masalah\" dipakai untuk temuan lain di luar hasil itu."
         },
         {
           "title": "Cek Ulang Setelah Diperbaiki",
@@ -2742,7 +2895,7 @@
         },
         {
           "title": "Tambahkan Peserta, Kelompok, dan Penugasan",
-          "body": "Tab Peserta: tulis nama (dan e-mail bila ada). Tab Kelompok: buat kelompok bernomor meja. Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna."
+          "body": "Tab Peserta: tulis nama (dan e-mail bila ada). Tab Kelompok: buat kelompok bernomor meja, lalu cetak kartunya. Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna."
         },
         {
           "title": "Mulai, Pantau, Tinjau",
@@ -2753,7 +2906,7 @@
         "Satu Fase boleh punya beberapa UAT, dan satu orang boleh ikut UAT 1 dan UAT 2 bila ditambahkan.",
         "Tanpa acara UAT pun hasil bisa dicatat: buka skenarionya, lalu tekan \"Catat Hasil\". Semua hasil, dari UAT maupun tanpa UAT, terkumpul di tab Hasil skenario itu.",
         "Setiap halaman data punya tombol \"Unduh / Impor\": unduh ke Excel (atau ZIP beserta foto), ubah, lalu impor lagi. Impor selalu menampilkan pratinjau dulu, dan \"Unduh Semua (ZIP)\" di Beranda Proyek menyimpan seluruh proyek dalam satu ZIP.",
-        "Untuk acara UAT, tab Publik › Bagikan UAT membuat tautan pendek (…/testboard/K7QM), QR untuk poster, dan gambar pratinjau untuk WhatsApp. Tab Dokumen Acara menyiapkan Berita Acara (angka hasil uji diambil otomatis) dan Daftar Hadir, siap dicetak di A4.",
+        "Untuk acara UAT, tab Publik › Bagikan UAT membuat tautan pendek (…/testboard/K7QM), QR untuk poster, dan gambar pratinjau untuk WhatsApp. QR itu hanya untuk melihat; untuk menguji, peserta memakai kartu meja. Tab Dokumen Acara menyiapkan Berita Acara (angka hasil uji diambil otomatis) dan Daftar Hadir, siap dicetak di A4.",
         "UAT yang salah dibuat atau tidak dipakai bisa dihapus dengan tombol Hapus UAT. Hasil ujinya tidak hilang: semuanya pindah ke \"Tanpa UAT\" di skenarionya, dan masalah yang dilaporkan tetap ada.",
         "Perubahan penting, seperti memulai UAT, mengunci hasil, atau membuang laporan, selalu meminta konfirmasi.",
         "Tombol Bantuan di bilah atas menjelaskan halaman yang sedang dibuka; tombol Aksesibilitas mengatur bahasa, ukuran tulisan, tema, filter warna, pemandu baca, dan kursor besar, serta bisa membacakan halaman."
@@ -2813,7 +2966,7 @@
         },
         {
           "title": "Bug Reporting: Buka Tab Tampilan Publik",
-          "body": "Nyalakan sakelar Bug Reporting, pilih data masalah yang boleh dilihat, dan bila perlu buka formulir lapor."
+          "body": "Nyalakan sakelar Bug Reporting, pilih data masalah yang boleh dilihat, dan bila perlu buka formulir lapor. Lalu centang Fitur yang boleh dipilih publik; Fase tidak pernah ditanyakan."
         },
         {
           "title": "Pengembangan: Nyalakan Tampilkan di Publik",
@@ -2906,12 +3059,12 @@
         {
           "term": "Kartu Meja",
           "original": "Table Card",
-          "meaning": "Kartu berisi QR dan 6 angka untuk masuk ke Mode Mudah kelompok."
+          "meaning": "Kartu berisi QR dan 6 angka untuk membuka Mode Mudah kelompok, tanpa akun dan kata sandi."
         },
         {
           "term": "Bug Reporting",
           "original": "Bug Reporting",
-          "meaning": "Daftar masalah proyek, dari UAT dan dari laporan publik setelah go-live."
+          "meaning": "Satu daftar untuk semua masalah proyek, dari UAT maupun dari laporan publik."
         },
         {
           "term": "Laporan Publik",
@@ -2921,7 +3074,7 @@
         {
           "term": "Sesuai / Tidak Sesuai / Tidak Bisa Dicoba",
           "original": "Passed / Failed / Blocked",
-          "meaning": "Tiga jawaban hasil mencoba satu skenario."
+          "meaning": "Tiga jawaban hasil mencoba satu skenario. Tidak Sesuai otomatis masuk ke Bug Reporting."
         },
         {
           "term": "Salin / Pindahkan ke Fase",
@@ -2945,19 +3098,19 @@
       ]
     },
     "bugReporting": {
-      "intro": "Bug Reporting berdiri sendiri di setiap proyek. Isinya masalah dari UAT dan, setelah aplikasi berjalan, laporan dari masyarakat. Bug Reporting punya sakelar publik ON/OFF sendiri.",
+      "intro": "Bug Reporting berdiri sendiri di setiap proyek. Semua masalah ada di satu daftar: dari UAT, dari hasil uji tanpa UAT, dan dari masyarakat. Bug Reporting punya sakelar publik ON/OFF sendiri.",
       "steps": [
         {
           "title": "Daftar Masalah",
-          "body": "Semua masalah beserta tingkat dampak, prioritas, dan status perbaikannya. Centang beberapa untuk mengubahnya bersama-sama."
+          "body": "Semua masalah beserta tingkat dampak, prioritas, dan status perbaikannya. Hasil Tidak Sesuai masuk ke sini dengan sendirinya. Saringan Sumber memisahkan masalah dari UAT dan dari masyarakat. Centang beberapa untuk mengubahnya bersama-sama."
         },
         {
           "title": "Laporan Publik",
-          "body": "Laporan dari formulir publik menunggu di tab Laporan Publik. Tandai sudah ditinjau, gabungkan dengan masalah yang sama, atau buang bila bukan masalah."
+          "body": "Masyarakat melapor tanpa login. Mereka memilih Fitur yang bermasalah, atau \"Tidak Tahu / Lainnya\", lalu menulis letak masalahnya dengan kata-kata sendiri. Laporannya menunggu di tab Laporan Publik: tandai sudah ditinjau, gabungkan dengan masalah yang sama, atau buang bila bukan masalah."
         },
         {
           "title": "Tampilan Publik",
-          "body": "Nyalakan sakelar untuk menampilkan daftar masalah di halaman publik, pilih datanya, dan bila perlu buka formulir lapor untuk masyarakat."
+          "body": "Nyalakan sakelar untuk menampilkan daftar masalah di halaman publik, pilih datanya, dan bila perlu buka formulir lapor. Di bagian Fitur yang Bisa Dipilih Publik, hapus centang Fitur yang belum boleh dilihat. Fitur baru tidak tercentang dengan sendirinya."
         },
         {
           "title": "Perbaikan dan Cek Ulang",
@@ -2971,7 +3124,7 @@
       "cards": {
         "peserta": {
           "title": "Peserta di Meja",
-          "body": "Masuk dengan kartu meja, coba fiturnya, lalu tekan Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba."
+          "body": "Pindai kartu meja, pilih atau tulis nama Anda, lalu langsung menguji. Tanpa akun dan kata sandi."
         },
         "penguji": {
           "title": "Pengguna UAT",
@@ -2995,7 +3148,9 @@
     },
     "shots": {
       "kartu-meja": "Kartu meja: pindai kode QR-nya dengan kamera HP, atau ketik 6 angka di bawahnya.",
+      "uat-kelompok": "Tab Kelompok di halaman UAT: setiap meja punya kartu, kode, fitur, dan kemajuannya sendiri.",
       "meja-kerja": "Layar meja di HP: ketuk nama Anda, lalu pilih fitur yang akan dicoba.",
+      "meja-nama": "Nama belum ada di daftar? Tulis sendiri, lalu tekan Pakai Nama Ini.",
       "meja-skenario": "Baca persiapan dan langkahnya, lalu coba di aplikasi yang diuji.",
       "meja-jawab": "Setelah mencoba, tekan hasilnya. Bila Tidak Sesuai, ceritakan apa yang terjadi dan lampirkan foto.",
       "jalankan": "Halaman mencoba skenario: ikuti langkahnya di kiri, lalu catat hasilnya di kanan.",
@@ -3004,6 +3159,8 @@
       "uat": "Halaman UAT: kemajuan, peserta, kelompok, masalah masuk, dan tampilan publik, masing-masing dalam tab.",
       "unduh-impor": "Tombol Unduh / Impor: simpan ke Excel, ubah isinya, lalu impor lagi. Selalu ada pratinjau sebelum disimpan.",
       "masalah": "Bug Reporting: semua masalah beserta tingkat dampak dan status perbaikannya.",
+      "lapor-publik": "Formulir lapor untuk masyarakat: cukup memilih Fitur, atau Tidak Tahu / Lainnya. Fase tidak ditanyakan.",
+      "fitur-publik": "Tab Tampilan Publik: Admin mencentang Fitur yang boleh dipilih publik.",
       "pengembangan": "Halaman Pengembangan: semua Fitur proyek beserta progresnya. Sakelar Publik memilih Fitur yang tampil di halaman publik.",
       "pengembangan-tambah": "Tambah Fitur: cukup nama dan kodenya. Fitur baru berada di Belum Masuk Fase sampai dimasukkan ke sebuah Fase.",
       "pengembangan-fitur": "Halaman Fitur: kotak Progres Pengembangan di atas skenario, hasil uji, dan masalahnya.",
@@ -3125,7 +3282,7 @@
     "choose": "Pilih cara masuk yang sesuai dengan Anda.",
     "meja": {
       "title": "Kartu Meja",
-      "who": "Untuk peserta uji di meja kelompok. Tanpa email dan kata sandi."
+      "who": "Untuk peserta uji di meja kelompok. Tanpa akun dan kata sandi: pindai kartunya, lalu pilih nama Anda."
     },
     "pengguna": {
       "title": "Akun Pengguna",
@@ -3161,7 +3318,7 @@
     "tableLine": "Sebagai {{name}} · {{cycle}} · {{project}}",
     "validUntil": "Kartu meja berlaku sampai {{date}}.",
     "openTable": "Buka Meja Ini",
-    "openTitle": "Buka {{table}} di perangkat ini?",
+    "openTitle": "Buka {{table}} di Perangkat Ini?",
     "openBody": "Perangkat ini beralih ke layar meja dengan nama {{name}} sudah terpilih. Akun Anda keluar dari perangkat ini; masuk lagi kapan saja dengan email dan kata sandi.",
     "runsTitle": "UAT yang Ditugaskan kepada Saya",
     "runsHint": "Skenario uji yang harus Anda coba sendiri, lalu catat hasilnya.",
@@ -3297,7 +3454,7 @@
         "steps": [
           "Buka skenario yang belum dicoba.",
           "Catat hasilnya: Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba.",
-          "Untuk Tidak Sesuai, laporkan masalahnya; masalah masuk ke Bug Reporting."
+          "Untuk Tidak Sesuai, ceritakan apa yang terjadi; masalahnya otomatis masuk ke Bug Reporting."
         ]
       },
       "execution": {
@@ -3305,19 +3462,19 @@
         "what": "Di sini Anda mencoba satu skenario dan mencatat hasilnya.",
         "steps": [
           "Ikuti langkahnya di aplikasi yang diuji.",
-          "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba.",
-          "Untuk Tidak Sesuai, tulis apa yang terjadi, lampirkan minimal satu foto layar atau berkas (wajib), lalu laporkan masalahnya.",
+          "Pilih Sesuai, Tidak Sesuai, atau Tidak Bisa Dicoba beserta alasannya.",
+          "Untuk Tidak Sesuai dan halaman yang error, tulis apa yang terjadi lalu lampirkan minimal satu foto layar atau berkas (wajib). Masalahnya otomatis masuk ke Bug Reporting.",
           "Admin bisa menghapus hasil yang tercatat keliru dari Riwayat Percobaan; percobaan sesudahnya naik satu nomor."
         ]
       },
       "bugs": {
         "title": "Bug Reporting",
-        "what": "Semua masalah proyek: dari UAT dan, setelah go-live, dari masyarakat. Admin meninjau laporan publik dan mengatur tampilan publiknya dengan sakelar ON/OFF sendiri.",
+        "what": "Semua masalah proyek di satu daftar, dari UAT maupun dari masyarakat. Admin meninjau laporan publik dan mengatur tampilan publiknya dengan sakelar ON/OFF sendiri.",
         "steps": [
           "Buka satu masalah untuk melihat rincian, foto, dan riwayatnya.",
           "Setiap masalah baru wajib disertai minimal satu foto layar atau berkas sebagai bukti.",
           "Tab Laporan Publik: tinjau laporan masyarakat sebelum tampil.",
-          "Tab Tampilan Publik: nyalakan sakelar, pilih data yang boleh dilihat, lalu bagikan tautan pendek dan QR-nya.",
+          "Tab Tampilan Publik: nyalakan sakelar, pilih data yang boleh dilihat, centang Fitur yang boleh dipilih publik, lalu bagikan tautan pendek dan QR-nya.",
           "Admin bisa menghapus masalah yang tercatat keliru; penulis komentar bisa mengubah atau menghapus komentarnya."
         ]
       },
@@ -3425,7 +3582,7 @@
         "what": "Satu UAT menguji satu Fase: fitur yang dipilih, peserta dan kelompoknya dengan nomor meja, masalah yang masuk, dan halaman publiknya sendiri.",
         "steps": [
           "UAT baru: pilih Fase, pilih fitur, beri nama.",
-          "Tab Peserta dan Kelompok: tambahkan orang, bagi ke kelompok, cetak kartunya.",
+          "Tab Peserta dan Kelompok: tambahkan orang, bagi ke kelompok, cetak kartunya. Peserta yang memindai kartu tidak perlu akun.",
           "Tab Fitur: tugaskan tiap fitur ke kelompok dan pengguna; hanya yang tercantum yang mengerjakannya.",
           "Tab Publik › Bagikan UAT: buat tautan pendek dan QR untuk poster, lalu simpan gambar pratinjaunya. Tab Dokumen Acara: isi Berita Acara, lalu cetak bersama Daftar Hadir.",
           "Tekan Mulai UAT, lalu pantau Ringkasan dan tinjau Masalah Masuk.",
@@ -3680,7 +3837,10 @@
       "archived_scenarios": "Skenario yang Diarsipkan",
       "problems_to": "Masalah Dipindah ke",
       "dev_rows": "Baris Progres",
-      "source": "Sumber"
+      "source": "Sumber",
+      "bug_reporting": "Bug Reporting",
+      "accept_reports": "Formulir Lapor Dibuka",
+      "report_features": "Fitur di Formulir Lapor"
     },
     "openItem": "Buka {{name}}"
   },
@@ -3830,8 +3990,8 @@
     "unsorted_one": "{{count}} skenario di sini belum punya fitur.",
     "unsorted_other": "{{count}} skenario di sini belum punya fitur.",
     "transfer": {
-      "title_one": "Salin atau pindahkan {{count}} fitur",
-      "title_other": "Salin atau pindahkan {{count}} fitur",
+      "title_one": "Salin atau Pindahkan {{count}} Fitur",
+      "title_other": "Salin atau Pindahkan {{count}} Fitur",
       "features": "Fitur: {{names}}",
       "modeLabel": "Yang Dilakukan",
       "move": "Pindahkan",
@@ -3852,10 +4012,10 @@
       "bulkMove": "Pindahkan ke Fase…",
       "dragHint": "Tips: seret folder fitur ke folder Fase di panel kiri untuk memindahkannya, seperti di Google Drive.",
       "dropHere": "Lepas untuk Memindahkan ke {{name}}",
-      "copyScenarios_one": "Salin {{count}} skenario ke Fase",
-      "copyScenarios_other": "Salin {{count}} skenario ke Fase",
-      "moveScenarios_one": "Pindahkan {{count}} skenario ke Fase",
-      "moveScenarios_other": "Pindahkan {{count}} skenario ke Fase",
+      "copyScenarios_one": "Salin {{count}} Skenario ke Fase",
+      "copyScenarios_other": "Salin {{count}} Skenario ke Fase",
+      "moveScenarios_one": "Pindahkan {{count}} Skenario ke Fase",
+      "moveScenarios_other": "Pindahkan {{count}} Skenario ke Fase",
       "copyScenariosHint": "Salinan dibuat di Fase Tujuan dengan kode baru dan foto layarnya; yang Siap tetap Siap.",
       "moveScenariosHint": "Skenario pindah ke Fase Tujuan. UAT yang sudah memakainya tetap menyimpan hasilnya."
     },
@@ -4000,7 +4160,7 @@
       "groupOf": "Kelompok {{name}}",
       "noGroup": "Belum Masuk Kelompok",
       "remove": "Keluarkan {{name}} dari UAT",
-      "removeTitle": "Keluarkan {{name}} dari UAT ini?",
+      "removeTitle": "Keluarkan {{name}} dari UAT Ini?",
       "removeBody": "Hasil uji yang sudah diisi tetap tersimpan. Akunnya tidak dihapus.",
       "removed": "{{name}} dikeluarkan dari UAT.",
       "moved": "{{name}} masuk {{group}}.",
@@ -4027,7 +4187,7 @@
       "title": "Ditugaskan ke",
       "none": "Belum ada yang ditugaskan. Hanya kelompok dan pengguna yang tercantum di sini yang bisa mengerjakan fitur ini.",
       "listOf": "Yang Ditugaskan untuk {{feature}}",
-      "add": "+ Tugaskan kelompok atau pengguna…",
+      "add": "+ Tugaskan kelompok atau orang…",
       "addLabel": "Tugaskan Kelompok atau Pengguna untuk {{feature}}",
       "groups": "Kelompok",
       "people": "Pengguna",
@@ -4063,7 +4223,7 @@
       "anonymous": "Pengunjung (tanpa Nama)",
       "contact": "kontak",
       "discard": "Buang Laporan",
-      "discardTitle": "Buang laporan {{code}}?",
+      "discardTitle": "Buang Laporan {{code}}?",
       "discardBody": "Laporan ini dihapus dan tidak akan tampil. Pakai untuk laporan iseng, uji coba, atau salah tempat.",
       "discarded": "Laporan {{code}} dibuang."
     },
@@ -4072,16 +4232,20 @@
       "how": {
         "step1": "Nyalakan sakelar \"Tampilkan Bug Reporting\".",
         "step2": "Pilih data masalah yang boleh dilihat (mulai dari \"Daftar Masalah\").",
-        "step3": "Bila perlu, buka formulir lapor agar masyarakat bisa melapor. Setiap laporan Anda tinjau dulu."
+        "step3": "Bila perlu, buka formulir lapor agar masyarakat bisa melapor, lalu centang Fitur yang boleh mereka pilih. Setiap laporan Anda tinjau dulu."
       },
       "mainTitle": "Sakelar Publik",
       "main": "Tampilkan Bug Reporting di Halaman Publik",
       "mainOn": "Masyarakat bisa melihat daftar masalah sesuai pilihan di bawah.",
       "mainOff": "Tersembunyi. Hanya Admin yang bisa melihat.",
-      "form": "Buka formulir lapor untuk publik",
+      "form": "Buka Formulir Lapor untuk Publik",
       "formOn": "Masyarakat bisa mengirim laporan. Laporan tampil setelah Anda tinjau.",
       "formOff": "Formulir lapor tertutup.",
       "formNeedsPublic": "Formulir lapor hanya terlihat bila Bug Reporting ditampilkan di publik.",
+      "features": "Fitur yang Bisa Dipilih Publik",
+      "featuresHint": "Publik memilih bagian yang bermasalah dari daftar ini, bukan Fase. Hapus centang Fitur yang belum boleh mereka lihat. Pilihan \"Tidak Tahu / Lainnya\" dan isian bebas selalu ada. Fitur baru tidak tercentang otomatis.",
+      "featuresCount": "{{count}} dari {{total}} Fitur dicentang",
+      "featuresNone": "Proyek ini belum punya Fitur. Formulirnya tetap bisa dipakai dengan isian bebas.",
       "intro": "Pengantar untuk pengunjung",
       "introHint": "Mis. cara melapor, jam layanan, atau kapan masalah ditanggapi.",
       "privacy": "Nama dan kontak pelapor publik tidak pernah tampil. Nyalakan \"Pelapor\" atau \"Foto Layar\" hanya bila aman.",
@@ -4231,13 +4395,17 @@
     },
     "chooseFile": "Berkas (.xlsx, .csv, atau .zip)",
     "chooseFirst": "Pilih berkasnya dulu.",
+    "drop": "Seret berkas ke sini, atau pilih dari perangkat Anda.",
+    "choose": "Pilih Berkas",
+    "change": "Ganti Berkas",
     "check": "Periksa Berkas",
     "checking": "Memeriksa",
-    "uploading": "Mengunggah {{percent}}%",
+    "uploading": "Mengunggah",
     "apply": "Terapkan",
     "applying": "Menerapkan",
-    "applyingProgress": "Menerapkan {{done}} dari {{total}} Baris",
-    "applyingLong": "Berkas ini besar, jadi penerapannya dilanjutkan di server dan bisa butuh beberapa menit. Biarkan halaman ini terbuka sampai selesai. Bila browser tertutup, impor tetap selesai di server.",
+    "applyingNote": "Sedang diterapkan. Biarkan halaman ini terbuka sampai selesai.",
+    "applyingProgress": "{{done}} dari {{total}} baris",
+    "applyingLong": "Berkas ini besar, jadi penerapannya dilanjutkan di server dan bisa butuh beberapa menit. Bila browser tertutup, impor tetap selesai di server.",
     "another": "Pilih Berkas Lain",
     "previewNote": "Belum ada yang disimpan. Periksa daftar ini, lalu tekan Terapkan.",
     "summary": "Ringkasan",
@@ -4346,7 +4514,7 @@
       "activity_mentions": "Catatan Aktivitas yang Menyebut Email Ini"
     },
     "erase": "Hapus Data Pribadi Ini",
-    "eraseTitle": "Hapus data pribadi {{email}}?",
+    "eraseTitle": "Hapus Data Pribadi {{email}}?",
     "eraseBody": "Hasil uji dan masalah tetap ada, tetapi nama dan email pelapornya diganti \"Data dihapus\". Akun (bila ada) dinonaktifkan dan disamarkan, dan email di catatan aktivitas disamarkan. Tindakan ini tidak bisa dibatalkan.",
     "erased": "Data Pribadi Sudah Dihapus",
     "erasedSummary": "Data pribadi {{email}} di TestBoard Pasker ID sudah dihapus: {{results}} hasil uji, {{contacts}} kontak, dan {{logs}} catatan aktivitas disamarkan.",
@@ -4364,11 +4532,12 @@
     "title": "Berkas",
     "download": "Unduh Berkas",
     "notReady": "Berkas ini belum siap atau tidak bisa dibuka.",
-    "uploaded": "Diunggah {{date}} oleh {{name}}"
+    "uploaded": "Diunggah {{date}} oleh {{name}}",
+    "uploadedNone": "Diunggah {{date}} tanpa Login"
   },
   "share": {
     "title": "Bagikan UAT",
-    "intro": "Tautan pendek, QR, dan gambar pratinjau untuk WhatsApp dan media sosial.",
+    "intro": "Tautan pendek, QR, dan gambar pratinjau untuk WhatsApp dan media sosial. Siapa pun bisa membukanya tanpa login, tetapi hanya untuk melihat. Untuk ikut menguji, peserta memakai Kartu Meja dari tab Kelompok.",
     "notPublic": "UAT ini belum dibuka untuk umum. Nyalakan tampilan publik di bawah agar tautannya bisa dibuka orang lain.",
     "create": "Buat Tautan Pendek",
     "copy": "Salin Tautan",
@@ -4455,7 +4624,7 @@
   },
   "bugShare": {
     "title": "Bagikan Laporan Masalah",
-    "intro": "Tautan pendek dan QR ke daftar masalah publik proyek ini, termasuk formulir lapor masalah.",
+    "intro": "Tautan pendek dan QR ke daftar masalah publik proyek ini, termasuk formulir lapor masalah. Siapa pun bisa membukanya tanpa login.",
     "notPublic": "Daftar masalah belum dibuka untuk umum. Nyalakan tampilan publik di bawah agar tautannya bisa dibuka orang lain.",
     "qrLabel": "QR Laporan Masalah {{name}}"
   },
@@ -4547,14 +4716,14 @@
       "edit": "Ubah Komentar",
       "delete": "Hapus Komentar",
       "edited": "diubah",
-      "deleteTitle": "Hapus komentar ini?",
+      "deleteTitle": "Hapus Komentar Ini?",
       "deleteBody": "Komentar dihapus dari masalah ini.",
       "saved": "Komentar disimpan.",
       "deleted": "Komentar dihapus."
     },
     "result": {
       "delete": "Hapus Percobaan #{{n}}",
-      "title": "Hapus percobaan #{{n}}?",
+      "title": "Hapus Percobaan #{{n}}?",
       "body": "Hasil ini dihapus dari riwayat dan dari semua hitungan. Percobaan sesudahnya naik satu nomor, foto yang hanya dipakai hasil ini ikut dihapus, dan masalah yang tertaut tetap ada. Log aktivitas tetap mencatatnya.",
       "confirm": "Hapus Hasil",
       "done": "Percobaan #{{n}} dihapus."
@@ -4572,7 +4741,7 @@
       "permanentEmail": "Email Super Admin utama diatur di server.",
       "saved": "Akun {{name}} disimpan.",
       "delete": "Hapus",
-      "title": "Hapus akun {{name}}?",
+      "title": "Hapus Akun {{name}}?",
       "removableBody": "Akun ini belum pernah dipakai bekerja, jadi dihapus seluruhnya.",
       "retireBody": "Akun ini sudah punya pekerjaan: {{results}} hasil uji, {{problems}} masalah, {{comments}} komentar, dan {{scenarios}} skenario. Namanya tetap tercatat pada pekerjaan itu, tetapi akunnya dikeluarkan dari semua proyek dan UAT, tidak bisa masuk lagi, dan emailnya bisa dipakai untuk akun baru.",
       "confirm": "Hapus Akun",
@@ -4581,7 +4750,7 @@
     "project": {
       "edit": "Ubah Proyek",
       "delete": "Hapus Proyek",
-      "title": "Hapus proyek {{name}}?",
+      "title": "Hapus Proyek {{name}}?",
       "body": "Semua isinya ikut terhapus permanen: Fase, fitur, skenario, UAT, hasil uji, masalah, anggota, dan semua berkas. Bila hanya ingin menyimpannya tanpa diubah lagi, pakai Arsipkan.",
       "typeLabel": "Kode Proyek",
       "typeHint": "Ketik {{code}} untuk memastikan.",
@@ -4719,8 +4888,8 @@
       "view": "Lihat di Halaman Publik",
       "showAll": "Tampilkan Semua",
       "hideAll": "Sembunyikan Semua",
-      "showAllTitle_one": "Tampilkan {{count}} Fitur di halaman publik?",
-      "showAllTitle_other": "Tampilkan {{count}} Fitur di halaman publik?",
+      "showAllTitle_one": "Tampilkan {{count}} Fitur di Halaman Publik?",
+      "showAllTitle_other": "Tampilkan {{count}} Fitur di Halaman Publik?",
       "allOn_one": "{{count}} Fitur kini tampil di halaman publik.",
       "allOn_other": "{{count}} Fitur kini tampil di halaman publik.",
       "allOff": "Semua Fitur disembunyikan dari halaman publik."

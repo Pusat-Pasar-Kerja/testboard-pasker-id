@@ -1,13 +1,14 @@
 import {
   DEFECT_PRIORITIES,
   DEFECT_SEVERITIES,
+  DEFECT_SOURCE_KINDS,
   DEFECT_STATUSES,
   type BulkResult,
   type DefectListItem,
   type DefectStatus,
 } from '@testboard/shared'
 import { useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Plus } from 'lucide-react'
+import { ExternalLink, Globe, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -50,10 +51,32 @@ import { formatShortDateTime, toLocale } from '../lib/format'
 import type { DefectQuery } from '../services/data-source'
 import { useDataSource } from '../services/use-data-source'
 
-const FILTER_KEYS = ['q', 'status', 'severity', 'priority', 'assignee', 'cycle', 'module'] as const
+const FILTER_KEYS = [
+  'q',
+  'status',
+  'severity',
+  'priority',
+  'assignee',
+  'cycle',
+  'module',
+  'source',
+] as const
 const STATUS_FILTERS: readonly (DefectStatus | 'open')[] = ['open', ...DEFECT_STATUSES]
 /** The statuses people look for most, one tap away. */
 const QUICK_STATUSES: readonly (DefectStatus | 'open')[] = ['open', 'READY_FOR_RETEST', 'CLOSED']
+
+/** Where a problem is, on a line of its own: a public report has a feature but no Fase. */
+function FeatureLine({ row }: { row: DefectListItem }) {
+  if (!row.module) return null
+  return <span className="w-full text-xs break-words text-ink-muted">{row.module.name}</span>
+}
+
+/** One list for every source (ADR 0033); only what the public sent is marked. */
+function PublicMark({ row }: { row: DefectListItem }) {
+  const { t } = useTranslation()
+  if (row.source_kind !== 'PUBLIC') return null
+  return <Badge tone="info" icon={Globe} label={t('codes.defectSource.PUBLIC')} />
+}
 
 /** The problem list of the project with its filters and bulk actions. */
 function BugList() {
@@ -83,6 +106,7 @@ function BugList() {
     assigned_to: assignee,
     cycle: values.cycle || undefined,
     module: values.module || undefined,
+    source: oneOf(DEFECT_SOURCE_KINDS, values.source),
   }
   const defects = useDefects(code, { ...filters, page })
   // Search and the status chips are always in view; the rest sit behind "Saring lebih
@@ -95,6 +119,7 @@ function BugList() {
     values.assignee,
     values.cycle,
     values.module,
+    values.source,
   ].filter(Boolean).length
   const canEdit = can('defect.update')
   const canDelete = can('defect.delete')
@@ -186,6 +211,15 @@ function BugList() {
                 })),
               ]}
             />
+            <SelectFilter
+              label={t('filters.source')}
+              value={values.source}
+              onChange={(value) => setFilter('source', value)}
+              options={DEFECT_SOURCE_KINDS.map((s) => ({
+                value: s,
+                label: t(`codes.defectSource.${s}`),
+              }))}
+            />
           </>
         }
       >
@@ -269,8 +303,10 @@ function BugList() {
               primary={(row) => ({ code: row.bug_code, title: row.title })}
               cardFields={(row) => (
                 <>
+                  <FeatureLine row={row} />
                   <DefectStatusBadge status={row.status_code} />
                   <SeverityBadge severity={row.severity_code} />
+                  <PublicMark row={row} />
                 </>
               )}
               columns={[
@@ -280,7 +316,17 @@ function BugList() {
                   render: (row) => row.bug_code,
                   className: 'whitespace-nowrap',
                 },
-                { key: 'title', header: t('fields.title'), render: (row) => row.title },
+                {
+                  key: 'title',
+                  header: t('fields.title'),
+                  render: (row) => (
+                    <span className="flex flex-col items-start gap-1">
+                      <span className="break-words">{row.title}</span>
+                      <FeatureLine row={row} />
+                      <PublicMark row={row} />
+                    </span>
+                  ),
+                },
                 {
                   key: 'status',
                   header: t('fields.status'),
@@ -411,7 +457,7 @@ export function BugsPage() {
               <Link
                 to={`/publik/masalah/${encodeURIComponent(code)}`}
                 target="_blank"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-sm font-semibold hover:bg-neutral-soft"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold hover:bg-neutral-soft"
               >
                 <ExternalLink aria-hidden="true" className="size-4" />
                 {t('workshop.publicPage')}

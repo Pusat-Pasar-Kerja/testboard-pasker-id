@@ -15,7 +15,7 @@ import { StartHere, TaskIntro } from '../components/project/StartHere'
 import { DownloadAllButton } from '../components/transfer/DownloadAllButton'
 import { useCurrentUser, useCycles, useDashboard, useProject } from '../hooks/queries'
 import { projectPath, useProjectCode, useUrlFilters } from '../hooks/route-state'
-import { formatNumber, formatPercent, formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatNumber, formatPercent, formatShortDateTime, toLocale } from '../lib/format'
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation()
@@ -41,8 +41,8 @@ export function DashboardPage() {
         actions={
           manages && (
             <>
-              {project.data && <ProjectActions project={project.data} />}
               <DownloadAllButton code={code} />
+              {project.data && <ProjectActions project={project.data} />}
             </>
           )
         }
@@ -179,8 +179,10 @@ export function DashboardPage() {
                         </span>
                         <StatusBar counts={run.counts} variant="thin" />
                         <span className="mt-1 block text-xs text-ink-muted tabular-nums">
-                          {t('codes.execution.PASSED')} {run.counts.PASSED} ·{' '}
-                          {t('codes.execution.FAILED')} {run.counts.FAILED} ·{' '}
+                          {t('codes.execution.PASSED')} {run.counts.PASSED}
+                          {DOT}
+                          {t('codes.execution.FAILED')} {run.counts.FAILED}
+                          {DOT}
                           {t('codes.execution.NOT_RUN')} {run.counts.NOT_RUN} / {run.total_cases}
                         </span>
                       </Link>

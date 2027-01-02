@@ -14,6 +14,7 @@ import { CheckboxField, FormAlert } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
 import { LoadingState } from '../ui/States'
 import { useToast } from '../ui/toast-context'
+import { DOT } from '../../lib/format'
 
 /**
  * "Tambah Fitur" in a Fase (ADR 0019, ADR 0030): one or more Fitur already recorded in
@@ -73,7 +74,7 @@ export function FeatureFolderDialog({
     const code = feature.module.module_code
     // A Fitur made from a workbook row carries that row's ID as its code: shown once.
     const rowCode = row && row.code.toUpperCase() !== code.toUpperCase() ? row.code : null
-    return [code, rowCode, row?.phase_label?.trim()].filter(Boolean).join(' · ')
+    return [code, rowCode, row?.phase_label?.trim()].filter(Boolean).join(DOT)
   }
 
   if (recording && features.data) {
@@ -116,7 +117,7 @@ export function FeatureFolderDialog({
       {available.length > 0 && (
         <fieldset>
           <legend className="mb-2 text-sm font-medium">{t('phases.chooseFeatures')}</legend>
-          <ul className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-line p-3">
+          <ul className="space-y-3 rounded-lg border border-line p-3">
             {available.map((feature) => (
               <li key={feature.module.id}>
                 <CheckboxField

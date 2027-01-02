@@ -100,6 +100,12 @@ export function PublicReportsTab({ code }: { code: string }) {
                       )}
                     </>
                   }
+                  where={[
+                    t('workshop.inbox.feature', {
+                      name: item.module?.name ?? t('public.report.partUnknown'),
+                    }),
+                    item.page ? t('workshop.inbox.page', { page: item.page }) : '',
+                  ]}
                   actions={
                     <Button variant="ghost" icon={Trash2} onClick={() => setDiscarding(item)}>
                       {t('bugReporting.reports.discard')}

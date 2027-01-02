@@ -33,6 +33,7 @@
 
 - Atas pilihan Pemilik, root repo pindah dari `workspace/v1.0` ke folder `Aplikasi/`. Isi `references/` dipindah ke folder di samping repo, tetap di luar git: workbook asli ke `Data Karirhub/1 Sumber dari Tim/`, berkas siap impor ke `Data Karirhub/3 Siap Impor/` dengan skripnya di `Data Karirhub/Skrip/`, dan rancangan awal (blueprint, spesifikasi, SQL lama) ke `Arsip/Rancangan Awal November 2026/`.
 - Aturan keputusan 1 tetap berlaku: tidak ada workbook asli, ekspor live, atau data penguji yang masuk repo.
+- Sejak 2 Januari 2027 folder itu bernama `Aplikasi TestBoard Pasker ID/`. Nama folder tidak dipakai kode mana pun; setelah diganti, jalankan `npm install` sekali supaya tautan paketnya menunjuk ke alamat yang baru.
 
 ## Konsekuensi
 

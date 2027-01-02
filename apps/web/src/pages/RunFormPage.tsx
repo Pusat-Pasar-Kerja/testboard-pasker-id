@@ -105,7 +105,7 @@ function RunFormBody({ existing }: { existing: TestRunDetail | null }) {
       const next: Partial<Record<keyof RunForm, string>> = {}
       for (const issue of result.error.issues) {
         const key = String(issue.path[0] ?? '') as keyof RunForm
-        next[key] =
+        next[key] ??=
           key === 'environment_url'
             ? t('pages.runForm.invalidUrl')
             : issue.code === 'too_small' || issue.code === 'invalid_type'

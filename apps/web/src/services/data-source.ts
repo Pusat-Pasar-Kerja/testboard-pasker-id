@@ -1,4 +1,5 @@
 import type {
+  BugReportingInput,
   BugReportingSettings,
   CyclePublicInput,
   DefectReviewInput,
@@ -88,10 +89,11 @@ import type {
   CurrentUser,
   CycleDto,
   CycleStatus,
-  ExecutionDto,
+  ExecutionSaved,
   RecordableResult,
   RunCaseDetail,
   RunStatus,
+  SimilarProblem,
   DashboardSummary,
   DefectCommentDto,
   DefectDetail,
@@ -179,6 +181,8 @@ export interface DefectQuery extends PageQuery {
   assigned_to?: string
   /** A cycle (phase) id, or 'none' for bugs outside any cycle. */
   cycle?: string
+  /** Where it came from: a UAT, the public form, ... (one list for all of them, ADR 0033). */
+  source?: DefectSourceKind
   /** A feature (module id), or 'none' for problems without a feature. */
   module?: string
 }
@@ -443,13 +447,22 @@ export interface DataSource {
     input: { run_case_ids: string[]; assigned_to: string | null },
   ): Promise<{ updated: number }>
   getRunCase(projectCode: string, runCaseId: string): Promise<RunCaseDetail>
-  /** `idempotencyKey` makes a double submit create only one attempt. */
+  /** Open problems this result may belong to, so the same one is not recorded twice. */
+  listSimilarProblems(
+    projectCode: string,
+    runCaseId: string,
+    text: string,
+  ): Promise<SimilarProblem[]>
+  /**
+   * `idempotencyKey` makes a double submit create only one attempt. A result that is a problem
+   * also goes into Bug Reporting; `defect` says which one (ADR 0033).
+   */
   createExecution(
     projectCode: string,
     runCaseId: string,
     input: ExecutionInput,
     idempotencyKey: string,
-  ): Promise<ExecutionDto>
+  ): Promise<ExecutionSaved>
 
   // Bugs (read-only until Milestone 4)
   listDefects(projectCode: string, query?: DefectQuery): Promise<Paginated<DefectListItem>>
@@ -691,6 +704,8 @@ export interface DataSource {
   joinWorkshop(code: string): Promise<WorkshopSessionDto>
   getWorkshopSession(): Promise<WorkshopSessionDto>
   updateWorkshopMembers(memberNames: string[]): Promise<WorkshopSessionDto>
+  /** "Nama Saya Belum Ada": one more name at this table; a name already there is kept. */
+  addWorkshopMember(name: string): Promise<WorkshopSessionDto>
   /** "Aktifkan akun saya" at the table (ADR 0018). */
   activateTableMember(memberId: string, password: string): Promise<WorkshopSessionDto>
   /** A member's own e-mail, typed once at the table (contact only, ADR 0021). */
@@ -802,10 +817,7 @@ export interface DataSource {
 
   // Bug Reporting (ADR 0019) -----------------------------------------------------------
   getBugReporting(projectCode: string): Promise<BugReportingSettings>
-  updateBugReporting(
-    projectCode: string,
-    input: BugReportingSettings,
-  ): Promise<BugReportingSettings>
+  updateBugReporting(projectCode: string, input: BugReportingInput): Promise<BugReportingSettings>
   listPublicReports(projectCode: string): Promise<PublicReportItem[]>
   reviewPublicReport(projectCode: string, defectId: string, input: DefectReviewInput): Promise<void>
   deletePublicReport(projectCode: string, defectId: string): Promise<void>
@@ -979,6 +991,10 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     assignRunCases: (code, id, input) =>
       client.patch(`${p(code)}/runs/${seg(id)}/cases/assign`, input),
     getRunCase: (code, runCaseId) => client.get(`${p(code)}/run-cases/${seg(runCaseId)}`),
+    listSimilarProblems: (code, runCaseId, text) =>
+      client.get(
+        `${p(code)}/run-cases/${seg(runCaseId)}/similar-problems${toQueryString({ q: text })}`,
+      ),
     createExecution: (code, runCaseId, input, idempotencyKey) =>
       client.post(`${p(code)}/run-cases/${seg(runCaseId)}/executions`, input, {
         'Idempotency-Key': idempotencyKey,
@@ -1178,6 +1194,7 @@ export function createHttpDataSource(client: ApiClient): DataSource {
     joinWorkshop: (code) => client.post('/workshop/join', { code }),
     getWorkshopSession: () => client.get('/workshop/session'),
     updateWorkshopMembers: (names) => client.put('/workshop/members', { member_names: names }),
+    addWorkshopMember: (name) => client.post('/workshop/members', { name }),
     activateTableMember: (memberId, password) =>
       client.post(`/workshop/members/${seg(memberId)}/activate`, { password }),
     setTableMemberContact: (memberId, input) =>

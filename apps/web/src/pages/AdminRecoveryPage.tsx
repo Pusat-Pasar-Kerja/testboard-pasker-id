@@ -34,7 +34,7 @@ import {
   useResetLinks,
 } from '../hooks/queries'
 import { apiErrorText } from '../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import { useDataSource } from '../services/use-data-source'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -177,7 +177,7 @@ function RequestCard({ request }: { request: RecoveryRequestDto }) {
             date: formatShortDateTime(request.last_submitted_at, locale),
           })}
           {request.submit_count > 1 &&
-            ` · ${t('recovery.admin.sentTimes', { count: request.submit_count })}`}
+            `${DOT}${t('recovery.admin.sentTimes', { count: request.submit_count })}`}
         </span>
       </div>
 
@@ -249,15 +249,15 @@ function RequestCard({ request }: { request: RecoveryRequestDto }) {
                 },
               )
             : t('recovery.admin.handledAuto')}
-          {request.note && ` · ${request.note}`}
+          {request.note && `${DOT}${request.note}`}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="even-buttons flex flex-wrap gap-2">
         {open ? (
           <>
             {account && !blocked && (
-              <Button icon={Link2} onClick={() => setIssueOpen(true)}>
+              <Button className="even-buttons-row" icon={Link2} onClick={() => setIssueOpen(true)}>
                 {request.active_link ? t('recovery.admin.newLink') : t('recovery.admin.issueLink')}
               </Button>
             )}

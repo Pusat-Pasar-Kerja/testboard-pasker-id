@@ -23,6 +23,18 @@ export function canTransitionRun(from: RunStatus, to: RunStatus): boolean {
 export const RECORDABLE_RESULTS = ['PASSED', 'FAILED', 'BLOCKED', 'SKIPPED'] as const
 export type RecordableResult = (typeof RECORDABLE_RESULTS)[number]
 
+/** Why a scenario could not be tried ("Tidak Bisa Dicoba"). */
+export const BLOCK_REASONS = ['PAGE', 'DATA', 'STEPS', 'OTHER'] as const
+export type BlockReason = (typeof BLOCK_REASONS)[number]
+
+/**
+ * Results that also go into Bug Reporting (ADR 0033): "Tidak Sesuai" always, and "Tidak Bisa
+ * Dicoba" when the page shows an error or does not open. Both need a photo or file.
+ */
+export function isProblemResult(status: ExecutionStatus, reason?: BlockReason | null): boolean {
+  return status === 'FAILED' || (status === 'BLOCKED' && reason === 'PAGE')
+}
+
 /** Per-step outcome, as in the blueprint execution example. */
 export const STEP_RESULTS = ['PASSED', 'FAILED', 'BLOCKED', 'SKIPPED', 'NOT_RUN'] as const
 
@@ -141,15 +153,23 @@ function executionChecks(value: z.infer<typeof executionFields>, ctx: z.Refineme
 export const executionRecordSchema = executionFields.superRefine(executionChecks)
 
 /**
- * A result typed in the app: a "Tidak Sesuai" result also needs a photo or file (owner's
- * choice, 2 Dec 2026). Imports of old results use executionRecordSchema.
+ * A result typed in the app. One that goes into Bug Reporting (isProblemResult) also needs a
+ * photo or file (owner's choice, 2 Dec 2026). Imports of old results use
+ * executionRecordSchema.
  */
-export const executionCreateSchema = executionFields.superRefine((value, ctx) => {
-  executionChecks(value, ctx)
-  if (value.result_status === 'FAILED' && !value.evidence?.length) {
-    ctx.addIssue({ code: 'custom', path: ['evidence'], message: EVIDENCE_REQUIRED })
-  }
-})
+export const executionCreateSchema = executionFields
+  .extend({
+    /** BLOCKED only; the words people read are in `notes`. */
+    block_reason: z.enum(BLOCK_REASONS).nullable().optional(),
+    /** The problem is already in Bug Reporting: add this result to it instead of a new one. */
+    same_as_defect_id: idString.nullable().optional(),
+  })
+  .superRefine((value, ctx) => {
+    executionChecks(value, ctx)
+    if (isProblemResult(value.result_status, value.block_reason) && !value.evidence?.length) {
+      ctx.addIssue({ code: 'custom', path: ['evidence'], message: EVIDENCE_REQUIRED })
+    }
+  })
 
 export type ExecutionCreateInput = z.infer<typeof executionCreateSchema>
 

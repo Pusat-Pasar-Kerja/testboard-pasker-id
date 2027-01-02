@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { invalidateDefectData } from '../../hooks/queries'
 import { apiErrorText } from '../../lib/api-errors'
-import { formatDateTime, toLocale } from '../../lib/format'
+import { DOT, formatDateTime, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/Dialog'
@@ -90,7 +90,7 @@ export function CommentItem({
             </strong>{' '}
             <span className="text-xs text-ink-muted">
               {formatDateTime(comment.created_at, locale)}
-              {comment.edited_at && ` · ${t('removal.comment.edited')}`}
+              {comment.edited_at && `${DOT}${t('removal.comment.edited')}`}
             </span>
           </p>
           {!editing && (canEdit || canDelete) && (

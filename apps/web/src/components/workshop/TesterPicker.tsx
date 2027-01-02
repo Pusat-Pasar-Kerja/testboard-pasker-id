@@ -1,15 +1,17 @@
 import { emailSchema, type TableSessionMember, type WorkshopSessionDto } from '@testboard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, KeyRound, LockKeyhole, Pencil, Plus, Trash2, UserRound } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import type { useTesterName } from './use-tester-name'
-import { useDataSource } from '../../services/use-data-source'
+import { useTableSession } from '../../layout/table-session'
+import { apiErrorText } from '../../lib/api-errors'
+import { isRetryable } from '../../lib/outbox'
 import { ApiClientError } from '../../services/api-client'
+import { useDataSource } from '../../services/use-data-source'
 import { FormAlert } from '../ui/Form'
 import { FormDialog } from '../ui/FormDialog'
-import { apiErrorText } from '../../lib/api-errors'
+import { memberNamed, type Tester } from './use-tester-name'
 
 /**
  * The names of this table. People an Admin listed with an e-mail (they have an account)
@@ -329,54 +331,161 @@ function EmailDialog({
   )
 }
 
+/** "Nama Saya Belum Ada": write it once, and it joins the table's names. */
+function NewName({
+  members,
+  opened,
+  onPick,
+  onOffline,
+}: {
+  members: TableSessionMember[]
+  /** Opened with its button: the keyboard goes straight to the field. */
+  opened: boolean
+  onPick: (member: TableSessionMember) => void
+  onOffline: (name: string) => void
+}) {
+  const { t } = useTranslation()
+  const ds = useDataSource()
+  const queryClient = useQueryClient()
+  const id = useId()
+  const [name, setName] = useState('')
+  const [problem, setProblem] = useState<string | null>(null)
+  const add = useMutation({
+    mutationFn: (value: string) => ds.addWorkshopMember(value),
+    onSuccess: (session, value) => {
+      queryClient.setQueryData(['workshop', 'session'], session)
+      const member = memberNamed(session.table.members, value)
+      if (member) onPick(member)
+    },
+    onError: (error, value) => {
+      // No connection: answers wait on this device anyway, so nobody is kept from working.
+      if (isRetryable(error)) onOffline(value)
+      else setProblem(apiErrorText(t, error))
+    },
+  })
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const value = name.trim()
+    setProblem(value ? null : t('easy.tester.nameRequired'))
+    if (!value) return
+    const known = memberNamed(members, value)
+    if (known) onPick(known)
+    else add.mutate(value)
+  }
+  return (
+    <form onSubmit={submit} noValidate className="mt-4">
+      <label htmlFor={id} className="block text-lg font-semibold">
+        {t('easy.tester.newLabel')}
+      </label>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input
+          id={id}
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+            setProblem(null)
+          }}
+          maxLength={100}
+          autoComplete="name"
+          autoFocus={opened}
+          placeholder={t('easy.tester.newExample')}
+          aria-invalid={problem !== null || undefined}
+          className={`min-h-14 w-full min-w-0 flex-1 rounded-xl border-2 bg-surface px-3 text-lg ${problem ? 'border-danger' : 'border-line-strong'}`}
+        />
+        <button
+          type="submit"
+          disabled={add.isPending}
+          className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2 text-lg font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+        >
+          <Check aria-hidden="true" className="size-5" />
+          {t('easy.tester.use')}
+        </button>
+      </div>
+      <FormAlert message={problem} />
+    </form>
+  )
+}
+
 /**
- * The table's names as big buttons. A name without an e-mail asks for it once before it is
- * chosen, so every answer says who reported it and how the team can reach them.
+ * Who is answering on this device. Nobody signs in at a table, so every answer carries a name
+ * (ADR 0033): tap yours, or write it when it is not there yet. A name without an e-mail asks
+ * for it once before it is chosen, so the team can reach the person (ADR 0021).
  */
-export function MemberChips({
+function WhoAnswers({
   members,
   tester,
   labelledBy,
 }: {
   members: TableSessionMember[]
-  tester: ReturnType<typeof useTesterName>
+  tester: Tester
   labelledBy: string
 }) {
   const { t } = useTranslation()
   const [asking, setAsking] = useState<TableSessionMember | null>(null)
+  const [writing, setWriting] = useState(false)
+  const pick = (member: TableSessionMember) => {
+    if (member.needs_email) return setAsking(member)
+    tester.choose(member.name)
+    setWriting(false)
+  }
   return (
     <>
-      <div role="radiogroup" aria-labelledby={labelledBy} className="mt-3 flex flex-wrap gap-2">
-        {members.map((member) => {
-          const active = tester.name === member.name
-          return (
-            <button
-              key={member.id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() =>
-                active
-                  ? tester.choose(null)
-                  : member.needs_email
-                    ? setAsking(member)
-                    : tester.choose(member.name)
-              }
-              className={`inline-flex min-h-12 py-2 items-center gap-2 rounded-xl px-4 text-lg font-semibold transition-colors ${
-                active
-                  ? 'bg-brand-700 text-white shadow-sm'
-                  : 'border border-line-strong bg-surface text-ink hover:bg-neutral-soft'
-              }`}
-            >
-              {active && <Check aria-hidden="true" className="size-5" />}
-              {member.name}
-              {!active && member.needs_email && (
-                <span className="sr-only">({t('easy.email.needed')})</span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      {/* A name written without a connection, or taken off the list since: still the one here. */}
+      {tester.name && !memberNamed(members, tester.name) && (
+        <div className="mt-3">
+          <AnsweringAs tester={tester} />
+        </div>
+      )}
+      {members.length > 0 && (
+        // On a phone two equal columns; a name without a partner fills its row.
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <div role="radiogroup" aria-labelledby={labelledBy} className="contents">
+            {members.map((member) => {
+              const active = tester.name === member.name
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => (active ? tester.choose(null) : pick(member))}
+                  className={`inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-lg font-semibold wrap-anywhere transition-colors max-sm:px-2.5 max-sm:last:odd:col-span-2 ${
+                    active
+                      ? 'border-brand-700 bg-brand-700 text-white shadow-sm'
+                      : 'border-line-strong bg-surface text-ink hover:bg-neutral-soft'
+                  }`}
+                >
+                  {active && <Check aria-hidden="true" className="size-5" />}
+                  {member.name}
+                  {!active && member.needs_email && (
+                    <span className="sr-only">({t('easy.email.needed')})</span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <button
+            type="button"
+            aria-expanded={writing}
+            onClick={() => setWriting((open) => !open)}
+            className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong px-4 py-2 text-lg font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            <Plus aria-hidden="true" className="size-5" />
+            {t('easy.tester.notListed')}
+          </button>
+        </div>
+      )}
+      {(writing || (members.length === 0 && !tester.name)) && (
+        <NewName
+          members={members}
+          opened={writing}
+          onPick={pick}
+          onOffline={(name) => {
+            tester.choose(name)
+            setWriting(false)
+          }}
+        />
+      )}
       {asking && (
         <EmailDialog
           member={asking}
@@ -384,10 +493,56 @@ export function MemberChips({
           onSaved={() => {
             tester.choose(asking.name)
             setAsking(null)
+            setWriting(false)
           }}
         />
       )}
     </>
+  )
+}
+
+/** The same question in front of an answer or report, until a name is chosen. */
+export function AskName({ tester, missing }: { tester: Tester; missing?: boolean }) {
+  const { t } = useTranslation()
+  const title = useId()
+  const session = useTableSession()
+  return (
+    <section
+      aria-labelledby={title}
+      className={`rounded-2xl border-2 bg-surface p-5 ${missing ? 'border-danger' : 'border-brand-200'}`}
+    >
+      <h2 id={title} className="text-lg font-semibold">
+        {t('easy.tester.title')}
+      </h2>
+      <p className="text-ink-muted">{t('easy.tester.why')}</p>
+      <WhoAnswers members={session.table.members} tester={tester} labelledBy={title} />
+      {missing && (
+        <p role="alert" className="mt-3 text-lg font-semibold text-danger">
+          {t('easy.tester.chooseFirst')}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** "Mengisi sebagai Bu Sri", with one tap to hand the device to someone else. */
+export function AnsweringAs({ tester }: { tester: Tester }) {
+  const { t } = useTranslation()
+  if (!tester.name) return null
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-2 text-center text-lg text-ink-muted">
+      <span className="inline-flex items-start gap-2 text-left">
+        <UserRound aria-hidden="true" className="mt-1 size-5" />
+        {t('easy.tester.as', { name: tester.name })}
+      </span>
+      <button
+        type="button"
+        onClick={() => tester.choose(null)}
+        className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-brand-700 underline hover:bg-brand-50"
+      >
+        {t('easy.tester.change')}
+      </button>
+    </p>
   )
 }
 
@@ -397,7 +552,7 @@ export function TesterPicker({
   tester,
 }: {
   members: TableSessionMember[]
-  tester: ReturnType<typeof useTesterName>
+  tester: Tester
 }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
@@ -413,20 +568,19 @@ export function TesterPicker({
           <UserRound aria-hidden="true" className="size-5 text-brand-700" />
           {t('easy.tester.title')}
         </h2>
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-          {t('easy.tester.edit')}
-        </button>
+        {members.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="-mx-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+            {t('easy.tester.edit')}
+          </button>
+        )}
       </div>
-      {members.length === 0 ? (
-        <p className="mt-2 text-ink-muted">{t('easy.tester.noMembers')}</p>
-      ) : (
-        <MemberChips members={members} tester={tester} labelledBy="yang-mengisi" />
-      )}
+      <p className="mt-1 text-ink-muted">{t('easy.tester.why')}</p>
+      <WhoAnswers members={members} tester={tester} labelledBy="yang-mengisi" />
       {canActivate && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <p className="min-w-0 flex-1 text-sm text-ink-muted">{t('easy.activate.offer')}</p>

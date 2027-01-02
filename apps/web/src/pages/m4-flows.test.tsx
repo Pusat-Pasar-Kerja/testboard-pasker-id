@@ -52,7 +52,7 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
     expect(screen.getByText('Dibuat dengan Status Baru Dilaporkan')).toBeInTheDocument()
   })
 
-  it('reports a bug from a failed attempt, prefilled and linked, then returns to testing', async () => {
+  it('reports another bug from an attempt, prefilled and linked, then returns to testing', async () => {
     const user = userEvent.setup()
     const { db, dataSource } = withDb()
     const run = db.runs.find((r) => r.run_code === 'RUN-S2-20261109')
@@ -64,12 +64,13 @@ describe('reporting bugs (TB-BUG-001/002)', () => {
     expect(
       await screen.findByText('Catat hasil uji dulu untuk melaporkan atau menautkan masalah.'),
     ).toBeInTheDocument()
+    // As expected, yet something else caught the eye: that is reported from here.
     const result = screen.getByRole('group', { name: 'Hasil Uji' })
-    await user.click(within(result).getByRole('radio', { name: 'Tidak Sesuai' }))
+    await user.click(within(result).getByRole('radio', { name: 'Sesuai' }))
     await user.type(screen.getByLabelText(/^Hasil Aktual/), 'Halaman putih setelah klik Kirim')
     await attachScreenshot(user)
     await user.click(screen.getByRole('button', { name: 'Simpan Hasil' }))
-    await screen.findByText('Percobaan #1 tersimpan: Tidak Sesuai.')
+    await screen.findByText('Percobaan #1 tersimpan: Sesuai.')
 
     await user.click(
       await screen.findByRole('link', { name: 'Laporkan Masalah dari Percobaan #1' }),

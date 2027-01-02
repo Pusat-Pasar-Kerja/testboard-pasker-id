@@ -42,6 +42,19 @@ export async function attachScreenshot(user: UserEvent, name = 'bukti.png') {
   await screen.findByText(/tanpa mengurangi ketajaman/)
 }
 
+/** Mode Mudah: a person at the table writes their name, and their e-mail the first time. */
+export async function writeMyName(user: UserEvent, name: string) {
+  const open = screen.queryByRole('button', { name: 'Nama Saya Belum Ada' })
+  if (open) await user.click(open)
+  await user.type(screen.getByLabelText('Tulis Nama Anda'), name)
+  await user.click(screen.getByRole('button', { name: 'Pakai Nama Ini' }))
+  const dialog = await screen.findByRole('dialog', { name: `Email untuk ${name}` })
+  await user.type(within(dialog).getByLabelText(/^Email/), 'peserta@contoh.invalid')
+  await user.click(within(dialog).getByRole('checkbox', { name: /Saya setuju/ }))
+  await user.click(within(dialog).getByRole('button', { name: 'Simpan Email' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
+
 /** Mode Mudah and the public form: picks a photo and waits until it shows as ready. */
 export async function pickPhoto(user: UserEvent, area: HTMLElement = document.body) {
   const ready = () => within(area).queryAllByText('Siap').length

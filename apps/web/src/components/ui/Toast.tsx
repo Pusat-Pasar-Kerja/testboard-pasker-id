@@ -10,7 +10,11 @@ interface ToastItem {
   message: string
 }
 
-/** Short, polite notifications (doc 03 "toast yang ringkas"), announced to screen readers. */
+/**
+ * Short, polite notifications (doc 03 "toast yang ringkas"), announced to screen readers. On a
+ * phone they show below the site header: at the bottom they would lie on the buttons of a
+ * dialog and on the bulk bar.
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [items, setItems] = useState<ToastItem[]>([])
@@ -36,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:items-end"
+        className="pointer-events-none fixed inset-x-0 top-14 z-[60] flex flex-col items-center gap-2 p-4 sm:top-auto sm:bottom-0 sm:items-end"
       >
         {items.map((item) => (
           <div

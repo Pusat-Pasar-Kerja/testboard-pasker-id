@@ -3,7 +3,7 @@ import { ImageUp, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiErrorText } from '../../lib/api-errors'
-import { formatDate, toLocale } from '../../lib/format'
+import { formatDate, formatPeriod, toLocale } from '../../lib/format'
 import { drawShareImage } from '../../lib/share-image'
 import { shortUrl, useShortBase } from '../../lib/short-link'
 import { useDataSource } from '../../services/use-data-source'
@@ -54,11 +54,7 @@ export function ShareCard({
     onError: (error) => toast.show(apiErrorText(t, error), 'error'),
   })
 
-  const period = [uat.starts_at, uat.ends_at]
-    .filter((d): d is string => Boolean(d))
-    .map((d) => formatDate(d, locale))
-    .filter((d, i, all) => all.indexOf(d) === i)
-    .join(' – ')
+  const period = formatPeriod(t, uat.starts_at, uat.ends_at, locale)
 
   // Draw the preview whenever the card is shown or the UAT changes.
   useEffect(() => {

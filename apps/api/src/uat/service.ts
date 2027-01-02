@@ -151,32 +151,51 @@ export const MEMBER_MODULES = (m: string) => `(
   UNION SELECT module_id FROM uat_feature_people WHERE member_id = ${m}.id)`
 
 /**
- * Recording a result: a Pengguna may answer the scenarios of the features they are listed for
- * in that UAT - through their group or by name - and scenarios assigned to
- * them. Someone in the UAT without any assignment has nothing to answer yet.
+ * The scenarios of a UAT a Pengguna answers, in the order of the UAT: those of the features
+ * they are listed for - through their group or by name - and those assigned to them. Someone
+ * in the UAT without any assignment has nothing to answer yet. null: someone who manages the
+ * project, and may answer every scenario.
  */
+export async function answerableCases(
+  c: Context<AppEnv>,
+  db: Db,
+  runId: string,
+): Promise<string[] | null> {
+  const project = c.get('project')
+  if (managesProject(project)) return null
+  const userId = c.get('auth')?.userId ?? null
+  const rows = await select<{ id: string }>(
+    db,
+    `SELECT trc.id FROM test_run_cases trc
+       JOIN test_cases tc ON tc.id = trc.test_case_id
+       JOIN test_runs r ON r.id = trc.test_run_id AND r.project_id = ?
+      WHERE trc.test_run_id = ?
+        AND (trc.assigned_to = ?
+             OR EXISTS (SELECT 1 FROM workshop_table_members m
+                         WHERE m.run_id = trc.test_run_id AND m.user_id = ?
+                           AND tc.module_id IN ${MEMBER_MODULES('m')}))
+      ORDER BY trc.sort_order, trc.id`,
+    [project.id, runId, userId, userId],
+  )
+  return rows.map((row) => String(row.id))
+}
+
+/** Recording a result: only the scenarios above. */
 export async function assertParticipantCase(
   c: Context<AppEnv>,
   db: Db,
   runCaseId: string,
 ): Promise<void> {
-  const project = c.get('project')
-  if (managesProject(project)) return
-  const userId = c.get('auth')?.userId ?? null
-  const row = await selectOne(
+  if (managesProject(c.get('project'))) return
+  const row = await selectOne<{ test_run_id: string }>(
     db,
-    `SELECT 1 FROM test_run_cases trc
-       JOIN test_cases tc ON tc.id = trc.test_case_id
-       JOIN test_runs r ON r.id = trc.test_run_id AND r.project_id = ?
-      WHERE trc.id = ?
-        AND (trc.assigned_to = ?
-             OR EXISTS (SELECT 1 FROM workshop_table_members m
-                         WHERE m.run_id = trc.test_run_id AND m.user_id = ?
-                           AND tc.module_id IN ${MEMBER_MODULES('m')}))
-      LIMIT 1`,
-    [project.id, runCaseId, userId, userId],
+    'SELECT test_run_id FROM test_run_cases WHERE id = ?',
+    [runCaseId],
   )
-  if (!row) throw new AppError(403, 'FORBIDDEN', 'This scenario is not assigned to you.')
+  const mine = row ? await answerableCases(c, db, String(row.test_run_id)) : []
+  if (!mine?.includes(runCaseId)) {
+    throw new AppError(403, 'FORBIDDEN', 'This scenario is not assigned to you.')
+  }
 }
 
 // ---- Features and progress ----------------------------------------------------------------

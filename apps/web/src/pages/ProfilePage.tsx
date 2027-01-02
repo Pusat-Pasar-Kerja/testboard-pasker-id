@@ -14,7 +14,7 @@ import { useToast } from '../components/ui/toast-context'
 import { useCurrentUser } from '../hooks/queries'
 import { storeLocale } from '../i18n'
 import { apiErrorText } from '../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import { describeUserAgent } from '../lib/user-agent'
 import { ApiClientError } from '../services/api-client'
 import { useDataSource } from '../services/use-data-source'
@@ -204,7 +204,7 @@ function DevicesSection() {
             const label = describeUserAgent(device.user_agent)
             const Icon = label.mobile ? Smartphone : Monitor
             const name =
-              [label.browser, label.os].filter(Boolean).join(' · ') ||
+              [label.browser, label.os].filter(Boolean).join(DOT) ||
               t('pages.profile.devices.unknown')
             return (
               <li key={device.key} className="flex items-start gap-3 py-3 text-sm">
@@ -224,7 +224,7 @@ function DevicesSection() {
                     {t('pages.profile.devices.lastSeen', {
                       date: formatShortDateTime(device.last_seen_at, locale),
                     })}
-                    {' · '}
+                    {DOT}
                     {device.remembered
                       ? t('pages.profile.devices.rememberedUntil', {
                           date: formatShortDateTime(device.expires_at, locale),

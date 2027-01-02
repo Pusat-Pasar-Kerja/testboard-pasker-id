@@ -1,9 +1,8 @@
 import { useId, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useFocusTrap } from '../../hooks/use-focus-trap'
 import { Button } from './Button'
-import { useExitRef } from './exit'
+import { DialogBody, DialogFoot, DialogFrame, DialogHead } from './DialogFrame'
 
 /** Accessible modal confirmation (destructive actions always confirm, doc 03). */
 export function ConfirmDialog({
@@ -36,44 +35,39 @@ export function ConfirmDialog({
   const bodyId = useId()
   // Focus "cancel" first so Enter never triggers a destructive action by accident.
   useFocusTrap(open, ref, onCancel, '[data-autofocus]')
-  const exitRef = useExitRef<HTMLDivElement>()
   if (!open) return null
-  // Portal to <body>: an animated (transformed) page wrapper would otherwise become the
-  // containing block of `position: fixed` and the dialog would open off-screen.
-  return createPortal(
-    <div ref={exitRef} className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-4">
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 animate-fade-in bg-brand-900/45 backdrop-blur-[2px]"
-        onClick={busy ? undefined : onCancel}
-      />
-      <div
-        ref={ref}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={body ? bodyId : undefined}
-        className="relative mt-auto w-full sm:mb-auto max-w-md animate-pop-in rounded-2xl bg-surface p-6 shadow-lg"
-      >
+  return (
+    <DialogFrame
+      panelRef={ref}
+      role="alertdialog"
+      titleId={titleId}
+      descriptionId={body ? bodyId : undefined}
+      width="narrow"
+      onBackdrop={busy ? undefined : onCancel}
+    >
+      <DialogHead className="pb-1">
         <h2 id={titleId} className="text-lg font-semibold">
           {title}
         </h2>
-        {body && (
-          <div id={bodyId} className="mt-2 text-sm text-ink-muted">
-            {body}
-          </div>
-        )}
-        {children}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onCancel} disabled={busy} data-autofocus>
-            {t('actions.cancel')}
-          </Button>
-          <Button variant={tone} onClick={onConfirm} loading={busy} disabled={confirmDisabled}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+      </DialogHead>
+      {(body || children) && (
+        <DialogBody>
+          {body && (
+            <div id={bodyId} className="text-sm text-ink-muted">
+              {body}
+            </div>
+          )}
+          {children}
+        </DialogBody>
+      )}
+      <DialogFoot>
+        <Button variant="secondary" onClick={onCancel} disabled={busy} data-autofocus>
+          {t('actions.cancel')}
+        </Button>
+        <Button variant={tone} onClick={onConfirm} loading={busy} disabled={confirmDisabled}>
+          {confirmLabel}
+        </Button>
+      </DialogFoot>
+    </DialogFrame>
   )
 }

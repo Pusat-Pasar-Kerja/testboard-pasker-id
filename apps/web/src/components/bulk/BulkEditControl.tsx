@@ -105,13 +105,7 @@ export function BulkEditControl({
           </option>
         ))}
       </select>
-      <Button
-        icon={Check}
-        disabled={!value}
-        loading={busy && asking === null}
-        onClick={start}
-        className="grow sm:grow-0"
-      >
+      <Button icon={Check} disabled={!value} loading={busy && asking === null} onClick={start}>
         {t('bulk.apply', { count: ids.length })}
       </Button>
       <ConfirmDialog

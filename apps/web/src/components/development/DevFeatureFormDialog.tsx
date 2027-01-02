@@ -78,7 +78,8 @@ export function DevFeatureFormDialog({
     else if (sameName) {
       next.name = t('development.featureForm.nameTakenBy', { code: sameName.module.module_code })
     }
-    if (!CODE.test(shownCode)) next.module_code = t('development.featureForm.codeInvalid')
+    if (!shownCode) next.module_code = t('form.required')
+    else if (!CODE.test(shownCode)) next.module_code = t('development.featureForm.codeInvalid')
     else if (taken.has(shownCode)) next.module_code = t('form.alreadyUsed')
     setErrors(next)
     if (Object.keys(next).length === 0) save.mutate()

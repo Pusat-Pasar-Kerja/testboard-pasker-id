@@ -54,13 +54,13 @@ export function TeamTabs({ code }: { code: string }) {
   )
 }
 
-/** The three tasks a User can have, explained in one line each. */
+/** What each kind of member does, in one line. A single kind takes the whole row. */
 function TaskGuide() {
   const { t } = useTranslation()
   return (
     <div>
       <h2 className="text-sm font-semibold text-ink-muted">{t('pages.members.tasksTitle')}</h2>
-      <ul className="mt-2 grid gap-3 md:grid-cols-3">
+      <ul className={`mt-2 grid gap-3 ${MEMBER_TASKS.length > 1 ? 'md:grid-cols-3' : ''}`}>
         {MEMBER_TASKS.map((task) => {
           const Icon = TASK_ICONS[task]
           return (
@@ -126,7 +126,8 @@ function AddMemberForm({ code }: { code: string }) {
         event.preventDefault()
         if (email.trim() && (!needsName || name.trim())) add.mutate()
       }}
-      className={`grid grid-cols-1 items-end gap-3 ${
+      // The button stands beside the field itself, below its label and however long its hint.
+      className={`grid grid-cols-1 items-start gap-3 ${
         MEMBER_TASKS.length > 1
           ? 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]'
           : 'sm:grid-cols-[minmax(0,1fr)_auto]'
@@ -151,10 +152,9 @@ function AddMemberForm({ code }: { code: string }) {
           value={role}
           onChange={(e) => setRole(e.target.value as MemberTask)}
           options={MEMBER_TASKS.map((r) => ({ value: r, label: t(`codes.role.${r}`) }))}
-          className="sm:pb-5"
         />
       )}
-      <Button type="submit" icon={UserPlus} loading={add.isPending} className="sm:mb-5">
+      <Button type="submit" icon={UserPlus} loading={add.isPending} className="sm:mt-6">
         {t('actions.add')}
       </Button>
       {needsName && (

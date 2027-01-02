@@ -99,7 +99,9 @@ describe('creating bugs', () => {
       expect.objectContaining({ execution_id: executionId, result_status: 'FAILED' }),
     ])
     const workspace = await tester.get(`${P()}/run-cases/${runCaseId}`)
-    expect(workspace.json.linked_defects.map((d: { id: string }) => d.id)).toEqual([bug.json.id])
+    // Beside the problem the failed result made by itself (ADR 0033).
+    expect(workspace.json.linked_defects).toHaveLength(2)
+    expect(workspace.json.linked_defects.map((d: { id: string }) => d.id)).toContain(bug.json.id)
   })
 
   it('rejects attempts from another project, assignment by testers and viewers', async () => {

@@ -7,7 +7,7 @@ import { useCan } from '../../hooks/permissions'
 import { projectPath } from '../../hooks/route-state'
 import { useRowSelection } from '../../hooks/use-row-selection'
 import { apiErrorText } from '../../lib/api-errors'
-import { formatDateTime, toLocale } from '../../lib/format'
+import { DOT, formatDateTime, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
 import { BulkTools } from '../bulk/BulkTools'
 import { ExecutionStatusBadge } from '../status/StatusBadges'
@@ -190,7 +190,8 @@ function ResultRow({
         </span>
         <span className="min-w-0 flex-1 text-sm">
           <span className="block font-medium">
-            {t('pages.caseDetail.attempt', { n: r.attempt_number })} ·{' '}
+            {t('pages.caseDetail.attempt', { n: r.attempt_number })}
+            {DOT}
             {r.run_kind === 'ROUTINE' ? t('pages.caseDetail.withoutUat') : r.run_name}
           </span>
           <span className="mt-0.5 block text-ink-muted">
@@ -198,7 +199,7 @@ function ResultRow({
               <>
                 {t('reporter.reportedBy', { name: r.reporter.name })}
                 {r.reporter.email && <> ({r.reporter.email})</>}
-                {' · '}
+                {DOT}
               </>
             )}
             {r.tested_at ? formatDateTime(r.tested_at, locale) : t('fields.none')}

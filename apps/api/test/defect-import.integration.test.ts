@@ -285,7 +285,12 @@ describe('importing bugs from a tracker workbook', () => {
       description: string | null
       closed_at: Date | null
       source_reference: string | null
-    }>(h.pool, 'SELECT * FROM defects WHERE project_id = ? ORDER BY id', [project.id])
+      // Without the problem the failed result above made by itself (ADR 0033).
+    }>(
+      h.pool,
+      'SELECT * FROM defects WHERE project_id = ? AND source_reference IS NOT NULL ORDER BY id',
+      [project.id],
+    )
     expect(bugs).toHaveLength(5)
     const first = bugs.find((b) => b.title === 'Submit lowongan lengkap')!
     expect(first).toMatchObject({

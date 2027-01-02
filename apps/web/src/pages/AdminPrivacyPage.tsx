@@ -132,7 +132,6 @@ export function AdminPrivacyPage() {
                     )}
                     {report.account.participations > 0 && (
                       <span className="text-ink-muted">
-                        ·{' '}
                         {t('personalData.participations', { count: report.account.participations })}
                       </span>
                     )}

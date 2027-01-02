@@ -2,7 +2,7 @@ import type { AttachedFileDto } from '@testboard/shared'
 import { Download, ExternalLink, FileText, ScrollText, ShieldCheck, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toLocale } from '../../lib/format'
+import { DOT, toLocale } from '../../lib/format'
 import { useDataSource } from '../../services/use-data-source'
 import { fileFacts } from './file-facts'
 import { Lightbox } from './Lightbox'
@@ -110,7 +110,7 @@ export function EvidenceGallery({
                     {file.caption ?? file.original_filename}
                   </span>
                   <span className="block truncate text-xs text-ink-muted">
-                    {file.caption ? `${file.original_filename} · ` : ''}
+                    {file.caption ? `${file.original_filename}${DOT}` : ''}
                     {fileFacts(t, locale, file)}
                   </span>
                 </span>

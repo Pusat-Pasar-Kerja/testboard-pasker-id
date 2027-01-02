@@ -107,7 +107,7 @@ describe('moving feature folders between Fase', () => {
     await user.click(
       await screen.findByRole('button', { name: `Salin atau Pindahkan ${loker.name}` }),
     )
-    const dialog = await screen.findByRole('dialog', { name: 'Salin atau pindahkan 1 fitur' })
+    const dialog = await screen.findByRole('dialog', { name: 'Salin atau Pindahkan 1 Fitur' })
     await user.click(within(dialog).getByRole('radio', { name: /UAT Tahap 2/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Pindahkan' }))
     expect(
@@ -133,7 +133,7 @@ describe('moving feature folders between Fase', () => {
     await user.click(screen.getByRole('checkbox', { name: `Pilih ${lamar.name}` }))
     const bar = await screen.findByRole('region', { name: '2 dipilih' })
     await user.click(within(bar).getByRole('button', { name: 'Salin ke Fase…' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Salin atau pindahkan 2 fitur' })
+    const dialog = await screen.findByRole('dialog', { name: 'Salin atau Pindahkan 2 Fitur' })
     expect(within(dialog).getByRole('radio', { name: 'Salin' })).toBeChecked()
     // "Belum Masuk Fase" is only for moving.
     expect(within(dialog).queryByRole('radio', { name: /Belum Masuk Fase/ })).toBeNull()
@@ -168,7 +168,7 @@ describe('moving feature folders between Fase', () => {
     fireEvent.dragOver(target, { dataTransfer: transfer })
     fireEvent.drop(target, { dataTransfer: transfer })
 
-    const dialog = await screen.findByRole('dialog', { name: 'Salin atau pindahkan 1 fitur' })
+    const dialog = await screen.findByRole('dialog', { name: 'Salin atau Pindahkan 1 Fitur' })
     expect(within(dialog).getByRole('radio', { name: /UAT Tahap 2/ })).toBeChecked()
     expect(within(dialog).getByRole('radio', { name: 'Pindahkan' })).toBeChecked()
     await user.click(within(dialog).getByRole('button', { name: 'Pindahkan' }))

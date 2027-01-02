@@ -7,6 +7,8 @@ import { createMockDataSource } from './mock-data-source'
 const MAIN = 'DEMO-KARIR'
 const OTHER = 'DEMO-LATIH'
 const SOON = '2099-01-01T00:00:00.000Z'
+/** The features of the demo project that have scenarios. */
+const TESTED = ['AUTH', 'LOKER', 'PROFIL', 'LAMAR', 'ADM']
 
 function setup(currentUserId = '1', superAdmin = true) {
   const db = createMockDb()
@@ -37,7 +39,7 @@ describe('demo data, filled like migration 0015', () => {
     const codes = db.uatFeatures
       .filter((f) => f.runId === s2.id)
       .map((f) => db.modules.find((m) => m.id === f.moduleId)?.module_code)
-    expect(codes).toEqual(['AUTH', 'LOKER', 'PROFIL', 'LAMAR', 'ADM'])
+    expect(codes).toEqual(TESTED)
     expect(db.tables.map((t) => [t.name, t.tableNumber, t.code, t.runId])).toEqual([
       ['Meja 1', 1, '246810', s2.id],
       ['Meja 2', 2, '135791', s2.id],
@@ -63,6 +65,10 @@ describe('demo data, filled like migration 0015', () => {
         public_fields: ['bugs.list', 'bugs.code', 'bugs.feature'],
         public_intro: null,
         accept_reports: false,
+        // Ticked for the public form: what can be tested, not what is still being built.
+        report_features: TESTED.map(
+          (code) => db.modules.find((m) => m.projectId === '1' && m.module_code === code)!.id,
+        ),
       },
     ])
   })
@@ -431,7 +437,14 @@ describe('UAT', () => {
     await source.joinWorkshop('246810')
     const feature = (await source.getWorkshopSession()).features[0]!
     const scenario = (await source.listWorkshopCases(feature.module.id))[0]!
-    await source.saveWorkshopResult(scenario.run_case_id, { result_status: 'PASSED' })
+    // Nobody signs in at a table, so an answer always says who it is from (ADR 0033).
+    await expect(
+      source.saveWorkshopResult(scenario.run_case_id, { result_status: 'PASSED' }),
+    ).rejects.toMatchObject({ status: 422, details: [{ message: 'NAME_REQUIRED' }] })
+    await source.saveWorkshopResult(scenario.run_case_id, {
+      result_status: 'PASSED',
+      tester_name: 'Bu Ratna',
+    })
     await source.logout()
     await expect(source.deleteWorkshopTable(MAIN, s2.id, groups[0]!.id)).rejects.toMatchObject({
       status: 409,
@@ -645,7 +658,7 @@ describe('public pages', () => {
   })
 
   it('takes public reports once switched on; they show only after an Admin reviewed them', async () => {
-    const { db, source } = setup()
+    const { db, source, moduleOf } = setup()
     const report = {
       title: 'Tombol daftar tidak bisa diklik',
       description: 'Di halaman daftar akun, tombolnya diam saja.',
@@ -667,6 +680,8 @@ describe('public pages', () => {
       public_fields: ['bugs.list', 'bugs.reporter'],
       public_intro: 'Laporkan kendala di sini',
       accept_reports: true,
+      // Left out above: the ticked features stay as they were.
+      report_features: TESTED.map((code) => moduleOf(code).id),
     })
     expect(await source.getBugReporting(MAIN)).toEqual(settings)
     // A report always goes with a photo or file, sent from the form first with its proof.

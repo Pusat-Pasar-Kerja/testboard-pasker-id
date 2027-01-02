@@ -1,6 +1,6 @@
 import type { FileDto } from '@testboard/shared'
 import type { TFunction } from 'i18next'
-import { formatBytes, savedPercent } from '../../lib/format'
+import { DOT, formatBytes, savedPercent } from '../../lib/format'
 import type { Locale } from '@testboard/shared'
 
 /**
@@ -23,5 +23,5 @@ export function fileFacts(t: TFunction, locale: Locale, file: FileDto): string {
   for (const note of (file.compression_note ?? '').split(',').filter(Boolean)) {
     parts.push(t(`evidence.note.${note}`, note))
   }
-  return parts.join(' · ')
+  return parts.join(DOT)
 }

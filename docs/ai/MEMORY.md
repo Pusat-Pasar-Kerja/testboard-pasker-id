@@ -6,27 +6,60 @@ di [`LESSONS.md`](LESSONS.md). Aturan kerja di [`../../AGENTS.md`](../../AGENTS.
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 _Where work stands is in HANDOFF.md; this file holds the state and the map._
 
-_Terakhir diperbarui / Last updated: 2027-01-02 (v1.13.0: aksi massal di setiap daftar; repo di
-folder `Aplikasi/`; data Karirhub dibersihkan)._
+_Terakhir diperbarui / Last updated: 2027-01-02 (v1.14.0: nama wajib di meja, satu daftar masalah,
+satu rangka jendela; repo di folder `Aplikasi TestBoard Pasker ID/`)._
 
 ---
 
 ## Status / Status
 
-- **Versi / Version:** v1.13.0 (tambah, ubah, dan hapus sekaligus di setiap daftar; ADR 0032),
-  dirilis 2027-01-02 di `develop` dan `main`, tanpa migrasi baru. Live dipastikan lewat health
-  setelah Pemilik menjalankan `./update.sh` (HANDOFF). Di bawahnya v1.12.2 (Hapus Proyek berhasil
-  untuk proyek yang punya kelompok skenario terhubung ke Fitur), v1.12.1 (baris Semua
-  Fitur bisa diklik, Panduan pulih sendiri di browser yang masih menyimpan pengalihan lama, impor
-  besar selesai di latar belakang, impor ulang tanpa gambar ganda), v1.12.0 (Fase di dalam
-  Pengembangan di menu kiri, ADR 0031; Panduan yang dibuka langsung tidak lagi dialihkan Apache)
-  dan v1.11.0 (Pengembangan memakai Fitur yang sama dengan Fase; ADR 0030). Migrasi terakhir
-  `0023_development_features.sql` menambah `dev_items.module_id` dan `modules.dev_public` lalu
-  memasangkan baris v1.10.0 dengan Fitur-nya. Live v1.12.2 dengan migrasi `0023` (health
-  2027-01-01 12:41 UTC). Periksa lewat health. Deploy kembali ke versi lama bila migrasi gagal
-  atau ditolak, jadi versi baru yang jalan berarti migrasinya lolos.
-  _v1.13.0 adds bulk actions without a migration; v1.12.2 was live with migration 0023 (health
-  on 2027-01-01); v1.13.0 is confirmed through health after the owner runs update.sh._
+- **Versi / Version:** v1.14.0 (kartu meja tanpa login dengan nama wajib, hasil yang bermasalah
+  langsung masuk Bug Reporting, formulir publik menanyakan Fitur, satu rangka jendela; ADR 0033),
+  dirilis 2027-01-02 di `develop` dan `main`, tanpa migrasi baru. Di bawahnya v1.13.0 (tambah, ubah,
+  dan hapus sekaligus di setiap daftar; ADR 0032), v1.12.2 (Hapus Proyek berhasil untuk proyek yang
+  punya kelompok skenario terhubung ke Fitur), v1.12.1 (baris Semua Fitur bisa diklik, Panduan pulih
+  sendiri di browser yang masih menyimpan pengalihan lama, impor besar selesai di latar belakang,
+  impor ulang tanpa gambar ganda), v1.12.0 (Fase di dalam Pengembangan di menu kiri, ADR 0031;
+  Panduan yang dibuka langsung tidak lagi dialihkan Apache) dan v1.11.0 (Pengembangan memakai Fitur
+  yang sama dengan Fase; ADR 0030). Migrasi terakhir `0023_development_features.sql` menambah
+  `dev_items.module_id` dan `modules.dev_public` lalu memasangkan baris v1.10.0 dengan Fitur-nya.
+  Live v1.13.0 dengan migrasi `0023` (health 2027-01-01 18:56 UTC). Periksa lewat health. Deploy
+  kembali ke versi lama bila migrasi gagal atau ditolak, jadi versi baru yang jalan berarti
+  migrasinya lolos.
+  _v1.14.0 (names at the tables, one problem list, one dialog frame) brings no migration; v1.13.0
+  was live with migration 0023 when it was released (health on 2027-01-01, 18:56 UTC)._
+- **Nama di meja dan hasil yang bermasalah / Names at the table and failed results (ADR 0033,
+  v1.14.0):** kartu meja tidak butuh login, tetapi setiap jawaban, laporan, dan "Saya Juga
+  Mengalami" wajib bernama (`NAME_REQUIRED`); nama yang belum ada ditulis lewat
+  `POST /workshop/members` (`addTableName`, `TABLE_MEMBERS_MAX` 30). `isProblemResult()` di
+  `packages/shared/src/run-workflow.ts` menentukan hasil mana yang menjadi masalah: `FAILED`, atau
+  `BLOCKED` dengan alasan `PAGE`. `apps/api/src/uat/problems.ts` menyimpannya dalam transaksi yang
+  sama dengan hasilnya, atau menambah "Saya Juga Mengalami" bila penguji memilih "Sama dengan
+  BUG-..." (`same_as_defect_id`); `GET .../run-cases/:id/similar-problems` memberi daftar yang mirip.
+  Siapa yang boleh mencatat: `answerableCases` di `uat/service.ts`, dibawa ke web sebagai
+  `can_answer`. Web: `components/workshop/AnswerForms.tsx` (`TesterPicker`, `use-tester-name.ts`)
+  untuk meja, `components/execution/ProblemChoice.tsx` untuk yang login, `lib/outbox.ts` untuk
+  jawaban yang menunggu sinyal atau nama.
+  _Tables need a name, never a sign-in. isProblemResult() decides once which results become
+  problems; problems.ts saves them in the result's transaction or joins an open one._
+- **Formulir publik / Public form (ADR 0033):** Fitur yang bisa dipilih ada di `project_settings`
+  (`bugs.report_features`, diatur di tab Tampilan Publik, `components/bugs/ReportFeatures.tsx`).
+  `null` berarti belum pernah dipilih, dan formulirnya hanya menampilkan isian bebas. Laporannya
+  masuk ke `defects` yang sama (`source_kind` `PUBLIC`). Jawaban "Di halaman mana?" disimpan satu
+  baris di atas uraiannya (`publicReportText`) dan dibaca kembali untuk kartu peninjauan
+  (`publicReportPage`, `components/bugs/PublicReportsTab.tsx`).
+  _The features the public may choose live in project_settings; never chosen shows the free text
+  only. The page a reporter writes is one line above the description, read back for the review
+  card._
+- **Jendela / Dialogs (v1.14.0):** `components/ui/DialogFrame.tsx` satu-satunya rangka, dipakai
+  `Dialog`, `ConfirmDialog`, dan `FormDialog`; yang harus selalu terlihat ditaruh di `pinned`. Area
+  gulir mana pun diberi `position: relative` di `styles.css`. Di HP bilah aksi massal
+  (`ui/BulkBar.tsx`) memberi ruang setinggi dirinya di bawah halaman. Kelompok tombol memakai kelas
+  `even-buttons` (dua kolom sama lebar di HP), rentang tanggal lewat `formatPeriod()`, dan titik di
+  antara dua keterangan lewat `DOT` (`lib/format.ts`).
+  _One frame for every dialog; scroll areas are always relative; on phones the page leaves as much
+  room as the bulk bar is high. Button groups use even-buttons, periods use formatPeriod(), and the
+  dot between two facts is DOT._
 - **Pengembangan / Development (ADR 0030 dan 0031, menggantikan sebagian ADR 0029):** Fitur
   (`modules`) dicatat di sini dulu; setiap baris workbook (`dev_items`) milik satu Fitur lewat
   `dev_items.module_id` (FK CASCADE); Phase hanya label dan saringan `?fase=` di Semua Fitur
@@ -60,7 +93,8 @@ folder `Aplikasi/`; data Karirhub dibersihkan)._
   `shots.gen.ts`, dibuat skrip). Bagian "Memakai AI" hanya untuk yang masuk dengan akunnya sendiri:
   `PromptCard.tsx` dan `ai-prompts.ts` (perintah dibangun dari definisi impor, dijaga
   `ai-prompts.test.ts`). Gambar dibuat ulang dari mode demo dengan
-  `npm run guide:screenshots [-- nama ...]`; lihat juga `LESSONS.md`.
+  `npm run guide:screenshots [-- nama ...]`; lihat juga `LESSONS.md`. Cara memakai kartu meja dan
+  tautan ada di `/panduan#qr`, ditautkan dari halaman depan publik dan tab Kelompok.
   _The guide's pictures come from demo mode by script; "Using AI" shows only after sign-in._
 - **Hapus / Deleting (ADR 0028, ADR 0030):** logika di `apps/api/src/removal/` (files, scenario,
   feature, phase, defect, execution, account, project); rute DELETE di modules, cycles, test-cases,
@@ -150,7 +184,10 @@ folder `Aplikasi/`; data Karirhub dibersihkan)._
 - Mode demo tanpa database: `npm run dev:demo -w @testboard/web` (port 5174, data contoh; muat
   ulang halaman mengembalikan sesi ke awal, jadi berpindah halaman lewat klik).
   _Demo mode needs no database; a full reload resets its session._
-- Gambar Panduan: `npm run guide:screenshots` (semua, sekitar 7 menit) atau
+- Tes integrasi berjalan di empat database sekaligus (`testboard_test`, `testboard_test_2` sampai
+  `_4`), sekitar 25 detik.
+  _The integration tests use four databases side by side._
+- Gambar Panduan: `npm run guide:screenshots` (semua, sekitar satu menit) atau
   `npm run guide:screenshots -- fase uat` (hanya itu). Versi baru: `npm run version:set -- X.Y.Z`
   (semua `package.json` dan lockfile sekaligus).
   _Guide pictures and the version number each have their own script._
@@ -177,8 +214,11 @@ folder `Aplikasi/`; data Karirhub dibersihkan)._
   pembuatnya, `../Data Karirhub/Skrip/build_import.py`, membaca workbook tim di folder
   "1 Sumber dari Tim" (data asli, tidak pernah di git). Ringkasan untuk developer:
   `docs/deploy/import-karirhub.md`. Percobaan pertama di v1.12.1 berhenti di Hapus Proyek (kelompok
-  skenario dari impor Excel versi awal) dan dibatalkan seluruhnya; di v1.12.2 Pemilik sudah
-  menghapus proyeknya (2027-01-01) dan mengimpor ulang mulai Langkah 3.
+  skenario dari impor Excel versi awal) dan dibatalkan seluruhnya; di v1.12.2 Pemilik menghapus
+  proyeknya (2027-01-01), lalu mengimpor ulang keempat berkas di v1.13.0 (2027-01-02). Hasilnya sama
+  dengan berkasnya: 20 Fitur, 903 skenario, 90 hasil uji dengan 125 berkas, 74 masalah dengan 78
+  berkas, tanpa baris bermasalah. Berkas 18 MB diterima server depan.
   _The ready files and steps live outside the repo in ../Data Karirhub/3 Siap Impor/, built by
   ../Data Karirhub/Skrip/build_import.py from the team's workbooks; the first try stopped at the
-  project delete and rolled back, and on v1.12.2 the owner deleted the project and re-imports it._
+  project delete and rolled back; on v1.12.2 the owner deleted the project and on v1.13.0 imported
+  all four files again, with the numbers of the files and no refused rows._

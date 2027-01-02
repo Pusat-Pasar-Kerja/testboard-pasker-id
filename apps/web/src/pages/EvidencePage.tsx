@@ -39,7 +39,7 @@ import { oneOf, projectPath, useProjectCode, useUrlFilters } from '../hooks/rout
 import { useRowSelection } from '../hooks/use-row-selection'
 import { useSelectMatching } from '../hooks/use-select-matching'
 import { apiErrorText } from '../lib/api-errors'
-import { formatShortDateTime, toLocale } from '../lib/format'
+import { DOT, formatShortDateTime, toLocale } from '../lib/format'
 import type { FileQuery } from '../services/data-source'
 import { useDataSource } from '../services/use-data-source'
 
@@ -130,7 +130,10 @@ function EvidenceCard({
               : t('evidence.status.processing')}
         </p>
         <p className="text-xs text-ink-muted">
-          {t('pages.evidence.uploader', { name: item.uploaded_by?.display_name ?? '-' })} ·{' '}
+          {item.uploaded_by
+            ? t('pages.evidence.uploader', { name: item.uploaded_by.display_name })
+            : t('pages.evidence.uploaderNone')}
+          {DOT}
           {formatShortDateTime(item.uploaded_at, locale)}
         </p>
         <div className="text-xs">
